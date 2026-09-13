@@ -18,8 +18,8 @@ import { LocationMap } from "./LocationMap";
 
 const LocationListActions = () => (
   <TopToolbar>
-    <CreateButton />
-    <ExportButton filename="locations" />
+    <CreateButton label="Додати локацію" />
+    <ExportButton filename="lokacii" />
   </TopToolbar>
 );
 
@@ -33,21 +33,21 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const LocationList = () => (
-  <List actions={<LocationListActions />}>
+  <List actions={<LocationListActions />} title="Локації">
     <LocationMap />
-    <Datagrid rowClick="edit">
+    <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="name" />
-      <ReferenceField source="locationTypeId" reference="location-types">
+      <TextField source="name" label="Назва" />
+      <ReferenceField source="locationTypeId" reference="location-types" label="Тип" link={false}>
         <TextField source="title" />
       </ReferenceField>
-      <TextField source="address" />
-      <NumberField source="latitude" />
-      <NumberField source="longitude" />
-      <BooleanField source="isActive" />
-      <DateField source="createdAt" showTime />
-      <EditButton />
-      <DeleteButton />
+      <TextField source="address" label="Адреса" emptyText="—" />
+      <NumberField source="latitude" label="Широта" />
+      <NumberField source="longitude" label="Довгота" />
+      <BooleanField source="isActive" label="Активна" />
+      <DateField source="createdAt" label="Створено" showTime />
+      <EditButton label="" />
+      <DeleteButton label="" />
     </Datagrid>
   </List>
 );

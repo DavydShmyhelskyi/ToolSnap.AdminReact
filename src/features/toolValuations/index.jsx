@@ -1,0 +1,9 @@
+import { Resource } from "react-admin";
+import { ToolValuationList } from "./ToolValuationList";
+
+// Оцінка втрат: перегляд матеріальної відповідальності + дії життєвого циклу
+// (втрачено / пошкоджено / відшкодовано / списано). Створення записів
+// відбувається автоматично при видачі інструмента.
+export const ToolValuationResource = () => (
+  <Resource name="tool-valuations" list={ToolValuationList} options={{ label: "Оцінка втрат" }} />
+);

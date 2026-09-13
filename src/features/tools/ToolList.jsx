@@ -2,21 +2,31 @@ import {
   List,
   Datagrid,
   TextField,
+  NumberField,
   ReferenceField,
-  DateField,
+  ReferenceInput,
+  SelectInput,
+  SearchInput,
   EditButton,
-  DeleteButton,
   useRecordContext,
   useListContext,
   TopToolbar,
   CreateButton,
 } from "react-admin";
+import { Fade } from "@mui/material";
 import { ExportButton } from "../../components/ExportButton";
+import { ToolStatusChipField } from "../../components/StatusChips";
+import { ToolAvailabilityField, CurrentHolderField } from "../../components/ToolHoldingFields";
+import { ViewModeToggle } from "../../components/ViewModeToggle";
+import { CardGrid } from "../../components/cards/CardGrid";
+import { ToolCard } from "../../components/cards/ToolCard";
+import { useViewMode, VIEW_CARDS } from "../../hooks/useViewMode";
 
-const ToolListActions = () => (
+const ToolListActions = ({ view, onViewChange }) => (
   <TopToolbar>
-    <CreateButton />
-    <ExportButton filename="tools" />
+    <CreateButton label="Додати інструмент" />
+    <ExportButton filename="instrumenty" />
+    <ViewModeToggle value={view} onChange={onViewChange} />
   </TopToolbar>
 );
 
@@ -24,37 +34,65 @@ const RowNumberField = () => {
   const record = useRecordContext();
   const { data } = useListContext();
   if (!record || !data) return null;
-  const index = data.findIndex(r => r.id === record.id);
+  const index = data.findIndex((r) => r.id === record.id);
   return <span>{index + 1}</span>;
 };
 RowNumberField.defaultProps = { label: "#" };
 
-export const ToolList = () => (
-  <List actions={<ToolListActions />}>
-    <Datagrid rowClick="edit">
-      <RowNumberField />
-      <TextField source="serial_number" />
+// Фільтри каталогу: пошук + категорія + статус наявності.
+const toolFilters = [
+  <SearchInput source="q" alwaysOn placeholder="Пошук за серійним номером" key="q" />,
+  <ReferenceInput source="toolTypeId" reference="tool-types" label="Категорія" key="type" alwaysOn>
+    <SelectInput optionText="title" label="Категорія" emptyText="Усі категорії" />
+  </ReferenceInput>,
+  <ReferenceInput source="toolStatusId" reference="tool-statuses" label="Статус" key="status" alwaysOn>
+    <SelectInput optionText="title" label="Статус" emptyText="Усі статуси" />
+  </ReferenceInput>,
+];
 
-      <ReferenceField source="brand_id" reference="brands">
-        <TextField source="title" />
-      </ReferenceField>
+// Обидва вигляди ведуть на один екран деталей (історія + мапа + фото детекції).
+const ToolDatagrid = () => (
+  <Datagrid rowClick="show" bulkActionButtons={false} size="small">
+    <RowNumberField />
+    <TextField source="serialNumber" label="Серійний номер" />
 
-      <ReferenceField source="model_id" reference="models">
-        <TextField source="title" />
-      </ReferenceField>
+    <ReferenceField source="modelId" reference="models" label="Модель" link={false}>
+      <TextField source="title" />
+    </ReferenceField>
 
-      <ReferenceField source="tool_type_id" reference="tool_types">
-        <TextField source="title" />
-      </ReferenceField>
+    {/* Категорія інструмента = довідник tool-types */}
+    <ReferenceField source="toolTypeId" reference="tool-types" label="Категорія" link={false}>
+      <TextField source="title" />
+    </ReferenceField>
 
-      <ReferenceField source="tool_status_id" reference="tool_statuses">
-        <TextField source="title" />
-      </ReferenceField>
+    <ToolStatusChipField source="toolStatusId" label="Статус" />
+    <ToolAvailabilityField label="Наявність" />
+    <CurrentHolderField label="Хто тримає" />
 
-      <DateField source="created_at" />
+    <NumberField
+      source="price"
+      label="Ціна, ₴"
+      options={{ style: "currency", currency: "UAH", maximumFractionDigits: 0 }}
+    />
 
-      <EditButton />
-      <DeleteButton />
-    </Datagrid>
-  </List>
+    <EditButton label="" />
+  </Datagrid>
 );
+
+export const ToolList = () => {
+  const [view, setView] = useViewMode("tools");
+
+  return (
+    <List
+      actions={<ToolListActions view={view} onViewChange={setView} />}
+      filters={toolFilters}
+      sort={{ field: "createdAt", order: "DESC" }}
+      title="Каталог інструменту"
+    >
+      {/* key змушує Fade перезапуститись при зміні вигляду */}
+      <Fade in key={view} timeout={220}>
+        <div>{view === VIEW_CARDS ? <CardGrid><ToolCard /></CardGrid> : <ToolDatagrid />}</div>
+      </Fade>
+    </List>
+  );
+};

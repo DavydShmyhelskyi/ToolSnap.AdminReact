@@ -13,10 +13,14 @@ import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
 import Alert from '@mui/material/Alert';
 import CircularProgress from '@mui/material/CircularProgress';
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
+import Tooltip from '@mui/material/Tooltip';
+import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
+import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import { styled } from '@mui/material/styles';
 import { useLogin, useNotify } from 'react-admin';
 import ForgotPassword from './components/ForgotPassword';
-import { GoogleIcon, FacebookIcon, SitemarkIcon } from './components/CustomIcons';
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
@@ -66,6 +70,7 @@ const SignInContainer = styled(Stack)(({ theme }) => ({
 export default function SignIn() {
   const [emailError, setEmailError] = React.useState(false);
   const [emailErrorMessage, setEmailErrorMessage] = React.useState('');
+  const [showPassword, setShowPassword] = React.useState(false);
   const [passwordError, setPasswordError] = React.useState(false);
   const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
   const [open, setOpen] = React.useState(false);
@@ -90,7 +95,7 @@ export default function SignIn() {
 
     if (!email.value || !/\S+@\S+\.\S+/.test(email.value)) {
       setEmailError(true);
-      setEmailErrorMessage('Please enter a valid email address.');
+      setEmailErrorMessage('Введіть коректну адресу пошти.');
       isValid = false;
     } else {
       setEmailError(false);
@@ -99,7 +104,7 @@ export default function SignIn() {
 
     if (!password.value || password.value.length < 6) {
       setPasswordError(true);
-      setPasswordErrorMessage('Password must be at least 6 characters long.');
+      setPasswordErrorMessage('Пароль має містити щонайменше 6 символів.');
       isValid = false;
     } else {
       setPasswordError(false);
@@ -128,20 +133,22 @@ export default function SignIn() {
     } catch (err) {
       setError(err.message || 'Invalid credentials');
       setLoading(false);
-      notify('Login failed', { type: 'warning' });
+      notify('Не вдалося увійти', { type: 'warning' });
     }
   };
 
   return (
     <SignInContainer direction="column">
       <Card variant="outlined">
-          <SitemarkIcon />
           <Typography
             component="h1"
             variant="h4"
             sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
           >
-            Sign in
+            Вхід
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ width: '100%' }}>
+            ToolSnap — облік інструменту
           </Typography>
           
           {error && (
@@ -162,7 +169,7 @@ export default function SignIn() {
             }}
           >
             <FormControl>
-              <FormLabel htmlFor="email">Email</FormLabel>
+              <FormLabel htmlFor="email">Пошта</FormLabel>
               <TextField
                 error={emailError}
                 helperText={emailErrorMessage}
@@ -180,13 +187,13 @@ export default function SignIn() {
               />
             </FormControl>
             <FormControl>
-              <FormLabel htmlFor="password">Password</FormLabel>
+              <FormLabel htmlFor="password">Пароль</FormLabel>
               <TextField
                 error={passwordError}
                 helperText={passwordErrorMessage}
                 name="password"
                 placeholder="••••••"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 id="password"
                 autoComplete="current-password"
                 autoFocus
@@ -195,11 +202,40 @@ export default function SignIn() {
                 variant="outlined"
                 color={passwordError ? 'error' : 'primary'}
                 disabled={loading}
+                slotProps={{
+                  input: {
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <Tooltip title={showPassword ? 'Сховати пароль' : 'Показати пароль'}>
+                          <span>
+                            <IconButton
+                              // type="button" обов'язково: кнопка всередині
+                              // <form> інакше вважається submit і надсилає форму.
+                              type="button"
+                              onClick={() => setShowPassword((visible) => !visible)}
+                              aria-label={showPassword ? 'Сховати пароль' : 'Показати пароль'}
+                              aria-pressed={showPassword}
+                              edge="end"
+                              size="small"
+                              disabled={loading}
+                            >
+                              {showPassword ? (
+                                <VisibilityOffRoundedIcon fontSize="small" />
+                              ) : (
+                                <VisibilityRoundedIcon fontSize="small" />
+                              )}
+                            </IconButton>
+                          </span>
+                        </Tooltip>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
               />
             </FormControl>
             <FormControlLabel
               control={<Checkbox value="remember" color="primary" disabled={loading} />}
-              label="Remember me"
+              label="Запам'ятати мене"
             />
             <ForgotPassword open={open} handleClose={handleClose} />
             <Button
@@ -212,8 +248,8 @@ export default function SignIn() {
                 position: 'relative',
               }}
             >
-              {loading ? <CircularProgress size={24} sx={{ position: 'absolute' }} /> : 'Sign in'}
-              {loading && <span style={{ visibility: 'hidden' }}>Sign in</span>}
+              {loading ? <CircularProgress size={24} sx={{ position: 'absolute' }} /> : 'Увійти'}
+              {loading && <span style={{ visibility: 'hidden' }}>Увійти</span>}
             </Button>
             <Link
               component="button"
@@ -223,39 +259,8 @@ export default function SignIn() {
               sx={{ alignSelf: 'center' }}
               disabled={loading}
             >
-              Forgot your password?
+              Забули пароль?
             </Link>
-          </Box>
-          <Divider>or</Divider>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <Button
-              fullWidth
-              variant="outlined"
-              onClick={() => alert('Sign in with Google')}
-              startIcon={<GoogleIcon />}
-              disabled={loading}
-            >
-              Sign in with Google
-            </Button>
-            <Button
-              fullWidth
-              variant="outlined"
-              onClick={() => alert('Sign in with Facebook')}
-              startIcon={<FacebookIcon />}
-              disabled={loading}
-            >
-              Sign in with Facebook
-            </Button>
-            <Typography sx={{ textAlign: 'center' }}>
-              Don&apos;t have an account?{' '}
-              <Link
-                href="/register"
-                variant="body2"
-                sx={{ alignSelf: 'center' }}
-              >
-                Sign up
-              </Link>
-            </Typography>
           </Box>
         </Card>
     </SignInContainer>

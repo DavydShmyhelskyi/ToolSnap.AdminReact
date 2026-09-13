@@ -1,4 +1,5 @@
 import { tokenManager } from "../utils/tokenManager";
+import { isAllowedInAdmin, normalizeRole } from "../utils/roles";
 
 const API_URL = "https://localhost:7062";
 
@@ -55,12 +56,12 @@ const authProvider = {
       }
 
       const profile = await profileResponse.json();
-      const role = (profile.role || "").toLowerCase();
 
-      // Only allow admin users
-      if (role !== "admin") {
+      // Панель відкрита трьом ролям: власник, адміністратор, робітник.
+      // Що саме побачить кожна з них — вирішують utils/roles.js + Menu.
+      if (!isAllowedInAdmin(profile.role)) {
         tokenManager.clearTokens();
-        throw new Error("Admin access required");
+        throw new Error("Немає доступу до панелі");
       }
 
       // Store user info
@@ -68,7 +69,7 @@ const authProvider = {
         id: data.id,
         fullName: data.fullName,
         email: data.email,
-        role: data.role,
+        role: profile.role ?? data.role,
         isActive: data.isActive,
         emailConfirmed: data.emailConfirmed,
       });
@@ -145,10 +146,9 @@ const authProvider = {
           }
 
           const retryProfile = await retryResponse.json();
-          const retryRole = (retryProfile.role || "").toLowerCase();
 
-          if (retryRole !== "admin") {
-            throw new Error("Admin access required");
+          if (!isAllowedInAdmin(retryProfile.role)) {
+            throw new Error("Немає доступу до панелі");
           }
 
           return Promise.resolve();
@@ -158,15 +158,27 @@ const authProvider = {
       }
 
       const profile = await response.json();
-      const role = (profile.role || "").toLowerCase();
 
-      if (role !== "admin") {
-        throw new Error("Admin access required");
+      if (!isAllowedInAdmin(profile.role)) {
+        throw new Error("Немає доступу до панелі");
+      }
+
+      // Сесію відновлено після перезаходу — знову вмикаємо автооновлення
+      // токена, інакше воно працювало б лише до кінця сеансу входу.
+      if (!autoRefreshInterval) {
+        autoRefreshInterval = tokenManager.startAutoRefresh();
       }
 
       return Promise.resolve();
-    } catch {
-      tokenManager.clearTokens();
+    } catch (error) {
+      // fetch кидає TypeError, коли сервер недоступний. У такому разі токени
+      // зберігаємо: сесія жива, просто зараз немає зв'язку з API.
+      const isNetworkError = Boolean(error?.networkError) || error instanceof TypeError;
+
+      if (!isNetworkError) {
+        tokenManager.clearTokens();
+      }
+
       if (autoRefreshInterval) {
         clearInterval(autoRefreshInterval);
         autoRefreshInterval = null;
@@ -217,13 +229,13 @@ const authProvider = {
     return Promise.resolve(user);
   },
 
-  // Get user permissions (for role-based access)
+  // Нормалізована роль для usePermissions(): owner | admin | worker.
+  // Для неавторизованого повертаємо null, а НЕ reject: <Admin> з
+  // function-as-child чекає на ці права, і reject лишає екран «Loading»
+  // замість сторінки входу.
   getPermissions: () => {
     const user = tokenManager.getUserInfo();
-    if (!user) {
-      return Promise.reject();
-    }
-    return Promise.resolve(user.role);
+    return Promise.resolve(user ? normalizeRole(user.role) : null);
   },
 };
 

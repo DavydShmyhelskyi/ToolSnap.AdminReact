@@ -1,14 +1,9 @@
-import {
-  Create,
-  SimpleForm,
-  TextInput,
-  required,
-} from "react-admin";
+import { Create, SimpleForm, TextInput, required } from "react-admin";
 
 export const LocationTypeCreate = () => (
-  <Create>
+  <Create title="Типи локацій: новий запис">
     <SimpleForm>
-      <TextInput source="title" validate={[required()]} fullWidth />
+      <TextInput source="title" label="Тип локації" validate={[required()]} fullWidth />
     </SimpleForm>
   </Create>
 );

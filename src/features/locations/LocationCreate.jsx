@@ -36,22 +36,22 @@ const MapPickerWrapper = () => {
 };
 
 export const LocationCreate = () => (
-  <Create>
+  <Create title="Нова локація">
     <SimpleForm>
-      <TextInput source="name" validate={[required()]} fullWidth />
+      <TextInput source="name" label="Назва" validate={[required()]} fullWidth />
       
       <ReferenceInput source="locationTypeId" reference="location-types">
-        <SelectInput optionText="title" validate={[required()]} />
+        <SelectInput optionText="title" label="Тип локації" validate={[required()]} fullWidth />
       </ReferenceInput>
       
-      <TextInput source="address" fullWidth />
+      <TextInput source="address" label="Адреса" fullWidth />
       
       <MapPickerWrapper />
       
-      <NumberInput source="latitude" validate={[required()]} style={{ display: "none" }} />
-      <NumberInput source="longitude" validate={[required()]} style={{ display: "none" }} />
+      <NumberInput source="latitude" label="Широта" validate={[required()]} style={{ display: "none" }} />
+      <NumberInput source="longitude" label="Довгота" validate={[required()]} style={{ display: "none" }} />
       
-      <BooleanInput source="isActive" />
+      <BooleanInput source="isActive" label="Активна" />
     </SimpleForm>
   </Create>
 );

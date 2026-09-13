@@ -8,29 +8,68 @@ import {
   SelectInput,
   required,
 } from "react-admin";
+import { Alert } from "@mui/material";
+import { useWatch } from "react-hook-form";
+
+// Модель фільтруємо категорією та брендом — сервер відхилить модель,
+// що належить іншому типу.
+const ModelInput = () => {
+  const toolTypeId = useWatch({ name: "toolTypeId" });
+  const brandId = useWatch({ name: "brandId" });
+
+  const filter = {};
+  if (toolTypeId) filter.toolTypeId = toolTypeId;
+  if (brandId) filter.brandId = brandId;
+
+  return (
+    <ReferenceInput source="modelId" reference="models" filter={filter}>
+      <SelectInput
+        optionText="title"
+        label="Модель"
+        helperText="Порожньо — запишеться як «модель не розпізнано»"
+        fullWidth
+      />
+    </ReferenceInput>
+  );
+};
 
 export const DetectedToolCreate = () => (
-  <Create>
+  <Create title="Ручний запис розпізнавання">
     <SimpleForm>
-      <ReferenceInput source="photo_session_id" reference="photo-sessions" label="Photo Session">
-        <SelectInput optionText="id" validate={[required()]} />
+      <Alert severity="info" sx={{ mb: 2 }}>
+        Зазвичай ці записи створює сервер після обробки фото в Gemini.
+        Ручне додавання потрібне лише для виправлень.
+      </Alert>
+
+      <ReferenceInput source="photoSessionId" reference="photo-sessions">
+        <SelectInput optionText="id" label="Сесія зйомки" validate={[required()]} fullWidth />
       </ReferenceInput>
-      
-      <ReferenceInput source="tool_type_id" reference="tool-types">
-        <SelectInput optionText="title" validate={[required()]} />
+
+      <ReferenceInput source="toolTypeId" reference="tool-types">
+        <SelectInput optionText="title" label="Категорія" validate={[required()]} fullWidth />
       </ReferenceInput>
-      
-      <ReferenceInput source="brand_id" reference="brands">
-        <SelectInput optionText="title" />
+
+      <ReferenceInput source="brandId" reference="brands">
+        <SelectInput optionText="title" label="Бренд" fullWidth />
       </ReferenceInput>
-      
-      <ReferenceInput source="model_id" reference="models">
-        <SelectInput optionText="title" />
-      </ReferenceInput>
-      
-      <TextInput source="serial_number" />
-      <NumberInput source="confidence" validate={[required()]} />
-      <BooleanInput source="red_flagged" />
+
+      <ModelInput />
+
+      <TextInput source="modelText" label="Що прочитав ШІ (текст моделі)" fullWidth />
+      <TextInput source="serialNumber" label="Серійний номер" fullWidth />
+
+      <NumberInput
+        source="confidence"
+        label="Впевненість (0–1)"
+        min={0}
+        max={1}
+        step={0.05}
+        defaultValue={1}
+        validate={[required()]}
+        fullWidth
+      />
+
+      <BooleanInput source="redFlagged" label="Видимі пошкодження" />
     </SimpleForm>
   </Create>
 );

@@ -1,50 +1,55 @@
-import React, { useState } from 'react';
-import { Create, SimpleForm, ReferenceInput, SelectInput, useNotify, useRedirect, required } from 'react-admin';
-import { Box } from '@mui/material';
-import { FileInput } from '../../components/FileInput';
+import { useState } from "react";
+import {
+  Create,
+  SimpleForm,
+  ReferenceInput,
+  SelectInput,
+  useNotify,
+  useRedirect,
+  required,
+} from "react-admin";
+import { Box } from "@mui/material";
+import { FileInput } from "../../components/FileInput";
 
 export const ToolPhotoCreate = () => {
   const [file, setFile] = useState(null);
   const notify = useNotify();
   const redirect = useRedirect();
 
+  // Сервер приймає multipart/form-data: ToolId, PhotoTypeId, File.
+  // Імена полів форми — camelCase, як їх віддає API.
   const transform = (data) => {
     if (!file) {
-      notify('Please select a file', { type: 'warning' });
-      throw new Error('File is required');
+      notify("Оберіть файл фото", { type: "warning" });
+      throw new Error("Потрібен файл");
     }
 
     const formData = new FormData();
-    formData.append('ToolId', data.tool_id);
-    formData.append('PhotoTypeId', data.photo_type_id);
-    formData.append('File', file);
-    
+    formData.append("ToolId", data.toolId);
+    formData.append("PhotoTypeId", data.photoTypeId);
+    formData.append("File", file);
+
     return formData;
   };
 
   const onSuccess = () => {
-    notify('Tool photo created successfully', { type: 'success' });
-    redirect('list', 'tool-photos');
+    notify("Фото інструмента додано", { type: "success" });
+    redirect("list", "tool-photos");
   };
 
   return (
-    <Create transform={transform} mutationOptions={{ onSuccess }}>
+    <Create transform={transform} mutationOptions={{ onSuccess }} title="Нове фото інструмента">
       <SimpleForm>
-        <ReferenceInput source="tool_id" reference="tools" label="Tool">
-          <SelectInput optionText="serial_number" validate={[required()]} fullWidth />
+        <ReferenceInput source="toolId" reference="tools">
+          <SelectInput optionText="serialNumber" label="Інструмент" validate={[required()]} fullWidth />
         </ReferenceInput>
 
-        <ReferenceInput source="photo_type_id" reference="photo-types" label="Photo Type">
-          <SelectInput optionText="title" validate={[required()]} fullWidth />
+        <ReferenceInput source="photoTypeId" reference="photo-types">
+          <SelectInput optionText="title" label="Тип фото" validate={[required()]} fullWidth />
         </ReferenceInput>
 
-        <Box sx={{ width: '100%', mt: 2 }}>
-          <FileInput
-            value={file}
-            onChange={setFile}
-            accept="image/*"
-            label="Photo File *"
-          />
+        <Box sx={{ width: "100%", mt: 2 }}>
+          <FileInput value={file} onChange={setFile} accept="image/*" label="Файл фото *" />
         </Box>
       </SimpleForm>
     </Create>

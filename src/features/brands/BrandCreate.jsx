@@ -1,14 +1,9 @@
-import {
-  Create,
-  SimpleForm,
-  TextInput,
-  required,
-} from "react-admin";
+import { Create, SimpleForm, TextInput, required } from "react-admin";
 
 export const BrandCreate = () => (
-  <Create>
+  <Create title="Бренди: новий запис">
     <SimpleForm>
-      <TextInput source="title" validate={[required()]} fullWidth />
+      <TextInput source="title" label="Бренд" validate={[required()]} fullWidth />
     </SimpleForm>
   </Create>
 );

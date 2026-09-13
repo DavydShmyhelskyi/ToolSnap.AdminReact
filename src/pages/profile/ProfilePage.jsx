@@ -45,11 +45,6 @@ export const ProfilePage = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
-  useEffect(() => {
-    loadProfile();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const loadProfile = async () => {
     try {
       setLoading(true);
@@ -76,6 +71,14 @@ export const ProfilePage = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // Відкладаємо на наступний тик: синхронний setState в ефекті спричиняє
+    // каскадні рендери (react-hooks/set-state-in-effect).
+    const timer = setTimeout(loadProfile, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleUpdateProfile = async () => {
     try {

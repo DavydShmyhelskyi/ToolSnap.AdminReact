@@ -1,35 +1,78 @@
 import {
   Edit,
-  SimpleForm,
+  TabbedForm,
+  FormTab,
   TextInput,
+  NumberInput,
   ReferenceInput,
   SelectInput,
-  DateInput,
+  DateTimeInput,
   required,
 } from "react-admin";
+import { useWatch } from "react-hook-form";
+import { Alert } from "@mui/material";
+
+// Модель показуємо лише ту, що відповідає обраній категорії та бренду:
+// сервер відхилить інструмент, чия модель належить іншому типу/бренду.
+const ModelInput = () => {
+  const toolTypeId = useWatch({ name: "toolTypeId" });
+  const brandId = useWatch({ name: "brandId" });
+
+  const filter = {};
+  if (toolTypeId) filter.toolTypeId = toolTypeId;
+  if (brandId) filter.brandId = brandId;
+
+  return (
+    <ReferenceInput source="modelId" reference="models" filter={filter}>
+      <SelectInput
+        optionText="title"
+        label="Модель"
+        helperText="Список обмежений обраною категорією та брендом"
+        fullWidth
+      />
+    </ReferenceInput>
+  );
+};
 
 export const ToolEdit = () => (
-  <Edit>
-    <SimpleForm>
-      <TextInput source="serial_number" />
+  <Edit title="Інструмент" mutationMode="pessimistic">
+    <TabbedForm>
+      <FormTab label="Основне">
+        <TextInput source="serialNumber" label="Серійний номер" fullWidth />
 
-      <ReferenceInput source="brand_id" reference="brands">
-        <SelectInput optionText="title" />
-      </ReferenceInput>
+        <ReferenceInput source="toolTypeId" reference="tool-types">
+          <SelectInput optionText="title" label="Категорія" validate={[required()]} fullWidth />
+        </ReferenceInput>
 
-      <ReferenceInput source="model_id" reference="models">
-        <SelectInput optionText="title" />
-      </ReferenceInput>
+        <ReferenceInput source="brandId" reference="brands">
+          <SelectInput optionText="title" label="Бренд" fullWidth />
+        </ReferenceInput>
 
-      <ReferenceInput source="tool_type_id" reference="tool_types">
-        <SelectInput optionText="title" validate={[required()]} />
-      </ReferenceInput>
+        <ModelInput />
 
-      <ReferenceInput source="tool_status_id" reference="tool_statuses">
-        <SelectInput optionText="title" validate={[required()]} />
-      </ReferenceInput>
+        <ReferenceInput source="toolStatusId" reference="tool-statuses">
+          <SelectInput optionText="title" label="Статус" validate={[required()]} fullWidth />
+        </ReferenceInput>
+      </FormTab>
 
-      <DateInput source="created_at" />
-    </SimpleForm>
+      <FormTab label="Вартість та облік">
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Ціна потрібна для оцінки збитку, якщо інструмент втрачено або пошкоджено.
+          Поле обов'язково лишається у формі: сервер приймає повний PUT і без нього
+          обнулив би ціну.
+        </Alert>
+
+        <NumberInput
+          source="price"
+          label="Ціна придбання, ₴"
+          min={0}
+          step={100}
+          helperText="Використовується у звіті «Оцінка втрат» (ціна мінус зношення)"
+          fullWidth
+        />
+
+        <DateTimeInput source="createdAt" label="Створено" disabled fullWidth />
+      </FormTab>
+    </TabbedForm>
   </Edit>
 );

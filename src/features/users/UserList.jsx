@@ -4,20 +4,23 @@ import {
   TextField,
   BooleanField,
   ReferenceField,
+  ReferenceInput,
+  SelectInput,
+  SearchInput,
   DateField,
   EditButton,
-  DeleteButton,
   useRecordContext,
   useListContext,
   TopToolbar,
   CreateButton,
 } from "react-admin";
 import { ExportButton } from "../../components/ExportButton";
+import { StatusChip } from "../../components/StatusChips";
 
 const UserListActions = () => (
   <TopToolbar>
-    <CreateButton />
-    <ExportButton filename="users" />
+    <CreateButton label="Додати працівника" />
+    <ExportButton filename="pracivnyky" />
   </TopToolbar>
 );
 
@@ -25,25 +28,45 @@ const RowNumberField = () => {
   const record = useRecordContext();
   const { data } = useListContext();
   if (!record || !data) return null;
-  const index = data.findIndex(r => r.id === record.id);
+  const index = data.findIndex((r) => r.id === record.id);
   return <span>{index + 1}</span>;
 };
 RowNumberField.defaultProps = { label: "#" };
 
+const ActiveField = () => {
+  const record = useRecordContext();
+  if (!record) return null;
+  return record.isActive ? (
+    <StatusChip label="Активний" color="success" />
+  ) : (
+    <StatusChip label="Вимкнений" color="default" />
+  );
+};
+ActiveField.defaultProps = { label: "Стан" };
+
+const userFilters = [
+  <SearchInput source="q" alwaysOn placeholder="Пошук за іменем або поштою" key="q" />,
+  <ReferenceInput source="roleId" reference="roles" label="Роль" key="role" alwaysOn>
+    <SelectInput optionText="title" label="Роль" emptyText="Усі ролі" />
+  </ReferenceInput>,
+];
+
 export const UserList = () => (
-  <List actions={<UserListActions />}>
-    <Datagrid rowClick="edit">
+  <List actions={<UserListActions />} filters={userFilters} title="Працівники">
+    <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="full_name" />
-      <TextField source="email" />
-      <BooleanField source="confirmed_email" />
-      <ReferenceField source="role_id" reference="roles">
+      <TextField source="fullName" label="ПІБ" />
+      <TextField source="email" label="Пошта" />
+
+      <ReferenceField source="roleId" reference="roles" label="Роль" link={false}>
         <TextField source="title" />
       </ReferenceField>
-      <BooleanField source="is_active" />
-      <DateField source="created_at" showTime />
-      <EditButton />
-      <DeleteButton />
+
+      <ActiveField label="Стан" />
+      <BooleanField source="confirmedEmail" label="Пошту підтверджено" />
+      <DateField source="createdAt" label="Створено" showTime />
+
+      <EditButton label="" />
     </Datagrid>
   </List>
 );

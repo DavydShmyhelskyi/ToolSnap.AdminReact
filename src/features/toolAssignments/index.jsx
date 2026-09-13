@@ -1,13 +1,16 @@
 import { Resource } from "react-admin";
 import { ToolAssignmentList } from "./ToolAssignmentList";
-import { ToolAssignmentEdit } from "./ToolAssignmentEdit";
+import { ToolAssignmentShow } from "./ToolAssignmentShow";
 import { ToolAssignmentCreate } from "./ToolAssignmentCreate";
 
+// PUT /tool-assignments/{id} на сервері немає: замість Edit — перегляд
+// з точковою дією «термін повернення» (PATCH /{id}/due).
 export const ToolAssignmentResource = () => (
   <Resource
     name="tool-assignments"
     list={ToolAssignmentList}
-    edit={ToolAssignmentEdit}
+    show={ToolAssignmentShow}
     create={ToolAssignmentCreate}
+    options={{ label: "Видачі" }}
   />
 );

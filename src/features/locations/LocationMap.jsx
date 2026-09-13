@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import { useListContext } from "react-admin";
 import L from "leaflet";
 import { Box, Typography } from "@mui/material";
+import "leaflet/dist/leaflet.css";
 
 // Fix for default marker icons
 delete L.Icon.Default.prototype._getIconUrl;
@@ -28,55 +29,85 @@ const FitBounds = ({ locations }) => {
   return null;
 };
 
-export const LocationMap = () => {
-  const { data } = useListContext();
+// Плавний переліт до обраної точки — використовується екраном історії:
+// клік по запису історії підсвічує подію на карті.
+const FlyToSelected = ({ locations, selectedId }) => {
+  const map = useMap();
 
-  if (!data || data.length === 0) {
+  React.useEffect(() => {
+    if (!selectedId) return;
+
+    const target = (locations ?? []).find((loc) => loc.id === selectedId);
+    if (target) {
+      map.flyTo([target.latitude, target.longitude], Math.max(map.getZoom(), 14), {
+        duration: 0.6,
+      });
+    }
+  }, [locations, selectedId, map]);
+
+  return null;
+};
+
+/**
+ * Сама карта: приймає готовий список точок. Використовується і списком
+ * локацій, і екранами історії інструмента/техніки.
+ */
+export const LocationMapView = ({
+  locations,
+  height = 500,
+  selectedId = null,
+  emptyText = "На карті немає локацій для відображення",
+  mb = 3,
+}) => {
+  const points = (locations ?? []).filter(
+    (loc) => typeof loc?.latitude === "number" && typeof loc?.longitude === "number"
+  );
+
+  if (points.length === 0) {
     return (
       <Box
         sx={{
           p: 2,
-          backgroundColor: "#f5f5f5",
+          height,
+          display: "grid",
+          placeItems: "center",
+          bgcolor: "action.hover",
           borderRadius: 1,
-          mb: 2,
+          mb,
         }}
       >
-        <Typography variant="body2" color="textSecondary">
-          На карті немає локацій для відображення
+        <Typography variant="body2" color="text.secondary">
+          {emptyText}
         </Typography>
       </Box>
     );
   }
 
   // Get default center from first location or use Kyiv
-  const defaultCenter =
-    data.length > 0
-      ? [data[0].latitude, data[0].longitude]
-      : [50.4501, 30.5234];
+  const defaultCenter = [points[0].latitude, points[0].longitude];
 
   return (
     <Box
       sx={{
-        mb: 3,
+        mb,
         borderRadius: 1,
         overflow: "hidden",
         boxShadow: 1,
+        "& .leaflet-container": { height, width: "100%" },
       }}
     >
-      <MapContainer
-        center={defaultCenter}
-        zoom={13}
-        style={{ height: "500px", width: "100%" }}
-      >
+      <MapContainer center={defaultCenter} zoom={13} style={{ height, width: "100%" }}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        <FitBounds locations={data} />
-        {data.map((location, index) => (
+        <FitBounds locations={points} />
+        <FlyToSelected locations={points} selectedId={selectedId} />
+        {points.map((location, index) => (
           <Marker
             key={location.id || index}
             position={[location.latitude, location.longitude]}
+            opacity={selectedId && location.id !== selectedId ? 0.55 : 1}
           >
             <Popup>
               <div style={{ minWidth: "200px" }}>
@@ -94,4 +125,10 @@ export const LocationMap = () => {
       </MapContainer>
     </Box>
   );
+};
+
+// Варіант для екрана-списку локацій: точки беруться з контексту списку.
+export const LocationMap = () => {
+  const { data } = useListContext();
+  return <LocationMapView locations={data} />;
 };

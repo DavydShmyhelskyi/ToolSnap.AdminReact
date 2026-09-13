@@ -1,14 +1,10 @@
-import {
-  Create,
-  SimpleForm,
-  TextInput,
-  required,
-} from "react-admin";
+import { Create, SimpleForm, TextInput, required } from "react-admin";
 
 export const ActionTypeCreate = () => (
-  <Create>
+  <Create title="Типи дій: новий запис">
     <SimpleForm>
-      <TextInput source="title" validate={[required()]} fullWidth />
+      <TextInput source="title" label="Тип дії" validate={[required()]} fullWidth
+        helperText="Використовуються сесіями зйомки: видача, повернення, інвентаризація." />
     </SimpleForm>
   </Create>
 );

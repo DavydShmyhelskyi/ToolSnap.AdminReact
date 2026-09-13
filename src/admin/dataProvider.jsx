@@ -2,26 +2,26 @@ import { tokenManager } from "../utils/tokenManager";
 
 const API_URL = "https://localhost:7062";
 
-// Helper function to get authorization headers
+// Заголовки авторизації. Для FormData Content-Type не ставимо — браузер
+// додасть його сам разом із boundary.
 const getAuthHeaders = (isFormData = false) => {
   const token = tokenManager.getAccessToken();
   const headers = {};
-  
-  // Don't set Content-Type for FormData (browser will set it with boundary)
+
   if (!isFormData) {
     headers["Content-Type"] = "application/json";
   }
-  
+
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
   }
   return headers;
 };
 
-// Helper function to make authenticated request with retry on 401
+// Запит з одноразовим оновленням токена при 401.
 const fetchWithRetry = async (url, options = {}) => {
   const isFormData = options.body instanceof FormData;
-  
+
   let response = await fetch(url, {
     ...options,
     headers: {
@@ -30,14 +30,10 @@ const fetchWithRetry = async (url, options = {}) => {
     },
   });
 
-  // If 401, try to refresh token and retry once
   if (response.status === 401) {
-    console.log("🔄 Token expired, refreshing...");
-    
     try {
       await tokenManager.refreshAccessToken();
-      
-      // Retry request with new token
+
       response = await fetch(url, {
         ...options,
         headers: {
@@ -45,10 +41,7 @@ const fetchWithRetry = async (url, options = {}) => {
           ...getAuthHeaders(isFormData),
         },
       });
-      
-      console.log("✅ Request retried with new token");
-    } catch (refreshError) {
-      console.error("❌ Token refresh failed:", refreshError);
+    } catch {
       throw response;
     }
   }
@@ -56,231 +49,257 @@ const fetchWithRetry = async (url, options = {}) => {
   return response;
 };
 
+// react-admin вимагає поле id у кожному записі. Частина звітних ендпоінтів
+// сервера повертає агреговані рядки без id — добудовуємо його тут.
+const normalizeRecords = (resource, data) => {
+  if (!Array.isArray(data)) return data;
+
+  if (resource === "overdue-report") {
+    // Звіт згрупований по працівнику: ключ — userId.
+    return data.map((row) => ({ ...row, id: row.id ?? row.userId }));
+  }
+
+  return data;
+};
+
+// Сервер ігнорує фільтри (а пагінацію підтримує лише на /tools,
+// /tool-assignments, /detected-tools). Тому коли фільтр активний — тягнемо
+// повний список і фільтруємо/сортуємо/ріжемо сторінку на клієнті.
+const matchesFilter = (record, filter) =>
+  Object.entries(filter).every(([key, value]) => {
+    if (value === undefined || value === null || value === "") return true;
+
+    // q — вільний пошук по всіх текстових полях запису
+    if (key === "q") {
+      const needle = String(value).toLowerCase();
+      return Object.values(record).some(
+        (v) => typeof v === "string" && v.toLowerCase().includes(needle)
+      );
+    }
+
+    // Віртуальний фільтр стану видачі: сервер такого поля не має.
+    if (key === "state") {
+      if (value === "returned") return Boolean(record.returnedAt);
+      if (value === "overdue") return !record.returnedAt && Boolean(record.isOverdue);
+      if (value === "issued") return !record.returnedAt;
+      return true;
+    }
+
+    // Ключ, якого в записі немає (напр. plate у /vehicles/search), — це
+    // серверний фільтр: клієнту тут нічого перевіряти.
+    if (!(key in record)) return true;
+
+    const actual = record[key];
+    if (typeof actual === "string" && typeof value === "string" && value.length > 2) {
+      return actual.toLowerCase().includes(value.toLowerCase());
+    }
+    return actual === value;
+  });
+
+const applyClientSide = (data, params) => {
+  let rows = data;
+
+  if (params.filter && Object.keys(params.filter).length > 0) {
+    rows = rows.filter((record) => matchesFilter(record, params.filter));
+  }
+
+  if (params.sort?.field) {
+    const { field, order } = params.sort;
+    const direction = order === "DESC" ? -1 : 1;
+    rows = [...rows].sort((a, b) => {
+      const left = a[field];
+      const right = b[field];
+      if (left === right) return 0;
+      if (left === null || left === undefined) return 1;
+      if (right === null || right === undefined) return -1;
+      return left > right ? direction : -direction;
+    });
+  }
+
+  const total = rows.length;
+
+  if (params.pagination) {
+    const { page, perPage } = params.pagination;
+    rows = rows.slice((page - 1) * perPage, page * perPage);
+  }
+
+  return { rows, total };
+};
+
 const dataProvider = {
   getList: async (resource, params) => {
     const url = new URL(`${API_URL}/${resource}`);
-    
-    // Add pagination params if needed
-    if (params.pagination) {
+    const hasFilter = params.filter && Object.keys(params.filter).length > 0;
+
+    // З активним фільтром пагінацію серверу не надсилаємо — інакше він
+    // віддасть сторінку ДО фільтрації.
+    if (params.pagination && !hasFilter) {
       url.searchParams.append("_start", (params.pagination.page - 1) * params.pagination.perPage);
       url.searchParams.append("_end", params.pagination.page * params.pagination.perPage);
     }
-    
-    // Add filters
+
     if (params.filter) {
-      Object.keys(params.filter).forEach(key => {
+      Object.keys(params.filter).forEach((key) => {
         url.searchParams.append(key, params.filter[key]);
       });
     }
-    
-    // Add sorting
+
     if (params.sort) {
       url.searchParams.append("_sort", params.sort.field);
       url.searchParams.append("_order", params.sort.order);
     }
 
-    try {
-      console.log("🔵 Fetching:", url.toString());
-      
-      const response = await fetchWithRetry(url.toString(), {
-        method: "GET",
-        credentials: "omit",
-      });
+    const response = await fetchWithRetry(url.toString(), {
+      method: "GET",
+      credentials: "omit",
+    });
 
-      console.log("📊 Response status:", response.status);
-      console.log("📝 Response headers:", {
-        contentRange: response.headers.get("Content-Range"),
-        contentType: response.headers.get("Content-Type"),
-      });
-
-      if (!response.ok) {
-        const error = await response.text();
-        console.error("❌ API Error:", error);
-        throw new Error(`API returned ${response.status}: ${error}`);
-      }
-
-      const data = await response.json();
-      console.log("✅ Data received:", data);
-      
-      // If Content-Range header exists, use it; otherwise use data length
-      const contentRange = response.headers.get("Content-Range");
-      let total;
-      
-      if (contentRange) {
-        // Parse "items 0-9/50" format
-        const match = contentRange.match(/\/(\d+)/);
-        total = match ? parseInt(match[1], 10) : data.length;
-      } else {
-        total = data.length;
-      }
-
-      return {
-        data,
-        total,
-      };
-    } catch (error) {
-      console.error("🔴 Fetch error:", error);
-      throw error;
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`API повернув ${response.status}: ${error}`);
     }
+
+    const data = normalizeRecords(resource, await response.json());
+
+    // Якщо сервер прислав Content-Range — він уже порізав сторінку сам.
+    const contentRange = response.headers.get("Content-Range");
+    const match = contentRange ? contentRange.match(/\/(\d+)/) : null;
+
+    if (match && !hasFilter) {
+      return { data, total: parseInt(match[1], 10) };
+    }
+
+    const { rows, total } = applyClientSide(Array.isArray(data) ? data : [], params);
+    return { data: rows, total };
   },
 
   getOne: async (resource, params) => {
-    try {
-      const url = `${API_URL}/${resource}/${params.id}`;
-      console.log("🔵 Fetching:", url);
-      
-      const response = await fetchWithRetry(url, {
-        method: "GET",
-        credentials: "omit",
-      });
+    const response = await fetchWithRetry(`${API_URL}/${resource}/${params.id}`, {
+      method: "GET",
+      credentials: "omit",
+    });
 
-      if (!response.ok) throw new Error("Failed to fetch one");
+    if (!response.ok) throw new Error("Не вдалося завантажити запис");
 
-      const data = await response.json();
-      console.log("✅ Data received:", data);
-      return { data };
-    } catch (error) {
-      console.error("🔴 Fetch error:", error);
-      throw error;
-    }
+    return { data: await response.json() };
   },
 
+  // Сервер не має batch-ендпоінта за списком id, тому тягнемо весь ресурс і
+  // фільтруємо на клієнті (так само працює кожен ReferenceField).
   getMany: async (resource, params) => {
-    try {
-      const url = new URL(`${API_URL}/${resource}`);
-      
-      // Add filter for IDs
-      if (params.ids && params.ids.length > 0) {
-        // Create filter for multiple IDs
-        params.ids.forEach((id, index) => {
-          url.searchParams.append(`id${index}`, id);
-        });
-      }
+    const response = await fetchWithRetry(`${API_URL}/${resource}`, {
+      method: "GET",
+      credentials: "omit",
+    });
 
-      console.log("🔵 Fetching many:", url.toString());
-      
-      const response = await fetchWithRetry(url.toString(), {
-        method: "GET",
-        credentials: "omit",
-      });
+    if (!response.ok) throw new Error("Не вдалося завантажити записи");
 
-      if (!response.ok) throw new Error("Failed to fetch many");
+    const data = normalizeRecords(resource, await response.json());
 
-      const data = await response.json();
-      console.log("✅ Data received:", data);
-      
-      // Filter data to only include requested IDs
-      const filteredData = Array.isArray(data)
-        ? data.filter(item => params.ids.includes(item.id))
-        : [data];
+    const filteredData = Array.isArray(data)
+      ? data.filter((item) => params.ids.includes(item.id))
+      : [data];
 
-      return { data: filteredData };
-    } catch (error) {
-      console.error("🔴 Fetch many error:", error);
-      throw error;
-    }
+    return { data: filteredData };
   },
 
   create: async (resource, params) => {
-    try {
-      const url = `${API_URL}/${resource}`;
-      console.log("🔵 Creating:", url, params.data);
-      
-      // Special handling for tool-photos with file upload
-      let options = {
-        method: "POST",
-        credentials: "omit",
-      };
+    const options = {
+      method: "POST",
+      credentials: "omit",
+    };
 
-      if (params.data instanceof FormData) {
-        // For FormData, only add Authorization header (browser sets Content-Type with boundary)
-        const token = tokenManager.getAccessToken();
-        options.headers = {};
-        if (token) {
-          options.headers["Authorization"] = `Bearer ${token}`;
-        }
-        options.body = params.data;
-      } else {
-        // For regular JSON data
-        options.body = JSON.stringify(params.data);
+    if (params.data instanceof FormData) {
+      // Для FormData додаємо лише Authorization (Content-Type ставить браузер).
+      const token = tokenManager.getAccessToken();
+      options.headers = {};
+      if (token) {
+        options.headers["Authorization"] = `Bearer ${token}`;
       }
-      
-      const response = await fetchWithRetry(url, options);
-
-      if (!response.ok) throw new Error("Failed to create");
-
-      const data = await response.json();
-      console.log("✅ Created:", data);
-      return { data };
-    } catch (error) {
-      console.error("🔴 Creation error:", error);
-      throw error;
+      options.body = params.data;
+    } else {
+      options.body = JSON.stringify(params.data);
     }
+
+    const response = await fetchWithRetry(`${API_URL}/${resource}`, options);
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`Не вдалося створити запис: ${error}`);
+    }
+
+    return { data: await response.json() };
   },
 
   update: async (resource, params) => {
-    try {
-      const url = `${API_URL}/${resource}/${params.id}`;
-      console.log("🔵 Updating:", url, params.data);
-      
-      const response = await fetchWithRetry(url, {
-        method: "PUT",
-        credentials: "omit",
-        body: JSON.stringify(params.data),
-      });
+    const response = await fetchWithRetry(`${API_URL}/${resource}/${params.id}`, {
+      method: "PUT",
+      credentials: "omit",
+      body: JSON.stringify(params.data),
+    });
 
-      if (!response.ok) throw new Error("Failed to update");
-
-      const data = await response.json();
-      console.log("✅ Updated:", data);
-      return { data };
-    } catch (error) {
-      console.error("🔴 Update error:", error);
-      throw error;
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`Не вдалося зберегти запис: ${error}`);
     }
+
+    return { data: await response.json() };
   },
 
   delete: async (resource, params) => {
-    try {
-      const url = `${API_URL}/${resource}/${params.id}`;
-      console.log("🔵 Deleting:", url);
-      
-      const response = await fetchWithRetry(url, {
-        method: "DELETE",
-        credentials: "omit",
-      });
+    const response = await fetchWithRetry(`${API_URL}/${resource}/${params.id}`, {
+      method: "DELETE",
+      credentials: "omit",
+    });
 
-      if (!response.ok) throw new Error("Failed to delete");
+    if (!response.ok) throw new Error("Не вдалося видалити запис");
 
-      console.log("✅ Deleted");
-      return { data: {} };
-    } catch (error) {
-      console.error("🔴 Delete error:", error);
-      throw error;
-    }
+    return { data: {} };
   },
 
   deleteMany: async (resource, params) => {
-    try {
-      const responses = await Promise.all(
-        params.ids.map(id => {
-          const url = `${API_URL}/${resource}/${id}`;
-          console.log("🔵 Deleting:", url);
-          return fetchWithRetry(url, {
-            method: "DELETE",
-            credentials: "omit",
-          });
+    const responses = await Promise.all(
+      params.ids.map((id) =>
+        fetchWithRetry(`${API_URL}/${resource}/${id}`, {
+          method: "DELETE",
+          credentials: "omit",
         })
-      );
+      )
+    );
 
-      if (responses.some(r => !r.ok)) throw new Error("Failed to delete");
+    if (responses.some((r) => !r.ok)) throw new Error("Не вдалося видалити записи");
 
-      console.log("✅ All deleted");
-      return { data: params.ids };
-    } catch (error) {
-      console.error("🔴 Delete many error:", error);
-      throw error;
+    return { data: params.ids };
+  },
+
+  // Одиничний ресурс без id (напр. fleet-stats зі зведенням по автопарку).
+  getResource: async (path) => {
+    const response = await fetchWithRetry(`${API_URL}/${path}`, {
+      method: "GET",
+      credentials: "omit",
+    });
+
+    if (!response.ok) throw new Error("Не вдалося завантажити дані");
+
+    return response.json();
+  },
+
+  // Дії життєвого циклу (PATCH) поза CRUD-моделлю react-admin:
+  // напр. tool-valuations/liabilities/{id}/lost, tool-transfers/{id}/accept.
+  patchAction: async (path, body) => {
+    const response = await fetchWithRetry(`${API_URL}/${path}`, {
+      method: "PATCH",
+      credentials: "omit",
+      body: JSON.stringify(body ?? {}),
+    });
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(error || "Не вдалося виконати дію");
     }
+
+    const text = await response.text();
+    return text ? JSON.parse(text) : {};
   },
 };
 

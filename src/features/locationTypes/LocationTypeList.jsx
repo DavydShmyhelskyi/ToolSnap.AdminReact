@@ -2,6 +2,7 @@ import {
   List,
   Datagrid,
   TextField,
+  SearchInput,
   EditButton,
   DeleteButton,
   useRecordContext,
@@ -13,8 +14,8 @@ import { ExportButton } from "../../components/ExportButton";
 
 const LocationTypeListActions = () => (
   <TopToolbar>
-    <CreateButton />
-    <ExportButton filename="location-types" />
+    <CreateButton label="Додати тип" />
+    <ExportButton filename="typy-lokaciy" />
   </TopToolbar>
 );
 
@@ -22,18 +23,20 @@ const RowNumberField = () => {
   const record = useRecordContext();
   const { data } = useListContext();
   if (!record || !data) return null;
-  const index = data.findIndex(r => r.id === record.id);
+  const index = data.findIndex((r) => r.id === record.id);
   return <span>{index + 1}</span>;
 };
 RowNumberField.defaultProps = { label: "#" };
 
+const filters = [<SearchInput source="q" alwaysOn placeholder="Пошук" key="q" />];
+
 export const LocationTypeList = () => (
-  <List actions={<LocationTypeListActions />}>
-    <Datagrid rowClick="edit">
+  <List actions={<LocationTypeListActions />} filters={filters} title="Типи локацій">
+    <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="title" />
-      <EditButton />
-      <DeleteButton />
+      <TextField source="title" label="Тип локації" />
+      <EditButton label="" />
+      <DeleteButton label="" />
     </Datagrid>
   </List>
 );

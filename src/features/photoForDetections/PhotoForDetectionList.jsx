@@ -4,7 +4,6 @@ import {
   TextField,
   ReferenceField,
   DateField,
-  EditButton,
   DeleteButton,
   useRecordContext,
   useListContext,
@@ -15,8 +14,8 @@ import { ExportButton } from "../../components/ExportButton";
 
 const PhotoForDetectionListActions = () => (
   <TopToolbar>
-    <CreateButton />
-    <ExportButton filename="photos-for-detection" />
+    <CreateButton label="Завантажити фото" />
+    <ExportButton filename="foto-dlya-rozpiznavannya" />
   </TopToolbar>
 );
 
@@ -30,16 +29,15 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const PhotoForDetectionList = () => (
-  <List actions={<PhotoForDetectionListActions />}>
-    <Datagrid rowClick="edit">
+  <List actions={<PhotoForDetectionListActions />} title="Фото для розпізнавання">
+    <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <ReferenceField source="photo_session_id" reference="photo-sessions" label="Photo Session">
+      <ReferenceField source="photoSessionId" reference="photo-sessions" label="Сесія зйомки" link={false}>
         <TextField source="id" />
       </ReferenceField>
-      <TextField source="original_name" />
-      <DateField source="upload_date" showTime />
-      <EditButton />
-      <DeleteButton />
+      <TextField source="originalName" label="Файл" />
+      <DateField source="uploadDate" label="Завантажено" showTime />
+      <DeleteButton label="" />
     </Datagrid>
   </List>
 );

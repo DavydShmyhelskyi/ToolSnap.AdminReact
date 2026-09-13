@@ -4,21 +4,24 @@ import {
   NumberInput,
   ReferenceInput,
   SelectInput,
-  DateTimeInput,
   required,
 } from "react-admin";
+import { Alert } from "@mui/material";
 
 export const PhotoSessionCreate = () => (
-  <Create>
+  <Create title="Нова сесія зйомки">
     <SimpleForm>
-      <NumberInput source="latitude" validate={[required()]} />
-      <NumberInput source="longitude" validate={[required()]} />
-      
-      <ReferenceInput source="action_type_id" reference="action-types">
-        <SelectInput optionText="title" validate={[required()]} />
+      <Alert severity="info" sx={{ mb: 2 }}>
+        Сесію зазвичай створює застосунок працівника разом із фото.
+        Тут — ручний запис (координати місця зйомки).
+      </Alert>
+
+      <NumberInput source="latitude" label="Широта" validate={[required()]} fullWidth />
+      <NumberInput source="longitude" label="Довгота" validate={[required()]} fullWidth />
+
+      <ReferenceInput source="actionTypeId" reference="action-types">
+        <SelectInput optionText="title" label="Тип дії" validate={[required()]} fullWidth />
       </ReferenceInput>
-      
-      <DateTimeInput source="created_at" />
     </SimpleForm>
   </Create>
 );

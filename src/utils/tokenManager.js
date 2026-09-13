@@ -73,21 +73,36 @@ export const tokenManager = {
     refreshPromise = (async () => {
       try {
         const refreshToken = tokenManager.getRefreshToken();
-        
+
         if (!refreshToken) {
+          tokenManager.clearTokens();
           throw new Error("No refresh token available");
         }
 
-        const response = await fetch(`${API_URL}/auth/refresh`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ refreshToken }),
-        });
+        let response;
+        try {
+          response = await fetch(`${API_URL}/auth/refresh`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ refreshToken }),
+          });
+        } catch {
+          // Сервер недоступний (перезапуск API, немає мережі). Це не означає,
+          // що сесія недійсна, — токени лишаємо, спроба повториться пізніше.
+          throw Object.assign(new Error("Сервер недоступний"), { networkError: true });
+        }
 
         if (!response.ok) {
           const message = await parseErrorMessage(response, "Failed to refresh token");
+
+          // Лише явна відмова сервера (4xx) означає, що refresh-токен
+          // недійсний. На 5xx сесію зберігаємо.
+          if (response.status >= 400 && response.status < 500) {
+            tokenManager.clearTokens();
+          }
+
           throw new Error(message);
         }
 
@@ -105,10 +120,6 @@ export const tokenManager = {
         });
 
         return data.accessToken;
-      } catch (error) {
-        // Clear tokens on refresh failure
-        tokenManager.clearTokens();
-        throw error;
       } finally {
         // Clear the promise lock
         refreshPromise = null;
