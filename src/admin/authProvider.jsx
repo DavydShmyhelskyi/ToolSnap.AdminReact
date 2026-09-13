@@ -171,13 +171,18 @@ const authProvider = {
 
       return Promise.resolve();
     } catch (error) {
-      // fetch кидає TypeError, коли сервер недоступний. У такому разі токени
-      // зберігаємо: сесія жива, просто зараз немає зв'язку з API.
+      // fetch кидає TypeError, коли сервер недоступний. Відхилити checkAuth
+      // тут не можна: react-admin у відповідь викликає logout(), а той
+      // відкликає й стирає токени — недоступний API означав би вихід із
+      // сесії назавжди. Тому вважаємо сесію живою: списки покажуть помилку
+      // завантаження, а після повернення звʼязку все запрацює далі.
       const isNetworkError = Boolean(error?.networkError) || error instanceof TypeError;
 
-      if (!isNetworkError) {
-        tokenManager.clearTokens();
+      if (isNetworkError) {
+        return Promise.resolve();
       }
+
+      tokenManager.clearTokens();
 
       if (autoRefreshInterval) {
         clearInterval(autoRefreshInterval);

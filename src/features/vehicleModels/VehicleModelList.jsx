@@ -16,6 +16,8 @@ import {
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const VehicleModelListActions = () => (
   <TopToolbar>
     <CreateButton label="Додати модель" />
@@ -50,7 +52,7 @@ const filters = [
 ];
 
 export const VehicleModelList = () => (
-  <List actions={<VehicleModelListActions />} filters={filters} title="Моделі техніки">
+  <List pagination={<ListPagination />} actions={<VehicleModelListActions />} filters={filters} title="Моделі техніки">
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Модель" />

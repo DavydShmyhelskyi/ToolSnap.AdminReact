@@ -5,6 +5,7 @@ import {
   ReferenceInput,
   SelectInput,
   required,
+  AutocompleteInput,
 } from "react-admin";
 import { Alert } from "@mui/material";
 
@@ -24,8 +25,24 @@ export const ModelCreate = () => (
         <SelectInput optionText="title" label="Бренд" validate={[required()]} fullWidth />
       </ReferenceInput>
 
+      {/* Тип — що це (дриль, молоток), підтип — чим працює. */}
       <ReferenceInput source="toolTypeId" reference="tool-types">
-        <SelectInput optionText="title" label="Категорія" validate={[required()]} fullWidth />
+        <AutocompleteInput
+          optionText="title"
+          label="Тип"
+          validate={[required()]}
+          noOptionsText="Нічого не знайдено"
+          fullWidth
+        />
+      </ReferenceInput>
+
+      <ReferenceInput source="toolSubtypeId" reference="tool-subtypes">
+        <SelectInput
+          optionText="title"
+          label="Підтип"
+          helperText="Електричний, бензиновий або ручний"
+          fullWidth
+        />
       </ReferenceInput>
     </SimpleForm>
   </Create>

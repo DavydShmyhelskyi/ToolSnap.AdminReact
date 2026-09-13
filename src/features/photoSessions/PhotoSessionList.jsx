@@ -13,6 +13,8 @@ import {
 } from "react-admin";
 import { ExportButton } from "../../components/ExportButton";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const PhotoSessionListActions = () => (
   <TopToolbar>
     <CreateButton label="Нова сесія" />
@@ -30,7 +32,7 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const PhotoSessionList = () => (
-  <List actions={<PhotoSessionListActions />} title="Сесії зйомки">
+  <List pagination={<ListPagination />} actions={<PhotoSessionListActions />} title="Сесії зйомки">
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
       <NumberField source="latitude" label="Широта" />

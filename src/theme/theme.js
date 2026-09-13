@@ -143,6 +143,21 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
     components: {
       MuiCssBaseline: {
         styleOverrides: {
+          // Сторінка як застосунок: документ не прокручується взагалі,
+          // прокручується лише область контенту (RaLayout-content).
+          // Інакше шапка й бічна панель лишались на місці (position: fixed),
+          // а їхня підкладка їхала разом з документом і обривалась.
+          'html, body': {
+            height: '100%',
+            overflow: 'hidden',
+          },
+          // #root лишається прокручуваним: усередині панелі він ніколи не
+          // переповнюється (RaLayout має рівно 100vh), зате сторінка входу
+          // на низькому екрані не обріжеться.
+          '#root': {
+            height: '100%',
+            overflow: 'auto',
+          },
           body: {
             backgroundColor: pageBg,
             backgroundImage: isDark
@@ -197,6 +212,194 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
           },
         },
       },
+      // ------------------------------------------------------------------
+      // Спільний вигляд УСІХ списків застосунку. Нові екрани успадковують
+      // його автоматично — окремих стилів у кожному списку не потрібно.
+      //
+      // Ширина колонок керується класами (components/TableColumns.jsx):
+      //   col-fit   — за вмістом, не росте (№, номери, статуси, дії)
+      //   col-num   — за вмістом, вирівняне праворуч (числа)
+      //   без класу — гнучка текстова колонка: ділить залишок ширини
+      //               й обрізається трикрапкою, а не ламає розкладку
+      // ------------------------------------------------------------------
+      RaDatagrid: {
+        styleOverrides: {
+          root: {
+            '& .RaDatagrid-table': {
+              width: '100%',
+              tableLayout: 'auto',
+            },
+
+            // Заголовки: дрібніші, приглушені, з розрядкою — щоб дані
+            // читались як головне, а підписи як службове.
+            '& .RaDatagrid-headerCell': {
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: textSecondary,
+              backgroundColor: 'transparent',
+              borderBottom: `1px solid ${borderColor}`,
+              whiteSpace: 'nowrap',
+              paddingTop: 10,
+              paddingBottom: 10,
+            },
+
+            // Тонкі роздільники замість жирних.
+            '& .RaDatagrid-rowCell': {
+              borderBottom: `1px solid ${alpha(tone.dark, isDark ? 0.5 : 0.06)}`,
+              whiteSpace: 'nowrap',
+              maxWidth: '32ch',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            },
+
+            // Легка зебра + підсвітка рядка під курсором.
+            '& .RaDatagrid-rowOdd': {
+              backgroundColor: alpha(tone.dark, isDark ? 0.16 : 0.02),
+            },
+            '& .RaDatagrid-row': {
+              transition: 'background-color 140ms ease',
+            },
+            '& .RaDatagrid-row:hover': {
+              backgroundColor: alpha(tone.main, isDark ? 0.14 : 0.07),
+            },
+
+            // Перший стовпець (порядковий номер) — завжди за вмістом.
+            '& .RaDatagrid-rowCell:first-of-type, & .RaDatagrid-headerCell:first-of-type': {
+              width: '1%',
+              whiteSpace: 'nowrap',
+            },
+
+            // Клітинки з кнопками (редагувати / видалити) теж за вмістом і
+            // притиснуті праворуч — решту ширини забирають текстові колонки,
+            // тож дії опиняються біля правого краю таблиці.
+            '& .RaDatagrid-rowCell:has(.MuiButtonBase-root)': {
+              width: '1%',
+              whiteSpace: 'nowrap',
+              textAlign: 'right',
+            },
+
+            // Колонки за вмістом: width 1% у таблиці з auto-розкладкою
+            // означає «стисни до вмісту», решту ширини заберуть гнучкі.
+            '& .col-fit': {
+              width: '1%',
+              whiteSpace: 'nowrap',
+              maxWidth: 'none',
+            },
+            '& .col-num': {
+              width: '1%',
+              whiteSpace: 'nowrap',
+              maxWidth: 'none',
+              textAlign: 'right',
+            },
+            // Вага гнучких колонок — відсотками, тож таблиця лишається
+            // адаптивною при зміні ширини вікна.
+            '& .col-grow': { width: '18%' },
+            '& .col-grow-lg': { width: '28%' },
+          },
+        },
+      },
+      // Каркас: кожен рівень віддає висоту далі, а скрол лишається
+      // тільки в RaLayout-content. min-height: 0 обов'язковий — без нього
+      // flex-елемент відмовляється стискатися нижче свого вмісту.
+      RaLayout: {
+        styleOverrides: {
+          root: {
+            height: '100vh',
+            minHeight: 0,
+            overflow: 'hidden',
+
+            '& .RaLayout-appFrame': {
+              minHeight: 0,
+              overflow: 'hidden',
+            },
+            '& .RaLayout-contentWithSidebar': {
+              minHeight: 0,
+              overflow: 'hidden',
+            },
+            '& .RaLayout-content': {
+              minHeight: 0,
+              overflowY: 'auto',
+              overflowX: 'hidden',
+            },
+          },
+        },
+      },
+      RaList: {
+        styleOverrides: {
+          root: {
+            '& .RaList-content': { overflowX: 'auto' },
+          },
+        },
+      },
+      // Форми: підказка під полем налазила на підпис наступного поля —
+      // додаємо вертикальний проміжок між полями.
+      RaSimpleForm: {
+        styleOverrides: {
+          root: {
+            '& .MuiFormControl-root': { marginBottom: 12 },
+            '& .MuiFormHelperText-root': { marginBottom: 4 },
+          },
+        },
+      },
+      RaTabbedForm: {
+        styleOverrides: {
+          root: {
+            '& .MuiFormControl-root': { marginBottom: 12 },
+            '& .MuiFormHelperText-root': { marginBottom: 4 },
+          },
+        },
+      },
+      // Олівець редагування — нейтральний, темніє під курсором.
+      // Червоний лишається виключно за видаленням.
+      RaEditButton: {
+        styleOverrides: {
+          root: {
+            color: textSecondary,
+            '&:hover': {
+              color: textMain,
+              backgroundColor: alpha(tone.dark, isDark ? 0.3 : 0.06),
+            },
+          },
+        },
+      },
+      // Панель фільтрів: пошук і випадні списки мусять мати однакову висоту.
+      // Без цього SearchInput нижчий за SelectInput — вони різні за типом.
+      RaFilterForm: {
+        styleOverrides: {
+          root: {
+            alignItems: 'center',
+            '& .RaFilterFormInput-spacer': { display: 'none' },
+            '& .MuiFormControl-root': { marginTop: 0, marginBottom: 0 },
+            '& .MuiInputBase-root': {
+              height: 44,
+              minHeight: 44,
+            },
+            '& .MuiInputBase-input': {
+              paddingTop: 0,
+              paddingBottom: 0,
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+            },
+            '& .MuiSelect-select': {
+              paddingTop: 0,
+              paddingBottom: 0,
+              minHeight: 'unset',
+              display: 'flex',
+              alignItems: 'center',
+            },
+            // Підпис у «згорнутому» стані MUI рахує під висоту 56px. Поля
+            // фільтрів у нас 44px, тому підпис («Категорія», «Статус»)
+            // з'їжджав угору — зсуваємо його на середину.
+            '& .MuiInputLabel-root:not(.MuiInputLabel-shrink)': {
+              transform: 'translate(14px, 11px) scale(1)',
+            },
+          },
+        },
+      },
       MuiChip: {
         styleOverrides: {
           root: { fontWeight: 600 },
@@ -226,7 +429,24 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
       RaSidebar: {
         styleOverrides: {
           root: {
-            '& .MuiPaper-root': sidebarSurface,
+            // Sidebar має власний useScrollTrigger і при скролі піднімає себе
+            // на -48px, підганяючись під шапку, що ховається. Наша шапка
+            // alwaysOn і нікуди не зникає, тож компенсацію прибираємо —
+            // інакше меню «зʼїжджає» вгору й ховає перший пункт.
+            '&.RaSidebar-appBarCollapsed': {
+              marginTop: 0,
+              '@media (max-width:599.95px)': { marginTop: 0 },
+            },
+            // Панель тримає повну висоту вікна, тож темна смуга доходить
+            // до низу, а не обривається там, де закінчується меню.
+            // Документ більше не прокручується (див. RaLayout), тому
+            // підкладка нікуди не від'їжджає.
+            height: '100%',
+            '& .RaSidebar-fixed': {
+              height: '100%',
+              overflowY: 'auto',
+            },
+            '& .MuiPaper-root': { ...sidebarSurface, height: '100%' },
           },
         },
       },

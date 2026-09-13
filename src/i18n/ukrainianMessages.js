@@ -211,6 +211,7 @@ export const ukrainianMessages = {
       receipt: "Чек заправки",
       noPhoto: "фото відсутнє",
       noDetectionPhoto: "Для цієї події фото детекції немає",
+      photoCount: "Фото: %{count}. Натисніть, щоб збільшити",
       pickEvent: "Оберіть запис історії, щоб побачити фото події",
       photoOfEvent: "Подія: %{event}",
       who: "Працівник",

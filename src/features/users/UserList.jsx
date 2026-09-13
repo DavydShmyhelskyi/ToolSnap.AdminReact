@@ -17,6 +17,8 @@ import {
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const UserListActions = () => (
   <TopToolbar>
     <CreateButton label="Додати працівника" />
@@ -52,7 +54,7 @@ const userFilters = [
 ];
 
 export const UserList = () => (
-  <List actions={<UserListActions />} filters={userFilters} title="Працівники">
+  <List pagination={<ListPagination />} actions={<UserListActions />} filters={userFilters} title="Працівники">
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="fullName" label="ПІБ" />

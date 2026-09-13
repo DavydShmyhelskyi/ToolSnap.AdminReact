@@ -14,6 +14,8 @@ import { Typography } from "@mui/material";
 import { ExportButton } from "../../components/ExportButton";
 import { TransferStatusField, TRANSFER_STATUS_CHOICES } from "../../components/StatusChips";
 
+import { ListPagination } from "../../components/ListPagination";
+
 // Передачі ініціюють працівники з мобільного застосунку (POST /tool-transfers),
 // тому в панелі це журнал: хто → кому → коли → чим закінчилось.
 const ToolTransferListActions = () => (
@@ -69,7 +71,7 @@ const transferFilters = [
 ];
 
 export const ToolTransferList = () => (
-  <List
+  <List pagination={<ListPagination />}
     actions={<ToolTransferListActions />}
     filters={transferFilters}
     sort={{ field: "initiatedAt", order: "DESC" }}

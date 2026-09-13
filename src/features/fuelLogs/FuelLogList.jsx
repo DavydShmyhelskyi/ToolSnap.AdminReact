@@ -35,6 +35,8 @@ import { StatusChip } from "../../components/StatusChips";
 import { AuthImage } from "../../components/AuthImage";
 import { hasAccess } from "../../utils/roles";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const Actions = () => (
   <TopToolbar>
     <ExportButton filename="zapravky" />
@@ -190,7 +192,7 @@ const filters = [
 ];
 
 export const FuelLogList = () => (
-  <List actions={<Actions />} filters={filters} sort={{ field: "fueledAt", order: "DESC" }} title="Заправки">
+  <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "fueledAt", order: "DESC" }} title="Заправки">
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField />
 

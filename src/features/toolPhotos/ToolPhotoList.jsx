@@ -12,6 +12,8 @@ import {
 } from "react-admin";
 import { ExportButton } from "../../components/ExportButton";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const ToolPhotoListActions = () => (
   <TopToolbar>
     <CreateButton label="Завантажити фото" />
@@ -29,7 +31,7 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const ToolPhotoList = () => (
-  <List actions={<ToolPhotoListActions />} title="Фото інструменту">
+  <List pagination={<ListPagination />} actions={<ToolPhotoListActions />} title="Фото інструменту">
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="originalName" label="Файл" />

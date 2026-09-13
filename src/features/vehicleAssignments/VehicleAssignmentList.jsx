@@ -28,6 +28,8 @@ import {
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const VehicleAssignmentListActions = () => (
   <TopToolbar>
     <CreateButton label="Закріпити техніку" />
@@ -158,7 +160,7 @@ const filters = [
 ];
 
 export const VehicleAssignmentList = () => (
-  <List
+  <List pagination={<ListPagination />}
     actions={<VehicleAssignmentListActions />}
     filters={filters}
     sort={{ field: "takenAt", order: "DESC" }}

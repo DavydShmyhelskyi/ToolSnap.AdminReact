@@ -1,26 +1,62 @@
 import { Chip } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useRecordContext, useGetOne } from "react-admin";
+import { statusTone } from "./tableTokens";
 
-// Єдиний вигляд статусних «чипів» по всій панелі: колір читається швидше за текст.
-export const StatusChip = ({ label, color = "default", variant = "filled", size = "small" }) => (
-  <Chip
-    label={label}
-    color={color}
-    size={size}
-    variant={variant}
-    sx={{ fontWeight: 600, borderRadius: 1 }}
-  />
-);
+// Єдина семантична система статусів для ВСІХ списків застосунку.
+// Тільки ці п'ять варіантів — нових кольорів не додаємо:
+//   success  — працює, доступний, вільний
+//   warning  — обслуговування, ремонт, потребує уваги
+//   error    — прострочення, втрата, поломка
+//   info     — закріплено, видано (нейтральна інформація)
+//   neutral  — простій, списано, невідомо
+const TONE_PALETTE = {
+  success: "success",
+  warning: "warning",
+  error: "error",
+  info: "info",
+  neutral: null, // сірий, поза семантичною палітрою теми
+};
 
-// Статуси інструмента — це рядки з довідника tool_statuses, тому колір
-// підбираємо за ключовими словами, а не за фіксованим переліком.
-const colorForToolStatus = (title = "") => {
-  const value = title.toLowerCase();
-  if (/(доступ|наявн|вільн|available|free)/.test(value)) return "success";
-  if (/(використ|видан|роботі|in use|issued)/.test(value)) return "info";
-  if (/(обслугов|ремонт|сервіс|maintenance|repair)/.test(value)) return "warning";
-  if (/(втрач|загубл|списан|lost|broken|пошкодж)/.test(value)) return "error";
-  return "default";
+/**
+ * Приглушений бейдж: світла підкладка + темніший текст того самого
+ * відтінку. Насичену заливку навмисно не використовуємо — у таблиці вона
+ * перетягує увагу на себе.
+ */
+export const StatusChip = ({ label, tone, color, size = "small" }) => {
+  // color лишається для зворотної сумісності зі старими викликами.
+  const resolved = tone ?? (color && color !== "default" ? color : "neutral");
+
+  return (
+    <Chip
+      label={label}
+      size={size}
+      sx={(theme) => {
+        const key = TONE_PALETTE[resolved] ?? null;
+        const isDark = theme.palette.mode === "dark";
+
+        if (!key) {
+          return {
+            fontWeight: 600,
+            borderRadius: 1,
+            backgroundColor: alpha(theme.palette.text.primary, isDark ? 0.16 : 0.08),
+            color: theme.palette.text.secondary,
+            border: `1px solid ${alpha(theme.palette.text.primary, 0.16)}`,
+          };
+        }
+
+        const base = theme.palette[key].main;
+
+        return {
+          fontWeight: 600,
+          borderRadius: 1,
+          backgroundColor: alpha(base, isDark ? 0.24 : 0.14),
+          color: isDark ? theme.palette[key].light : theme.palette[key].dark,
+          border: `1px solid ${alpha(base, 0.3)}`,
+        };
+      }}
+    />
+  );
 };
 
 export const ToolStatusChipField = (props) => {
@@ -33,7 +69,7 @@ export const ToolStatusChipField = (props) => {
   if (isLoading) return <StatusChip label="…" />;
 
   const title = data?.title ?? "невідомо";
-  return <StatusChip label={title} color={colorForToolStatus(title)} />;
+  return <StatusChip label={title} tone={statusTone(title)} />;
 };
 ToolStatusChipField.defaultProps = { label: "Статус" };
 
@@ -42,47 +78,47 @@ export const AssignmentStateField = (props) => {
   const record = useRecordContext(props);
   if (!record) return null;
 
-  if (record.returnedAt) return <StatusChip label="Повернуто" color="success" />;
-  if (record.isOverdue) return <StatusChip label="Прострочено" color="error" />;
-  if (record.dueAt) return <StatusChip label="Видано (є термін)" color="info" />;
-  return <StatusChip label="Видано" color="info" />;
+  if (record.returnedAt) return <StatusChip label="Повернуто" tone="success" />;
+  if (record.isOverdue) return <StatusChip label="Прострочено" tone="error" />;
+  if (record.dueAt) return <StatusChip label="Видано (є термін)" tone="info" />;
+  return <StatusChip label="Видано" tone="info" />;
 };
 AssignmentStateField.defaultProps = { label: "Стан" };
 
 // Статус передачі інструмента між працівниками (enum сервера).
 const TRANSFER_STATUS = {
-  Pending: { label: "Очікує", color: "warning" },
-  Accepted: { label: "Прийнято", color: "success" },
-  Rejected: { label: "Відхилено", color: "error" },
-  Cancelled: { label: "Скасовано", color: "default" },
+  Pending: { label: "Очікує", tone: "warning" },
+  Accepted: { label: "Прийнято", tone: "success" },
+  Rejected: { label: "Відхилено", tone: "error" },
+  Cancelled: { label: "Скасовано", tone: "neutral" },
 };
 
 export const TransferStatusField = (props) => {
   const { source = "status" } = props;
   const record = useRecordContext(props);
   const raw = record?.[source];
-  const preset = TRANSFER_STATUS[raw] ?? { label: raw ?? "—", color: "default" };
-  return <StatusChip label={preset.label} color={preset.color} />;
+  const preset = TRANSFER_STATUS[raw] ?? { label: raw ?? "—", tone: "neutral" };
+  return <StatusChip label={preset.label} tone={preset.tone} />;
 };
 TransferStatusField.defaultProps = { label: "Статус" };
 
 // Статус матеріальної відповідальності (життєвий цикл зобов'язання).
 const LIABILITY_STATUS = {
-  Open: { label: "Активне", color: "info" },
-  Returned: { label: "Повернуто", color: "success" },
-  Transferred: { label: "Передано", color: "default" },
-  Damaged: { label: "Пошкоджено", color: "warning" },
-  Lost: { label: "Втрачено", color: "error" },
-  Compensated: { label: "Відшкодовано", color: "success" },
-  WrittenOff: { label: "Списано", color: "default" },
+  Open: { label: "Активне", tone: "info" },
+  Returned: { label: "Повернуто", tone: "success" },
+  Transferred: { label: "Передано", tone: "neutral" },
+  Damaged: { label: "Пошкоджено", tone: "warning" },
+  Lost: { label: "Втрачено", tone: "error" },
+  Compensated: { label: "Відшкодовано", tone: "success" },
+  WrittenOff: { label: "Списано", tone: "neutral" },
 };
 
 export const LiabilityStatusField = (props) => {
   const { source = "status" } = props;
   const record = useRecordContext(props);
   const raw = record?.[source];
-  const preset = LIABILITY_STATUS[raw] ?? { label: raw ?? "—", color: "default" };
-  return <StatusChip label={preset.label} color={preset.color} />;
+  const preset = LIABILITY_STATUS[raw] ?? { label: raw ?? "—", tone: "neutral" };
+  return <StatusChip label={preset.label} tone={preset.tone} />;
 };
 LiabilityStatusField.defaultProps = { label: "Статус" };
 

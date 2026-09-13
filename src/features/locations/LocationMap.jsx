@@ -90,13 +90,16 @@ export const LocationMapView = ({
     <Box
       sx={{
         mb,
+        // height і на обгортці: інакше height="100%" у MapContainer
+        // рахувався б від auto-висоти й давав нуль.
+        height,
         borderRadius: 1,
         overflow: "hidden",
         boxShadow: 1,
-        "& .leaflet-container": { height, width: "100%" },
+        "& .leaflet-container": { height: "100%", width: "100%" },
       }}
     >
-      <MapContainer center={defaultCenter} zoom={13} style={{ height, width: "100%" }}>
+      <MapContainer center={defaultCenter} zoom={13} style={{ height: "100%", width: "100%" }}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

@@ -21,6 +21,8 @@ import AddLinkRoundedIcon from "@mui/icons-material/AddLinkRounded";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const RowNumberField = () => {
   const record = useRecordContext();
   const { data } = useListContext();
@@ -121,7 +123,7 @@ const UncoupleButton = () => {
 UncoupleButton.defaultProps = { label: "Дія" };
 
 export const VehicleCouplingList = () => (
-  <List actions={<CouplingActions />} sort={{ field: "coupledAt", order: "DESC" }} title="Зчіпки">
+  <List pagination={<ListPagination />} actions={<CouplingActions />} sort={{ field: "coupledAt", order: "DESC" }} title="Зчіпки">
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField />
 

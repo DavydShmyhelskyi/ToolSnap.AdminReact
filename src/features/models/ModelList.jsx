@@ -12,9 +12,12 @@ import {
   useListContext,
   TopToolbar,
   CreateButton,
+  AutocompleteInput,
 } from "react-admin";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
+
+import { ListPagination } from "../../components/ListPagination";
 
 const ModelListActions = () => (
   <TopToolbar>
@@ -43,8 +46,16 @@ GenericFlagField.defaultProps = { label: "" };
 
 const modelFilters = [
   <SearchInput source="q" alwaysOn placeholder="Пошук моделі" key="q" />,
-  <ReferenceInput source="toolTypeId" reference="tool-types" label="Категорія" key="type" alwaysOn>
-    <SelectInput optionText="title" label="Категорія" emptyText="Усі категорії" />
+  <ReferenceInput source="toolTypeId" reference="tool-types" label="Тип" key="type" alwaysOn>
+    <AutocompleteInput
+      optionText="title"
+      label="Тип"
+      emptyText="Усі типи"
+      noOptionsText="Нічого не знайдено"
+    />
+  </ReferenceInput>,
+  <ReferenceInput source="toolSubtypeId" reference="tool-subtypes" label="Підтип" key="subtype" alwaysOn>
+    <SelectInput optionText="title" label="Підтип" emptyText="Усі підтипи" />
   </ReferenceInput>,
   <ReferenceInput source="brandId" reference="brands" label="Бренд" key="brand" alwaysOn>
     <SelectInput optionText="title" label="Бренд" emptyText="Усі бренди" />
@@ -52,7 +63,7 @@ const modelFilters = [
 ];
 
 export const ModelList = () => (
-  <List actions={<ModelListActions />} filters={modelFilters} title="Моделі">
+  <List pagination={<ListPagination />} actions={<ModelListActions />} filters={modelFilters} title="Моделі">
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Модель" />
@@ -61,7 +72,18 @@ export const ModelList = () => (
         <TextField source="title" />
       </ReferenceField>
 
-      <ReferenceField source="toolTypeId" reference="tool-types" label="Категорія" link={false}>
+      <ReferenceField source="toolTypeId" reference="tool-types" label="Тип" link={false}>
+        <TextField source="title" />
+      </ReferenceField>
+
+      {/* Підтип — чим працює: електричний / бензиновий / ручний. */}
+      <ReferenceField
+        source="toolSubtypeId"
+        reference="tool-subtypes"
+        label="Підтип"
+        link={false}
+        emptyText="—"
+      >
         <TextField source="title" />
       </ReferenceField>
 

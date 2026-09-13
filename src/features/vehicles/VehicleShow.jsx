@@ -22,6 +22,7 @@ import {
   TraceLayout,
   TraceMetric,
   TracePhotoPanel,
+  TRACE_PANEL_HEIGHT,
 } from "../../components/trace/AssetTrace";
 import { formatMoment } from "../../utils/datetime";
 import { formatDays, useVehicleAnalytics } from "../../hooks/useAssetAnalytics";
@@ -197,13 +198,43 @@ const VehicleTrace = () => {
   const photo = (photos ?? []).find((p) => p.vehicleId === record.id);
   const usageUnit = category ? USAGE_UNIT_LABELS[category.usageUnit] : null;
 
+  // Для заправки показуємо чек, для решти подій — фото одиниці техніки.
+  const photoPath = selected?.receiptFileId
+    ? `fuel-logs/${selected.sourceId}/receipt`
+    : photo
+      ? `vehicle-photos/${photo.id}/file`
+      : null;
+
+  // Фото події живе у шапці, тому збираємо його до неї.
+  // Назва photoPanel, бо photos вже зайняте списком фото техніки.
+  const photoPanel = (
+    <TracePhotoPanel
+      embedded
+      title={
+        selected?.receiptFileId
+          ? translate("toolsnap.trace.receipt")
+          : translate("toolsnap.trace.vehiclePhoto")
+      }
+      path={photoPath}
+      mode="blob"
+      caption={
+        selected
+          ? translate("toolsnap.trace.photoOfEvent", { event: selected.label })
+          : translate("toolsnap.trace.pickEvent")
+      }
+      emptyText={translate("toolsnap.cards.noPhoto")}
+    />
+  );
+
   const header = (
     <Card>
       <CardContent
         sx={{
           display: "grid",
           gap: 2,
-          gridTemplateColumns: { xs: "1fr", sm: "180px 1fr" },
+          // Третій стовпець — фото події (див. ToolShow): заповнює порожню
+          // зону праворуч від характеристик.
+          gridTemplateColumns: { xs: "1fr", sm: "180px 1fr", lg: "180px minmax(0, 1fr) 300px" },
           alignItems: "start",
         }}
       >
@@ -282,13 +313,17 @@ const VehicleTrace = () => {
             <VehicleDriverField />
           </Box>
         </Box>
+
+        {photoPanel}
       </CardContent>
     </Card>
   );
 
   const map = (
-    <Card>
-      <CardContent>
+    // Картка карти тягнеться на висоту сусідньої історії, а сама мапа
+    // заповнює залишок — раніше під нею лишалась порожня зона.
+    <Card sx={{ height: TRACE_PANEL_HEIGHT, display: "flex", flexDirection: "column" }}>
+      <CardContent sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
           {selected
             ? `${translate("toolsnap.trace.eventPoint")}: ${selected.label}`
@@ -302,11 +337,11 @@ const VehicleTrace = () => {
             : translate("toolsnap.trace.noPoint")}
         </Typography>
 
-        <Box sx={{ mt: 1.5 }}>
+        <Box sx={{ mt: 1.5, flex: 1, minHeight: 0 }}>
           <LocationMapView
             locations={shownLocation ? [shownLocation] : []}
             selectedId={shownLocation?.id ?? null}
-            height={320}
+            height="100%"
             mb={0}
             emptyText={translate("toolsnap.trace.noPoint")}
           />
@@ -315,36 +350,12 @@ const VehicleTrace = () => {
     </Card>
   );
 
-  // Для заправки показуємо чек, для решти подій — фото одиниці техніки.
-  const photoPath = selected?.receiptFileId
-    ? `fuel-logs/${selected.sourceId}/receipt`
-    : photo
-      ? `vehicle-photos/${photo.id}/file`
-      : null;
-
   return (
     <TraceLayout
       header={header}
       map={map}
       history={
         <HistoryTimeline events={events} selectedKey={selectedKey} onSelect={setSelectedKey} />
-      }
-      photos={
-        <TracePhotoPanel
-          title={
-            selected?.receiptFileId
-              ? translate("toolsnap.trace.receipt")
-              : translate("toolsnap.trace.vehiclePhoto")
-          }
-          path={photoPath}
-          mode="blob"
-          caption={
-            selected
-              ? translate("toolsnap.trace.photoOfEvent", { event: selected.label })
-              : translate("toolsnap.trace.pickEvent")
-          }
-          emptyText={translate("toolsnap.cards.noPhoto")}
-        />
       }
     />
   );

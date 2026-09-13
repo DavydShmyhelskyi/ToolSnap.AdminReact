@@ -12,6 +12,8 @@ import {
 } from "react-admin";
 import { ExportButton } from "../../components/ExportButton";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const PhotoTypeListActions = () => (
   <TopToolbar>
     <CreateButton label="Додати тип фото" />
@@ -31,7 +33,7 @@ RowNumberField.defaultProps = { label: "#" };
 const filters = [<SearchInput source="q" alwaysOn placeholder="Пошук" key="q" />];
 
 export const PhotoTypeList = () => (
-  <List actions={<PhotoTypeListActions />} filters={filters} title="Типи фото">
+  <List pagination={<ListPagination />} actions={<PhotoTypeListActions />} filters={filters} title="Типи фото">
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Тип фото" />

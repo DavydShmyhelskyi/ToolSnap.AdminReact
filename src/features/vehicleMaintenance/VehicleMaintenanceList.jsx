@@ -19,6 +19,8 @@ import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 import { MAINTENANCE_KIND_CHOICES, MAINTENANCE_KIND_LABELS } from "./maintenanceKinds";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const Actions = () => (
   <TopToolbar>
     <CreateButton label="Додати запис" />
@@ -68,7 +70,7 @@ const filters = [
 ];
 
 export const VehicleMaintenanceList = () => (
-  <List actions={<Actions />} filters={filters} sort={{ field: "performedAt", order: "DESC" }} title="ТО і ремонт">
+  <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "performedAt", order: "DESC" }} title="ТО і ремонт">
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
 

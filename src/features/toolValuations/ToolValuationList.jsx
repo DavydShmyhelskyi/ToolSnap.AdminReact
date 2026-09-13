@@ -36,6 +36,8 @@ import { LiabilityStatusField, LIABILITY_STATUS_CHOICES } from "../../components
 import { hasAccess } from "../../utils/roles";
 import { useNow } from "../../utils/useNow";
 
+import { ListPagination } from "../../components/ListPagination";
+
 // Ресурс сервера: GET /tool-valuations/liabilities (+ PATCH-дії життєвого циклу).
 // Назва ресурсу react-admin («tool-valuations») лишається короткою для роуту,
 // а запити йдуть на вкладений шлях.
@@ -270,7 +272,7 @@ const valuationFilters = [
 ];
 
 export const ToolValuationList = () => (
-  <List
+  <List pagination={<ListPagination />}
     resource={VALUATIONS_RESOURCE}
     actions={<ValuationActions />}
     filters={valuationFilters}

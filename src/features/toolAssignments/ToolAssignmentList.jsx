@@ -17,6 +17,8 @@ import { ExportButton } from "../../components/ExportButton";
 import { AssignmentStateField } from "../../components/StatusChips";
 import { useNow } from "../../utils/useNow";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const ToolAssignmentListActions = () => (
   <TopToolbar>
     <CreateButton label="Видати інструмент" />
@@ -79,7 +81,7 @@ const assignmentFilters = [
 ];
 
 export const ToolAssignmentList = () => (
-  <List
+  <List pagination={<ListPagination />}
     actions={<ToolAssignmentListActions />}
     filters={assignmentFilters}
     sort={{ field: "takenAt", order: "DESC" }}

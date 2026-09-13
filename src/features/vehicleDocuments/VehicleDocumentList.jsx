@@ -17,6 +17,8 @@ import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 import { useNow } from "../../utils/useNow";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const Actions = () => (
   <TopToolbar>
     <CreateButton label="Додати документ" />
@@ -64,7 +66,7 @@ const filters = [
 ];
 
 export const VehicleDocumentList = () => (
-  <List actions={<Actions />} filters={filters} sort={{ field: "validTo", order: "ASC" }} title="Документи техніки">
+  <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "validTo", order: "ASC" }} title="Документи техніки">
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
 

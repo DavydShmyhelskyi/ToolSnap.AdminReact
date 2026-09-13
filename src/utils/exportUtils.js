@@ -1,5 +1,6 @@
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts.js";
+import * as XLSX from "xlsx";
 
 // Initialize vfs fonts with flexible structure detection
 try {
@@ -12,42 +13,53 @@ try {
     // If it's an object with vfs data directly
     pdfMake.vfs = pdfFonts;
   }
-  console.log("✅ VFS initialized successfully");
 } catch (error) {
-  console.error("⚠️ Error initializing VFS, PDF export may fail:", error);
+  console.error("Error initializing VFS, PDF export may fail:", error);
 }
 
 /**
- * Convert array of objects to CSV string
+ * Знімає таблицю так, як її бачить користувач: підписи колонок і вже
+ * підставлені значення (моделі, статуси, імена), а не сирі поля запису
+ * з ідентифікаторами.
+ *
+ * Колонки без підпису — це службові стовпці (галочка вибору, кнопки дій),
+ * їх до експорту не беремо.
  */
-export const convertToCSV = (data, columns) => {
-  if (!data || data.length === 0) return "";
+export const readVisibleTable = (root = document) => {
+  const table =
+    root.querySelector(".RaList-content table") ??
+    root.querySelector(".RaDatagrid-table") ??
+    root.querySelector("table");
 
-  // Create header
-  const headers = columns.map(col => `"${col.label}"`).join(",");
+  if (!table) return null;
 
-  // Create rows
-  const rows = data.map(record =>
-    columns
-      .map(col => {
-        const value = record[col.key];
-        // Escape quotes and wrap in quotes
-        return `"${value !== undefined && value !== null ? String(value).replace(/"/g, '""') : ""}"`;
-      })
-      .join(",")
-  );
+  const headerCells = Array.from(table.querySelectorAll("thead th"));
+  if (headerCells.length === 0) return null;
 
-  return [headers, ...rows].join("\n");
+  const keptIndexes = [];
+  const headers = [];
+
+  headerCells.forEach((cell, index) => {
+    const label = (cell.innerText ?? "").trim();
+    if (!label) return;
+
+    keptIndexes.push(index);
+    headers.push(label);
+  });
+
+  if (headers.length === 0) return null;
+
+  const rows = Array.from(table.querySelectorAll("tbody tr")).map((row) => {
+    const cells = Array.from(row.querySelectorAll("td"));
+    return keptIndexes.map((index) => (cells[index]?.innerText ?? "").trim().replace(/\s+/g, " "));
+  });
+
+  return { headers, rows };
 };
 
-/**
- * Download CSV file
- */
-export const downloadCSV = (data, columns, filename = "export.csv") => {
-  const csv = convertToCSV(data, columns);
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const link = document.createElement("a");
+const triggerDownload = (blob, filename) => {
   const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
 
   link.setAttribute("href", url);
   link.setAttribute("download", filename);
@@ -56,57 +68,66 @@ export const downloadCSV = (data, columns, filename = "export.csv") => {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+
+  URL.revokeObjectURL(url);
+};
+
+export const convertToCSV = ({ headers, rows }) => {
+  const escape = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+  return [headers.map(escape).join(","), ...rows.map((row) => row.map(escape).join(","))].join("\n");
 };
 
 /**
- * Download PDF file with table using pdfMake
+ * CSV із BOM: без нього Excel відкриває кирилицю як «кракозябри».
  */
-export const downloadPDF = (data, columns, filename = "export.pdf") => {
-  try {
-    console.log("📄 Generating PDF...", { dataLength: data?.length, columnsLength: columns?.length });
+export const downloadCSV = (table, filename = "export.csv") => {
+  const csv = convertToCSV(table);
+  triggerDownload(new Blob(["﻿", csv], { type: "text/csv;charset=utf-8;" }), filename);
+};
 
-    if (!data || data.length === 0) {
-      console.error("❌ No data to export");
+/**
+ * Справжній .xlsx: колонки отримують ширину за найдовшим значенням,
+ * шапка закріплюється.
+ */
+export const downloadXLSX = ({ headers, rows }, filename = "export.xlsx", sheetName = "Дані") => {
+  const sheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+
+  sheet["!cols"] = headers.map((header, index) => {
+    const longest = rows.reduce(
+      (max, row) => Math.max(max, String(row[index] ?? "").length),
+      String(header).length
+    );
+    return { wch: Math.min(60, longest + 2) };
+  });
+
+  sheet["!freeze"] = { xSplit: "0", ySplit: "1" };
+
+  const book = XLSX.utils.book_new();
+  // Excel не приймає назви аркушів довші за 31 символ.
+  XLSX.utils.book_append_sheet(book, sheet, sheetName.slice(0, 31));
+  XLSX.writeFile(book, filename);
+};
+
+export const downloadPDF = ({ headers, rows }, filename = "export.pdf", title = "Експорт даних") => {
+  try {
+    if (!rows || rows.length === 0) {
       alert("Немає даних для експорту");
       return;
     }
 
-    if (!columns || columns.length === 0) {
-      console.error("❌ No columns defined");
-      alert("Визначте колонки для експорту");
-      return;
-    }
+    const tableHeader = headers.map((label) => ({ text: label, style: "tableHeader" }));
 
-    // Prepare table header
-    const tableHeader = columns.map(col => ({
-      text: col.label || col.key,
-      style: "tableHeader",
-    }));
-
-    // Prepare table body
-    const tableBody = data.map(record =>
-      columns.map(col => {
-        const value = record[col.key];
-        const displayValue = value !== undefined && value !== null ? String(value) : "";
-        return {
-          text: displayValue,
-          style: "tableCell",
-        };
-      })
+    const tableBody = rows.map((row) =>
+      row.map((value) => ({ text: String(value ?? ""), style: "tableCell" }))
     );
 
-    console.log("✅ Table prepared", { headerLength: tableHeader.length, bodyLength: tableBody.length });
-
-    // Create document definition
     const docDefinition = {
       pageSize: "A4",
       pageOrientation: "landscape",
       pageMargins: [15, 15, 15, 15],
       content: [
-        {
-          text: "Експорт даних",
-          style: "title",
-        },
+        { text: title, style: "title" },
         {
           text: `Дата експорту: ${new Date().toLocaleString("uk-UA")}`,
           style: "subtitle",
@@ -115,73 +136,31 @@ export const downloadPDF = (data, columns, filename = "export.pdf") => {
         {
           table: {
             headerRows: 1,
-            widths: Array(columns.length).fill("*"),
+            widths: Array(headers.length).fill("*"),
             body: [tableHeader, ...tableBody],
           },
           style: "dataTable",
         },
       ],
       styles: {
-        title: {
-          fontSize: 18,
-          bold: true,
-          color: "black",
-          margin: [0, 0, 0, 10],
-        },
-        subtitle: {
-          fontSize: 11,
-          color: "#333",
-          margin: [0, 0, 0, 15],
-        },
+        title: { fontSize: 18, bold: true, color: "black", margin: [0, 0, 0, 10] },
+        subtitle: { fontSize: 11, color: "#333", margin: [0, 0, 0, 15] },
         tableHeader: {
           bold: true,
           color: "white",
           fillColor: "#4876ee",
           alignment: "left",
           fontSize: 10,
-          padding: [8, 8, 8, 8],
         },
-        tableCell: {
-          fontSize: 9,
-          color: "black",
-          padding: [6, 6, 6, 6],
-          alignment: "left",
-          border: [1, 1, 1, 1],
-          borderColor: "#ddd",
-        },
-        dataTable: {
-          margin: [0, 15, 0, 0],
-        },
+        tableCell: { fontSize: 9, color: "black", alignment: "left" },
+        dataTable: { margin: [0, 15, 0, 0] },
       },
-      defaultStyle: {
-        color: "black",
-      },
+      defaultStyle: { color: "black" },
     };
 
-    // Generate and download PDF
-    const pdf = pdfMake.createPdf(docDefinition);
-    console.log("✅ PDF created, downloading...");
-    pdf.download(filename);
-    console.log("✅ PDF download triggered");
+    pdfMake.createPdf(docDefinition).download(filename);
   } catch (error) {
-    console.error("❌ PDF generation error:", error);
+    console.error("PDF generation error:", error);
     alert(`Помилка експорту: ${error.message}`);
   }
-};
-
-/**
- * Prepare columns from react-admin Datagrid children
- */
-export const getColumnsFromRecords = (records, defaultColumns = []) => {
-  if (!records || records.length === 0) return defaultColumns;
-
-  const firstRecord = records[0];
-  return Object.keys(firstRecord).map(key => ({
-    key,
-    label: key
-      .replace(/_/g, " ")
-      .replace(/([A-Z])/g, " $1")
-      .toUpperCase()
-      .trim(),
-  }));
 };

@@ -12,6 +12,8 @@ import {
 } from "react-admin";
 import { ExportButton } from "../../components/ExportButton";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const VehicleBrandListActions = () => (
   <TopToolbar>
     <CreateButton label="Додати бренд" />
@@ -31,7 +33,7 @@ RowNumberField.defaultProps = { label: "#" };
 const filters = [<SearchInput source="q" alwaysOn placeholder="Пошук" key="q" />];
 
 export const VehicleBrandList = () => (
-  <List actions={<VehicleBrandListActions />} filters={filters} title="Бренди техніки">
+  <List pagination={<ListPagination />} actions={<VehicleBrandListActions />} filters={filters} title="Бренди техніки">
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Бренд" />

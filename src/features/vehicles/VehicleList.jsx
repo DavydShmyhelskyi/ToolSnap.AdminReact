@@ -22,6 +22,10 @@ import { CardGrid } from "../../components/cards/CardGrid";
 import { VehicleCard } from "../../components/cards/VehicleCard";
 import { useViewMode, VIEW_CARDS } from "../../hooks/useViewMode";
 
+import { ListPagination } from "../../components/ListPagination";
+import { COL } from "../../components/tableTokens";
+import { TruncatedTextField } from "../../components/TableColumns";
+
 const VehicleListActions = ({ view, onViewChange }) => (
   <TopToolbar>
     <CreateButton label="Додати техніку" />
@@ -51,24 +55,24 @@ const filters = [
 
 const VehicleDatagrid = () => (
   <Datagrid rowClick="show" bulkActionButtons={false} size="small">
-    <RowNumberField />
-    <TextField source="plateNumber" label="Держномер" emptyText="—" />
+    <RowNumberField {...COL.fit} />
+    <TextField source="plateNumber" label="Держномер" emptyText="—" {...COL.fit} />
 
-    <ReferenceField source="vehicleModelId" reference="vehicle-models" label="Модель" link={false}>
-      <TextField source="title" />
+    <ReferenceField source="vehicleModelId" reference="vehicle-models" label="Модель" link={false} {...COL.growLg}>
+      <TruncatedTextField source="title" />
     </ReferenceField>
 
-    <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" label="Категорія" link={false}>
-      <TextField source="title" />
+    <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" label="Категорія" link={false} {...COL.grow}>
+      <TruncatedTextField source="title" />
     </ReferenceField>
 
-    <VehicleStatusChipField source="vehicleStatusId" label="Статус" />
-    <VehicleAvailabilityField label="Закріплення" />
-    <VehicleDriverField label="Водій" />
+    <VehicleStatusChipField source="vehicleStatusId" label="Статус" {...COL.fit} />
+    <VehicleAvailabilityField label="Закріплення" {...COL.fit} />
+    <VehicleDriverField label="Водій" {...COL.grow} />
 
-    <NumberField source="price" label="Вартість, ₴" options={{ maximumFractionDigits: 0 }} />
+    <NumberField source="price" label="Вартість, ₴" options={{ maximumFractionDigits: 0 }} {...COL.num} />
 
-    <EditButton label="" />
+    <EditButton label="" {...COL.fit} />
   </Datagrid>
 );
 
@@ -76,7 +80,7 @@ export const VehicleList = () => {
   const [view, setView] = useViewMode("vehicles");
 
   return (
-    <List
+    <List pagination={<ListPagination />}
       actions={<VehicleListActions view={view} onViewChange={setView} />}
       filters={filters}
       sort={{ field: "createdAt", order: "DESC" }}

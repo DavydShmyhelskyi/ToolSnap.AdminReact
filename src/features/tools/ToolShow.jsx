@@ -18,6 +18,7 @@ import {
   TraceLayout,
   TraceMetric,
   TracePhotoPanel,
+  TRACE_PANEL_HEIGHT,
 } from "../../components/trace/AssetTrace";
 import { formatMoment } from "../../utils/datetime";
 import { formatDays, useToolAnalytics } from "../../hooks/useAssetAnalytics";
@@ -125,13 +126,37 @@ const ToolTrace = () => {
   const model = (models ?? []).find((m) => m.id === record.modelId);
   const type = (types ?? []).find((t) => t.id === record.toolTypeId);
 
+  // Фото події: показується у шапці, тому збираємо його до неї.
+  const photos = (
+    <TracePhotoPanel
+      embedded
+      path={
+        selected?.photoSessionId
+          ? `photos-for-detection/session/${selected.photoSessionId}/files`
+          : null
+      }
+      caption={
+        selected
+          ? translate("toolsnap.trace.photoOfEvent", { event: selected.label })
+          : translate("toolsnap.trace.pickEvent")
+      }
+      emptyText={
+        selected
+          ? translate("toolsnap.trace.noDetectionPhoto")
+          : translate("toolsnap.trace.pickEvent")
+      }
+    />
+  );
+
   const header = (
     <Card>
       <CardContent
         sx={{
           display: "grid",
           gap: 2,
-          gridTemplateColumns: { xs: "1fr", sm: "180px 1fr" },
+          // Третій стовпець — фото події: раніше праворуч від характеристик
+          // лишалась порожня зона, а панель висіла окремим блоком унизу.
+          gridTemplateColumns: { xs: "1fr", sm: "180px 1fr", lg: "180px minmax(0, 1fr) 300px" },
           alignItems: "start",
         }}
       >
@@ -193,13 +218,17 @@ const ToolTrace = () => {
             <CurrentHolderField />
           </Box>
         </Box>
+
+        {photos}
       </CardContent>
     </Card>
   );
 
   const map = (
-    <Card>
-      <CardContent>
+    // Картка карти тягнеться на висоту сусідньої історії, а сама мапа
+    // заповнює залишок — раніше під нею лишалась порожня зона.
+    <Card sx={{ height: TRACE_PANEL_HEIGHT, display: "flex", flexDirection: "column" }}>
+      <CardContent sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
           {selected
             ? `${translate("toolsnap.trace.eventPoint")}: ${selected.label}`
@@ -213,11 +242,11 @@ const ToolTrace = () => {
             : translate("toolsnap.trace.noPoint")}
         </Typography>
 
-        <Box sx={{ mt: 1.5 }}>
+        <Box sx={{ mt: 1.5, flex: 1, minHeight: 0 }}>
           <LocationMapView
             locations={shownLocation ? [shownLocation] : []}
             selectedId={shownLocation?.id ?? null}
-            height={320}
+            height="100%"
             mb={0}
             emptyText={translate("toolsnap.trace.noPoint")}
           />
@@ -232,25 +261,6 @@ const ToolTrace = () => {
       map={map}
       history={
         <HistoryTimeline events={events} selectedKey={selectedKey} onSelect={setSelectedKey} />
-      }
-      photos={
-        <TracePhotoPanel
-          path={
-            selected?.photoSessionId
-              ? `photos-for-detection/session/${selected.photoSessionId}/files`
-              : null
-          }
-          caption={
-            selected
-              ? translate("toolsnap.trace.photoOfEvent", { event: selected.label })
-              : translate("toolsnap.trace.pickEvent")
-          }
-          emptyText={
-            selected
-              ? translate("toolsnap.trace.noDetectionPhoto")
-              : translate("toolsnap.trace.pickEvent")
-          }
-        />
       }
     />
   );

@@ -23,9 +23,9 @@ export const ToolAvailabilityField = (props) => {
 
   if (!record) return null;
   if (isLoading) return <StatusChip label="…" />;
-  if (!assignment) return <StatusChip label="В наявності" color="success" />;
-  if (assignment.isOverdue) return <StatusChip label="Прострочено" color="error" />;
-  return <StatusChip label="Видано" color="warning" />;
+  if (!assignment) return <StatusChip label="В наявності" tone="success" />;
+  if (assignment.isOverdue) return <StatusChip label="Прострочено" tone="error" />;
+  return <StatusChip label="Видано" tone="info" />;
 };
 ToolAvailabilityField.defaultProps = { label: "Наявність" };
 

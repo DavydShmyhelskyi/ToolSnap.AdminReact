@@ -1,17 +1,7 @@
 import { Typography } from "@mui/material";
 import { useRecordContext, useGetOne, useGetList } from "react-admin";
 import { StatusChip } from "./StatusChips";
-
-// Статуси техніки - рядки з довідника, тому колір добираємо за ключовими словами.
-const colorForVehicleStatus = (title = "") => {
-  const value = title.toLowerCase();
-  if (/(робот|експлуат|готов)/.test(value)) return "success";
-  if (/(то|обслугов|сервіс)/.test(value)) return "warning";
-  if (/(ремонт|поломк)/.test(value)) return "error";
-  if (/(простій|консерв)/.test(value)) return "info";
-  if (/(списан|утиліз)/.test(value)) return "default";
-  return "default";
-};
+import { statusTone } from "./tableTokens";
 
 export const VehicleStatusChipField = (props) => {
   const { source = "vehicleStatusId" } = props;
@@ -28,7 +18,8 @@ export const VehicleStatusChipField = (props) => {
   if (isLoading) return <StatusChip label="…" />;
 
   const title = data?.title ?? "невідомо";
-  return <StatusChip label={title} color={colorForVehicleStatus(title)} />;
+  // Мапінг статусів спільний з інструментом (StatusChips.statusTone).
+  return <StatusChip label={title} tone={statusTone(title)} />;
 };
 VehicleStatusChipField.defaultProps = { label: "Статус" };
 
@@ -51,9 +42,9 @@ export const VehicleAvailabilityField = (props) => {
 
   if (!record) return null;
   if (isLoading) return <StatusChip label="…" />;
-  if (!assignment) return <StatusChip label="Вільна" color="success" />;
-  if (assignment.isOverdue) return <StatusChip label="Прострочено" color="error" />;
-  return <StatusChip label="Закріплена" color="warning" />;
+  if (!assignment) return <StatusChip label="Вільна" tone="success" />;
+  if (assignment.isOverdue) return <StatusChip label="Прострочено" tone="error" />;
+  return <StatusChip label="Закріплена" tone="info" />;
 };
 VehicleAvailabilityField.defaultProps = { label: "Закріплення" };
 
@@ -95,6 +86,6 @@ export const VehicleCouplingField = (props) => {
   if (!record || !coupling) return null;
 
   const isTractor = coupling.tractorVehicleId === record.id;
-  return <StatusChip label={isTractor ? "З причепом" : "У зчіпці"} color="info" variant="outlined" />;
+  return <StatusChip label={isTractor ? "З причепом" : "У зчіпці"} tone="info" />;
 };
 VehicleCouplingField.defaultProps = { label: "Зчіпка" };

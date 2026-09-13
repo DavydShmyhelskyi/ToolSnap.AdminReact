@@ -14,6 +14,8 @@ import { Box, Chip, Typography } from "@mui/material";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
+import { ListPagination } from "../../components/ListPagination";
+
 // Сервер віддає звіт, згрупований по працівнику:
 // { userId, overdueCount, totalValueAtRisk, assignments: [...] }.
 // id для react-admin добудовує dataProvider (id = userId).
@@ -90,7 +92,7 @@ const overdueFilters = [
 ];
 
 export const OverdueReportList = () => (
-  <List
+  <List pagination={<ListPagination />}
     actions={<OverdueReportActions />}
     filters={overdueFilters}
     sort={{ field: "totalValueAtRisk", order: "DESC" }}

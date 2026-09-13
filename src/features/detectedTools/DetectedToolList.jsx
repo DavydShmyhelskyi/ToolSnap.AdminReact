@@ -16,6 +16,8 @@ import { Typography } from "@mui/material";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const DetectedToolListActions = () => (
   <TopToolbar>
     <CreateButton label="Додати розпізнане" />
@@ -120,7 +122,7 @@ const detectedFilters = [
 ];
 
 export const DetectedToolList = () => (
-  <List actions={<DetectedToolListActions />} filters={detectedFilters} title="Розпізнані інструменти">
+  <List pagination={<ListPagination />} actions={<DetectedToolListActions />} filters={detectedFilters} title="Розпізнані інструменти">
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField />
 

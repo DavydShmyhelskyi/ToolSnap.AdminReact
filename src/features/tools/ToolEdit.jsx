@@ -8,6 +8,7 @@ import {
   SelectInput,
   DateTimeInput,
   required,
+  AutocompleteInput,
 } from "react-admin";
 import { useWatch } from "react-hook-form";
 import { Alert } from "@mui/material";
@@ -41,7 +42,13 @@ export const ToolEdit = () => (
         <TextInput source="serialNumber" label="Серійний номер" fullWidth />
 
         <ReferenceInput source="toolTypeId" reference="tool-types">
-          <SelectInput optionText="title" label="Категорія" validate={[required()]} fullWidth />
+          <AutocompleteInput
+            optionText="title"
+            label="Тип"
+            validate={[required()]}
+            noOptionsText="Нічого не знайдено"
+            fullWidth
+          />
         </ReferenceInput>
 
         <ReferenceInput source="brandId" reference="brands">

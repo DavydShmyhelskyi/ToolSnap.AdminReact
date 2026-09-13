@@ -12,6 +12,8 @@ import {
 } from "react-admin";
 import { ExportButton } from "../../components/ExportButton";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const LocationTypeListActions = () => (
   <TopToolbar>
     <CreateButton label="Додати тип" />
@@ -31,7 +33,7 @@ RowNumberField.defaultProps = { label: "#" };
 const filters = [<SearchInput source="q" alwaysOn placeholder="Пошук" key="q" />];
 
 export const LocationTypeList = () => (
-  <List actions={<LocationTypeListActions />} filters={filters} title="Типи локацій">
+  <List pagination={<ListPagination />} actions={<LocationTypeListActions />} filters={filters} title="Типи локацій">
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Тип локації" />

@@ -7,6 +7,7 @@ import {
   ReferenceInput,
   SelectInput,
   required,
+  AutocompleteInput,
 } from "react-admin";
 import { Alert } from "@mui/material";
 import { useWatch } from "react-hook-form";
@@ -46,7 +47,13 @@ export const DetectedToolCreate = () => (
       </ReferenceInput>
 
       <ReferenceInput source="toolTypeId" reference="tool-types">
-        <SelectInput optionText="title" label="Категорія" validate={[required()]} fullWidth />
+        <AutocompleteInput
+          optionText="title"
+          label="Тип"
+          validate={[required()]}
+          noOptionsText="Нічого не знайдено"
+          fullWidth
+        />
       </ReferenceInput>
 
       <ReferenceInput source="brandId" reference="brands">

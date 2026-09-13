@@ -89,12 +89,25 @@ const MenuGroup = ({ icon, label, items, open, expanded, highlighted, onToggle }
         {({ TransitionProps }) => (
           <Grow {...TransitionProps} timeout={180} style={{ transformOrigin: "left top" }}>
             <Paper elevation={8} sx={{ minWidth: 244, overflow: "hidden" }}>
-              <Box sx={{ px: 2, pt: 1.25, pb: 0.5 }}>
-                <Typography variant="overline" sx={{ fontWeight: 700, color: "text.secondary" }}>
+              {/* Заголовок відокремлений від пунктів фоном і лінією, щоб не
+                  читався як ще один клікабельний пункт меню. */}
+              <Box
+                sx={{
+                  px: 2,
+                  py: 1,
+                  bgcolor: "action.hover",
+                  borderBottom: 1,
+                  borderColor: "divider",
+                }}
+              >
+                <Typography
+                  variant="overline"
+                  sx={{ fontWeight: 700, color: "text.secondary", letterSpacing: 0.8 }}
+                >
                   {label}
                 </Typography>
               </Box>
-              <MenuList dense autoFocusItem>
+              <MenuList dense autoFocusItem sx={{ pt: 0.5 }}>
                 {items.map((item) => (
                   <MenuItem
                     key={item.to}

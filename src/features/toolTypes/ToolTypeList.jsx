@@ -9,8 +9,10 @@ import {
   TopToolbar,
   CreateButton,
 } from "react-admin";
-import { Alert } from "@mui/material";
+import { AutoHideAlert } from "../../components/AutoHideAlert";
 import { ExportButton } from "../../components/ExportButton";
+
+import { ListPagination } from "../../components/ListPagination";
 
 // Категорія інструмента = довідник tool_types на сервері.
 // Базові категорії: електроінструмент, бензоінструмент, ручний інструмент.
@@ -32,11 +34,12 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const ToolTypeList = () => (
-  <List actions={<ToolTypeListActions />} title="Категорії інструменту">
-    <Alert severity="info" sx={{ mb: 2 }}>
-      Базові категорії: електроінструмент, бензоінструмент, ручний інструмент.
-      Нові додаються тут же. Техніка — окремий модуль, не категорія.
-    </Alert>
+  <List pagination={<ListPagination />} actions={<ToolTypeListActions />} title="Категорії інструменту">
+    <AutoHideAlert severity="info">
+      Тип інструмента — що це: дриль, молоток, болгарка, перфоратор,
+      бетономішалка. Джерело живлення (електричний / бензиновий / ручний) —
+      це підтип, він задається в моделі.
+    </AutoHideAlert>
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Категорія" />

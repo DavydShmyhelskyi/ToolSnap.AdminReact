@@ -10,8 +10,10 @@ import {
   TopToolbar,
   CreateButton,
 } from "react-admin";
-import { Alert } from "@mui/material";
+import { AutoHideAlert } from "../../components/AutoHideAlert";
 import { ExportButton } from "../../components/ExportButton";
+
+import { ListPagination } from "../../components/ListPagination";
 
 const RoleListActions = () => (
   <TopToolbar>
@@ -32,10 +34,10 @@ RowNumberField.defaultProps = { label: "#" };
 const filters = [<SearchInput source="q" alwaysOn placeholder="Пошук" key="q" />];
 
 export const RoleList = () => (
-  <List actions={<RoleListActions />} filters={filters} title="Ролі">
-    <Alert severity="info" sx={{ mb: 2 }}>
+  <List pagination={<ListPagination />} actions={<RoleListActions />} filters={filters} title="Ролі">
+    <AutoHideAlert severity="info" sx={{ mb: 2 }}>
       Панель розрізняє власника, адміністратора й робітника (utils/roles.js).
-    </Alert>
+    </AutoHideAlert>
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Роль" />

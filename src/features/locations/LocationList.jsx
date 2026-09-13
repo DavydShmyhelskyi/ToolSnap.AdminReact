@@ -16,6 +16,8 @@ import {
 import { ExportButton } from "../../components/ExportButton";
 import { LocationMap } from "./LocationMap";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const LocationListActions = () => (
   <TopToolbar>
     <CreateButton label="Додати локацію" />
@@ -33,7 +35,7 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const LocationList = () => (
-  <List actions={<LocationListActions />} title="Локації">
+  <List pagination={<ListPagination />} actions={<LocationListActions />} title="Локації">
     <LocationMap />
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />

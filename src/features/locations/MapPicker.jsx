@@ -56,7 +56,17 @@ const reverseGeocode = async (latitude, longitude) => {
   }
 };
 
-export const MapPicker = ({ latitude, longitude, onCoordinateSelect, onAddressUpdate }) => {
+// Типова висота = решта вікна після шапки, панелі дій, рядка полів і кнопок:
+// сторінка локації вміщається без прокрутки, а карта лишається великою.
+const DEFAULT_HEIGHT = "clamp(220px, calc(100vh - 400px), 620px)";
+
+export const MapPicker = ({
+  latitude,
+  longitude,
+  onCoordinateSelect,
+  onAddressUpdate,
+  height = DEFAULT_HEIGHT,
+}) => {
   const [markerPosition, setMarkerPosition] = useState(
     latitude && longitude ? [latitude, longitude] : [50.4501, 30.5234] // Київ по замовчуванню
   );
@@ -87,7 +97,9 @@ export const MapPicker = ({ latitude, longitude, onCoordinateSelect, onAddressUp
   };
 
   return (
-    <Box sx={{ mb: 2 }}>
+    // width: 100% обов'язковий: SimpleForm не розтягує довільних дітей, і
+    // без нього карта стискалась до ширини підпису над нею.
+    <Box sx={{ mb: 2, width: "100%" }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
         <Typography variant="caption">
           Клікніть на карту, щоб обрати координати
@@ -96,7 +108,7 @@ export const MapPicker = ({ latitude, longitude, onCoordinateSelect, onAddressUp
       </Box>
       <Box
         sx={{
-          height: 400,
+          height,
           width: "100%",
           border: "1px solid #ccc",
           borderRadius: 1,

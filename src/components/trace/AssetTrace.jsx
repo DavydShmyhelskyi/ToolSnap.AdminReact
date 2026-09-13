@@ -4,6 +4,8 @@ import {
   Card,
   CardContent,
   Chip,
+  Dialog,
+  DialogContent,
   Divider,
   Fade,
   IconButton,
@@ -22,9 +24,13 @@ import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import PlaceRoundedIcon from "@mui/icons-material/PlaceRounded";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { useTranslate } from "react-admin";
 import { AuthImage } from "../AuthImage";
 import { formatMoment } from "../../utils/datetime";
+
+/** Спільна висота нижніх панелей: історія й карта мають бути однакові. */
+export const TRACE_PANEL_HEIGHT = 560;
 
 const EVENT_ICONS = {
   issue: <LoginRoundedIcon fontSize="small" />,
@@ -45,10 +51,14 @@ const EVENT_COLORS = {
 };
 
 /**
- * Три зв'язані зони екрана деталей: карта (реагує на вибір), історія
- * (клікабельні записи) і панель фото. Вибір запису оновлює і карту, і фото.
+ * Три зв'язані зони екрана деталей: шапка (характеристики + фото події),
+ * історія (клікабельні записи) і карта. Вибір запису оновлює і карту, і фото.
+ *
+ * Панель фото живе всередині шапки (див. ToolShow/VehicleShow) — там
+ * праворуч від характеристик лишалась порожня зона. Тому нижній ряд —
+ * лише історія та карта, без осиротілого третього стовпця.
  */
-export const TraceLayout = ({ header, map, history, photos }) => (
+export const TraceLayout = ({ header, map, history }) => (
   <Box sx={{ display: "grid", gap: 2 }}>
     {header}
 
@@ -56,27 +66,25 @@ export const TraceLayout = ({ header, map, history, photos }) => (
       sx={{
         display: "grid",
         gap: 2,
-        gridTemplateColumns: { xs: "1fr", lg: "minmax(320px, 380px) 1fr" },
-        alignItems: "start",
+        gridTemplateColumns: { xs: "1fr", lg: "minmax(320px, 380px) minmax(0, 1fr)" },
+        alignItems: "stretch",
       }}
     >
       {history}
-
-      <Box sx={{ display: "grid", gap: 2, minWidth: 0 }}>
-        {map}
-        {photos}
-      </Box>
+      {map}
     </Box>
   </Box>
 );
 
 // Клікабельна історія використання: видачі, повернення, передачі, ТО тощо.
-export const HistoryTimeline = ({ events, selectedKey, onSelect, title }) => {
+export const HistoryTimeline = ({ events, selectedKey, onSelect, title, maxHeight = TRACE_PANEL_HEIGHT }) => {
   const translate = useTranslate();
 
   return (
-    <Card>
-      <CardContent sx={{ pb: 0 }}>
+    // Картка не може рости вище за maxHeight: довгий журнал інакше
+    // розтягував сторінку й зсував бічне меню. Прокрутка — всередині списку.
+    <Card sx={{ display: "flex", flexDirection: "column", maxHeight }}>
+      <CardContent sx={{ pb: 0, flexShrink: 0 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
           {title ?? translate("toolsnap.trace.history")}
         </Typography>
@@ -92,7 +100,7 @@ export const HistoryTimeline = ({ events, selectedKey, onSelect, title }) => {
           </Typography>
         </CardContent>
       ) : (
-        <List dense sx={{ maxHeight: 560, overflowY: "auto", mt: 1 }}>
+        <List dense sx={{ flex: 1, minHeight: 0, overflowY: "auto", mt: 1 }}>
           {events.map((event) => {
             const selected = event.key === selectedKey;
 
@@ -155,70 +163,129 @@ export const HistoryTimeline = ({ events, selectedKey, onSelect, title }) => {
  * Панель фото події: фото для детекції (інструмент) або фото одиниці
  * техніки. Якщо прив'язаного фото немає — охайний порожній стан.
  */
-export const TracePhotoPanel = ({ path, mode = "json", caption, emptyText, title }) => {
+export const TracePhotoPanel = ({ path, mode = "json", caption, emptyText, title, embedded = false }) => {
   const translate = useTranslate();
-  const [index, setIndex] = useState(0);
   const [count, setCount] = useState(0);
+  const [opened, setOpened] = useState(null);
 
-  // Новий шлях = нова подія: скидаємо перегортання.
+  // Новий шлях = нова подія: скидаємо стан галереї.
   const [lastPath, setLastPath] = useState(path);
   if (lastPath !== path) {
     setLastPath(path);
-    setIndex(0);
     setCount(0);
+    setOpened(null);
   }
 
+  // Перше фото завантажується завжди: з нього дізнаємось, скільки їх усього.
+  const thumbnails = Array.from({ length: Math.max(1, count) }, (_, index) => index);
+
+  // embedded — панель вбудована в чужу картку (шапку), тож власну обгортку
+  // Card не малюємо, інакше вийшла б картка в картці.
+  const Wrapper = embedded ? Box : Card;
+  const Body = embedded ? Box : CardContent;
+
   return (
-    <Card>
-      <CardContent>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 800, flexGrow: 1 }}>
+    <>
+      <Wrapper sx={embedded ? { minWidth: 0 } : undefined}>
+        <Body>
+          <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
             {title ?? translate("toolsnap.trace.detectionPhoto")}
           </Typography>
 
-          {count > 1 && (
-            <>
-              <IconButton
-                size="small"
-                disabled={index === 0}
-                onClick={() => setIndex((i) => Math.max(0, i - 1))}
-              >
-                <ChevronLeftRoundedIcon fontSize="small" />
-              </IconButton>
-              <Chip size="small" label={`${index + 1}/${count}`} />
-              <IconButton
-                size="small"
-                disabled={index >= count - 1}
-                onClick={() => setIndex((i) => i + 1)}
-              >
-                <ChevronRightRoundedIcon fontSize="small" />
-              </IconButton>
-            </>
+          {caption && (
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+              {caption}
+            </Typography>
           )}
-        </Box>
 
-        <Divider sx={{ my: 1.5 }} />
+          <Divider sx={{ my: 1.5 }} />
 
-        <Fade in key={`${path}-${index}`} timeout={220}>
-          <Box>
+          {/* Дрібні прев'ю; клік відкриває збільшене фото. */}
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+            {thumbnails.map((index) => (
+              <Box
+                key={index}
+                onClick={() => count > 0 && setOpened(index)}
+                sx={{
+                  width: 76,
+                  cursor: count > 0 ? "zoom-in" : "default",
+                  borderRadius: 1,
+                  overflow: "hidden",
+                  border: 1,
+                  borderColor: "divider",
+                  transition: "transform 160ms ease, border-color 160ms ease",
+                  "&:hover": count > 0 ? { transform: "scale(1.05)", borderColor: "primary.main" } : undefined,
+                }}
+              >
+                <AuthImage
+                  path={path}
+                  mode={mode}
+                  index={index}
+                  height={76}
+                  radius={0}
+                  emptyLabel={emptyText ?? translate("toolsnap.trace.noPhoto")}
+                  onLoaded={index === 0 ? setCount : undefined}
+                />
+              </Box>
+            ))}
+          </Box>
+
+          {count > 1 && (
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
+              {translate("toolsnap.trace.photoCount", { count })}
+            </Typography>
+          )}
+        </Body>
+      </Wrapper>
+
+      <Dialog
+        open={opened !== null}
+        onClose={() => setOpened(null)}
+        maxWidth="md"
+        fullWidth
+        slots={{ transition: Fade }}
+      >
+        <DialogContent sx={{ position: "relative", p: 1, bgcolor: "background.default" }}>
+          <IconButton
+            onClick={() => setOpened(null)}
+            size="small"
+            sx={{ position: "absolute", right: 8, top: 8, zIndex: 1, bgcolor: "background.paper" }}
+          >
+            <CloseRoundedIcon fontSize="small" />
+          </IconButton>
+
+          {opened !== null && (
             <AuthImage
               path={path}
               mode={mode}
-              index={index}
-              height={260}
+              index={opened}
+              height={560}
               emptyLabel={emptyText ?? translate("toolsnap.trace.noPhoto")}
-              onLoaded={setCount}
             />
-          </Box>
-        </Fade>
+          )}
 
-        {caption && (
-          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
-            {caption}
-          </Typography>
-        )}
-      </CardContent>
-    </Card>
+          {count > 1 && opened !== null && (
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mt: 1 }}>
+              <IconButton
+                size="small"
+                disabled={opened === 0}
+                onClick={() => setOpened((i) => Math.max(0, i - 1))}
+              >
+                <ChevronLeftRoundedIcon fontSize="small" />
+              </IconButton>
+              <Chip size="small" label={`${opened + 1}/${count}`} />
+              <IconButton
+                size="small"
+                disabled={opened >= count - 1}
+                onClick={() => setOpened((i) => Math.min(count - 1, i + 1))}
+              >
+                <ChevronRightRoundedIcon fontSize="small" />
+              </IconButton>
+            </Box>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 

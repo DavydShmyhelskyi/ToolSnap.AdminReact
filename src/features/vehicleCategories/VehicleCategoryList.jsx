@@ -11,10 +11,12 @@ import {
   TopToolbar,
   CreateButton,
 } from "react-admin";
-import { Alert } from "@mui/material";
+import { AutoHideAlert } from "../../components/AutoHideAlert";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 import { USAGE_UNIT_CHOICES, USAGE_UNIT_LABELS } from "./usageUnits";
+
+import { ListPagination } from "../../components/ListPagination";
 
 const VehicleCategoryListActions = () => (
   <TopToolbar>
@@ -58,11 +60,11 @@ const filters = [
 ];
 
 export const VehicleCategoryList = () => (
-  <List actions={<VehicleCategoryListActions />} filters={filters} title="Категорії техніки">
-    <Alert severity="info" sx={{ mb: 2 }}>
+  <List pagination={<ListPagination />} actions={<VehicleCategoryListActions />} filters={filters} title="Категорії техніки">
+    <AutoHideAlert severity="info" sx={{ mb: 2 }}>
       Дорожня техніка міряється кілометрами, спецтехніка — мотогодинами,
       причепи не міряються взагалі.
-    </Alert>
+    </AutoHideAlert>
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Категорія" />

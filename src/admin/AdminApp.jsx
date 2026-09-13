@@ -8,12 +8,19 @@ import { ProfilePage } from "../pages/profile/ProfilePage";
 import { Dashboard } from "./Dashboard";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import { ukrainianMessages } from "../i18n/ukrainianMessages";
+import { englishAdminMessages } from "../i18n/englishMessages";
 
-// Українська локаль для системних написів react-admin (кнопки, пагінація,
-// сповіщення). Каталог власний — офіційного ra-language-ukrainian немає.
-const i18nProvider = polyglotI18nProvider(() => ukrainianMessages, "uk", [
-  { locale: "uk", name: "Українська" },
-]);
+// Дві локалі: українська (типова) та англійська. Каталог української
+// власний — офіційного ra-language-ukrainian немає. Вибір мови зберігає
+// сам react-admin (його store), тож він переживає перезаходи.
+const i18nProvider = polyglotI18nProvider(
+  (locale) => (locale === "en" ? englishAdminMessages : ukrainianMessages),
+  "uk",
+  [
+    { locale: "uk", name: "Українська" },
+    { locale: "en", name: "English" },
+  ]
+);
 import { hasAccess } from "../utils/roles";
 import { useThemeSettings } from "../theme/themeSettingsContext";
 
@@ -256,6 +263,10 @@ export const AdminApp = () => {
             options={{ label: "Категорії" }}
           />
         )}
+
+        {/* Підтипи — закритий довідник із сидера, лише для читання:
+            потрібен, щоб ReferenceField/ReferenceInput могли його тягнути. */}
+        <Resource name="tool-subtypes" options={{ label: "Підтипи" }} />
 
         {hasAccess(permissions, "catalog") && (
           <Resource

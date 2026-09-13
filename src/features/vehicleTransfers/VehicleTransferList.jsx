@@ -13,6 +13,8 @@ import {
 import { ExportButton } from "../../components/ExportButton";
 import { TransferStatusField, TRANSFER_STATUS_CHOICES } from "../../components/StatusChips";
 
+import { ListPagination } from "../../components/ListPagination";
+
 // Журнал передач техніки між водіями: ініціює водій у застосунку.
 const VehicleTransferListActions = () => (
   <TopToolbar>
@@ -44,7 +46,7 @@ const filters = [
 ];
 
 export const VehicleTransferList = () => (
-  <List
+  <List pagination={<ListPagination />}
     actions={<VehicleTransferListActions />}
     filters={filters}
     sort={{ field: "initiatedAt", order: "DESC" }}
