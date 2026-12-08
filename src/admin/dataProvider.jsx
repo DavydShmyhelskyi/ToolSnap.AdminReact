@@ -135,7 +135,8 @@ const applyClientSide = (data, params) => {
 
 const dataProvider = {
   getList: async (resource, params) => {
-    const url = new URL(`${API_URL}/${resource}`);
+    // API_URL може бути відносним (/api) — тоді адреса будується від сторінки.
+    const url = new URL(`${API_URL}/${resource}`, window.location.origin);
     const hasFilter = params.filter && Object.keys(params.filter).length > 0;
 
     // З активним фільтром пагінацію серверу не надсилаємо — інакше він

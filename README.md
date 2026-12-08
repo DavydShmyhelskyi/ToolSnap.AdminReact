@@ -14,3 +14,10 @@ The React Compiler is currently not compatible with SWC. See [this issue](https:
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## Адреса API
+
+Типово панель звертається до `/api` на тому самому домені. У розробці Vite проксіює його на
+`https://localhost:7062` (інша адреса — змінна `API_PROXY_TARGET`). Для API на окремому
+піддомені задайте `VITE_API_URL` під час збірки. Токен оновлення зберігається лише в
+httpOnly cookie, яку ставить сервер.
