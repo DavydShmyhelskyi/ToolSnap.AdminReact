@@ -9,8 +9,10 @@ import {
   DateTimeInput,
   required,
   AutocompleteInput,
+  useGetOne,
 } from "react-admin";
-import { useWatch } from "react-hook-form";
+import { useEffect } from "react";
+import { useWatch, useFormContext } from "react-hook-form";
 import { Alert } from "@mui/material";
 
 // Модель показуємо лише ту, що відповідає обраній категорії та бренду:
@@ -18,6 +20,19 @@ import { Alert } from "@mui/material";
 const ModelInput = () => {
   const toolTypeId = useWatch({ name: "toolTypeId" });
   const brandId = useWatch({ name: "brandId" });
+  const modelId = useWatch({ name: "modelId" });
+  const { setValue } = useFormContext();
+  const { data: model } = useGetOne("models", { id: modelId }, { enabled: Boolean(modelId) });
+
+  // Після зміни типу чи бренду стара модель уже не підходить: прибираємо її,
+  // і сервер візьме узагальнену модель нового типу.
+  useEffect(() => {
+    if (!model || model.id !== modelId) return;
+    const mismatch =
+      (toolTypeId && model.toolTypeId !== toolTypeId) ||
+      (brandId && model.brandId !== brandId);
+    if (mismatch) setValue("modelId", null, { shouldDirty: true });
+  }, [model, modelId, toolTypeId, brandId, setValue]);
 
   const filter = {};
   if (toolTypeId) filter.toolTypeId = toolTypeId;

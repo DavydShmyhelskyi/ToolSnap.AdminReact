@@ -260,7 +260,11 @@ const dataProvider = {
       credentials: "omit",
     });
 
-    if (!response.ok) throw new Error("Не вдалося видалити запис");
+    if (!response.ok) {
+      // 403/409 несуть пояснення (системний запис, запис використовується).
+      const reason = response.status < 500 ? await response.text() : "";
+      throw new Error(reason || "Не вдалося видалити запис");
+    }
 
     return { data: {} };
   },
@@ -275,7 +279,11 @@ const dataProvider = {
       )
     );
 
-    if (responses.some((r) => !r.ok)) throw new Error("Не вдалося видалити записи");
+    const failed = responses.find((r) => !r.ok);
+    if (failed) {
+      const reason = failed.status < 500 ? await failed.text() : "";
+      throw new Error(reason || "Не вдалося видалити записи");
+    }
 
     return { data: params.ids };
   },
