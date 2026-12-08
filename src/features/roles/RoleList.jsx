@@ -3,12 +3,9 @@ import {
   Datagrid,
   TextField,
   SearchInput,
-  EditButton,
-  DeleteButton,
   useRecordContext,
   useListContext,
   TopToolbar,
-  CreateButton,
 } from "react-admin";
 import { AutoHideAlert } from "../../components/AutoHideAlert";
 import { ExportButton } from "../../components/ExportButton";
@@ -17,7 +14,6 @@ import { ListPagination } from "../../components/ListPagination";
 
 const RoleListActions = () => (
   <TopToolbar>
-    <CreateButton label="Додати роль" />
     <ExportButton filename="roli" />
   </TopToolbar>
 );
@@ -38,11 +34,9 @@ export const RoleList = () => (
     <AutoHideAlert severity="info" sx={{ mb: 2 }}>
       Панель розрізняє власника, адміністратора й робітника (utils/roles.js).
     </AutoHideAlert>
-    <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
+    <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Роль" />
-      <EditButton label="" />
-      <DeleteButton label="" />
     </Datagrid>
   </List>
 );

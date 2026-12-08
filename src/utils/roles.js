@@ -1,10 +1,7 @@
 // Ролі та розмежування доступу в адмін-панелі.
 //
-// УВАГА: це розмежування працює на рівні UI (що показуємо й що дозволяємо
-// натиснути). Сервер наразі захищає більшість ендпоінтів атрибутом
-// [Authorize(Roles = "admin")], тому робітник, який зайде у веб-панель,
-// отримає 403 на більшості списків. Щоб ролі запрацювали наскрізно, сервер
-// має роздавати ці ж ролі у JWT і послабити атрибути (див. скіл toolsnap-server).
+// УВАГА: це розмежування лише на рівні UI. Права перевіряє сервер: власник і
+// адміністратор проходять політику CompanyAdmin, працівнику панель недоступна.
 
 export const ROLE_OWNER = "owner";
 export const ROLE_ADMIN = "admin";
@@ -58,7 +55,7 @@ const PERMISSIONS = {
     catalog: true,
     operations: true,
     reports: true,
-    finance: true, // сервер дозволяє ці дії саме ролі admin
+    finance: true,
     people: true,
     locations: true,
   },
@@ -81,5 +78,6 @@ export const hasAccess = (role, area) => {
 export const isOwner = (role) => normalizeRole(role) === ROLE_OWNER;
 export const isWorker = (role) => normalizeRole(role) === ROLE_WORKER;
 
-// Чи взагалі пускаємо цю роль у веб-панель.
-export const isAllowedInAdmin = (role) => normalizeRole(role) !== null;
+// Панель — лише для замовника й адміністратора.
+export const isAllowedInAdmin = (role) =>
+  [ROLE_OWNER, ROLE_ADMIN].includes(normalizeRole(role));

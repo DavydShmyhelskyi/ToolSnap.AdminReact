@@ -32,8 +32,6 @@ import { ToolCreate } from "../features/tools/ToolCreate";
 
 // Action Types
 import { ActionTypeList } from "../features/action-types/ActionTypeList";
-import { ActionTypeEdit } from "../features/action-types/ActionTypeEdit";
-import { ActionTypeCreate } from "../features/action-types/ActionTypeCreate";
 
 // Location Types
 import { LocationTypeList } from "../features/locationTypes/LocationTypeList";
@@ -42,18 +40,12 @@ import { LocationTypeCreate } from "../features/locationTypes/LocationTypeCreate
 
 // Roles
 import { RoleList } from "../features/roles/RoleList";
-import { RoleEdit } from "../features/roles/RoleEdit";
-import { RoleCreate } from "../features/roles/RoleCreate";
 
 // Photo Types
 import { PhotoTypeList } from "../features/photoTypes/PhotoTypeList";
-import { PhotoTypeEdit } from "../features/photoTypes/PhotoTypeEdit";
-import { PhotoTypeCreate } from "../features/photoTypes/PhotoTypeCreate";
 
 // Tool Statuses
 import { ToolStatusList } from "../features/toolStatuses/ToolStatusList";
-import { ToolStatusEdit } from "../features/toolStatuses/ToolStatusEdit";
-import { ToolStatusCreate } from "../features/toolStatuses/ToolStatusCreate";
 
 // Models
 import { ModelList } from "../features/models/ModelList";
@@ -110,8 +102,6 @@ import { VehicleBrandList } from "../features/vehicleBrands/VehicleBrandList";
 import { VehicleBrandEdit } from "../features/vehicleBrands/VehicleBrandEdit";
 import { VehicleBrandCreate } from "../features/vehicleBrands/VehicleBrandCreate";
 import { VehicleStatusList } from "../features/vehicleStatuses/VehicleStatusList";
-import { VehicleStatusEdit } from "../features/vehicleStatuses/VehicleStatusEdit";
-import { VehicleStatusCreate } from "../features/vehicleStatuses/VehicleStatusCreate";
 import { VehicleCategoryList } from "../features/vehicleCategories/VehicleCategoryList";
 import { VehicleCategoryEdit } from "../features/vehicleCategories/VehicleCategoryEdit";
 import { VehicleCategoryCreate } from "../features/vehicleCategories/VehicleCategoryCreate";
@@ -253,7 +243,9 @@ export const AdminApp = () => {
 
         <Resource name="fuel-logs" list={FuelLogList} options={{ label: "Заправки" }} />
 
-        {/* --- Довідники --- */}
+        {/* --- Довідники ---
+            Статуси, типи дій і фото та ролі спільні для всіх компаній, тому тут
+            вони лише для перегляду. */}
         {hasAccess(permissions, "catalog") && (
           <Resource
             name="tool-types"
@@ -292,8 +284,6 @@ export const AdminApp = () => {
           <Resource
             name="tool-statuses"
             list={ToolStatusList}
-            edit={ToolStatusEdit}
-            create={ToolStatusCreate}
             options={{ label: "Статуси" }}
           />
         )}
@@ -332,8 +322,6 @@ export const AdminApp = () => {
           <Resource
             name="vehicle-statuses"
             list={VehicleStatusList}
-            edit={VehicleStatusEdit}
-            create={VehicleStatusCreate}
             options={{ label: "Статуси техніки" }}
           />
         )}
@@ -352,8 +340,6 @@ export const AdminApp = () => {
           <Resource
             name="action-types"
             list={ActionTypeList}
-            edit={ActionTypeEdit}
-            create={ActionTypeCreate}
             options={{ label: "Типи дій" }}
           />
         )}
@@ -396,8 +382,6 @@ export const AdminApp = () => {
           <Resource
             name="photo-types"
             list={PhotoTypeList}
-            edit={PhotoTypeEdit}
-            create={PhotoTypeCreate}
             options={{ label: "Типи фото" }}
           />
         )}
@@ -438,8 +422,6 @@ export const AdminApp = () => {
           <Resource
             name="roles"
             list={RoleList}
-            edit={RoleEdit}
-            create={RoleCreate}
             options={{ label: "Ролі" }}
           />
         )}

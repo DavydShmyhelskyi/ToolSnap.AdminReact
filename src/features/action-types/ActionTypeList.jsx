@@ -3,12 +3,9 @@ import {
   Datagrid,
   TextField,
   SearchInput,
-  EditButton,
-  DeleteButton,
   useRecordContext,
   useListContext,
   TopToolbar,
-  CreateButton,
 } from "react-admin";
 import { AutoHideAlert } from "../../components/AutoHideAlert";
 import { ExportButton } from "../../components/ExportButton";
@@ -17,7 +14,6 @@ import { ListPagination } from "../../components/ListPagination";
 
 const ActionTypeListActions = () => (
   <TopToolbar>
-    <CreateButton label="Додати тип дії" />
     <ExportButton filename="typy-diy" />
   </TopToolbar>
 );
@@ -38,11 +34,9 @@ export const ActionTypeList = () => (
     <AutoHideAlert severity="info" sx={{ mb: 2 }}>
       Використовуються сесіями зйомки: видача, повернення, інвентаризація.
     </AutoHideAlert>
-    <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
+    <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Тип дії" />
-      <EditButton label="" />
-      <DeleteButton label="" />
     </Datagrid>
   </List>
 );

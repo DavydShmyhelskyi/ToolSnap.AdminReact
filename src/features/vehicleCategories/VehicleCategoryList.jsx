@@ -4,13 +4,12 @@ import {
   TextField,
   SearchInput,
   SelectInput,
-  EditButton,
-  DeleteButton,
   useRecordContext,
   useListContext,
   TopToolbar,
   CreateButton,
 } from "react-admin";
+import { CompanyEntryButtons } from "../../components/CompanyEntryButtons";
 import { AutoHideAlert } from "../../components/AutoHideAlert";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
@@ -65,12 +64,11 @@ export const VehicleCategoryList = () => (
       Дорожня техніка міряється кілометрами, спецтехніка — мотогодинами,
       причепи не міряються взагалі.
     </AutoHideAlert>
-    <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
+    <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Категорія" />
       <UsageUnitField label="Напрацювання" />
-      <EditButton label="" />
-      <DeleteButton label="" />
+      <CompanyEntryButtons />
     </Datagrid>
   </List>
 );

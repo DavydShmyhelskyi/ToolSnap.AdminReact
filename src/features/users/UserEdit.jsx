@@ -2,12 +2,11 @@ import {
   Edit,
   SimpleForm,
   TextInput,
-  ReferenceInput,
-  SelectInput,
   DateTimeInput,
   required,
   email,
 } from "react-admin";
+import { RoleSelect } from "./RoleSelect";
 import { Alert } from "@mui/material";
 
 // PUT /users/{id} приймає лише ПІБ, пошту й роль. Активність, підтвердження
@@ -18,9 +17,7 @@ export const UserEdit = () => (
       <TextInput source="fullName" label="ПІБ" validate={[required()]} fullWidth />
       <TextInput source="email" label="Пошта" validate={[required(), email()]} fullWidth />
 
-      <ReferenceInput source="roleId" reference="roles">
-        <SelectInput optionText="title" label="Роль" validate={[required()]} fullWidth />
-      </ReferenceInput>
+      <RoleSelect />
 
       <DateTimeInput source="createdAt" label="Створено" disabled fullWidth />
 

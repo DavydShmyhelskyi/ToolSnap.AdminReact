@@ -6,13 +6,12 @@ import {
   ReferenceInput,
   SelectInput,
   SearchInput,
-  EditButton,
-  DeleteButton,
   useRecordContext,
   useListContext,
   TopToolbar,
   CreateButton,
 } from "react-admin";
+import { CompanyEntryButtons } from "../../components/CompanyEntryButtons";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
@@ -53,7 +52,7 @@ const filters = [
 
 export const VehicleModelList = () => (
   <List pagination={<ListPagination />} actions={<VehicleModelListActions />} filters={filters} title="Моделі техніки">
-    <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
+    <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Модель" />
 
@@ -67,8 +66,7 @@ export const VehicleModelList = () => (
 
       <GenericFlagField />
 
-      <EditButton label="" />
-      <DeleteButton label="" />
+      <CompanyEntryButtons />
     </Datagrid>
   </List>
 );

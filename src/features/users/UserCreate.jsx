@@ -4,12 +4,11 @@ import {
   TextInput,
   PasswordInput,
   BooleanInput,
-  ReferenceInput,
-  SelectInput,
   required,
   email,
   minLength,
 } from "react-admin";
+import { RoleSelect } from "./RoleSelect";
 
 export const UserCreate = () => (
   <Create title="Новий працівник">
@@ -17,9 +16,7 @@ export const UserCreate = () => (
       <TextInput source="fullName" label="ПІБ" validate={[required()]} fullWidth />
       <TextInput source="email" label="Пошта" validate={[required(), email()]} fullWidth />
 
-      <ReferenceInput source="roleId" reference="roles">
-        <SelectInput optionText="title" label="Роль" validate={[required()]} fullWidth />
-      </ReferenceInput>
+      <RoleSelect />
 
       {/* Сервер очікує саме password (не хеш) — хешування на його боці. */}
       <PasswordInput

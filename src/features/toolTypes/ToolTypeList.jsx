@@ -2,13 +2,12 @@ import {
   List,
   Datagrid,
   TextField,
-  EditButton,
-  DeleteButton,
   useRecordContext,
   useListContext,
   TopToolbar,
   CreateButton,
 } from "react-admin";
+import { CompanyEntryButtons } from "../../components/CompanyEntryButtons";
 import { AutoHideAlert } from "../../components/AutoHideAlert";
 import { ExportButton } from "../../components/ExportButton";
 
@@ -40,11 +39,10 @@ export const ToolTypeList = () => (
       бетономішалка. Джерело живлення (електричний / бензиновий / ручний) —
       це підтип, він задається в моделі.
     </AutoHideAlert>
-    <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
+    <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="title" label="Категорія" />
-      <EditButton label="" />
-      <DeleteButton label="" />
+      <CompanyEntryButtons />
     </Datagrid>
   </List>
 );

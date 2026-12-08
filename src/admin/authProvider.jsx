@@ -57,8 +57,8 @@ const authProvider = {
 
       const profile = await profileResponse.json();
 
-      // Панель відкрита трьом ролям: власник, адміністратор, робітник.
-      // Що саме побачить кожна з них — вирішують utils/roles.js + Menu.
+      // Панель лише для замовника й адміністратора; що саме вони бачать —
+      // вирішують utils/roles.js + Menu.
       if (!isAllowedInAdmin(profile.role)) {
         tokenManager.clearTokens();
         throw new Error("Немає доступу до панелі");
