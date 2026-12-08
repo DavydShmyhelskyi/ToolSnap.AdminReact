@@ -24,8 +24,7 @@ import { useNavigate } from "react-router-dom";
 import { ThemeSettingsButton } from "../../components/ThemeSettingsButton";
 import { tokenManager } from "../../utils/tokenManager";
 import { NotificationBell } from "./NotificationBell";
-
-const API_URL = "https://localhost:7062";
+import { API_URL } from "../../config";
 
 /**
  * Кнопка профілю: показує аватарку користувача, якщо вона завантажена,

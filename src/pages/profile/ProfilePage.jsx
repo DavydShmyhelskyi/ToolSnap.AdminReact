@@ -27,8 +27,7 @@ import LockIcon from '@mui/icons-material/Lock';
 import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import { tokenManager } from '../../utils/tokenManager';
-
-const API_URL = "https://localhost:7062";
+import { API_URL } from "../../config";
 
 export const ProfilePage = () => {
   const [profile, setProfile] = useState(null);

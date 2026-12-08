@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Box, Skeleton } from "@mui/material";
 import { tokenManager } from "../utils/tokenManager";
-
-const API_URL = "https://localhost:7062";
+import { API_URL } from "../config";
 
 const MIME_BY_EXTENSION = {
   jpg: "image/jpeg",

@@ -1,22 +1,19 @@
 import { tokenManager } from "../utils/tokenManager";
 import { isAllowedInAdmin, normalizeRole } from "../utils/roles";
-
-const API_URL = "https://localhost:7062";
+import { API_URL } from "../config";
 
 // Auto-refresh interval
 let autoRefreshInterval = null;
 
+// Сервер відповідає або JSON із полем message, або простим текстом. Тіло
+// читається лише раз, тому спершу текст, а вже потім спроба розібрати JSON.
 const parseErrorMessage = async (response, fallback) => {
+  const text = await response.text().catch(() => "");
   try {
-    const data = await response.json();
-    return data?.message || fallback;
+    const data = JSON.parse(text);
+    return (typeof data === "string" ? data : data?.message) || fallback;
   } catch {
-    try {
-      const text = await response.text();
-      return text || fallback;
-    } catch {
-      return fallback;
-    }
+    return text || fallback;
   }
 };
 
@@ -26,10 +23,12 @@ const authProvider = {
     try {
       const response = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
+        // Щоб браузер прийняв cookie з токеном оновлення.
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, client: "admin" }),
       });
 
       if (!response.ok) {
@@ -40,7 +39,7 @@ const authProvider = {
       const data = await response.json();
 
       // Store tokens before profile validation
-      tokenManager.setTokens(data.accessToken, data.refreshToken);
+      tokenManager.setAccessToken(data.accessToken);
 
       // Validate user role via profile endpoint
       const profileResponse = await fetch(`${API_URL}/auth/profile`, {

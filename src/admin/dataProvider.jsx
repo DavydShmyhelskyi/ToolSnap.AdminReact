@@ -1,6 +1,5 @@
 import { tokenManager } from "../utils/tokenManager";
-
-const API_URL = "https://localhost:7062";
+import { API_URL } from "../config";
 
 // Заголовки авторизації. Для FormData Content-Type не ставимо — браузер
 // додасть його сам разом із boundary.
