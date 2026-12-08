@@ -68,7 +68,7 @@ export const LocationCreate = () => (
       <NumberInput source="latitude" label="Широта" validate={[required()]} style={{ display: "none" }} />
       <NumberInput source="longitude" label="Довгота" validate={[required()]} style={{ display: "none" }} />
 
-      <BooleanInput source="isActive" label="Активна" />
+      <BooleanInput source="isActive" label="Активна" defaultValue={true} />
     </SimpleForm>
   </Create>
 );

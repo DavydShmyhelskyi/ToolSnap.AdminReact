@@ -8,25 +8,17 @@ import {
   ReferenceField,
   SelectInput,
   TopToolbar,
+  NullableBooleanInput,
   useRecordContext,
   useListContext,
-  useDataProvider,
-  useNotify,
-  useRefresh,
   usePermissions,
 } from "react-admin";
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  TextField as MuiTextField,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Box, Button, IconButton, Tooltip, Typography } from "@mui/material";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import CancelRoundedIcon from "@mui/icons-material/CancelRounded";
+import EditRoundedIcon from "@mui/icons-material/EditRounded";
+import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import ReportProblemRoundedIcon from "@mui/icons-material/ReportProblemRounded";
 import SearchOffRoundedIcon from "@mui/icons-material/SearchOffRounded";
 import PaidRoundedIcon from "@mui/icons-material/PaidRounded";
@@ -37,11 +29,13 @@ import { hasAccess } from "../../utils/roles";
 import { useNow } from "../../utils/useNow";
 
 import { ListPagination } from "../../components/ListPagination";
+import { ACTIONS, VALUATIONS_RESOURCE } from "./liabilityApi";
+import { ActionDialog, CreateLiabilityDialog } from "./liabilityDialogs";
+import { LiabilityDetails } from "./LiabilityDetails";
 
 // Ресурс сервера: GET /tool-valuations/liabilities (+ PATCH-дії життєвого циклу).
 // Назва ресурсу react-admin («tool-valuations») лишається короткою для роуту,
-// а запити йдуть на вкладений шлях.
-export const VALUATIONS_RESOURCE = "tool-valuations/liabilities";
+// а запити йдуть на вкладений шлях (VALUATIONS_RESOURCE).
 
 const RowNumberField = () => {
   const record = useRecordContext();
@@ -70,117 +64,51 @@ const DepreciatedValueField = () => {
 };
 DepreciatedValueField.defaultProps = { label: "Оцінка (з урахуванням зносу)" };
 
-// Діалог дії над зобов'язанням: втрачено / пошкоджено / відшкодовано / списано.
-const ActionDialog = ({ action, record, onClose }) => {
-  const dataProvider = useDataProvider();
-  const notify = useNotify();
-  const refresh = useRefresh();
-  const now = useNow();
-  const [amount, setAmount] = useState(() => record?.priceAtAssignment ?? 0);
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  if (!action || !record) return null;
-
-  const submit = async () => {
-    setBusy(true);
-    try {
-      const body = action.withAmount
-        ? { [action.amountField]: Number(amount), note }
-        : { note };
-
-      await dataProvider.patchAction(
-        `tool-valuations/liabilities/${record.id}/${action.path}`,
-        body
-      );
-
-      notify(action.success, { type: "success" });
-      refresh();
-      onClose();
-    } catch (error) {
-      notify(error.message || "Не вдалося виконати дію", { type: "error" });
-    } finally {
-      setBusy(false);
-    }
-  };
-
+// Червона крапка: запис чекає на дію адміністратора.
+const AttentionDot = () => {
+  const record = useRecordContext();
+  if (!record?.needsAttention) return null;
   return (
-    <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>{action.title}</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2} sx={{ mt: 1 }}>
-          <Typography variant="body2" color="text.secondary">
-            Ціна на момент видачі: <b>{record.priceAtAssignment} ₴</b>, оцінка з
-            урахуванням зносу: <b>{depreciatedValue(record, now)} ₴</b>.
-          </Typography>
-
-          {action.withAmount && (
-            <MuiTextField
-              label="Сума, ₴"
-              type="number"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              size="small"
-              fullWidth
-            />
-          )}
-
-          <MuiTextField
-            label="Примітка"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            size="small"
-            multiline
-            minRows={2}
-            placeholder="Обставини, місце, хто підтвердив"
-            fullWidth
-          />
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={busy}>
-          Скасувати
-        </Button>
-        <Button onClick={submit} variant="contained" disabled={busy}>
-          Підтвердити
-        </Button>
-      </DialogActions>
-    </Dialog>
+    <Tooltip title={record.hasPendingClaim ? "Надіслано квитанцію" : "Пошкодження чекає на підтвердження"}>
+      <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: "error.main" }} />
+    </Tooltip>
   );
 };
+AttentionDot.defaultProps = { label: "" };
 
-const ACTIONS = {
-  lost: {
-    path: "lost",
-    title: "Позначити втраченим",
-    success: "Інструмент позначено як втрачений",
-    withAmount: true,
-    amountField: "compensationAmount",
-    icon: <SearchOffRoundedIcon fontSize="small" />,
-  },
-  damaged: {
-    path: "damaged",
-    title: "Позначити пошкодженим",
-    success: "Інструмент позначено як пошкоджений",
-    withAmount: true,
-    amountField: "compensationAmount",
-    icon: <ReportProblemRoundedIcon fontSize="small" />,
-  },
-  compensate: {
-    path: "compensate",
-    title: "Відшкодовано працівником",
-    success: "Зобов'язання закрите як відшкодоване",
-    withAmount: true,
-    amountField: "amount",
-    icon: <PaidRoundedIcon fontSize="small" />,
-  },
-  "write-off": {
-    path: "write-off",
-    title: "Списати збиток",
-    success: "Збиток списано",
-    withAmount: false,
-    icon: <DeleteSweepRoundedIcon fontSize="small" />,
-  },
+const ActionButton = ({ title, color, icon, onClick }) => (
+  <Tooltip title={title}>
+    <IconButton size="small" color={color} onClick={onClick} aria-label={title}>
+      {icon}
+    </IconButton>
+  </Tooltip>
+);
+
+// Набір кнопок залежить від стану запису: показуємо лише те, що сервер дозволить.
+const actionsFor = (record, canFinance) => {
+  const approve = { key: "approve", title: "Підтвердити пошкодження", color: "success", icon: <CheckCircleRoundedIcon fontSize="small" /> };
+  const rejectDamage = { key: "reject-damage", title: "Відхилити пошкодження", color: "error", icon: <CancelRoundedIcon fontSize="small" /> };
+  const lost = { key: "lost", title: "Втрачено", color: "error", icon: <SearchOffRoundedIcon fontSize="small" /> };
+  const damaged = { key: "damaged", title: "Пошкоджено", color: "warning", icon: <ReportProblemRoundedIcon fontSize="small" /> };
+  const compensate = { key: "compensate", title: "Відшкодовано", color: "success", icon: <PaidRoundedIcon fontSize="small" /> };
+  const writeOff = { key: "write-off", title: "Списати", icon: <DeleteSweepRoundedIcon fontSize="small" /> };
+  const edit = { key: "edit", title: "Редагувати", icon: <EditRoundedIcon fontSize="small" /> };
+  const remove = { key: "delete", title: "Видалити", color: "error", icon: <DeleteRoundedIcon fontSize="small" /> };
+
+  switch (record.status) {
+    case "DamageReported":
+      return [approve, rejectDamage, remove];
+    case "Open":
+      return [lost, damaged];
+    case "Damaged":
+    case "Lost":
+      return [...(canFinance ? [compensate, writeOff] : []), edit, remove];
+    case "Compensated":
+    case "WrittenOff":
+      return [edit, remove];
+    default:
+      return [];
+  }
 };
 
 const LiabilityActions = () => {
@@ -190,75 +118,33 @@ const LiabilityActions = () => {
 
   if (!record) return null;
 
-  const isOpen = !record.closedAt;
-  const canFinance = hasAccess(permissions, "finance");
-
   return (
     <>
-      <Box sx={{ display: "flex", gap: 0.5 }}>
-        <Tooltip title="Втрачено">
-          <span>
-            <Button
-              size="small"
-              color="error"
-              disabled={!isOpen}
-              onClick={() => setAction(ACTIONS.lost)}
-            >
-              {ACTIONS.lost.icon}
-            </Button>
-          </span>
-        </Tooltip>
-
-        <Tooltip title="Пошкоджено">
-          <span>
-            <Button
-              size="small"
-              color="warning"
-              disabled={!isOpen}
-              onClick={() => setAction(ACTIONS.damaged)}
-            >
-              {ACTIONS.damaged.icon}
-            </Button>
-          </span>
-        </Tooltip>
-
-        <Tooltip title={canFinance ? "Відшкодовано" : "Доступно лише власнику"}>
-          <span>
-            <Button
-              size="small"
-              color="success"
-              disabled={!isOpen || !canFinance}
-              onClick={() => setAction(ACTIONS.compensate)}
-            >
-              {ACTIONS.compensate.icon}
-            </Button>
-          </span>
-        </Tooltip>
-
-        <Tooltip title={canFinance ? "Списати" : "Доступно лише власнику"}>
-          <span>
-            <Button
-              size="small"
-              disabled={!isOpen || !canFinance}
-              onClick={() => setAction(ACTIONS["write-off"])}
-            >
-              {ACTIONS["write-off"].icon}
-            </Button>
-          </span>
-        </Tooltip>
+      <Box sx={{ display: "flex", flexWrap: "nowrap" }}>
+        {actionsFor(record, hasAccess(permissions, "finance")).map(({ key, ...button }) => (
+          <ActionButton key={key} {...button} onClick={() => setAction(ACTIONS[key])} />
+        ))}
       </Box>
 
-      <ActionDialog action={action} record={record} onClose={() => setAction(null)} />
+      {action && <ActionDialog action={action} record={record} onClose={() => setAction(null)} />}
     </>
   );
 };
 LiabilityActions.defaultProps = { label: "Дії" };
 
-const ValuationActions = () => (
-  <TopToolbar>
-    <ExportButton filename="ocinka-vtrat" />
-  </TopToolbar>
-);
+const ValuationActions = () => {
+  const [creating, setCreating] = useState(false);
+
+  return (
+    <TopToolbar>
+      <Button size="small" startIcon={<AddRoundedIcon />} onClick={() => setCreating(true)}>
+        Додати борг
+      </Button>
+      <ExportButton filename="ocinka-vtrat" />
+      {creating && <CreateLiabilityDialog onClose={() => setCreating(false)} />}
+    </TopToolbar>
+  );
+};
 
 const valuationFilters = [
   <SelectInput
@@ -269,6 +155,7 @@ const valuationFilters = [
     key="status"
     alwaysOn
   />,
+  <NullableBooleanInput source="needsAttention" label="Потребує уваги" key="needsAttention" alwaysOn />,
 ];
 
 export const ToolValuationList = () => (
@@ -277,10 +164,11 @@ export const ToolValuationList = () => (
     actions={<ValuationActions />}
     filters={valuationFilters}
     sort={{ field: "createdAt", order: "DESC" }}
-    title="Оцінка втрат"
+    title="Матеріальна відповідальність"
     hasCreate={false}
   >
-    <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
+    <Datagrid bulkActionButtons={false} size="small" rowClick={false} expand={<LiabilityDetails />}>
+      <AttentionDot label="" />
       <RowNumberField />
 
       <ReferenceField source="toolId" reference="tools" label="Інструмент" link="edit" emptyText="—">

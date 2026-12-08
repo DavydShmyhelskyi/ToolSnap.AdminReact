@@ -59,6 +59,14 @@ const normalizeRecords = (resource, data) => {
     return data.map((row) => ({ ...row, id: row.id ?? row.userId }));
   }
 
+  if (resource === "tool-valuations/liabilities") {
+    // Віртуальне поле для фільтра «Потребує уваги» та дзвіночка.
+    return data.map((row) => ({
+      ...row,
+      needsAttention: Boolean(row.hasPendingClaim) || row.status === "DamageReported",
+    }));
+  }
+
   return data;
 };
 
@@ -282,6 +290,18 @@ const dataProvider = {
     if (!response.ok) throw new Error("Не вдалося завантажити дані");
 
     return response.json();
+  },
+
+  // Захищений файл (квитанція, фото пошкодження) як Blob.
+  getBlob: async (path) => {
+    const response = await fetchWithRetry(`${API_URL}/${path}`, {
+      method: "GET",
+      credentials: "omit",
+    });
+
+    if (!response.ok) throw new Error("Не вдалося завантажити файл");
+
+    return response.blob();
   },
 
   // Дії життєвого циклу (PATCH) поза CRUD-моделлю react-admin:

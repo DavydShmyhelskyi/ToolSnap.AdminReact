@@ -176,7 +176,7 @@ export const CustomMenu = () => {
       items: canReports
         ? [
             { to: "/overdue-report", label: "Прострочення" },
-            { to: "/tool-valuations", label: "Оцінка втрат" },
+            { to: "/tool-valuations", label: "Матеріальна відповідальність" },
           ]
         : [],
     },

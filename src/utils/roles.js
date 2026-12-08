@@ -58,8 +58,8 @@ const PERMISSIONS = {
     catalog: true,
     operations: true,
     reports: true,
-    finance: false, // компенсацію/списання затверджує власник
-    people: false,
+    finance: true, // сервер дозволяє ці дії саме ролі admin
+    people: true,
     locations: true,
   },
   [ROLE_WORKER]: {

@@ -23,6 +23,7 @@ import SwitchAccountRoundedIcon from "@mui/icons-material/SwitchAccountRounded";
 import { useNavigate } from "react-router-dom";
 import { ThemeSettingsButton } from "../../components/ThemeSettingsButton";
 import { tokenManager } from "../../utils/tokenManager";
+import { NotificationBell } from "./NotificationBell";
 
 const API_URL = "https://localhost:7062";
 
@@ -155,6 +156,7 @@ const CustomAppBar = () => (
       {/* Кнопку вибору мови малює сам react-admin (AppBar показує
           LocalesMenuButton, коли локалей більше однієї), тому власної тут
           немає — інакше в шапці їх було б дві. */}
+      <NotificationBell />
       <ThemeSettingsButton />
       <ProfileButton />
     </Box>

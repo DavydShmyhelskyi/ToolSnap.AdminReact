@@ -107,6 +107,7 @@ const LIABILITY_STATUS = {
   Open: { label: "Активне", tone: "info" },
   Returned: { label: "Повернуто", tone: "success" },
   Transferred: { label: "Передано", tone: "neutral" },
+  DamageReported: { label: "Очікує підтвердження", tone: "warning" },
   Damaged: { label: "Пошкоджено", tone: "warning" },
   Lost: { label: "Втрачено", tone: "error" },
   Compensated: { label: "Відшкодовано", tone: "success" },

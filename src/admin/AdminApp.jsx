@@ -201,7 +201,7 @@ export const AdminApp = () => {
           <Resource
             name="tool-valuations"
             list={ToolValuationList}
-            options={{ label: "Оцінка втрат" }}
+            options={{ label: "Матеріальна відповідальність" }}
           />
         )}
 
@@ -423,7 +423,7 @@ export const AdminApp = () => {
           />
         )}
 
-        {/* --- Люди (лише власник) --- */}
+        {/* --- Люди --- */}
         {hasAccess(permissions, "people") && (
           <Resource
             name="users"
