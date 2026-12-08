@@ -19,12 +19,12 @@ const MapPickerWrapper = () => {
   const longitude = watch("longitude");
 
   const handleCoordinateSelect = (coords) => {
-    setValue("latitude", coords.latitude);
-    setValue("longitude", coords.longitude);
+    setValue("latitude", coords.latitude, { shouldDirty: true });
+    setValue("longitude", coords.longitude, { shouldDirty: true });
   };
 
   const handleAddressUpdate = (address) => {
-    setValue("address", address);
+    setValue("address", address, { shouldDirty: true });
   };
 
   return (
