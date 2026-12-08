@@ -312,6 +312,31 @@ const dataProvider = {
     return response.blob();
   },
 
+  // Дії з іншими методами: скидання пароля, вимкнення пристрою.
+  postAction: async (path) => {
+    const response = await fetchWithRetry(`${API_URL}/${path}`, {
+      method: "POST",
+      credentials: "omit",
+    });
+
+    if (!response.ok) {
+      throw new Error((await response.text()) || "Не вдалося виконати дію");
+    }
+
+    return response.json();
+  },
+
+  deleteAction: async (path) => {
+    const response = await fetchWithRetry(`${API_URL}/${path}`, {
+      method: "DELETE",
+      credentials: "omit",
+    });
+
+    if (!response.ok) {
+      throw new Error((await response.text()) || "Не вдалося виконати дію");
+    }
+  },
+
   // Дії життєвого циклу (PATCH) поза CRUD-моделлю react-admin:
   // напр. tool-valuations/liabilities/{id}/lost, tool-transfers/{id}/accept.
   patchAction: async (path, body) => {

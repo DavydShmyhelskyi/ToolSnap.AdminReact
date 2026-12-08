@@ -14,6 +14,7 @@ const ROLE_ALIASES = {
   super_admin: ROLE_OWNER,
   superadmin: ROLE_OWNER,
   власник: ROLE_OWNER,
+  замовник: ROLE_OWNER,
 
   admin: ROLE_ADMIN,
   administrator: ROLE_ADMIN,
@@ -30,10 +31,12 @@ const ROLE_ALIASES = {
 export const normalizeRole = (raw) => ROLE_ALIASES[(raw || "").trim().toLowerCase()] ?? null;
 
 export const ROLE_LABELS = {
-  [ROLE_OWNER]: "Власник",
+  [ROLE_OWNER]: "Замовник",
   [ROLE_ADMIN]: "Адміністратор",
   [ROLE_WORKER]: "Робітник",
 };
+
+export const roleLabel = (title) => ROLE_LABELS[normalizeRole(title)] ?? title;
 
 // Зони доступу, якими оперує меню та реєстрація ресурсів:
 //   catalog    — інструменти, довідники (категорії, бренди, моделі, статуси)

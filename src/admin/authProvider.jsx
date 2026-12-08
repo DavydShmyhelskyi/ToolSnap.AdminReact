@@ -19,7 +19,7 @@ const parseErrorMessage = async (response, fallback) => {
 
 const authProvider = {
   // Handle login
-  login: async ({ email, password }) => {
+  login: async ({ login, password }) => {
     try {
       const response = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
@@ -28,7 +28,7 @@ const authProvider = {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email, password, client: "admin" }),
+        body: JSON.stringify({ login, password, client: "admin" }),
       });
 
       if (!response.ok) {
@@ -37,6 +37,14 @@ const authProvider = {
       }
 
       const data = await response.json();
+
+      // З тимчасовим паролем панель не відкривається: спершу сторінка входу
+      // попросить новий. Токен лишається тільки в памʼяті на цей крок.
+      if (data.mustChangePassword) {
+        throw Object.assign(new Error("Задайте новий пароль"), {
+          mustChangePassword: { userId: data.id, accessToken: data.accessToken },
+        });
+      }
 
       // Store tokens before profile validation
       tokenManager.setAccessToken(data.accessToken);
@@ -82,7 +90,8 @@ const authProvider = {
       return Promise.resolve();
     } catch (error) {
       tokenManager.clearTokens();
-      return Promise.reject(new Error(error.message || "Invalid credentials"));
+      if (error.mustChangePassword) return Promise.reject(error);
+      return Promise.reject(new Error(error.message || "Невірний логін або пароль"));
     }
   },
 

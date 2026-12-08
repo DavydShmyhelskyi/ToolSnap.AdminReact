@@ -6,7 +6,7 @@ import {
   useRecordContext,
   required,
 } from "react-admin";
-import { isOwner } from "../../utils/roles";
+import { isOwner, roleLabel } from "../../utils/roles";
 
 // Замовник призначає адміністраторів і працівників, адміністратор — лише
 // працівників; власну роль не змінює ніхто. Те саме перевіряє сервер.
@@ -28,7 +28,7 @@ export const RoleSelect = () => {
     <SelectInput
       source="roleId"
       label="Роль"
-      optionText="title"
+      optionText={(role) => roleLabel(role.title)}
       choices={data.filter((role) => assignable.includes(role.title) || role.id === current?.id)}
       isPending={isPending}
       disabled={locked}

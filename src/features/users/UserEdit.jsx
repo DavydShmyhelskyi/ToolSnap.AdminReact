@@ -4,27 +4,32 @@ import {
   TextInput,
   DateTimeInput,
   required,
-  email,
 } from "react-admin";
 import { RoleSelect } from "./RoleSelect";
-import { Alert } from "@mui/material";
+import { UserSecurity } from "./UserSecurity";
+import { emailRules, phoneRules, usernameRules } from "./userFields";
 
-// PUT /users/{id} приймає лише ПІБ, пошту й роль. Активність, підтвердження
-// пошти та пароль змінюються окремими ендпоінтами, тому тут їх не редагуємо.
+// Порожнє поле означає «прибрати»: null сервер зрозумів би як «не змінювати».
+const withClearedLogins = (data) => ({
+  ...data,
+  email: data.email ?? "",
+  phone: data.phone ?? "",
+  username: data.username ?? "",
+});
+
 export const UserEdit = () => (
-  <Edit title="Працівник" mutationMode="pessimistic">
+  <Edit title="Працівник" mutationMode="pessimistic" transform={withClearedLogins}>
     <SimpleForm>
       <TextInput source="fullName" label="ПІБ" validate={[required()]} fullWidth />
-      <TextInput source="email" label="Пошта" validate={[required(), email()]} fullWidth />
+      <TextInput source="username" label="Ім'я користувача (логін)" validate={usernameRules} fullWidth />
+      <TextInput source="phone" label="Телефон" validate={phoneRules} fullWidth />
+      <TextInput source="email" label="Пошта" validate={emailRules} fullWidth />
 
       <RoleSelect />
 
       <DateTimeInput source="createdAt" label="Створено" disabled fullWidth />
 
-      <Alert severity="info">
-        Зміна пароля та активація/деактивація — окремі дії сервера
-        (/users/{"{id}"}/change-password, /activate, /deactivate).
-      </Alert>
+      <UserSecurity />
     </SimpleForm>
   </Edit>
 );

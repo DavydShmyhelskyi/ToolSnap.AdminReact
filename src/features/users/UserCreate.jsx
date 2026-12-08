@@ -1,32 +1,49 @@
+import { useState } from "react";
 import {
   Create,
   SimpleForm,
   TextInput,
-  PasswordInput,
   BooleanInput,
   required,
-  email,
-  minLength,
+  useRedirect,
 } from "react-admin";
 import { RoleSelect } from "./RoleSelect";
+import { TemporaryPasswordDialog } from "./TemporaryPasswordDialog";
+import { emailRules, phoneRules, requiredUsernameRules } from "./userFields";
 
-export const UserCreate = () => (
-  <Create title="Новий працівник">
-    <SimpleForm>
-      <TextInput source="fullName" label="ПІБ" validate={[required()]} fullWidth />
-      <TextInput source="email" label="Пошта" validate={[required(), email()]} fullWidth />
+export const UserCreate = () => {
+  const redirect = useRedirect();
+  const [created, setCreated] = useState(null);
 
-      <RoleSelect />
+  return (
+    <>
+      <Create title="Новий працівник" mutationOptions={{ onSuccess: setCreated }}>
+        <SimpleForm>
+          <TextInput source="fullName" label="ПІБ" validate={[required()]} fullWidth />
+          <TextInput
+            source="username"
+            label="Ім'я користувача (логін)"
+            validate={requiredUsernameRules}
+            autoComplete="off"
+            fullWidth
+          />
+          <TextInput source="phone" label="Телефон (необов'язково)" validate={phoneRules} fullWidth />
+          <TextInput source="email" label="Пошта (необов'язково)" validate={emailRules} fullWidth />
 
-      {/* Сервер очікує саме password (не хеш) — хешування на його боці. */}
-      <PasswordInput
-        source="password"
-        label="Пароль"
-        validate={[required(), minLength(6)]}
-        fullWidth
+          <RoleSelect />
+
+          <BooleanInput source="isActive" label="Активний" defaultValue={true} />
+        </SimpleForm>
+      </Create>
+
+      <TemporaryPasswordDialog
+        login={created?.username}
+        password={created?.temporaryPassword}
+        onClose={() => {
+          setCreated(null);
+          redirect("list", "users");
+        }}
       />
-
-      <BooleanInput source="isActive" label="Активний" defaultValue={true} />
-    </SimpleForm>
-  </Create>
-);
+    </>
+  );
+};

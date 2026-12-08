@@ -3,6 +3,7 @@ import {
   Datagrid,
   TextField,
   BooleanField,
+  FunctionField,
   ReferenceField,
   ReferenceInput,
   SelectInput,
@@ -18,6 +19,7 @@ import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
+import { roleLabel } from "../../utils/roles";
 
 const UserListActions = () => (
   <TopToolbar>
@@ -47,9 +49,9 @@ const ActiveField = () => {
 ActiveField.defaultProps = { label: "Стан" };
 
 const userFilters = [
-  <SearchInput source="q" alwaysOn placeholder="Пошук за іменем або поштою" key="q" />,
+  <SearchInput source="q" alwaysOn placeholder="Пошук за іменем чи логіном" key="q" />,
   <ReferenceInput source="roleId" reference="roles" label="Роль" key="role" alwaysOn>
-    <SelectInput optionText="title" label="Роль" emptyText="Усі ролі" />
+    <SelectInput optionText={(role) => roleLabel(role.title)} label="Роль" emptyText="Усі ролі" />
   </ReferenceInput>,
 ];
 
@@ -58,10 +60,12 @@ export const UserList = () => (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="fullName" label="ПІБ" />
-      <TextField source="email" label="Пошта" />
+      <TextField source="username" label="Логін" emptyText="—" />
+      <TextField source="phone" label="Телефон" emptyText="—" />
+      <TextField source="email" label="Пошта" emptyText="—" />
 
       <ReferenceField source="roleId" reference="roles" label="Роль" link={false}>
-        <TextField source="title" />
+        <FunctionField render={(role) => roleLabel(role.title)} />
       </ReferenceField>
 
       <ActiveField label="Стан" />

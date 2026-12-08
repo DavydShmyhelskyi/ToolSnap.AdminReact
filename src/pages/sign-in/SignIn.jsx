@@ -21,6 +21,7 @@ import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import { styled } from '@mui/material/styles';
 import { useLogin, useNotify } from 'react-admin';
 import ForgotPassword from './components/ForgotPassword';
+import { ChangeTemporaryPassword } from './ChangeTemporaryPassword';
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
@@ -76,6 +77,7 @@ export default function SignIn() {
   const [open, setOpen] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState('');
+  const [temporary, setTemporary] = React.useState(null);
   const login = useLogin();
   const notify = useNotify();
 
@@ -88,14 +90,14 @@ export default function SignIn() {
   };
 
   const validateInputs = () => {
-    const email = document.getElementById('email');
+    const loginField = document.getElementById('login');
     const password = document.getElementById('password');
 
     let isValid = true;
 
-    if (!email.value || !/\S+@\S+\.\S+/.test(email.value)) {
+    if (!loginField.value.trim()) {
       setEmailError(true);
-      setEmailErrorMessage('Введіть коректну адресу пошти.');
+      setEmailErrorMessage('Введіть пошту, телефон або ім’я користувача.');
       isValid = false;
     } else {
       setEmailError(false);
@@ -125,13 +127,18 @@ export default function SignIn() {
     setError('');
 
     const data = new FormData(event.currentTarget);
-    const email = data.get('email');
+    const loginName = data.get('login').trim();
     const password = data.get('password');
 
     try {
-      await login({ email, password });
+      await login({ login: loginName, password });
     } catch (err) {
-      setError(err.message || 'Invalid credentials');
+      if (err.mustChangePassword) {
+        setTemporary({ ...err.mustChangePassword, login: loginName, password });
+        setLoading(false);
+        return;
+      }
+      setError(err.message || 'Не вдалося увійти');
       setLoading(false);
       notify('Не вдалося увійти', { type: 'warning' });
     }
@@ -157,27 +164,35 @@ export default function SignIn() {
             </Alert>
           )}
 
+          {temporary && (
+            <ChangeTemporaryPassword
+              session={temporary}
+              currentPassword={temporary.password}
+              onChanged={(newPassword) => login({ login: temporary.login, password: newPassword })}
+            />
+          )}
+
           <Box
             component="form"
+            hidden={Boolean(temporary)}
             onSubmit={handleSubmit}
             noValidate
             sx={{
-              display: 'flex',
+              display: temporary ? 'none' : 'flex',
               flexDirection: 'column',
               width: '100%',
               gap: 2,
             }}
           >
             <FormControl>
-              <FormLabel htmlFor="email">Пошта</FormLabel>
+              <FormLabel htmlFor="login">Пошта, телефон або ім’я користувача</FormLabel>
               <TextField
                 error={emailError}
                 helperText={emailErrorMessage}
-                id="email"
-                type="email"
-                name="email"
-                placeholder="your@email.com"
-                autoComplete="email"
+                id="login"
+                type="text"
+                name="login"
+                autoComplete="username"
                 autoFocus
                 required
                 fullWidth
