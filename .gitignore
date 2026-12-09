@@ -25,3 +25,16 @@ dist-ssr
 
 # Visual Studio
 .vs/
+
+# Дампи БД і резервні копії (можуть містити персональні дані)
+*.dump
+*.bak
+backups/
+
+# Змінні середовища й збірка
+.env*
+!.env.example
+build
+
+# Локальні налаштування Claude Code
+.claude/settings.local.json
