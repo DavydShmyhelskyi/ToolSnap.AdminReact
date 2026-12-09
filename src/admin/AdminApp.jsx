@@ -6,6 +6,7 @@ import { MyLayout } from "./layout/Layout";
 import SignIn from "../pages/sign-in/SignIn";
 import { ProfilePage } from "../pages/profile/ProfilePage";
 import { SyncProblemsPage } from "../pages/sync/SyncProblemsPage";
+import { StatisticsPage } from "../pages/statistics/StatisticsPage";
 import { Dashboard } from "./Dashboard";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import { ukrainianMessages } from "../i18n/ukrainianMessages";
@@ -156,6 +157,9 @@ export const AdminApp = () => {
           <Route path="/fleet-search" element={<PlateSearchPage />} />
           {hasAccess(permissions, "people") && (
             <Route path="/sync-problems" element={<SyncProblemsPage />} />
+          )}
+          {hasAccess(permissions, "people") && (
+            <Route path="/statistics" element={<StatisticsPage />} />
           )}
         </CustomRoutes>
 

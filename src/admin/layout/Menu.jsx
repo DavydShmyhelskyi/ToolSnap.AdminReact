@@ -218,6 +218,7 @@ export const CustomMenu = () => {
       items: canPeople
         ? [
             { to: "/users", label: "Працівники" },
+            { to: "/statistics", label: "Статистика" },
             { to: "/sync-problems", label: "Дії з телефонів" },
             { to: "/roles", label: "Ролі" },
           ]
