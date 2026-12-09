@@ -1,0 +1,27 @@
+// Схеми для тестів імпорту: ті самі поля, що віддає сервер (GET import/schemas).
+export const limits = { maxRows: 5, maxFileMegabytes: 1 };
+
+export const toolsSchema = {
+  type: "tools",
+  title: "Інструменти",
+  keyColumn: "serialNumber",
+  canUpdate: true,
+  columns: [
+    { key: "toolType", title: "Тип", required: true, kind: "choice", example: "Шуруповерт", help: "Тип з довідника.", choices: ["дриль", "шуруповерт"] },
+    { key: "status", title: "Статус", required: true, kind: "choice", example: "доступний", help: "Статус з довідника.", choices: ["доступний", "на ремонті"] },
+    { key: "serialNumber", title: "Серійний номер", required: false, kind: "text", example: "SN-1", help: "За ним знаходимо наявний інструмент." },
+    { key: "price", title: "Ціна придбання, ₴", required: false, kind: "number", example: "3200", help: "Лише число." },
+    { key: "active", title: "Активний", required: false, kind: "bool", example: "так", help: "так або ні." },
+  ],
+};
+
+export const workersSchema = {
+  type: "workers",
+  title: "Працівники",
+  keyColumn: "username",
+  canUpdate: true,
+  columns: [
+    { key: "fullName", title: "ПІБ", required: true, kind: "text", example: "Іваненко П.", help: "Повне ім'я." },
+    { key: "username", title: "Логін", required: true, kind: "text", example: "ivanenko", help: "Унікальний логін." },
+  ],
+};

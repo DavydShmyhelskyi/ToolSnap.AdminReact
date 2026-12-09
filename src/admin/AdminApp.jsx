@@ -6,6 +6,7 @@ import { MyLayout } from "./layout/Layout";
 import SignIn from "../pages/sign-in/SignIn";
 import { ProfilePage } from "../pages/profile/ProfilePage";
 import { SyncProblemsPage } from "../pages/sync/SyncProblemsPage";
+import { ImportPage } from "../features/import/ImportPage";
 import { Dashboard } from "./Dashboard";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import { ukrainianMessages } from "../i18n/ukrainianMessages";
@@ -157,6 +158,7 @@ export const AdminApp = () => {
           {hasAccess(permissions, "people") && (
             <Route path="/sync-problems" element={<SyncProblemsPage />} />
           )}
+          {hasAccess(permissions, "people") && <Route path="/import" element={<ImportPage />} />}
           {/* Статистика переїхала в «Огляд». */}
           <Route path="/statistics" element={<Navigate to="/" replace />} />
         </CustomRoutes>

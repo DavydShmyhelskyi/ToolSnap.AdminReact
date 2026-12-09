@@ -24,6 +24,7 @@ import AssessmentRoundedIcon from "@mui/icons-material/AssessmentRounded";
 import CategoryRoundedIcon from "@mui/icons-material/CategoryRounded";
 import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
 import PeopleAltRoundedIcon from "@mui/icons-material/PeopleAltRounded";
+import UploadFileRoundedIcon from "@mui/icons-material/UploadFileRounded";
 import { hasAccess } from "../../utils/roles";
 
 // Меню з двох рівнів: основні модулі видно завжди, підпункти відкриваються
@@ -222,6 +223,13 @@ export const CustomMenu = () => {
             { to: "/roles", label: "Ролі" },
           ]
         : [],
+    },
+    {
+      key: "import",
+      label: "Імпорт",
+      icon: <UploadFileRoundedIcon />,
+      // Імпорт з Excel доступний власнику й адміністратору (сервер перевіряє роль і підписку).
+      items: canPeople ? [{ to: "/import", label: "Імпорт з Excel" }] : [],
     },
   ];
 

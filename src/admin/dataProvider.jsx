@@ -326,6 +326,26 @@ const dataProvider = {
     return response.json();
   },
 
+  // POST із JSON-тілом, коли важливий статус відповіді (імпорт: 402 — підписка, 400 — ліміти).
+  postJson: async (path, body) => {
+    const response = await fetchWithRetry(`${API_URL}/${path}`, {
+      method: "POST",
+      credentials: "omit",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+    const text = await response.text();
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = null;
+    }
+
+    return { ok: response.ok, status: response.status, data, message: response.ok ? "" : data?.message ?? text };
+  },
+
   deleteAction: async (path) => {
     const response = await fetchWithRetry(`${API_URL}/${path}`, {
       method: "DELETE",
