@@ -91,9 +91,12 @@ export const buildTemplate = async (schema, limits) => {
           allowBlank: true,
           formulae,
           showErrorMessage: true,
-          errorStyle: "stop",
+          // Де можна вписати своє значення, Excel лише попереджає.
+          errorStyle: column.allowNew ? "warning" : "stop",
           errorTitle: column.title,
-          error: "Оберіть значення зі списку.",
+          error: column.allowNew
+            ? "Такого значення немає в списку: воно додасться в довідник."
+            : "Оберіть значення зі списку.",
         };
       }
     }
