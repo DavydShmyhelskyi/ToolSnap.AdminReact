@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { useDataProvider, Title } from "react-admin";
+import { useDataProvider } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import {
   Alert,
-  Box,
   Card,
   CardContent,
   CircularProgress,
@@ -13,27 +12,17 @@ import {
   Grid,
   Paper,
   Stack,
-  Tab,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  Tabs,
   TextField,
   Typography,
 } from "@mui/material";
 import { formatMoment } from "../../utils/datetime";
 
-const toInput = (date) => date.toISOString().slice(0, 10);
-
-const defaultPeriod = () => {
-  const to = new Date();
-  const from = new Date();
-  from.setDate(from.getDate() - 29);
-  return { from: toInput(from), to: toInput(to) };
-};
 
 const hours = (value) => (value == null ? "—" : `${value} год`);
 const money = (value) => `${Number(value).toLocaleString("uk-UA")} грн`;
@@ -97,22 +86,19 @@ const PerDay = ({ days }) =>
     </TableContainer>
   );
 
-const CompanyTab = ({ period }) => {
+export const CompanyTab = ({ period }) => {
   const query = useStats("company", period);
   const s = query.data;
   if (!s) return <Loading query={query} />;
   return (
     <Stack spacing={2}>
       <Grid container spacing={2}>
-        <Grid size={{ xs: 6, md: 3 }}><Tile label="Інструментів" value={s.toolsTotal} /></Grid>
-        <Grid size={{ xs: 6, md: 3 }}><Tile label="На руках зараз" value={s.onHands} /></Grid>
-        <Grid size={{ xs: 6, md: 3 }}><Tile label="Прострочено зараз" value={s.overdue} /></Grid>
         <Grid size={{ xs: 6, md: 3 }}><Tile label="Активних працівників" value={s.activeWorkers} hint="брали інструмент за період" /></Grid>
         <Grid size={{ xs: 6, md: 3 }}><Tile label="Видач за період" value={s.takes} /></Grid>
         <Grid size={{ xs: 6, md: 3 }}><Tile label="Повернень за період" value={s.returns} /></Grid>
         <Grid size={{ xs: 6, md: 3 }}><Tile label="З пошкодженням" value={s.damagedReturns} /></Grid>
         <Grid size={{ xs: 6, md: 3 }}><Tile label="Середній час на руках" value={hours(s.averageHoldHours)} hint="для повернених за період" /></Grid>
-        <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={{ xs: 6, md: 3 }}>
           <Tile label="Відкриті борги" value={money(s.debtAmount)} hint={`записів: ${s.debtCount}`} />
         </Grid>
       </Grid>
@@ -122,7 +108,7 @@ const CompanyTab = ({ period }) => {
   );
 };
 
-const LocationsTab = ({ period }) => {
+export const LocationsTab = ({ period }) => {
   const query = useStats("locations", period);
   if (!query.data) return <Loading query={query} />;
   if (query.data.length === 0) {
@@ -184,7 +170,7 @@ const WorkerCard = ({ worker, period, onClose }) => {
   );
 };
 
-const WorkersTab = ({ period }) => {
+export const WorkersTab = ({ period }) => {
   const query = useStats("workers", period);
   const [selected, setSelected] = useState(null);
   if (!query.data) return <Loading query={query} />;
@@ -225,36 +211,20 @@ const WorkersTab = ({ period }) => {
   );
 };
 
-export const StatisticsPage = () => {
-  const [tab, setTab] = useState(0);
-  const [period, setPeriod] = useState(defaultPeriod);
-
+// Вибір періоду над вкладками статистики.
+export const PeriodBar = ({ period, onChange }) => {
   const change = (key) => (event) => {
     const value = event.target.value;
-    if (value) setPeriod((p) => ({ ...p, [key]: value }));
+    if (value) onChange({ ...period, [key]: value });
   };
 
   return (
-    <Box sx={{ p: 2 }}>
-      <Title title="Статистика" />
-      <Typography variant="h5" gutterBottom>
-        Статистика
+    <Stack direction="row" spacing={2} sx={{ mb: 2 }} alignItems="center" flexWrap="wrap">
+      <TextField type="date" size="small" label="З" value={period.from} onChange={change("from")} slotProps={{ inputLabel: { shrink: true } }} />
+      <TextField type="date" size="small" label="По" value={period.to} onChange={change("to")} slotProps={{ inputLabel: { shrink: true } }} />
+      <Typography variant="body2" color="text.secondary">
+        Показники «зараз» від періоду не залежать.
       </Typography>
-      <Stack direction="row" spacing={2} sx={{ mb: 2 }} alignItems="center" flexWrap="wrap">
-        <TextField type="date" size="small" label="З" value={period.from} onChange={change("from")} slotProps={{ inputLabel: { shrink: true } }} />
-        <TextField type="date" size="small" label="По" value={period.to} onChange={change("to")} slotProps={{ inputLabel: { shrink: true } }} />
-        <Typography variant="body2" color="text.secondary">
-          Показники «зараз» від періоду не залежать.
-        </Typography>
-      </Stack>
-      <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={{ mb: 2 }}>
-        <Tab label="Компанія" />
-        <Tab label="Об'єкти" />
-        <Tab label="Працівники" />
-      </Tabs>
-      {tab === 0 && <CompanyTab period={period} />}
-      {tab === 1 && <LocationsTab period={period} />}
-      {tab === 2 && <WorkersTab period={period} />}
-    </Box>
+    </Stack>
   );
 };

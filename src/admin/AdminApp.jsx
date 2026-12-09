@@ -1,12 +1,11 @@
 import { Admin, Resource, CustomRoutes } from "react-admin";
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import dataProvider from "./dataProvider";
 import authProvider from "./authProvider";
 import { MyLayout } from "./layout/Layout";
 import SignIn from "../pages/sign-in/SignIn";
 import { ProfilePage } from "../pages/profile/ProfilePage";
 import { SyncProblemsPage } from "../pages/sync/SyncProblemsPage";
-import { StatisticsPage } from "../pages/statistics/StatisticsPage";
 import { Dashboard } from "./Dashboard";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import { ukrainianMessages } from "../i18n/ukrainianMessages";
@@ -158,9 +157,8 @@ export const AdminApp = () => {
           {hasAccess(permissions, "people") && (
             <Route path="/sync-problems" element={<SyncProblemsPage />} />
           )}
-          {hasAccess(permissions, "people") && (
-            <Route path="/statistics" element={<StatisticsPage />} />
-          )}
+          {/* Статистика переїхала в «Огляд». */}
+          <Route path="/statistics" element={<Navigate to="/" replace />} />
         </CustomRoutes>
 
         {/* --- Облік --- */}

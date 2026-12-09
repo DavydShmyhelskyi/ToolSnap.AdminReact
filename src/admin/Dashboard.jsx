@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useGetList, usePermissions, useDataProvider, Link } from "react-admin";
-import { Box, Card, CardContent, Divider, Grow, Skeleton, Typography } from "@mui/material";
+import { Box, Card, CardContent, Grow, Skeleton, Tab, Tabs, Typography } from "@mui/material";
 import BuildRoundedIcon from "@mui/icons-material/BuildRounded";
 import AssignmentRoundedIcon from "@mui/icons-material/AssignmentRounded";
 import ReportProblemRoundedIcon from "@mui/icons-material/ReportProblemRounded";
@@ -10,6 +10,13 @@ import LocalGasStationRoundedIcon from "@mui/icons-material/LocalGasStationRound
 import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
 import BuildCircleRoundedIcon from "@mui/icons-material/BuildCircleRounded";
 import { hasAccess } from "../utils/roles";
+import {
+  CompanyTab,
+  LocationsTab,
+  PeriodBar,
+  WorkersTab,
+} from "../features/statistics/StatisticsTabs";
+import { defaultPeriod } from "../features/statistics/period";
 
 // Головний екран: показники, які мають читатись першими. Інструмент рахуємо
 // з уже завантажених списків, автопарк - готовим зведенням із сервера
@@ -116,6 +123,77 @@ export const Dashboard = () => {
   const active = (assignments ?? []).filter((a) => !a.returnedAt);
   const overdue = active.filter((a) => a.isOverdue);
 
+  const canStatistics = hasAccess(permissions, "people");
+  const [tab, setTab] = useState(0);
+  const [period, setPeriod] = useState(defaultPeriod);
+
+  // Нижче головних показників: автопарк і статистика (її рахує сервер).
+  const tabs = (
+    <Box sx={{ display: "grid", gap: 2 }}>
+      <Tabs value={canStatistics ? tab : 0} onChange={(_, value) => setTab(value)}>
+        <Tab label="Автопарк" />
+        {canStatistics && <Tab label="Компанія" />}
+        {canStatistics && <Tab label="Об'єкти" />}
+        {canStatistics && <Tab label="Працівники" />}
+      </Tabs>
+      {tab > 0 && canStatistics && <PeriodBar period={period} onChange={setPeriod} />}
+      {(tab === 0 || !canStatistics) && (
+        <KpiGrid>
+            <KpiCard
+              icon={<LocalShippingRoundedIcon fontSize="small" />}
+              delay={0}
+              label="Одиниць техніки"
+              value={fleet?.totalVehicles ?? 0}
+              hint={`Закріплено: ${fleet?.assignedVehicles ?? 0}`}
+              to="/vehicles"
+              loading={fleetLoading}
+            />
+            <KpiCard
+              icon={<LocalGasStationRoundedIcon fontSize="small" />}
+              delay={70}
+              label="Пальне за місяць"
+              value={money(fleet?.fuelCostThisMonth)}
+              hint={
+                fleet?.pendingFuelLogs
+                  ? `Чекають підтвердження: ${fleet.pendingFuelLogs}`
+                  : "Усі заправки підтверджено"
+              }
+              to="/fuel-logs"
+              color={fleet?.pendingFuelLogs ? "warning.main" : "info.main"}
+              loading={fleetLoading}
+            />
+            <KpiCard
+              icon={<DescriptionRoundedIcon fontSize="small" />}
+              delay={140}
+              label="Документи"
+              value={fleet?.expiringDocuments ?? 0}
+              hint="Спливають у найближчі 30 днів"
+              to="/vehicle-documents"
+              color={fleet?.expiringDocuments ? "error.main" : "success.main"}
+              loading={fleetLoading}
+            />
+            <KpiCard
+              icon={<BuildCircleRoundedIcon fontSize="small" />}
+              delay={210}
+              label="ТО на підході"
+              value={fleet?.maintenanceDueSoon ?? 0}
+              hint={
+                fleet?.overdueAssignments
+                  ? `Прострочених закріплень: ${fleet.overdueAssignments}`
+                  : "Планових робіт у межах місяця"
+              }
+              to="/vehicle-maintenance"
+              color="secondary.main"
+              loading={fleetLoading}
+            />
+          </KpiGrid>
+      )}
+      {tab === 1 && canStatistics && <CompanyTab period={period} />}
+      {tab === 2 && canStatistics && <LocationsTab period={period} />}
+      {tab === 3 && canStatistics && <WorkersTab period={period} />}
+    </Box>
+  );
+
   return (
     <Box sx={{ display: "grid", gap: 3, mt: 2 }}>
       <Box sx={{ display: "grid", gap: 1.5 }}>
@@ -166,63 +244,7 @@ export const Dashboard = () => {
         </KpiGrid>
       </Box>
 
-      <Divider />
-
-      <Box sx={{ display: "grid", gap: 1.5 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800 }}>
-          Автопарк
-        </Typography>
-
-        <KpiGrid>
-          <KpiCard
-            icon={<LocalShippingRoundedIcon fontSize="small" />}
-            delay={0}
-            label="Одиниць техніки"
-            value={fleet?.totalVehicles ?? 0}
-            hint={`Закріплено: ${fleet?.assignedVehicles ?? 0}`}
-            to="/vehicles"
-            loading={fleetLoading}
-          />
-          <KpiCard
-            icon={<LocalGasStationRoundedIcon fontSize="small" />}
-            delay={70}
-            label="Пальне за місяць"
-            value={money(fleet?.fuelCostThisMonth)}
-            hint={
-              fleet?.pendingFuelLogs
-                ? `Чекають підтвердження: ${fleet.pendingFuelLogs}`
-                : "Усі заправки підтверджено"
-            }
-            to="/fuel-logs"
-            color={fleet?.pendingFuelLogs ? "warning.main" : "info.main"}
-            loading={fleetLoading}
-          />
-          <KpiCard
-            icon={<DescriptionRoundedIcon fontSize="small" />}
-            delay={140}
-            label="Документи"
-            value={fleet?.expiringDocuments ?? 0}
-            hint="Спливають у найближчі 30 днів"
-            to="/vehicle-documents"
-            color={fleet?.expiringDocuments ? "error.main" : "success.main"}
-            loading={fleetLoading}
-          />
-          <KpiCard
-            icon={<BuildCircleRoundedIcon fontSize="small" />}
-            delay={210}
-            label="ТО на підході"
-            value={fleet?.maintenanceDueSoon ?? 0}
-            hint={
-              fleet?.overdueAssignments
-                ? `Прострочених закріплень: ${fleet.overdueAssignments}`
-                : "Планових робіт у межах місяця"
-            }
-            to="/vehicle-maintenance"
-            color="secondary.main"
-            loading={fleetLoading}
-          />
-        </KpiGrid>
-      </Box>
+      {tabs}
     </Box>
   );
 };
