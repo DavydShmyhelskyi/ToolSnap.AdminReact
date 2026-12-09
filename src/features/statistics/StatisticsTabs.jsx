@@ -24,7 +24,15 @@ import {
 import { formatMoment } from "../../utils/datetime";
 
 
-const hours = (value) => (value == null ? "—" : `${value} год`);
+// Понад дві доби показуємо в днях: «41 д 20 год» читається легше за «1004.4 год».
+const hours = (value) => {
+  if (value == null) return "—";
+  if (value < 48) return `${value} год`;
+  const whole = Math.round(value);
+  const days = Math.floor(whole / 24);
+  const rest = whole % 24;
+  return rest ? `${days} д ${rest} год` : `${days} д`;
+};
 const money = (value) => `${Number(value).toLocaleString("uk-UA")} грн`;
 
 // Усі підсумки приходять із сервера готовими (агрегатні запити в базі);
