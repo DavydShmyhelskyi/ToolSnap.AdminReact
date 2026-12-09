@@ -8,6 +8,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    test: {
+      environment: 'jsdom',
+      setupFiles: './src/test/setup.js',
+      globals: true,
+    },
     server: {
       // Панель і API для браузера — одне походження, тож cookie працює так само,
       // як на одному домені на хостингу.
