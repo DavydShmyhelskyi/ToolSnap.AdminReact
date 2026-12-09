@@ -24,6 +24,7 @@ import { useNavigate } from "react-router-dom";
 import { ThemeSettingsButton } from "../../components/ThemeSettingsButton";
 import { tokenManager } from "../../utils/tokenManager";
 import { NotificationBell } from "./NotificationBell";
+import { SubscriptionBanner } from "../../components/SubscriptionBanner";
 import { API_URL } from "../../config";
 
 /**
@@ -162,7 +163,7 @@ const CustomAppBar = () => (
   </AppBar>
 );
 
-export const MyLayout = (props) => (
+export const MyLayout = ({ children, ...props }) => (
   <Layout
     {...props}
     menu={CustomMenu}
@@ -173,5 +174,8 @@ export const MyLayout = (props) => (
         <Logout />
       </UserMenu>
     }
-  />
+  >
+    <SubscriptionBanner />
+    {children}
+  </Layout>
 );
