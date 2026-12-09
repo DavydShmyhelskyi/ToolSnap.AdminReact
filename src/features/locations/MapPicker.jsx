@@ -11,6 +11,7 @@ import {
   ListItemButton,
   ListItemText,
 } from "@mui/material";
+import { formatAddress, reverseGeocode, searchAddress } from "../../utils/geocoder";
 import "leaflet/dist/leaflet.css";
 
 // Fix for default marker icons in react-leaflet
@@ -46,49 +47,6 @@ const MapZoomHandler = ({ latitude, longitude, zoom }) => {
   
   return null;
 };
-
-// Функція для отримання адреси за координатами (Nominatim OpenStreetMap)
-const reverseGeocode = async (latitude, longitude) => {
-  try {
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
-      {
-        headers: {
-          "Accept-Language": "uk,en-US;q=0.9,en;q=0.8",
-        },
-      }
-    );
-    if (!response.ok) throw new Error("Geocoding failed");
-    const data = await response.json();
-    return data.address || null;
-  } catch (error) {
-    console.error("Error reverse geocoding:", error);
-    return null;
-  }
-};
-
-// Пошук місць за адресою (Nominatim OpenStreetMap). Правила сервісу не
-// дозволяють шукати на кожну літеру, тому запит іде лише після Enter або кнопки.
-// Місця поблизу [latitude, longitude] показуються першими.
-const searchAddress = async (query, [latitude, longitude]) => {
-  const params = new URLSearchParams({
-    format: "json",
-    q: query,
-    addressdetails: "1",
-    limit: "5",
-    viewbox: [longitude - 0.5, latitude + 0.5, longitude + 0.5, latitude - 0.5].join(","),
-  });
-  const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
-    headers: { "Accept-Language": "uk,en-US;q=0.9,en;q=0.8" },
-  });
-  if (!response.ok) throw new Error("Geocoding failed");
-  return response.json();
-};
-
-// Адреса точки: вулиця й номер будинку; для місця без вулиці — його назва.
-const formatAddress = (address, fallback = "") =>
-  [address?.road || address?.street, address?.house_number].filter(Boolean).join(", ") ||
-  fallback;
 
 // Типова висота = решта вікна після шапки, панелі дій, рядка полів і кнопок:
 // сторінка локації вміщається без прокрутки, а карта лишається великою.

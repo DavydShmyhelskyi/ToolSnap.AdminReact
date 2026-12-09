@@ -12,6 +12,7 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
+  FormControlLabel,
   Drawer,
   IconButton,
   List,
@@ -20,6 +21,7 @@ import {
   MenuItem,
   Paper,
   Stack,
+  Switch,
   Tab,
   Table,
   TableBody,
@@ -44,6 +46,7 @@ import {
   saveBuffer,
   sha256Hex,
 } from "./excel";
+import { fillCoordinates } from "../../utils/geocoder";
 import { generalHelp, typeHelp } from "./help";
 
 const STEPS = ["Шаблон", "Заповнити", "Файл", "Перевірка", "Імпорт"];
@@ -155,7 +158,9 @@ const ImportTab = ({ schema, limits }) => {
   const fileInput = useRef(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [mode, setMode] = useState("skip");
+  const [skipInvalid, setSkipInvalid] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
   const [problem, setProblem] = useState("");
   const [loaded, setLoaded] = useState(null); // { name, rows, hash, cellErrors }
   const [preview, setPreview] = useState(null);
@@ -169,9 +174,10 @@ const ImportTab = ({ schema, limits }) => {
   );
 
   const call = useCallback(
-    async (action, source, importMode) => {
+    async (action, source, importMode, onlyValid) => {
       const response = await dataProvider.postJson(`import/${schema.type}/${action}`, {
         mode: importMode,
+        skipInvalid: onlyValid,
         fileHash: source.hash,
         rows: source.rows.map((row) => ({ row: row.row, cells: row.cells })),
       });
@@ -186,12 +192,12 @@ const ImportTab = ({ schema, limits }) => {
   );
 
   const check = useCallback(
-    async (source, importMode) => {
+    async (source, importMode, onlyValid) => {
       setBusy(true);
       setProblem("");
       setDone(null);
       try {
-        setPreview(await call("preview", source, importMode));
+        setPreview(await call("preview", source, importMode, onlyValid));
       } catch (error) {
         setPreview(null);
         setProblem(error.message);
@@ -232,17 +238,33 @@ const ImportTab = ({ schema, limits }) => {
         setProblem(result.problem);
         return;
       }
-      const source = { name: file.name, rows: result.rows, cellErrors: result.cellErrors, hash: await sha256Hex(buffer) };
+      const source = { name: file.name, rows: result.rows, cellErrors: result.cellErrors, hash: await sha256Hex(buffer), notLocated: [] };
+      if (schema.type === "locations" && !result.cellErrors.length) {
+        // Координати за адресою визначає браузер (не сервер): так менше навантаження на сервер,
+        // а ліміти геокодера дотримано в одному місці.
+        setProgress("Визначаю координати за адресою…");
+        const located = await fillCoordinates(result.rows, {
+          onProgress: (done, total) => setProgress(`Визначаю координати за адресою: ${done} з ${total}`),
+        });
+        source.rows = located.rows;
+        source.notLocated = located.notFound;
+        setProgress("");
+      }
       setLoaded(source);
       if (result.cellErrors.length) {
         // Формули не віддаємо серверу: файл спершу треба виправити.
         setPreview({ applied: false, created: 0, updated: 0, skipped: 0, errors: result.cellErrors, notes: [] });
       } else {
-        await check(source, mode);
+        await check(source, mode, skipInvalid);
       }
     } catch (error) {
-      setProblem(error.message || "Не вдалося прочитати файл.");
+      setProblem(
+        schema.type === "locations" && error instanceof TypeError
+          ? "Не вдалося визначити координати за адресою: перевірте інтернет або вкажіть координати в файлі."
+          : error.message || "Не вдалося прочитати файл."
+      );
     } finally {
+      setProgress("");
       setBusy(false);
     }
   };
@@ -250,14 +272,20 @@ const ImportTab = ({ schema, limits }) => {
   const changeMode = (event) => {
     const next = event.target.value;
     setMode(next);
-    if (loaded && !loaded.cellErrors.length) check(loaded, next);
+    if (loaded && !loaded.cellErrors.length) check(loaded, next, skipInvalid);
+  };
+
+  const changeSkipInvalid = (event) => {
+    const next = event.target.checked;
+    setSkipInvalid(next);
+    if (loaded && !loaded.cellErrors.length) check(loaded, mode, next);
   };
 
   const importNow = async () => {
     setBusy(true);
     setProblem("");
     try {
-      setDone(await call("commit", loaded, mode));
+      setDone({ ...(await call("commit", loaded, mode, skipInvalid)), skippedInvalid: skipInvalid });
     } catch (error) {
       setProblem(error.message);
     } finally {
@@ -269,7 +297,14 @@ const ImportTab = ({ schema, limits }) => {
     saveBuffer(await buildErrorReport(schema, preview.errors), `помилки-${schema.type}.xlsx`);
 
   const errors = preview?.errors ?? [];
-  const canImport = Boolean(loaded) && !busy && !done && preview && errors.length === 0 && preview.created + preview.updated > 0;
+  const savable = preview ? preview.created + preview.updated + preview.skipped : 0;
+  const canImport =
+    Boolean(loaded) &&
+    !busy &&
+    !done &&
+    preview &&
+    !loaded.cellErrors.length &&
+    (errors.length === 0 ? preview.created + preview.updated > 0 : skipInvalid && savable > 0);
 
   return (
     <Box>
@@ -321,7 +356,12 @@ const ImportTab = ({ schema, limits }) => {
             <MenuItem value="update">Оновлювати</MenuItem>
           </TextField>
         )}
+        <FormControlLabel
+          control={<Switch checked={skipInvalid} onChange={changeSkipInvalid} disabled={busy} />}
+          label="Імпортувати лише коректні рядки"
+        />
         {busy && <CircularProgress size={22} />}
+        {progress && <Typography variant="body2">{progress}</Typography>}
       </Stack>
 
       {problem && (
@@ -345,10 +385,20 @@ const ImportTab = ({ schema, limits }) => {
             <Counter label="Помилок" value={errors.length} color={errors.length ? "error.main" : undefined} />
           </Stack>
 
+          {loaded?.notLocated?.length > 0 && (
+            <Alert severity="info" data-testid="not-located">
+              Координати не знайдено для рядків:{" "}
+              {loaded.notLocated.map((item) => `${item.row} («${item.address}»${item.reason === "limit" ? ", перевищено ліміт пошуку" : ""}`).join("), ") + ")"}
+              . Уточніть адресу або впишіть широту й довготу.
+            </Alert>
+          )}
+
           {errors.length > 0 && (
             <>
               <Alert severity="warning">
-                Є помилки, тож нічого не імпортується (усе або нічого). Виправте файл і завантажте його знову.
+                {skipInvalid
+                  ? `Рядки з помилками (${errors.length}) буде пропущено, решта імпортується. Звіт про помилки можна завантажити.`
+                  : "Є помилки, тож нічого не імпортується (усе або нічого). Виправте файл і завантажте його знову, або увімкніть «Імпортувати лише коректні рядки»."}
               </Alert>
               <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 360 }}>
                 <Table size="small" stickyHeader>
@@ -392,6 +442,43 @@ const ImportTab = ({ schema, limits }) => {
             ? `Цей файл уже імпортовано раніше (створено ${done.created}, оновлено ${done.updated}, пропущено ${done.skipped}). Нічого не змінено.`
             : `Готово: створено ${done.created}, оновлено ${done.updated}, пропущено ${done.skipped}.`}
         </Alert>
+      )}
+
+      {done && !done.alreadyImported && done.errors?.length > 0 && (
+        <Stack spacing={1} sx={{ mt: 2 }}>
+          <Alert severity="warning">
+            Не імпортовано рядків: {done.errors.length}. Виправте їх у файлі й завантажте окремо.
+          </Alert>
+          <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 280 }}>
+            <Table size="small" stickyHeader>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Рядок</TableCell>
+                  <TableCell>Колонка</TableCell>
+                  <TableCell>Чому пропущено</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {done.errors.map((error, index) => (
+                  <TableRow key={`${error.row}-${error.column ?? ""}-${index}`}>
+                    <TableCell>{error.row}</TableCell>
+                    <TableCell>{columnTitle(error.column)}</TableCell>
+                    <TableCell>{error.message}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+          <Box>
+            <Button
+              variant="outlined"
+              startIcon={<DownloadRoundedIcon />}
+              onClick={async () => saveBuffer(await buildErrorReport(schema, done.errors), `помилки-${schema.type}.xlsx`)}
+            >
+              Завантажити звіт про пропущені рядки
+            </Button>
+          </Box>
+        </Stack>
       )}
 
       <Dialog open={Boolean(done?.notes?.length)} maxWidth="sm" fullWidth>

@@ -25,3 +25,16 @@ export const workersSchema = {
     { key: "username", title: "Логін", required: true, kind: "text", example: "ivanenko", help: "Унікальний логін." },
   ],
 };
+
+export const locationsSchema = {
+  type: "locations",
+  title: "Локації",
+  keyColumn: "name",
+  canUpdate: true,
+  columns: [
+    { key: "name", title: "Назва", required: true, kind: "text", example: "Склад", help: "Унікальна назва." },
+    { key: "address", title: "Адреса", required: false, kind: "text", example: "Київ, Хрещатик 1", help: "Адреса." },
+    { key: "latitude", title: "Широта", required: false, kind: "number", example: "50.5", help: "Градуси." },
+    { key: "longitude", title: "Довгота", required: false, kind: "number", example: "30.4", help: "Градуси." },
+  ],
+};

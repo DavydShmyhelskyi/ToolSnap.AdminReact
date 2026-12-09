@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTemplate, XLSX_MIME } from "./excel";
-import { limits, toolsSchema, workersSchema } from "./testSchemas";
+import { limits, locationsSchema, toolsSchema, workersSchema } from "./testSchemas";
 
 const dataProvider = { getResource: vi.fn(), postJson: vi.fn() };
 
@@ -17,7 +17,7 @@ import { ImportPage } from "./ImportPage";
 const schemas = {
   maxRows: limits.maxRows,
   maxFileMegabytes: limits.maxFileMegabytes,
-  types: [toolsSchema, workersSchema],
+  types: [toolsSchema, workersSchema, locationsSchema],
 };
 
 const renderPage = () =>
@@ -54,6 +54,7 @@ describe("Імпорт", () => {
     dataProvider.postJson.mockReset();
     URL.createObjectURL = vi.fn(() => "blob:test");
     URL.revokeObjectURL = vi.fn();
+    localStorage.clear();
   });
 
   it("показує вкладки за типами з сервера й смугу кроків", async () => {
@@ -207,5 +208,68 @@ describe("Імпорт", () => {
     expect(within(dialog).getByRole("button", { name: "Завантажити паролі" })).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("button", { name: "Закрити" }));
     await waitFor(() => expect(screen.queryByText("Tmp-Pass-1")).toBeNull());
+  });
+
+  it("локації: координати за адресою визначає браузер і додає до рядків", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => [{ lat: "50.1", lon: "30.2" }],
+    });
+    dataProvider.postJson.mockResolvedValue(result());
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Локації" }));
+
+    await upload(await xlsx(locationsSchema, ["Склад А", "Київ, Хрещатик 1"]));
+
+    await screen.findByText("Буде створено");
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy.mock.calls[0][0]).toContain("nominatim.openstreetmap.org/search");
+    expect(dataProvider.postJson.mock.calls[0][1].rows[0].cells).toMatchObject({
+      address: "Київ, Хрещатик 1",
+      latitude: "50.1",
+      longitude: "30.2",
+    });
+    expect(screen.queryByTestId("not-located")).toBeNull();
+    fetchSpy.mockRestore();
+  });
+
+  it("локації: для адреси без результату показано, які рядки без координат", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({ ok: true, json: async () => [] });
+    dataProvider.postJson.mockResolvedValue(
+      result({ created: 0, errors: [{ row: 3, column: "latitude", message: "Координати не визначено." }] })
+    );
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Локації" }));
+
+    await upload(await xlsx(locationsSchema, ["Склад Б", "Невідомо де"]));
+
+    expect(await screen.findByTestId("not-located")).toHaveTextContent("3");
+    expect(screen.getByTestId("not-located")).toHaveTextContent("Невідомо де");
+    fetchSpy.mockRestore();
+  });
+
+  it("режим «лише коректні рядки»: помилки не блокують імпорт, пропущені рядки видно у звіті", async () => {
+    const bad = { row: 4, column: "toolType", message: "Типу «x» немає в довіднику." };
+    dataProvider.postJson
+      .mockResolvedValueOnce(result({ created: 1, errors: [bad] })) // перевірка без режиму
+      .mockResolvedValueOnce(result({ created: 1, errors: [bad] })) // перевірка з режимом
+      .mockResolvedValueOnce(result({ applied: true, created: 1, errors: [bad] }));
+    renderPage();
+    await screen.findByRole("tab", { name: "Інструменти" });
+    await upload(await xlsx(toolsSchema, ["дриль", "доступний"]));
+    await screen.findByText("Буде створено");
+    expect(screen.getByRole("button", { name: "Імпортувати" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("switch", { name: "Імпортувати лише коректні рядки" }));
+    await waitFor(() => expect(dataProvider.postJson).toHaveBeenCalledTimes(2));
+    expect(dataProvider.postJson.mock.calls[1][1].skipInvalid).toBe(true);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Імпортувати" })).toBeEnabled());
+
+    fireEvent.click(screen.getByRole("button", { name: "Імпортувати" }));
+
+    expect(await screen.findByText(/Не імпортовано рядків: 1/)).toBeInTheDocument();
+    expect(dataProvider.postJson.mock.calls[2][1].skipInvalid).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Завантажити звіт про пропущені рядки" }));
+    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled(), { timeout: 10000 });
   });
 });
