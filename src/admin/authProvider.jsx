@@ -102,8 +102,10 @@ const authProvider = {
 
       return Promise.resolve();
     } catch (error) {
+      // «Ще не підтвердили» — не помилка входу: токени не чіпаємо.
+      if (error.pending) return Promise.reject(error);
       tokenManager.clearTokens();
-      if (error.mustChangePassword || error.pending) return Promise.reject(error);
+      if (error.mustChangePassword) return Promise.reject(error);
       return Promise.reject(new Error(error.message || "Невірний логін або пароль"));
     }
   },

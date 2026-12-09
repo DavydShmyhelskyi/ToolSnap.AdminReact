@@ -61,6 +61,18 @@ describe("вхід у панель за кодом", () => {
     expect(login.mock.calls.length).toBe(calls);
   });
 
+  it("не накладає опитування, поки попередня відповідь ще не прийшла", async () => {
+    login.mockImplementation(() => new Promise(() => {}));
+    render(<CodeLogin />);
+    await open();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8100);
+    });
+
+    expect(login).toHaveBeenCalledTimes(1);
+  });
+
   it("за дві хвилини без підтвердження код гасне", async () => {
     login.mockRejectedValue(Object.assign(new Error("Очікуємо"), { pending: true }));
     render(<CodeLogin />);

@@ -14,6 +14,8 @@ export default function CodeLogin() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const stopped = useRef(false);
+  // Опитування не накладаються: повільна відповідь не має затерти токен новою спробою.
+  const polling = useRef(false);
 
   const start = async () => {
     setBusy(true);
@@ -40,14 +42,19 @@ export default function CodeLogin() {
 
   const poll = useCallback(
     async (current) => {
+      if (polling.current || stopped.current) return;
+      polling.current = true;
       try {
         await login({ requestId: current.requestId, secret: current.secret });
+        stopped.current = true;
       } catch (e) {
         if (e.pending || stopped.current) return;
         // Код прострочено, відхилено або секрет не підійшов: зупиняємось.
         stopped.current = true;
         setRequest(null);
         setError(e.message || "Вхід не вдався. Запросіть новий код.");
+      } finally {
+        polling.current = false;
       }
     },
     [login]
