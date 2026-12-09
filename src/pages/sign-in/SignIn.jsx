@@ -22,6 +22,7 @@ import { styled } from '@mui/material/styles';
 import { useLogin, useNotify } from 'react-admin';
 import ForgotPassword from './components/ForgotPassword';
 import { ChangeTemporaryPassword } from './ChangeTemporaryPassword';
+import CodeLogin from './CodeLogin';
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
@@ -172,13 +173,18 @@ export default function SignIn() {
             />
           )}
 
+          {!temporary && <CodeLogin />}
+
+          {/* Пароль — лише для розробки; на хостингу сервер його не приймає. */}
+          {!temporary && import.meta.env.DEV && <Divider>або паролем (розробка)</Divider>}
+
           <Box
             component="form"
             hidden={Boolean(temporary)}
             onSubmit={handleSubmit}
             noValidate
             sx={{
-              display: temporary ? 'none' : 'flex',
+              display: temporary || !import.meta.env.DEV ? 'none' : 'flex',
               flexDirection: 'column',
               width: '100%',
               gap: 2,

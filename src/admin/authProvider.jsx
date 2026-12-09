@@ -19,17 +19,30 @@ const parseErrorMessage = async (response, fallback) => {
 
 const authProvider = {
   // Handle login
-  login: async ({ login, password }) => {
+  //   { login, password }       — вхід паролем (лише в Development);
+  //   { requestId, secret }     — вхід за кодом, підтвердженим у застосунку.
+  login: async ({ login, password, requestId, secret }) => {
     try {
-      const response = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        // Щоб браузер прийняв cookie з токеном оновлення.
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ login, password, client: "admin" }),
-      });
+      const byCode = Boolean(requestId);
+      const response = await fetch(
+        `${API_URL}/auth/${byCode ? "admin-login/complete" : "login"}`,
+        {
+          method: "POST",
+          // Щоб браузер прийняв cookie з токеном оновлення.
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(
+            byCode ? { requestId, secret } : { login, password, client: "admin" }
+          ),
+        }
+      );
+
+      // Код ще не підтвердили: це не помилка, сторінка спитає знову.
+      if (response.status === 202) {
+        throw Object.assign(new Error("Очікуємо підтвердження"), { pending: true });
+      }
 
       if (!response.ok) {
         const message = await parseErrorMessage(response, "Login failed");
@@ -90,7 +103,7 @@ const authProvider = {
       return Promise.resolve();
     } catch (error) {
       tokenManager.clearTokens();
-      if (error.mustChangePassword) return Promise.reject(error);
+      if (error.mustChangePassword || error.pending) return Promise.reject(error);
       return Promise.reject(new Error(error.message || "Невірний логін або пароль"));
     }
   },
