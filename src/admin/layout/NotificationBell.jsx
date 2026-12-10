@@ -1,3 +1,4 @@
+import { bellLabel } from "./bellLabel";
 import { useState } from "react";
 import { useDataProvider, usePermissions, useStore } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
@@ -74,13 +75,16 @@ export const NotificationBell = () => {
     navigate(`/tool-valuations?filter=${filter}`);
   };
 
+  // Скрінрідер чує кількість, а не лише «Сповіщення» (docs/ui-ux.md, В10).
+  const label = bellLabel(data.length);
+
   return (
     <>
-      <Tooltip title="Сповіщення">
+      <Tooltip title={label}>
         <IconButton
           onClick={(e) => setAnchor(e.currentTarget)}
           sx={{ color: "#ffffff" }}
-          aria-label="Сповіщення"
+          aria-label={label}
         >
           <Badge badgeContent={data.length} color="error">
             <NotificationsRoundedIcon />
