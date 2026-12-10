@@ -25,7 +25,9 @@ import CategoryRoundedIcon from "@mui/icons-material/CategoryRounded";
 import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
 import PeopleAltRoundedIcon from "@mui/icons-material/PeopleAltRounded";
 import UploadFileRoundedIcon from "@mui/icons-material/UploadFileRounded";
-import { hasAccess } from "../../utils/roles";
+import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
+import { hasAccess, ROLE_OWNER } from "../../utils/roles";
+import { MODULES, useModules } from "../../features/modules/useModules";
 
 // Меню з двох рівнів: основні модулі видно завжди, підпункти відкриваються
 // КЛІКОМ по модулю (не наведенням) і закриваються кліком поза меню — так
@@ -141,6 +143,16 @@ export const CustomMenu = () => {
   const canReports = hasAccess(permissions, "reports");
   const canLocations = hasAccess(permissions, "locations");
   const canPeople = hasAccess(permissions, "people");
+  const { isEnabled } = useModules();
+
+  // Пункти додаткових модулів з'являються, лише коли модуль увімкнено;
+  // керує модулями тільки замовник.
+  const moduleItems = canPeople
+    ? [
+        ...(isEnabled(MODULES.workTime) ? [{ to: "/work-time", label: "Робочий час" }] : []),
+        ...(permissions === ROLE_OWNER ? [{ to: "/modules", label: "Керування модулями" }] : []),
+      ]
+    : [];
 
   const groups = [
     {
@@ -223,6 +235,12 @@ export const CustomMenu = () => {
             { to: "/roles", label: "Ролі" },
           ]
         : [],
+    },
+    {
+      key: "modules",
+      label: "Модулі",
+      icon: <ExtensionRoundedIcon />,
+      items: moduleItems,
     },
     {
       key: "import",

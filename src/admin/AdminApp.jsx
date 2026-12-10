@@ -7,6 +7,8 @@ import SignIn from "../pages/sign-in/SignIn";
 import { ProfilePage } from "../pages/profile/ProfilePage";
 import { SyncProblemsPage } from "../pages/sync/SyncProblemsPage";
 import { ImportPage } from "../features/import/ImportPage";
+import { ModulesPage } from "../features/modules/ModulesPage";
+import { WorkTimePage } from "../features/workTime/WorkTimePage";
 import { Dashboard } from "./Dashboard";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import { ukrainianMessages } from "../i18n/ukrainianMessages";
@@ -23,7 +25,7 @@ const i18nProvider = polyglotI18nProvider(
     { locale: "en", name: "English" },
   ]
 );
-import { hasAccess } from "../utils/roles";
+import { hasAccess, ROLE_OWNER } from "../utils/roles";
 import { useThemeSettings } from "../theme/themeSettingsContext";
 
 // Tools
@@ -159,6 +161,9 @@ export const AdminApp = () => {
             <Route path="/sync-problems" element={<SyncProblemsPage />} />
           )}
           {hasAccess(permissions, "people") && <Route path="/import" element={<ImportPage />} />}
+          {/* Додаткові модулі: сторінки є завжди, але без увімкненого модуля сервер відповідає 404. */}
+          {permissions === ROLE_OWNER && <Route path="/modules" element={<ModulesPage />} />}
+          {hasAccess(permissions, "people") && <Route path="/work-time" element={<WorkTimePage />} />}
           {/* Статистика переїхала в «Огляд». */}
           <Route path="/statistics" element={<Navigate to="/" replace />} />
         </CustomRoutes>

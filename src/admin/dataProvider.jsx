@@ -346,6 +346,28 @@ const dataProvider = {
     return { ok: response.ok, status: response.status, data, message: response.ok ? "" : data?.message ?? text };
   },
 
+  // JSON-запит довільним методом (PUT/PATCH/POST) з розбором відповіді, як у postJson:
+  // модулі компанії, виправлення змін, рішення щодо звітів.
+  sendJson: async (method, path, body) => {
+    const response = await fetchWithRetry(`${API_URL}/${path}`, {
+      method,
+      credentials: "omit",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body ?? {}),
+    });
+
+    const text = await response.text();
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = null;
+    }
+
+    const message = response.ok ? "" : (data?.message ?? data?.title ?? (typeof data === "string" ? data : text));
+    return { ok: response.ok, status: response.status, data, message };
+  },
+
   deleteAction: async (path) => {
     const response = await fetchWithRetry(`${API_URL}/${path}`, {
       method: "DELETE",
