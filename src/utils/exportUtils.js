@@ -164,3 +164,6 @@ export const downloadPDF = ({ headers, rows }, filename = "export.pdf", title = 
     alert(`Помилка експорту: ${error.message}`);
   }
 };
+
+// Той самий pdfmake зі шрифтами — для звітів, що складаються вручну (фотозвіти).
+export { pdfMake };

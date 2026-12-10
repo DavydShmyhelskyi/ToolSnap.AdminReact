@@ -150,6 +150,7 @@ export const CustomMenu = () => {
   const moduleItems = canPeople
     ? [
         ...(isEnabled(MODULES.workTime) ? [{ to: "/work-time", label: "Робочий час" }] : []),
+        ...(isEnabled(MODULES.workReport) ? [{ to: "/work-reports", label: "Фотозвіти" }] : []),
         ...(permissions === ROLE_OWNER ? [{ to: "/modules", label: "Керування модулями" }] : []),
       ]
     : [];
