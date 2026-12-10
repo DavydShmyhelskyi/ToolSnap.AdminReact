@@ -1,5 +1,6 @@
 import {
   List,
+  SimpleList,
   Datagrid,
   TextField,
   BooleanField,
@@ -15,6 +16,7 @@ import {
   TopToolbar,
   CreateButton,
 } from "react-admin";
+import { useNarrowScreen } from "../../hooks/useNarrowScreen";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
@@ -55,8 +57,21 @@ const userFilters = [
   </ReferenceInput>,
 ];
 
-export const UserList = () => (
+// Телефон: стовпчик замість широкої таблиці (U7).
+const UserSimpleList = () => (
+  <SimpleList
+    linkType="edit"
+    primaryText={(record) => record.fullName}
+    secondaryText={(record) => record.username ? `Логін: ${record.username}` : record.email || "—"}
+    tertiaryText={(record) => (record.isActive ? "Активний" : "Вимкнений")}
+  />
+);
+
+export const UserList = () => {
+  const narrow = useNarrowScreen();
+  return (
   <List pagination={<ListPagination />} actions={<UserListActions />} filters={userFilters} title="Працівники">
+    {narrow ? <UserSimpleList /> : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="fullName" label="ПІБ" />
@@ -74,5 +89,7 @@ export const UserList = () => (
 
       <EditButton label="" />
     </Datagrid>
+    )}
   </List>
-);
+  );
+};

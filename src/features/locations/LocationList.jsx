@@ -1,5 +1,6 @@
 import {
   List,
+  SimpleList,
   Datagrid,
   TextField,
   NumberField,
@@ -13,6 +14,7 @@ import {
   TopToolbar,
   CreateButton,
 } from "react-admin";
+import { useNarrowScreen } from "../../hooks/useNarrowScreen";
 import { ExportButton } from "../../components/ExportButton";
 import { LocationMap } from "./LocationMap";
 
@@ -34,9 +36,22 @@ const RowNumberField = () => {
 };
 RowNumberField.defaultProps = { label: "#" };
 
-export const LocationList = () => (
+// Телефон: стовпчик замість широкої таблиці (U7).
+const LocationSimpleList = () => (
+  <SimpleList
+    linkType="edit"
+    primaryText={(record) => record.name}
+    secondaryText={(record) => record.address || "—"}
+    tertiaryText={(record) => (record.isActive ? "Активна" : "Вимкнена")}
+  />
+);
+
+export const LocationList = () => {
+  const narrow = useNarrowScreen();
+  return (
   <List pagination={<ListPagination />} actions={<LocationListActions />} title="Локації">
     <LocationMap />
+    {narrow ? <LocationSimpleList /> : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
       <TextField source="name" label="Назва" />
@@ -51,5 +66,7 @@ export const LocationList = () => (
       <EditButton label="" />
       <DeleteButton label="" />
     </Datagrid>
+    )}
   </List>
-);
+  );
+};

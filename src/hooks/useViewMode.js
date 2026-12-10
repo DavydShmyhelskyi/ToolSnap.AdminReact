@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useNarrowScreen } from "./useNarrowScreen";
 
 const key = (resource) => `toolsnap.view.${resource}`;
 
@@ -32,5 +33,8 @@ export const useViewMode = (resource, fallback = VIEW_LIST) => {
     [resource]
   );
 
-  return [view, change];
+  // На вузькому екрані таблиця не вміщується — показуємо картки (вибір користувача
+  // для широкого екрана при цьому не змінюється).
+  const narrow = useNarrowScreen();
+  return [narrow ? VIEW_CARDS : view, change, narrow];
 };
