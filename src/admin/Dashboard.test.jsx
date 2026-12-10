@@ -51,6 +51,8 @@ describe("Огляд", () => {
             ? [{ locationId: "l1", name: "Склад", takes: 3, returns: 2, onHands: 1, overdue: 0, damagedReturns: 0, averageHoldHours: 2 }]
             : path.startsWith("statistics/workers/")
               ? { worker: workerRow, perDay: [] }
+            : path.startsWith("tool-valuations/inventory")
+              ? { totalValue: 12345, toolCount: 5 }
             : path.startsWith("statistics/workers")
               ? [{ userId: "u1", fullName: "Олена Коваль", takes: 4, returns: 3, onHands: 1, overdue: 0, damagedReturns: 0, averageHoldHours: 1, debtCount: 0, debtAmount: 0, lastActionAt: null }]
               : { totalVehicles: 2, assignedVehicles: 1 }
@@ -87,6 +89,38 @@ describe("Огляд", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Працівники" }));
     fireEvent.click(await screen.findByText("Олена Коваль"));
     expect(await screen.findByText(/Середній час на руках/)).toBeInTheDocument();
+  });
+
+  it("бере числа інструменту зі зведень сервера, а не зі списків", async () => {
+    renderDashboard();
+
+    expect(await screen.findByText("Вільних: 3")).toBeInTheDocument();
+    expect(await screen.findByText(/^12\s345\s₴$/)).toBeInTheDocument();
+    expect(getResource).toHaveBeenCalledWith("statistics/company");
+    expect(getResource).toHaveBeenCalledWith("tool-valuations/inventory");
+  });
+
+  it("помилку зведення автопарку показує як помилку, а не нулі «усе гаразд»", async () => {
+    getResource.mockImplementation((path) =>
+      path === "fleet-stats" ? Promise.reject(new Error("500")) : Promise.resolve(company)
+    );
+
+    renderDashboard();
+
+    expect(await screen.findAllByText("Не вдалося завантажити. Оновіть сторінку.")).toHaveLength(4);
+    expect(screen.queryByText("Усі заправки підтверджено")).toBeNull();
+    expect(screen.queryByText("Спливають у найближчі 30 днів")).toBeNull();
+  });
+
+  it("помилку зведення інструменту показує на плитках інструменту", async () => {
+    getResource.mockImplementation((path) =>
+      path === "statistics/company" ? Promise.reject(new Error("500")) : Promise.resolve({ totalValue: 0 })
+    );
+
+    renderDashboard();
+
+    expect(await screen.findAllByText("Не вдалося завантажити. Оновіть сторінку.")).toHaveLength(3);
+    expect(screen.queryByText("Усе в межах терміну")).toBeNull();
   });
 
   it("працівнику вкладок статистики немає", () => {

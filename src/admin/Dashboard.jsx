@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useGetList, usePermissions, useDataProvider, Link } from "react-admin";
+import { usePermissions, useDataProvider, Link } from "react-admin";
+import { useQuery } from "@tanstack/react-query";
 import { Box, Card, CardContent, Grow, Skeleton, Tab, Tabs, Typography } from "@mui/material";
 import BuildRoundedIcon from "@mui/icons-material/BuildRounded";
 import AssignmentRoundedIcon from "@mui/icons-material/AssignmentRounded";
@@ -18,10 +19,17 @@ import {
 } from "../features/statistics/StatisticsTabs";
 import { defaultPeriod } from "../features/statistics/period";
 
-// Головний екран: показники, які мають читатись першими. Інструмент рахуємо
-// з уже завантажених списків, автопарк - готовим зведенням із сервера
-// (/fleet-stats), щоб не тягнути всі заправки й документи заради чотирьох чисел.
-const KpiCard = ({ icon, label, value, hint, to, color = "primary.main", loading, delay = 0 }) => {
+// Головний екран: показники, які мають читатись першими. Усі числа - готові зведення
+// із сервера (/statistics/company, /tool-valuations/inventory, /fleet-stats): списки
+// в браузері обрізаються сторінкою, і підрахунок з них був би неправильним.
+// Якщо зведення не прийшло, плитка показує помилку, а не нуль «усе гаразд».
+const KpiCard = ({ icon, label, value, hint, to, color = "primary.main", loading, error, delay = 0 }) => {
+  if (error) {
+    color = "warning.main";
+    value = "—";
+    hint = "Не вдалося завантажити. Оновіть сторінку.";
+  }
+
   const content = (
     <Card
       sx={{
@@ -87,16 +95,23 @@ export const Dashboard = () => {
   const { permissions } = usePermissions();
   const dataProvider = useDataProvider();
 
-  const { data: tools, isLoading: toolsLoading } = useGetList("tools", {
-    pagination: { page: 1, perPage: 1000 },
-  });
+  const canStatistics = hasAccess(permissions, "people");
 
-  const { data: assignments, isLoading: assignmentsLoading } = useGetList("tool-assignments", {
-    pagination: { page: 1, perPage: 1000 },
+  // Поточний стан (усього, на руках, прострочено) сервер рахує незалежно від періоду.
+  const summary = useQuery({
+    queryKey: ["dashboard", "company"],
+    queryFn: () => dataProvider.getResource("statistics/company"),
+    enabled: canStatistics,
+  });
+  const inventory = useQuery({
+    queryKey: ["dashboard", "inventory"],
+    queryFn: () => dataProvider.getResource("tool-valuations/inventory"),
+    enabled: canStatistics,
   });
 
   const [fleet, setFleet] = useState(null);
   const [fleetLoading, setFleetLoading] = useState(true);
+  const [fleetError, setFleetError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -107,7 +122,10 @@ export const Dashboard = () => {
         if (!cancelled) setFleet(data);
       })
       .catch(() => {
-        if (!cancelled) setFleet(null);
+        if (!cancelled) {
+          setFleet(null);
+          setFleetError(true);
+        }
       })
       .finally(() => {
         if (!cancelled) setFleetLoading(false);
@@ -118,12 +136,10 @@ export const Dashboard = () => {
     };
   }, [dataProvider]);
 
-  const toolCount = tools?.length ?? 0;
-  const inventoryValue = (tools ?? []).reduce((sum, tool) => sum + (tool.price ?? 0), 0);
-  const active = (assignments ?? []).filter((a) => !a.returnedAt);
-  const overdue = active.filter((a) => a.isOverdue);
-
-  const canStatistics = hasAccess(permissions, "people");
+  const toolCount = summary.data?.toolsTotal ?? 0;
+  const onHands = summary.data?.onHands ?? 0;
+  const overdue = summary.data?.overdue ?? 0;
+  const inventoryValue = inventory.data?.totalValue ?? 0;
   const [tab, setTab] = useState(0);
   const [period, setPeriod] = useState(defaultPeriod);
 
@@ -147,6 +163,7 @@ export const Dashboard = () => {
               hint={`Закріплено: ${fleet?.assignedVehicles ?? 0}`}
               to="/vehicles"
               loading={fleetLoading}
+              error={fleetError}
             />
             <KpiCard
               icon={<LocalGasStationRoundedIcon fontSize="small" />}
@@ -161,6 +178,7 @@ export const Dashboard = () => {
               to="/fuel-logs"
               color={fleet?.pendingFuelLogs ? "warning.main" : "info.main"}
               loading={fleetLoading}
+              error={fleetError}
             />
             <KpiCard
               icon={<DescriptionRoundedIcon fontSize="small" />}
@@ -171,6 +189,7 @@ export const Dashboard = () => {
               to="/vehicle-documents"
               color={fleet?.expiringDocuments ? "error.main" : "success.main"}
               loading={fleetLoading}
+              error={fleetError}
             />
             <KpiCard
               icon={<BuildCircleRoundedIcon fontSize="small" />}
@@ -185,6 +204,7 @@ export const Dashboard = () => {
               to="/vehicle-maintenance"
               color="secondary.main"
               loading={fleetLoading}
+              error={fleetError}
             />
           </KpiGrid>
       )}
@@ -196,53 +216,59 @@ export const Dashboard = () => {
 
   return (
     <Box sx={{ display: "grid", gap: 3, mt: 2 }}>
-      <Box sx={{ display: "grid", gap: 1.5 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800 }}>
-          Інструмент
-        </Typography>
+      {canStatistics && (
+        <Box sx={{ display: "grid", gap: 1.5 }}>
+          <Typography variant="h5" sx={{ fontWeight: 800 }}>
+            Інструмент
+          </Typography>
 
-        <KpiGrid>
-          <KpiCard
-            icon={<BuildRoundedIcon fontSize="small" />}
-            delay={0}
-            label="Інструментів"
-            value={toolCount}
-            hint={`Вільних: ${Math.max(0, toolCount - active.length)}`}
-            to="/tools"
-            loading={toolsLoading}
-          />
-          <KpiCard
-            icon={<AssignmentRoundedIcon fontSize="small" />}
-            delay={70}
-            label="На руках"
-            value={active.length}
-            hint="Незакриті видачі"
-            to="/tool-assignments"
-            color="info.main"
-            loading={assignmentsLoading}
-          />
-          <KpiCard
-            icon={<ReportProblemRoundedIcon fontSize="small" />}
-            delay={140}
-            label="Прострочень"
-            value={overdue.length}
-            hint={overdue.length ? "Потрібна увага" : "Усе в межах терміну"}
-            to={hasAccess(permissions, "reports") ? "/overdue-report" : undefined}
-            color={overdue.length ? "error.main" : "success.main"}
-            loading={assignmentsLoading}
-          />
-          <KpiCard
-            icon={<PaidRoundedIcon fontSize="small" />}
-            delay={210}
-            label="Вартість інвентарю"
-            value={money(inventoryValue)}
-            hint="Сума цін придбання"
-            to={hasAccess(permissions, "reports") ? "/tool-valuations" : undefined}
-            color="secondary.main"
-            loading={toolsLoading}
-          />
-        </KpiGrid>
-      </Box>
+          <KpiGrid>
+            <KpiCard
+              icon={<BuildRoundedIcon fontSize="small" />}
+              delay={0}
+              label="Інструментів"
+              value={toolCount}
+              hint={`Вільних: ${Math.max(0, toolCount - onHands)}`}
+              to="/tools"
+              loading={summary.isLoading}
+              error={summary.isError}
+            />
+            <KpiCard
+              icon={<AssignmentRoundedIcon fontSize="small" />}
+              delay={70}
+              label="На руках"
+              value={onHands}
+              hint="Незакриті видачі"
+              to="/tool-assignments"
+              color="info.main"
+              loading={summary.isLoading}
+              error={summary.isError}
+            />
+            <KpiCard
+              icon={<ReportProblemRoundedIcon fontSize="small" />}
+              delay={140}
+              label="Прострочень"
+              value={overdue}
+              hint={overdue ? "Потрібна увага" : "Усе в межах терміну"}
+              to={hasAccess(permissions, "reports") ? "/overdue-report" : undefined}
+              color={overdue ? "error.main" : "success.main"}
+              loading={summary.isLoading}
+              error={summary.isError}
+            />
+            <KpiCard
+              icon={<PaidRoundedIcon fontSize="small" />}
+              delay={210}
+              label="Вартість інвентарю"
+              value={money(inventoryValue)}
+              hint="Сума цін придбання"
+              to={hasAccess(permissions, "reports") ? "/tool-valuations" : undefined}
+              color="secondary.main"
+              loading={inventory.isLoading}
+              error={inventory.isError}
+            />
+          </KpiGrid>
+        </Box>
+      )}
 
       {tabs}
     </Box>
