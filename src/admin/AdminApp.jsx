@@ -11,6 +11,7 @@ import { ModulesPage } from "../features/modules/ModulesPage";
 import { WorkTimePage } from "../features/workTime/WorkTimePage";
 import { WorkReportsPage } from "../features/workReports/WorkReportsPage";
 import { RentalsPage } from "../features/rentals/RentalsPage";
+import { DetectionLimitPage } from "../features/detectionLimit/DetectionLimitPage";
 import { Dashboard } from "./Dashboard";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import { ukrainianMessages } from "../i18n/ukrainianMessages";
@@ -159,6 +160,7 @@ export const AdminApp = () => {
         <CustomRoutes>
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/fleet-search" element={<PlateSearchPage />} />
+          {hasAccess(permissions, "system") && <Route path="/detection-limit" element={<DetectionLimitPage />} />}
           {hasAccess(permissions, "people") && (
             <Route path="/sync-problems" element={<SyncProblemsPage />} />
           )}

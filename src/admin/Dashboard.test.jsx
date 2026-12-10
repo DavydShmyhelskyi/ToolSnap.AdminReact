@@ -132,4 +132,14 @@ describe("Огляд", () => {
     expect(screen.queryByRole("tab", { name: "Компанія" })).toBeNull();
     expect(getResource).not.toHaveBeenCalledWith(expect.stringContaining("statistics"));
   });
+
+  it("розробнику застосунку не показує даних компаній", () => {
+    permissions.value = "appdeveloper";
+
+    renderDashboard();
+
+    expect(screen.getByRole("heading", { name: "Розробник застосунку" })).toBeInTheDocument();
+    expect(screen.getByText("Перейти до ліміту розпізнавань")).toBeInTheDocument();
+    expect(getResource).not.toHaveBeenCalled();
+  });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasAccess, isAllowedInAdmin, normalizeRole, roleLabel } from "./roles";
+import { hasAccess, isAllowedInAdmin, isAppDeveloper, normalizeRole, roleLabel } from "./roles";
 
 describe("ролі панелі", () => {
   it("розпізнає назви ролей з сервера", () => {
@@ -25,5 +25,14 @@ describe("ролі панелі", () => {
 
   it("показує власника як «Замовник»", () => {
     expect(roleLabel("owner")).toBe("Замовник");
+  });
+
+  it("пускає розробника застосунку лише до системних налаштувань", () => {
+    expect(isAllowedInAdmin("appdeveloper")).toBe(true);
+    expect(isAppDeveloper("AppDeveloper")).toBe(true);
+    expect(hasAccess("appdeveloper", "system")).toBe(true);
+    for (const area of ["catalog", "operations", "reports", "finance", "people", "locations"])
+      expect(hasAccess("appdeveloper", area)).toBe(false);
+    expect(hasAccess("owner", "system")).toBe(false);
   });
 });

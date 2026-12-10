@@ -10,7 +10,7 @@ import LocalShippingRoundedIcon from "@mui/icons-material/LocalShippingRounded";
 import LocalGasStationRoundedIcon from "@mui/icons-material/LocalGasStationRounded";
 import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
 import BuildCircleRoundedIcon from "@mui/icons-material/BuildCircleRounded";
-import { hasAccess } from "../utils/roles";
+import { hasAccess, isAppDeveloper } from "../utils/roles";
 import {
   CompanyTab,
   LocationsTab,
@@ -91,7 +91,25 @@ const KpiGrid = ({ children }) => (
 
 const money = (value) => `${Math.round(value ?? 0).toLocaleString("uk-UA")} ₴`;
 
+// Розробнику застосунку даних компаній не показуємо: лише посилання на його розділ.
+const AppDeveloperHome = () => (
+  <Box sx={{ p: 2 }}>
+    <Typography variant="h5" component="h1" gutterBottom>
+      Розробник застосунку
+    </Typography>
+    <Typography color="text.secondary" paragraph>
+      Даних компаній у цій ролі не видно. Доступний розділ «Ліміт розпізнавань».
+    </Typography>
+    <Link to="/detection-limit">Перейти до ліміту розпізнавань</Link>
+  </Box>
+);
+
 export const Dashboard = () => {
+  const { permissions } = usePermissions();
+  return isAppDeveloper(permissions) ? <AppDeveloperHome /> : <CompanyDashboard />;
+};
+
+const CompanyDashboard = () => {
   const { permissions } = usePermissions();
   const dataProvider = useDataProvider();
 

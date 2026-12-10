@@ -26,7 +26,8 @@ import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
 import PeopleAltRoundedIcon from "@mui/icons-material/PeopleAltRounded";
 import UploadFileRoundedIcon from "@mui/icons-material/UploadFileRounded";
 import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
-import { hasAccess, ROLE_OWNER } from "../../utils/roles";
+import SettingsSuggestRoundedIcon from "@mui/icons-material/SettingsSuggestRounded";
+import { hasAccess, isAppDeveloper, ROLE_OWNER } from "../../utils/roles";
 import { MODULES, useModules } from "../../features/modules/useModules";
 
 // Меню з двох рівнів: основні модулі видно завжди, підпункти відкриваються
@@ -156,7 +157,15 @@ export const CustomMenu = () => {
       ]
     : [];
 
-  const groups = [
+  // Розробнику застосунку — лише системні налаштування, без даних компаній.
+  const systemGroup = {
+    key: "system",
+    label: "Система",
+    icon: <SettingsSuggestRoundedIcon />,
+    items: hasAccess(permissions, "system") ? [{ to: "/detection-limit", label: "Ліміт розпізнавань" }] : [],
+  };
+
+  const groups = isAppDeveloper(permissions) ? [systemGroup] : [
     {
       key: "tools",
       label: "Інструмент",

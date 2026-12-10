@@ -6,6 +6,9 @@
 export const ROLE_OWNER = "owner";
 export const ROLE_ADMIN = "admin";
 export const ROLE_WORKER = "worker";
+// Розробник застосунку: у панелі — лише системні налаштування (ліміт розпізнавань),
+// жодних даних компаній.
+export const ROLE_APP_DEVELOPER = "appdeveloper";
 
 // Роль приходить із JWT-клейма як назва рядка з таблиці roles, тому приймаємо
 // і англійські, і українські написання.
@@ -26,6 +29,9 @@ const ROLE_ALIASES = {
   employee: ROLE_WORKER,
   робітник: ROLE_WORKER,
   працівник: ROLE_WORKER,
+
+  appdeveloper: ROLE_APP_DEVELOPER,
+  app_developer: ROLE_APP_DEVELOPER,
 };
 
 export const normalizeRole = (raw) => ROLE_ALIASES[(raw || "").trim().toLowerCase()] ?? null;
@@ -34,6 +40,7 @@ export const ROLE_LABELS = {
   [ROLE_OWNER]: "Замовник",
   [ROLE_ADMIN]: "Адміністратор",
   [ROLE_WORKER]: "Робітник",
+  [ROLE_APP_DEVELOPER]: "Розробник застосунку",
 };
 
 export const roleLabel = (title) => ROLE_LABELS[normalizeRole(title)] ?? title;
@@ -45,6 +52,7 @@ export const roleLabel = (title) => ROLE_LABELS[normalizeRole(title)] ?? title;
 //   finance    — рішення по втратах (компенсація, списання)
 //   people     — користувачі та ролі
 //   locations  — локації та їх типи
+//   system     — системні налаштування (ліміт розпізнавань), лише розробник застосунку
 const PERMISSIONS = {
   [ROLE_OWNER]: {
     catalog: true,
@@ -70,6 +78,15 @@ const PERMISSIONS = {
     people: false,
     locations: false,
   },
+  [ROLE_APP_DEVELOPER]: {
+    catalog: false,
+    operations: false,
+    reports: false,
+    finance: false,
+    people: false,
+    locations: false,
+    system: true,
+  },
 };
 
 export const hasAccess = (role, area) => {
@@ -80,7 +97,8 @@ export const hasAccess = (role, area) => {
 
 export const isOwner = (role) => normalizeRole(role) === ROLE_OWNER;
 export const isWorker = (role) => normalizeRole(role) === ROLE_WORKER;
+export const isAppDeveloper = (role) => normalizeRole(role) === ROLE_APP_DEVELOPER;
 
-// Панель — лише для замовника й адміністратора.
+// Панель — для замовника й адміністратора; розробник застосунку бачить лише свій розділ.
 export const isAllowedInAdmin = (role) =>
-  [ROLE_OWNER, ROLE_ADMIN].includes(normalizeRole(role));
+  [ROLE_OWNER, ROLE_ADMIN, ROLE_APP_DEVELOPER].includes(normalizeRole(role));
