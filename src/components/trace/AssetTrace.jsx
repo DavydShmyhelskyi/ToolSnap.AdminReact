@@ -244,10 +244,13 @@ export const TracePhotoPanel = ({ path, mode = "json", caption, emptyText, title
         maxWidth="md"
         fullWidth
         slots={{ transition: Fade }}
+        // Назва для скрінрідера: роль dialog має саме «папір» діалогу.
+        slotProps={{ paper: { "aria-label": title ?? translate("toolsnap.trace.detectionPhoto") } }}
       >
         <DialogContent sx={{ position: "relative", p: 1, bgcolor: "background.default" }}>
           <IconButton
             onClick={() => setOpened(null)}
+            aria-label={translate("toolsnap.trace.closePhoto")}
             size="small"
             sx={{ position: "absolute", right: 8, top: 8, zIndex: 1, bgcolor: "background.paper" }}
           >
@@ -268,6 +271,7 @@ export const TracePhotoPanel = ({ path, mode = "json", caption, emptyText, title
             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mt: 1 }}>
               <IconButton
                 size="small"
+                aria-label={translate("toolsnap.trace.previousPhoto")}
                 disabled={opened === 0}
                 onClick={() => setOpened((i) => Math.max(0, i - 1))}
               >
@@ -276,6 +280,7 @@ export const TracePhotoPanel = ({ path, mode = "json", caption, emptyText, title
               <Chip size="small" label={`${opened + 1}/${count}`} />
               <IconButton
                 size="small"
+                aria-label={translate("toolsnap.trace.nextPhoto")}
                 disabled={opened >= count - 1}
                 onClick={() => setOpened((i) => Math.min(count - 1, i + 1))}
               >

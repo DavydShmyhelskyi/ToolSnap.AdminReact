@@ -11,7 +11,7 @@ export const ACCENTS = [
     main: '#1d4ed8',
     dark: '#0b1a4a',
     light: '#5b7cfa',
-    secondary: { main: '#d2691e', dark: '#9a4a12', light: '#f2a765' },
+    secondary: { main: '#c2410c', dark: '#9a4a12', light: '#f2a765' },
   },
   {
     key: 'teal',
@@ -19,7 +19,7 @@ export const ACCENTS = [
     main: '#0f766e',
     dark: '#06312e',
     light: '#4db6ac',
-    secondary: { main: '#e0a020', dark: '#a06f12', light: '#f5cd72' },
+    secondary: { main: '#8f5b07', dark: '#a06f12', light: '#f5cd72' },
   },
   {
     key: 'violet',
@@ -27,12 +27,12 @@ export const ACCENTS = [
     main: '#6d28d9',
     dark: '#2a1055',
     light: '#a78bfa',
-    secondary: { main: '#db2777', dark: '#9d174d', light: '#f472b6' },
+    secondary: { main: '#be185d', dark: '#9d174d', light: '#f472b6' },
   },
   {
     key: 'amber',
     label: 'Бурштиновий',
-    main: '#b45309',
+    main: '#a84d08',
     dark: '#3d1c02',
     light: '#f0a350',
     secondary: { main: '#0e7490', dark: '#08475a', light: '#4aacc4' },
@@ -48,10 +48,10 @@ export const ACCENTS = [
   {
     key: 'forest',
     label: 'Зелений',
-    main: '#15803d',
+    main: '#14763a',
     dark: '#052e16',
     light: '#5ec27f',
-    secondary: { main: '#b45309', dark: '#7c3803', light: '#e39b4d' },
+    secondary: { main: '#a84d08', dark: '#7c3803', light: '#e39b4d' },
   },
   {
     key: 'slate',
@@ -59,7 +59,7 @@ export const ACCENTS = [
     main: '#334155',
     dark: '#0f172a',
     light: '#7c8ba1',
-    secondary: { main: '#0891b2', dark: '#065f74', light: '#4cc0d9' },
+    secondary: { main: '#0e7490', dark: '#065f74', light: '#4cc0d9' },
   },
 ];
 
@@ -118,11 +118,13 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
         light: tone.light,
         contrastText: isDark ? '#0b1020' : '#ffffff',
       },
+      // Як і primary: у темній темі - світлий відтінок із темним текстом. Насичені
+      // відтінки на темному фоні й білий текст на них не дотягують до 4,5:1 (WCAG AA).
       secondary: {
-        main: tone.secondary.main,
+        main: isDark ? tone.secondary.light : tone.secondary.main,
         dark: tone.secondary.dark,
         light: tone.secondary.light,
-        contrastText: '#ffffff',
+        contrastText: isDark ? '#0b1020' : '#ffffff',
       },
       background: { default: pageBg, paper: paperBg },
       text: { primary: textMain, secondary: textSecondary },

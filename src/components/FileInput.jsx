@@ -12,7 +12,7 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ImageIcon from '@mui/icons-material/Image';
 
-export const FileInput = ({ value, onChange, accept = "image/*", label = "Upload File" }) => {
+export const FileInput = ({ value, onChange, accept = "image/*", label = "Файл" }) => {
   const [preview, setPreview] = useState(null);
   const [file, setFile] = useState(value || null);
 
@@ -64,7 +64,7 @@ export const FileInput = ({ value, onChange, accept = "image/*", label = "Upload
             },
           }}
         >
-          Choose File
+          Обрати файл
           <input
             type="file"
             hidden
@@ -112,7 +112,7 @@ export const FileInput = ({ value, onChange, accept = "image/*", label = "Upload
               </Typography>
             </Box>
 
-            <IconButton onClick={handleRemove} color="error">
+            <IconButton onClick={handleRemove} color="error" aria-label="Прибрати файл">
               <DeleteIcon />
             </IconButton>
           </Stack>

@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react-swc'
+import { configDefaults } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -12,6 +13,11 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       setupFiles: './src/test/setup.js',
       globals: true,
+      // Перевірки доступності (axe) — окремий набір: `npm run test:a11y` (режим a11y).
+      // У CI він лише попереджає, тому в звичайний `npm test` не входить.
+      ...(mode === 'a11y'
+        ? { include: ['src/**/*.a11y.test.{js,jsx}'] }
+        : { exclude: [...configDefaults.exclude, 'src/**/*.a11y.test.{js,jsx}'] }),
     },
     server: {
       // Панель і API для браузера — одне походження, тож cookie працює так само,

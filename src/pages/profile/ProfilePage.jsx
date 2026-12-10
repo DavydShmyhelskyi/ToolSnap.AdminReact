@@ -226,12 +226,12 @@ export const ProfilePage = () => {
       setPasswordError('');
 
       if (newPassword !== confirmPassword) {
-        setPasswordError('Passwords do not match');
+        setPasswordError('Новий пароль і підтвердження не збігаються');
         return;
       }
 
       if (newPassword.length < 6) {
-        setPasswordError('Password must be at least 6 characters');
+        setPasswordError('Пароль має містити щонайменше 6 символів');
         return;
       }
 
@@ -252,10 +252,10 @@ export const ProfilePage = () => {
 
       if (!response.ok) {
         const errorData = await response.text();
-        throw new Error(errorData || 'Failed to change password');
+        throw new Error(errorData || 'Не вдалося змінити пароль');
       }
 
-      notify('Password changed successfully', { type: 'success' });
+      notify('Пароль змінено', { type: 'success' });
       setPasswordDialogOpen(false);
       setCurrentPassword('');
       setNewPassword('');
@@ -440,7 +440,7 @@ export const ProfilePage = () => {
           <Divider sx={{ mb: 3 }} />
 
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Keep your account secure by regularly updating your password.
+            Час від часу змінюйте пароль, щоб захистити обліковий запис.
           </Typography>
 
           <Button
@@ -449,19 +449,19 @@ export const ProfilePage = () => {
             startIcon={<LockIcon />}
             onClick={() => setPasswordDialogOpen(true)}
           >
-            Change Password
+            Змінити пароль
           </Button>
         </CardContent>
       </Card>
 
-      {/* Change Password Dialog */}
+      {/* Діалог зміни пароля */}
       <Dialog
         open={passwordDialogOpen}
         onClose={() => setPasswordDialogOpen(false)}
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle>Change Password</DialogTitle>
+        <DialogTitle>Зміна пароля</DialogTitle>
         <DialogContent>
           {passwordError && (
             <Alert severity="error" sx={{ mb: 2 }}>
@@ -471,7 +471,7 @@ export const ProfilePage = () => {
 
           <TextField
             fullWidth
-            label="Current Password"
+            label="Поточний пароль"
             type="password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
@@ -480,7 +480,7 @@ export const ProfilePage = () => {
           />
           <TextField
             fullWidth
-            label="New Password"
+            label="Новий пароль"
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -489,7 +489,7 @@ export const ProfilePage = () => {
           />
           <TextField
             fullWidth
-            label="Confirm New Password"
+            label="Повторіть новий пароль"
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -498,14 +498,14 @@ export const ProfilePage = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setPasswordDialogOpen(false)} disabled={saving}>
-            Cancel
+            Скасувати
           </Button>
           <Button
             onClick={handleChangePassword}
             variant="contained"
             disabled={saving}
           >
-            {saving ? <CircularProgress size={24} /> : 'Change Password'}
+            {saving ? <CircularProgress size={24} /> : 'Змінити пароль'}
           </Button>
         </DialogActions>
       </Dialog>
