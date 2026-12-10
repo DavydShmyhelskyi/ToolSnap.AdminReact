@@ -10,6 +10,7 @@ import { ImportPage } from "../features/import/ImportPage";
 import { ModulesPage } from "../features/modules/ModulesPage";
 import { WorkTimePage } from "../features/workTime/WorkTimePage";
 import { WorkReportsPage } from "../features/workReports/WorkReportsPage";
+import { RentalsPage } from "../features/rentals/RentalsPage";
 import { Dashboard } from "./Dashboard";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import { ukrainianMessages } from "../i18n/ukrainianMessages";
@@ -166,6 +167,7 @@ export const AdminApp = () => {
           {permissions === ROLE_OWNER && <Route path="/modules" element={<ModulesPage />} />}
           {hasAccess(permissions, "people") && <Route path="/work-time" element={<WorkTimePage />} />}
           {hasAccess(permissions, "people") && <Route path="/work-reports" element={<WorkReportsPage />} />}
+          {hasAccess(permissions, "people") && <Route path="/rentals" element={<RentalsPage />} />}
           {/* Статистика переїхала в «Огляд». */}
           <Route path="/statistics" element={<Navigate to="/" replace />} />
         </CustomRoutes>

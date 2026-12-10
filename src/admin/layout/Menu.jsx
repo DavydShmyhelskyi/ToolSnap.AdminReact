@@ -151,6 +151,7 @@ export const CustomMenu = () => {
     ? [
         ...(isEnabled(MODULES.workTime) ? [{ to: "/work-time", label: "Робочий час" }] : []),
         ...(isEnabled(MODULES.workReport) ? [{ to: "/work-reports", label: "Фотозвіти" }] : []),
+        ...(isEnabled(MODULES.toolRental) ? [{ to: "/rentals", label: "Оренда" }] : []),
         ...(permissions === ROLE_OWNER ? [{ to: "/modules", label: "Керування модулями" }] : []),
       ]
     : [];
