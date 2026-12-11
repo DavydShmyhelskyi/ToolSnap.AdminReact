@@ -41,4 +41,14 @@ describe("Банер підписки", () => {
     expect(await screen.findByText(/зверніться до замовника/)).toBeInTheDocument();
     expect(screen.queryByText(/Оплатіть/)).toBeNull();
   });
+
+  it("розробнику застосунку підписку не запитує й банера не показує", async () => {
+    permissions.value = "appdeveloper";
+
+    const { container } = renderBanner();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(getResource).not.toHaveBeenCalled();
+    expect(container).toBeEmptyDOMElement();
+  });
 });

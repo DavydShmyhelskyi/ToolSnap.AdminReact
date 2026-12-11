@@ -1,5 +1,6 @@
 import { useDataProvider, usePermissions } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
+import { isAppDeveloper } from "../../utils/roles";
 
 export const MODULES = {
   workTime: "work_time",
@@ -32,7 +33,8 @@ export const useModules = () => {
   const query = useQuery({
     queryKey: MODULES_QUERY_KEY,
     queryFn: () => dataProvider.getResource("modules"),
-    enabled: Boolean(permissions),
+    // Розробнику застосунку модулі компаній недоступні (сервер — 403).
+    enabled: Boolean(permissions) && !isAppDeveloper(permissions),
     staleTime: 60_000,
   });
 

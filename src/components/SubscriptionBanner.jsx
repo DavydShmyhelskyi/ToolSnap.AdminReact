@@ -2,7 +2,7 @@ import { useDataProvider, usePermissions } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import { Alert } from "@mui/material";
 import { formatMoment } from "../utils/datetime";
-import { isOwner } from "../utils/roles";
+import { isAppDeveloper, isOwner } from "../utils/roles";
 
 // Стан підписки показуємо лише коли щось потребує уваги. Сервер сам блокує зміни
 // після додаткового місяця (402), тут лише пояснення. Оплатити може лише замовник
@@ -15,6 +15,8 @@ export const SubscriptionBanner = () => {
     queryKey: ["subscription"],
     queryFn: () => dataProvider.getResource("subscription"),
     staleTime: 5 * 60_000,
+    // Розробник застосунку не належить жодній компанії-клієнту: підписки в нього немає (сервер — 403).
+    enabled: Boolean(permissions) && !isAppDeveloper(permissions),
   });
 
   if (!data) return null;
