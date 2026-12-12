@@ -1,35 +1,48 @@
 import { tokenManager } from "../utils/tokenManager";
-
-const API_URL = "https://localhost:7062";
+import { isAllowedInAdmin, normalizeRole } from "../utils/roles";
+import { API_URL } from "../config";
 
 // Auto-refresh interval
 let autoRefreshInterval = null;
 
+// Сервер відповідає або JSON із полем message, або простим текстом. Тіло
+// читається лише раз, тому спершу текст, а вже потім спроба розібрати JSON.
 const parseErrorMessage = async (response, fallback) => {
+  const text = await response.text().catch(() => "");
   try {
-    const data = await response.json();
-    return data?.message || fallback;
+    const data = JSON.parse(text);
+    return (typeof data === "string" ? data : data?.message) || fallback;
   } catch {
-    try {
-      const text = await response.text();
-      return text || fallback;
-    } catch {
-      return fallback;
-    }
+    return text || fallback;
   }
 };
 
 const authProvider = {
   // Handle login
-  login: async ({ email, password }) => {
+  //   { login, password }       — вхід паролем (лише в Development);
+  //   { requestId, secret }     — вхід за кодом, підтвердженим у застосунку.
+  login: async ({ login, password, requestId, secret }) => {
     try {
-      const response = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
+      const byCode = Boolean(requestId);
+      const response = await fetch(
+        `${API_URL}/auth/${byCode ? "admin-login/complete" : "login"}`,
+        {
+          method: "POST",
+          // Щоб браузер прийняв cookie з токеном оновлення.
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(
+            byCode ? { requestId, secret } : { login, password, client: "admin" }
+          ),
+        }
+      );
+
+      // Код ще не підтвердили: це не помилка, сторінка спитає знову.
+      if (response.status === 202) {
+        throw Object.assign(new Error("Очікуємо підтвердження"), { pending: true });
+      }
 
       if (!response.ok) {
         const message = await parseErrorMessage(response, "Login failed");
@@ -38,8 +51,16 @@ const authProvider = {
 
       const data = await response.json();
 
+      // З тимчасовим паролем панель не відкривається: спершу сторінка входу
+      // попросить новий. Токен лишається тільки в памʼяті на цей крок.
+      if (data.mustChangePassword) {
+        throw Object.assign(new Error("Задайте новий пароль"), {
+          mustChangePassword: { userId: data.id, accessToken: data.accessToken },
+        });
+      }
+
       // Store tokens before profile validation
-      tokenManager.setTokens(data.accessToken, data.refreshToken);
+      tokenManager.setAccessToken(data.accessToken);
 
       // Validate user role via profile endpoint
       const profileResponse = await fetch(`${API_URL}/auth/profile`, {
@@ -55,12 +76,12 @@ const authProvider = {
       }
 
       const profile = await profileResponse.json();
-      const role = (profile.role || "").toLowerCase();
 
-      // Only allow admin users
-      if (role !== "admin") {
+      // Панель лише для замовника й адміністратора; що саме вони бачать —
+      // вирішують utils/roles.js + Menu.
+      if (!isAllowedInAdmin(profile.role)) {
         tokenManager.clearTokens();
-        throw new Error("Admin access required");
+        throw new Error("Немає доступу до панелі");
       }
 
       // Store user info
@@ -68,7 +89,7 @@ const authProvider = {
         id: data.id,
         fullName: data.fullName,
         email: data.email,
-        role: data.role,
+        role: profile.role ?? data.role,
         isActive: data.isActive,
         emailConfirmed: data.emailConfirmed,
       });
@@ -81,8 +102,11 @@ const authProvider = {
 
       return Promise.resolve();
     } catch (error) {
+      // «Ще не підтвердили» — не помилка входу: токени не чіпаємо.
+      if (error.pending) return Promise.reject(error);
       tokenManager.clearTokens();
-      return Promise.reject(new Error(error.message || "Invalid credentials"));
+      if (error.mustChangePassword) return Promise.reject(error);
+      return Promise.reject(new Error(error.message || "Невірний логін або пароль"));
     }
   },
 
@@ -145,10 +169,9 @@ const authProvider = {
           }
 
           const retryProfile = await retryResponse.json();
-          const retryRole = (retryProfile.role || "").toLowerCase();
 
-          if (retryRole !== "admin") {
-            throw new Error("Admin access required");
+          if (!isAllowedInAdmin(retryProfile.role)) {
+            throw new Error("Немає доступу до панелі");
           }
 
           return Promise.resolve();
@@ -158,15 +181,32 @@ const authProvider = {
       }
 
       const profile = await response.json();
-      const role = (profile.role || "").toLowerCase();
 
-      if (role !== "admin") {
-        throw new Error("Admin access required");
+      if (!isAllowedInAdmin(profile.role)) {
+        throw new Error("Немає доступу до панелі");
+      }
+
+      // Сесію відновлено після перезаходу — знову вмикаємо автооновлення
+      // токена, інакше воно працювало б лише до кінця сеансу входу.
+      if (!autoRefreshInterval) {
+        autoRefreshInterval = tokenManager.startAutoRefresh();
       }
 
       return Promise.resolve();
-    } catch {
+    } catch (error) {
+      // fetch кидає TypeError, коли сервер недоступний. Відхилити checkAuth
+      // тут не можна: react-admin у відповідь викликає logout(), а той
+      // відкликає й стирає токени — недоступний API означав би вихід із
+      // сесії назавжди. Тому вважаємо сесію живою: списки покажуть помилку
+      // завантаження, а після повернення звʼязку все запрацює далі.
+      const isNetworkError = Boolean(error?.networkError) || error instanceof TypeError;
+
+      if (isNetworkError) {
+        return Promise.resolve();
+      }
+
       tokenManager.clearTokens();
+
       if (autoRefreshInterval) {
         clearInterval(autoRefreshInterval);
         autoRefreshInterval = null;
@@ -217,13 +257,13 @@ const authProvider = {
     return Promise.resolve(user);
   },
 
-  // Get user permissions (for role-based access)
+  // Нормалізована роль для usePermissions(): owner | admin | worker.
+  // Для неавторизованого повертаємо null, а НЕ reject: <Admin> з
+  // function-as-child чекає на ці права, і reject лишає екран «Loading»
+  // замість сторінки входу.
   getPermissions: () => {
     const user = tokenManager.getUserInfo();
-    if (!user) {
-      return Promise.reject();
-    }
-    return Promise.resolve(user.role);
+    return Promise.resolve(user ? normalizeRole(user.role) : null);
   },
 };
 

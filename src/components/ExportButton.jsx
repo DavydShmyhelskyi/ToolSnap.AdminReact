@@ -1,49 +1,45 @@
 import { useState } from "react";
-import { useListContext } from "react-admin";
-import {
-  Button,
-  Menu,
-  MenuItem,
-  CircularProgress,
-} from "@mui/material";
+import { useListContext, useNotify } from "react-admin";
+import { Button, Menu, MenuItem, ListItemIcon, ListItemText, CircularProgress } from "@mui/material";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
-import { downloadCSV, downloadPDF, getColumnsFromRecords } from "../utils/exportUtils";
+import TableViewRoundedIcon from "@mui/icons-material/TableViewRounded";
+import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
+import PictureAsPdfRoundedIcon from "@mui/icons-material/PictureAsPdfRounded";
+import { readVisibleTable, downloadCSV, downloadPDF, downloadXLSX } from "../utils/exportUtils";
 
-export const ExportButton = ({ filename = "export" }) => {
+/**
+ * Експортує саме те, що видно в таблиці: підписи колонок і підставлені
+ * значення. Сирі поля запису (ідентифікатори, службові прапорці) до файлу
+ * не потрапляють.
+ */
+export const ExportButton = ({ filename = "export", title = "Експорт даних" }) => {
   const { data } = useListContext();
+  const notify = useNotify();
   const [anchorEl, setAnchorEl] = useState(null);
   const [isExporting, setIsExporting] = useState(false);
 
-  const handleClick = (event) => {
-    setAnchorEl(event.currentTarget);
-  };
+  const handleClose = () => setAnchorEl(null);
 
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-
-  const handleExportCSV = async () => {
+  const runExport = (format) => {
     setIsExporting(true);
-    try {
-      const columns = getColumnsFromRecords(data);
-      const timestamp = new Date().toISOString().split("T")[0];
-      downloadCSV(data, columns, `${filename}_${timestamp}.csv`);
-    } catch (error) {
-      console.error("Export CSV error:", error);
-    } finally {
-      setIsExporting(false);
-      handleClose();
-    }
-  };
 
-  const handleExportPDF = async () => {
-    setIsExporting(true);
     try {
-      const columns = getColumnsFromRecords(data);
+      const table = readVisibleTable();
+
+      // Таблиці немає лише у вигляді карток — там експортувати нічого.
+      if (!table || table.rows.length === 0) {
+        notify("Експорт доступний у вигляді списку", { type: "info" });
+        return;
+      }
+
       const timestamp = new Date().toISOString().split("T")[0];
-      downloadPDF(data, columns, `${filename}_${timestamp}.pdf`);
+
+      if (format === "xlsx") downloadXLSX(table, `${filename}_${timestamp}.xlsx`, title);
+      else if (format === "csv") downloadCSV(table, `${filename}_${timestamp}.csv`);
+      else downloadPDF(table, `${filename}_${timestamp}.pdf`, title);
     } catch (error) {
-      console.error("Export PDF error:", error);
+      console.error("Export error:", error);
+      notify("Не вдалося сформувати файл", { type: "error" });
     } finally {
       setIsExporting(false);
       handleClose();
@@ -59,25 +55,33 @@ export const ExportButton = ({ filename = "export" }) => {
       <Button
         aria-controls="export-menu"
         aria-haspopup="true"
-        onClick={handleClick}
+        onClick={(event) => setAnchorEl(event.currentTarget)}
         startIcon={isExporting ? <CircularProgress size={20} /> : <FileDownloadIcon />}
-        disabled={isExporting || !data || data.length === 0}
+        disabled={isExporting}
         variant="outlined"
         size="small"
       >
         Експорт
       </Button>
-      <Menu
-        id="export-menu"
-        anchorEl={anchorEl}
-        open={Boolean(anchorEl)}
-        onClose={handleClose}
-      >
-        <MenuItem onClick={handleExportCSV}>
-          📄 Експорт в CSV
+
+      <Menu id="export-menu" anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>
+        <MenuItem onClick={() => runExport("xlsx")}>
+          <ListItemIcon>
+            <TableViewRoundedIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Excel (.xlsx)</ListItemText>
         </MenuItem>
-        <MenuItem onClick={handleExportPDF}>
-          📕 Експорт в PDF
+        <MenuItem onClick={() => runExport("csv")}>
+          <ListItemIcon>
+            <DescriptionRoundedIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>CSV</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={() => runExport("pdf")}>
+          <ListItemIcon>
+            <PictureAsPdfRoundedIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>PDF</ListItemText>
         </MenuItem>
       </Menu>
     </>

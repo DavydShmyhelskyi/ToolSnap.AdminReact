@@ -1,7 +1,36 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react-swc'
+import { configDefaults } from 'vitest/config'
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => {
+  // Другий аргумент — тека з .env-файлами, третій знімає обмеження префіксом VITE_.
+  const env = loadEnv(mode, '.', '')
+
+  return {
+    plugins: [react()],
+    test: {
+      environment: 'jsdom',
+      setupFiles: './src/test/setup.js',
+      globals: true,
+      // Перевірки доступності (axe) — окремий набір: `npm run test:a11y` (режим a11y).
+      // У CI він лише попереджає, тому в звичайний `npm test` не входить.
+      ...(mode === 'a11y'
+        ? { include: ['src/**/*.a11y.test.{js,jsx}'] }
+        : { exclude: [...configDefaults.exclude, 'src/**/*.a11y.test.{js,jsx}'] }),
+    },
+    server: {
+      // Панель і API для браузера — одне походження, тож cookie працює так само,
+      // як на одному домені на хостингу.
+      proxy: {
+        '/api': {
+          target: env.API_PROXY_TARGET || 'https://localhost:7062',
+          changeOrigin: true,
+          secure: false, // самопідписаний сертифікат розробки
+          rewrite: (path) => path.replace(/^\/api/, ''),
+          cookiePathRewrite: { '/auth': '/api/auth' },
+        },
+      },
+    },
+  }
 })

@@ -1,0 +1,25 @@
+# Перевірка коду, тести й збірка панелі адміністратора.
+name: Admin panel
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Lint показує й правила доступності (jsx-a11y) — поки як попередження, не помилки.
+      - run: npm run lint
+      - run: npm test
+      # Перевірка доступності (axe) лише попереджає: невдача видна в журналі, але не ламає збірку.
+      - name: Доступність (axe), лише попередження
+        run: npm run test:a11y
+        continue-on-error: true
+      - run: npm run build

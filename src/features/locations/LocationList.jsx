@@ -1,5 +1,6 @@
 import {
   List,
+  SimpleList,
   Datagrid,
   TextField,
   NumberField,
@@ -13,13 +14,16 @@ import {
   TopToolbar,
   CreateButton,
 } from "react-admin";
+import { useNarrowScreen } from "../../hooks/useNarrowScreen";
 import { ExportButton } from "../../components/ExportButton";
 import { LocationMap } from "./LocationMap";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const LocationListActions = () => (
   <TopToolbar>
-    <CreateButton />
-    <ExportButton filename="locations" />
+    <CreateButton label="Додати локацію" />
+    <ExportButton filename="lokacii" />
   </TopToolbar>
 );
 
@@ -32,22 +36,37 @@ const RowNumberField = () => {
 };
 RowNumberField.defaultProps = { label: "#" };
 
-export const LocationList = () => (
-  <List actions={<LocationListActions />}>
+// Телефон: стовпчик замість широкої таблиці (U7).
+const LocationSimpleList = () => (
+  <SimpleList
+    linkType="edit"
+    primaryText={(record) => record.name}
+    secondaryText={(record) => record.address || "—"}
+    tertiaryText={(record) => (record.isActive ? "Активна" : "Вимкнена")}
+  />
+);
+
+export const LocationList = () => {
+  const narrow = useNarrowScreen();
+  return (
+  <List pagination={<ListPagination />} actions={<LocationListActions />} title="Локації">
     <LocationMap />
-    <Datagrid rowClick="edit">
+    {narrow ? <LocationSimpleList /> : (
+    <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="name" />
-      <ReferenceField source="locationTypeId" reference="location-types">
+      <TextField source="name" label="Назва" />
+      <ReferenceField source="locationTypeId" reference="location-types" label="Тип" link={false}>
         <TextField source="title" />
       </ReferenceField>
-      <TextField source="address" />
-      <NumberField source="latitude" />
-      <NumberField source="longitude" />
-      <BooleanField source="isActive" />
-      <DateField source="createdAt" showTime />
-      <EditButton />
-      <DeleteButton />
+      <TextField source="address" label="Адреса" emptyText="—" />
+      <NumberField source="latitude" label="Широта" />
+      <NumberField source="longitude" label="Довгота" />
+      <BooleanField source="isActive" label="Активна" />
+      <DateField source="createdAt" label="Створено" showTime />
+      <EditButton label="" />
+      <DeleteButton label="" />
     </Datagrid>
+    )}
   </List>
-);
+  );
+};

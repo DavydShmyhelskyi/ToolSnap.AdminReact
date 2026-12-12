@@ -1,14 +1,9 @@
-import {
-  Edit,
-  SimpleForm,
-  TextInput,
-  required,
-} from "react-admin";
+import { Edit, SimpleForm, TextInput, required } from "react-admin";
 
 export const ActionTypeEdit = () => (
-  <Edit>
+  <Edit title="Тип дії" mutationMode="pessimistic">
     <SimpleForm>
-      <TextInput source="title" validate={[required()]} fullWidth />
+      <TextInput source="title" label="Тип дії" validate={[required()]} fullWidth />
     </SimpleForm>
   </Edit>
 );

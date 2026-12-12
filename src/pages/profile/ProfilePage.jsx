@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Box,
   Card,
@@ -17,14 +17,17 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  IconButton,
+  Tooltip,
 } from '@mui/material';
 import { useNotify } from 'react-admin';
 import PersonIcon from '@mui/icons-material/Person';
 import EmailIcon from '@mui/icons-material/Email';
 import LockIcon from '@mui/icons-material/Lock';
+import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded';
+import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import { tokenManager } from '../../utils/tokenManager';
-
-const API_URL = "https://localhost:7062";
+import { API_URL } from "../../config";
 
 export const ProfilePage = () => {
   const [profile, setProfile] = useState(null);
@@ -38,6 +41,12 @@ export const ProfilePage = () => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
 
+  // Фото профілю: файл віддається лише з Bearer-токеном, тому тягнемо його
+  // вручну й показуємо через blob-URL (як AuthImage у списках).
+  const [photoUrl, setPhotoUrl] = useState(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const fileInputRef = useRef(null);
+
   // Password change dialog
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -45,10 +54,97 @@ export const ProfilePage = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
-  useEffect(() => {
-    loadProfile();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const loadPhoto = async () => {
+    const token = tokenManager.getAccessToken();
+
+    try {
+      const response = await fetch(`${API_URL}/auth/profile/photo`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      // 404 - фото просто немає, це не помилка.
+      if (!response.ok) {
+        setPhotoUrl((previous) => {
+          if (previous) URL.revokeObjectURL(previous);
+          return null;
+        });
+        return;
+      }
+
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+
+      setPhotoUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return objectUrl;
+      });
+    } catch {
+      // Немає звʼязку з API - лишаємо заглушку.
+    }
+  };
+
+  const handlePhotoSelected = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      notify('Оберіть зображення', { type: 'warning' });
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      notify('Файл більший за 5 МБ', { type: 'warning' });
+      return;
+    }
+
+    setPhotoBusy(true);
+
+    try {
+      const body = new FormData();
+      body.append('File', file);
+
+      const response = await fetch(`${API_URL}/auth/profile/photo`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokenManager.getAccessToken()}` },
+        body,
+      });
+
+      if (!response.ok) throw new Error('Не вдалося завантажити фото');
+
+      await loadPhoto();
+      notify('Фото оновлено', { type: 'success' });
+    } catch (err) {
+      notify(err.message || 'Не вдалося завантажити фото', { type: 'error' });
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handlePhotoRemove = async () => {
+    setPhotoBusy(true);
+
+    try {
+      const response = await fetch(`${API_URL}/auth/profile/photo`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${tokenManager.getAccessToken()}` },
+      });
+
+      if (!response.ok) throw new Error('Не вдалося прибрати фото');
+
+      setPhotoUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return null;
+      });
+
+      notify('Фото прибрано', { type: 'info' });
+    } catch (err) {
+      notify(err.message || 'Не вдалося прибрати фото', { type: 'error' });
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   const loadProfile = async () => {
     try {
@@ -76,6 +172,17 @@ export const ProfilePage = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // Відкладаємо на наступний тик: синхронний setState в ефекті спричиняє
+    // каскадні рендери (react-hooks/set-state-in-effect).
+    const timer = setTimeout(() => {
+      loadProfile();
+      loadPhoto();
+    }, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleUpdateProfile = async () => {
     try {
@@ -119,12 +226,12 @@ export const ProfilePage = () => {
       setPasswordError('');
 
       if (newPassword !== confirmPassword) {
-        setPasswordError('Passwords do not match');
+        setPasswordError('Новий пароль і підтвердження не збігаються');
         return;
       }
 
       if (newPassword.length < 6) {
-        setPasswordError('Password must be at least 6 characters');
+        setPasswordError('Пароль має містити щонайменше 6 символів');
         return;
       }
 
@@ -145,10 +252,10 @@ export const ProfilePage = () => {
 
       if (!response.ok) {
         const errorData = await response.text();
-        throw new Error(errorData || 'Failed to change password');
+        throw new Error(errorData || 'Не вдалося змінити пароль');
       }
 
-      notify('Password changed successfully', { type: 'success' });
+      notify('Пароль змінено', { type: 'success' });
       setPasswordDialogOpen(false);
       setCurrentPassword('');
       setNewPassword('');
@@ -172,9 +279,49 @@ export const ProfilePage = () => {
   return (
     <Box sx={{ p: 3, maxWidth: 900, mx: 'auto' }}>
       <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 3 }}>
-        <Avatar sx={{ width: 56, height: 56, bgcolor: 'primary.main' }}>
-          <PersonIcon fontSize="large" />
-        </Avatar>
+        {/* Фото профілю: клік по значку камери відкриває вибір файлу. */}
+        <Box sx={{ position: 'relative' }}>
+          <Avatar
+            src={photoUrl ?? undefined}
+            sx={{ width: 84, height: 84, bgcolor: 'primary.main' }}
+          >
+            <PersonIcon fontSize="large" />
+          </Avatar>
+
+          <Tooltip title={photoUrl ? 'Замінити фото' : 'Додати фото'}>
+            <span>
+              <IconButton
+                onClick={() => fileInputRef.current?.click()}
+                disabled={photoBusy}
+                size="small"
+                sx={{
+                  position: 'absolute',
+                  right: -6,
+                  bottom: -6,
+                  bgcolor: 'background.paper',
+                  border: 1,
+                  borderColor: 'divider',
+                  '&:hover': { bgcolor: 'action.hover' },
+                }}
+              >
+                {photoBusy ? (
+                  <CircularProgress size={18} />
+                ) : (
+                  <PhotoCameraRoundedIcon fontSize="small" />
+                )}
+              </IconButton>
+            </span>
+          </Tooltip>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={handlePhotoSelected}
+          />
+        </Box>
+
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 700 }}>
             My Profile
@@ -182,6 +329,19 @@ export const ProfilePage = () => {
           <Typography variant="body2" color="text.secondary">
             Manage your account settings
           </Typography>
+
+          {photoUrl && (
+            <Button
+              size="small"
+              color="inherit"
+              startIcon={<DeleteRoundedIcon fontSize="small" />}
+              onClick={handlePhotoRemove}
+              disabled={photoBusy}
+              sx={{ mt: 0.5, px: 0 }}
+            >
+              Прибрати фото
+            </Button>
+          )}
         </Box>
       </Stack>
 
@@ -246,14 +406,6 @@ export const ProfilePage = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField
-                fullWidth
-                label="User ID"
-                value={profile?.userId || 'N/A'}
-                disabled
-              />
-            </Grid>
           </Grid>
 
           <Box sx={{ mt: 3, display: 'flex', gap: 2 }}>
@@ -288,7 +440,7 @@ export const ProfilePage = () => {
           <Divider sx={{ mb: 3 }} />
 
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Keep your account secure by regularly updating your password.
+            Час від часу змінюйте пароль, щоб захистити обліковий запис.
           </Typography>
 
           <Button
@@ -297,19 +449,19 @@ export const ProfilePage = () => {
             startIcon={<LockIcon />}
             onClick={() => setPasswordDialogOpen(true)}
           >
-            Change Password
+            Змінити пароль
           </Button>
         </CardContent>
       </Card>
 
-      {/* Change Password Dialog */}
+      {/* Діалог зміни пароля */}
       <Dialog
         open={passwordDialogOpen}
         onClose={() => setPasswordDialogOpen(false)}
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle>Change Password</DialogTitle>
+        <DialogTitle>Зміна пароля</DialogTitle>
         <DialogContent>
           {passwordError && (
             <Alert severity="error" sx={{ mb: 2 }}>
@@ -319,7 +471,7 @@ export const ProfilePage = () => {
 
           <TextField
             fullWidth
-            label="Current Password"
+            label="Поточний пароль"
             type="password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
@@ -328,7 +480,7 @@ export const ProfilePage = () => {
           />
           <TextField
             fullWidth
-            label="New Password"
+            label="Новий пароль"
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -337,7 +489,7 @@ export const ProfilePage = () => {
           />
           <TextField
             fullWidth
-            label="Confirm New Password"
+            label="Повторіть новий пароль"
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -346,14 +498,14 @@ export const ProfilePage = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setPasswordDialogOpen(false)} disabled={saving}>
-            Cancel
+            Скасувати
           </Button>
           <Button
             onClick={handleChangePassword}
             variant="contained"
             disabled={saving}
           >
-            {saving ? <CircularProgress size={24} /> : 'Change Password'}
+            {saving ? <CircularProgress size={24} /> : 'Змінити пароль'}
           </Button>
         </DialogActions>
       </Dialog>

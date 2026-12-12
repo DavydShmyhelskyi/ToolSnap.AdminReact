@@ -5,7 +5,6 @@ import {
   NumberField,
   ReferenceField,
   DateField,
-  EditButton,
   DeleteButton,
   useRecordContext,
   useListContext,
@@ -14,10 +13,12 @@ import {
 } from "react-admin";
 import { ExportButton } from "../../components/ExportButton";
 
+import { ListPagination } from "../../components/ListPagination";
+
 const PhotoSessionListActions = () => (
   <TopToolbar>
-    <CreateButton />
-    <ExportButton filename="photo-sessions" />
+    <CreateButton label="Нова сесія" />
+    <ExportButton filename="sesii-zyomky" />
   </TopToolbar>
 );
 
@@ -31,17 +32,16 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const PhotoSessionList = () => (
-  <List actions={<PhotoSessionListActions />}>
-    <Datagrid rowClick="edit">
+  <List pagination={<ListPagination />} actions={<PhotoSessionListActions />} title="Сесії зйомки">
+    <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <NumberField source="latitude" />
-      <NumberField source="longitude" />
-      <ReferenceField source="action_type_id" reference="action-types">
+      <NumberField source="latitude" label="Широта" />
+      <NumberField source="longitude" label="Довгота" />
+      <ReferenceField source="actionTypeId" reference="action-types" label="Тип дії" link={false}>
         <TextField source="title" />
       </ReferenceField>
-      <DateField source="created_at" showTime />
-      <EditButton />
-      <DeleteButton />
+      <DateField source="createdAt" label="Створено" showTime />
+      <DeleteButton label="" />
     </Datagrid>
   </List>
 );

@@ -1,13 +1,13 @@
 import { Resource } from "react-admin";
 import { DetectedToolList } from "./DetectedToolList";
-import { DetectedToolEdit } from "./DetectedToolEdit";
 import { DetectedToolCreate } from "./DetectedToolCreate";
 
+// Сервер не має PUT /detected-tools/{id} — редагування немає за дизайном.
 export const DetectedToolResource = () => (
   <Resource
     name="detected-tools"
     list={DetectedToolList}
-    edit={DetectedToolEdit}
     create={DetectedToolCreate}
+    options={{ label: "Розпізнане" }}
   />
 );

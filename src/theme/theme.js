@@ -1,103 +1,495 @@
 import { createTheme } from '@mui/material/styles';
 
-const theme = createTheme({
-  palette: {
-    mode: 'light',
-    primary: {
-      main: '#1d4ed8',
-      dark: '#0b1a4a',
-      light: '#5b7cfa',
-      contrastText: '#ffffff',
-    },
-    secondary: {
-      main: '#d2691e',
-      dark: '#9a4a12',
-      light: '#f2a765',
-      contrastText: '#0b1a4a',
-    },
-    background: {
-      default: '#eef2f7',
-      paper: '#ffffff',
-    },
-    text: {
-      primary: '#0b1a4a',
-      secondary: '#4b5565',
-    },
-    divider: 'rgba(11, 26, 74, 0.12)',
+// Тема збирається з двох параметрів: режим (світлий/темний) і акцент.
+// Акцент задає одразу primary (кнопки, активне меню, посилання) і secondary
+// (додаткові плитки, виділення), тому вибір кольору видно по всій панелі,
+// а не в одному місці. Набір і збереження вибору - у theme/ThemeSettings.jsx.
+export const ACCENTS = [
+  {
+    key: 'indigo',
+    label: 'Класичний синій',
+    main: '#1d4ed8',
+    dark: '#0b1a4a',
+    light: '#5b7cfa',
+    secondary: { main: '#c2410c', dark: '#9a4a12', light: '#f2a765' },
   },
-  typography: {
-    fontFamily: '"Manrope", "Segoe UI", "Helvetica Neue", sans-serif',
-    h1: { fontWeight: 800 },
-    h2: { fontWeight: 800 },
-    h3: { fontWeight: 700 },
-    h4: { fontWeight: 700 },
-    h5: { fontWeight: 700 },
-    h6: { fontWeight: 700 },
-    subtitle1: { fontWeight: 600 },
-    button: { fontWeight: 700, textTransform: 'none' },
+  {
+    key: 'teal',
+    label: 'Смарагдовий',
+    main: '#0f766e',
+    dark: '#06312e',
+    light: '#4db6ac',
+    secondary: { main: '#8f5b07', dark: '#a06f12', light: '#f5cd72' },
   },
-  shape: {
-    borderRadius: 14,
+  {
+    key: 'violet',
+    label: 'Фіолетовий',
+    main: '#6d28d9',
+    dark: '#2a1055',
+    light: '#a78bfa',
+    secondary: { main: '#be185d', dark: '#9d174d', light: '#f472b6' },
   },
-  components: {
-    MuiCssBaseline: {
-      styleOverrides: {
-        body: {
-          backgroundColor: '#eef2f7',
-          backgroundImage:
-            'radial-gradient(1000px 500px at 0% 0%, rgba(29, 78, 216, 0.08), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(210, 105, 30, 0.12), transparent 60%)',
+  {
+    key: 'amber',
+    label: 'Бурштиновий',
+    main: '#a84d08',
+    dark: '#3d1c02',
+    light: '#f0a350',
+    secondary: { main: '#0e7490', dark: '#08475a', light: '#4aacc4' },
+  },
+  {
+    key: 'crimson',
+    label: 'Малиновий',
+    main: '#be123c',
+    dark: '#4a0518',
+    light: '#f16a8b',
+    secondary: { main: '#1d4ed8', dark: '#122a7a', light: '#5b7cfa' },
+  },
+  {
+    key: 'forest',
+    label: 'Зелений',
+    main: '#14763a',
+    dark: '#052e16',
+    light: '#5ec27f',
+    secondary: { main: '#a84d08', dark: '#7c3803', light: '#e39b4d' },
+  },
+  {
+    key: 'slate',
+    label: 'Графітовий',
+    main: '#334155',
+    dark: '#0f172a',
+    light: '#7c8ba1',
+    secondary: { main: '#0e7490', dark: '#065f74', light: '#4cc0d9' },
+  },
+];
+
+export const DEFAULT_ACCENT = ACCENTS[0].key;
+
+export const findAccent = (key) => ACCENTS.find((a) => a.key === key) ?? ACCENTS[0];
+
+// Напівпрозорий колір із hex — для підсвіток, які мають працювати в обох режимах.
+const alpha = (hex, value) => {
+  const clean = hex.replace('#', '');
+  const int = parseInt(clean, 16);
+  const r = (int >> 16) & 255;
+  const g = (int >> 8) & 255;
+  const b = int & 255;
+  return `rgba(${r}, ${g}, ${b}, ${value})`;
+};
+
+export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => {
+  const tone = findAccent(accent);
+  const isDark = mode === 'dark';
+
+  // Бічна панель і шапка у світлому режимі спираються на темний відтінок
+  // акценту, у темному — на загальний темний фон, щоб контраст не «плив».
+  const surfaceDark = isDark ? '#0a0f1f' : tone.dark;
+  const pageBg = isDark ? '#0e1424' : '#eef2f7';
+  const paperBg = isDark ? '#161d31' : '#ffffff';
+  const textMain = isDark ? '#e8edf9' : '#0b1a4a';
+  const textSecondary = isDark ? '#9aa6c2' : '#4b5565';
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.10)' : alpha(tone.dark, 0.08);
+
+  // Поверхня бічної панелі: фон, колір тексту й активний пункт описані разом,
+  // бо застосовуються двома шляхами (MuiDrawer + RaSidebar).
+  const sidebarSurface = {
+    background: surfaceDark,
+    color: isDark ? '#dbe3f7' : '#e5edff',
+    borderRight: `1px solid ${alpha(tone.light, 0.16)}`,
+    // Активний пункт: суцільний насичений акцент, білий текст та іконка —
+    // однаково в згорнутому й розгорнутому стані панелі.
+    '& .MuiListItemButton-root.Mui-selected': {
+      backgroundColor: tone.main,
+      color: '#ffffff',
+      '& .MuiListItemIcon-root': { color: '#ffffff' },
+    },
+    '& .MuiListItemButton-root.Mui-selected:hover': {
+      backgroundColor: tone.main,
+      backgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16))',
+    },
+  };
+
+  return createTheme({
+    palette: {
+      mode,
+      primary: {
+        main: isDark ? tone.light : tone.main,
+        dark: tone.dark,
+        light: tone.light,
+        contrastText: isDark ? '#0b1020' : '#ffffff',
+      },
+      // Як і primary: у темній темі - світлий відтінок із темним текстом. Насичені
+      // відтінки на темному фоні й білий текст на них не дотягують до 4,5:1 (WCAG AA).
+      secondary: {
+        main: isDark ? tone.secondary.light : tone.secondary.main,
+        dark: tone.secondary.dark,
+        light: tone.secondary.light,
+        contrastText: isDark ? '#0b1020' : '#ffffff',
+      },
+      background: { default: pageBg, paper: paperBg },
+      text: { primary: textMain, secondary: textSecondary },
+      divider: borderColor,
+    },
+    typography: {
+      fontFamily: '"Manrope", "Segoe UI", "Helvetica Neue", sans-serif',
+      h1: { fontWeight: 800 },
+      h2: { fontWeight: 800 },
+      h3: { fontWeight: 700 },
+      h4: { fontWeight: 700 },
+      h5: { fontWeight: 700 },
+      h6: { fontWeight: 700 },
+      subtitle1: { fontWeight: 600 },
+      button: { fontWeight: 700, textTransform: 'none' },
+    },
+    shape: { borderRadius: 14 },
+    components: {
+      MuiCssBaseline: {
+        styleOverrides: {
+          // Сторінка як застосунок: документ не прокручується взагалі,
+          // прокручується лише область контенту (RaLayout-content).
+          // Інакше шапка й бічна панель лишались на місці (position: fixed),
+          // а їхня підкладка їхала разом з документом і обривалась.
+          'html, body': {
+            height: '100%',
+            overflow: 'hidden',
+          },
+          // #root лишається прокручуваним: усередині панелі він ніколи не
+          // переповнюється (RaLayout має рівно 100vh), зате сторінка входу
+          // на низькому екрані не обріжеться.
+          '#root': {
+            height: '100%',
+            overflow: 'auto',
+          },
+          body: {
+            backgroundColor: pageBg,
+            backgroundImage: isDark
+              ? `radial-gradient(1000px 520px at 0% 0%, ${alpha(tone.main, 0.22)}, transparent 62%), radial-gradient(900px 500px at 100% 0%, ${alpha(
+                  tone.secondary.main,
+                  0.16
+                )}, transparent 60%)`
+              : `radial-gradient(1000px 500px at 0% 0%, ${alpha(tone.main, 0.1)}, transparent 60%), radial-gradient(900px 500px at 100% 0%, ${alpha(
+                  tone.secondary.main,
+                  0.14
+                )}, transparent 60%)`,
+          },
         },
       },
-    },
-    MuiPaper: {
-      styleOverrides: {
-        root: {
-          border: '1px solid rgba(11, 26, 74, 0.08)',
-          boxShadow: '0 12px 30px rgba(11, 26, 74, 0.08)',
+      MuiPaper: {
+        styleOverrides: {
+          root: {
+            backgroundImage: 'none',
+            border: `1px solid ${borderColor}`,
+            boxShadow: isDark
+              ? '0 12px 30px rgba(0, 0, 0, 0.45)'
+              : `0 12px 30px ${alpha(tone.dark, 0.08)}`,
+          },
         },
       },
-    },
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          borderRadius: 12,
-          paddingInline: 18,
+      // Картки у сітці: акуратний підйом при наведенні (пункт «анімації»).
+      MuiCard: {
+        styleOverrides: {
+          root: {
+            transition: 'transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease',
+          },
         },
       },
-    },
-    MuiAppBar: {
-      styleOverrides: {
-        root: {
-          background: 'linear-gradient(90deg, #0b1a4a 0%, #122a7a 60%, #1d4ed8 100%)',
-          color: '#ffffff',
+      MuiButton: {
+        styleOverrides: {
+          root: { borderRadius: 12, paddingInline: 18 },
         },
       },
-    },
-    MuiDrawer: {
-      styleOverrides: {
-        paper: {
-          background: '#0b1a4a',
-          color: '#e5edff',
-          borderRight: '1px solid rgba(255, 255, 255, 0.08)',
-        },
-      },
-    },
-    MuiListItemButton: {
-      styleOverrides: {
-        root: {
-          borderRadius: 10,
-          marginInline: 8,
-          '&.Mui-selected': {
-            backgroundColor: 'rgba(255, 255, 255, 0.14)',
+      // «Створити» — суцільна насичена кнопка. За замовчуванням react-admin
+      // малює її текстом у palette.primary.main, а в темній темі це світлий
+      // відтінок акценту — звідси блідий вигляд. Насичений тон + білий текст
+      // дають однаковий колір у світлій і темній темі та контраст за WCAG.
+      RaCreateButton: {
+        styleOverrides: {
+          root: {
+            backgroundColor: tone.main,
             color: '#ffffff',
+            '&:hover': {
+              backgroundColor: tone.main,
+              backgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16))',
+            },
           },
-          '&.Mui-selected:hover': {
-            backgroundColor: 'rgba(255, 255, 255, 0.22)',
+        },
+      },
+      // ------------------------------------------------------------------
+      // Спільний вигляд УСІХ списків застосунку. Нові екрани успадковують
+      // його автоматично — окремих стилів у кожному списку не потрібно.
+      //
+      // Ширина колонок керується класами (components/TableColumns.jsx):
+      //   col-fit   — за вмістом, не росте (№, номери, статуси, дії)
+      //   col-num   — за вмістом, вирівняне праворуч (числа)
+      //   без класу — гнучка текстова колонка: ділить залишок ширини
+      //               й обрізається трикрапкою, а не ламає розкладку
+      // ------------------------------------------------------------------
+      RaDatagrid: {
+        styleOverrides: {
+          root: {
+            '& .RaDatagrid-table': {
+              width: '100%',
+              tableLayout: 'auto',
+            },
+
+            // Заголовки: дрібніші, приглушені, з розрядкою — щоб дані
+            // читались як головне, а підписи як службове.
+            '& .RaDatagrid-headerCell': {
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: textSecondary,
+              backgroundColor: 'transparent',
+              borderBottom: `1px solid ${borderColor}`,
+              whiteSpace: 'nowrap',
+              paddingTop: 10,
+              paddingBottom: 10,
+            },
+
+            // Тонкі роздільники замість жирних.
+            '& .RaDatagrid-rowCell': {
+              borderBottom: `1px solid ${alpha(tone.dark, isDark ? 0.5 : 0.06)}`,
+              whiteSpace: 'nowrap',
+              maxWidth: '32ch',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            },
+
+            // Легка зебра + підсвітка рядка під курсором.
+            '& .RaDatagrid-rowOdd': {
+              backgroundColor: alpha(tone.dark, isDark ? 0.16 : 0.02),
+            },
+            '& .RaDatagrid-row': {
+              transition: 'background-color 140ms ease',
+            },
+            '& .RaDatagrid-row:hover': {
+              backgroundColor: alpha(tone.main, isDark ? 0.14 : 0.07),
+            },
+
+            // Перший стовпець (порядковий номер) — завжди за вмістом.
+            '& .RaDatagrid-rowCell:first-of-type, & .RaDatagrid-headerCell:first-of-type': {
+              width: '1%',
+              whiteSpace: 'nowrap',
+            },
+
+            // Клітинки з кнопками (редагувати / видалити) теж за вмістом і
+            // притиснуті праворуч — решту ширини забирають текстові колонки,
+            // тож дії опиняються біля правого краю таблиці.
+            '& .RaDatagrid-rowCell:has(.MuiButtonBase-root)': {
+              width: '1%',
+              whiteSpace: 'nowrap',
+              textAlign: 'right',
+            },
+
+            // Колонки за вмістом: width 1% у таблиці з auto-розкладкою
+            // означає «стисни до вмісту», решту ширини заберуть гнучкі.
+            '& .col-fit': {
+              width: '1%',
+              whiteSpace: 'nowrap',
+              maxWidth: 'none',
+            },
+            '& .col-num': {
+              width: '1%',
+              whiteSpace: 'nowrap',
+              maxWidth: 'none',
+              textAlign: 'right',
+            },
+            // Вага гнучких колонок — відсотками, тож таблиця лишається
+            // адаптивною при зміні ширини вікна.
+            '& .col-grow': { width: '18%' },
+            '& .col-grow-lg': { width: '28%' },
+          },
+        },
+      },
+      // Каркас: кожен рівень віддає висоту далі, а скрол лишається
+      // тільки в RaLayout-content. min-height: 0 обов'язковий — без нього
+      // flex-елемент відмовляється стискатися нижче свого вмісту.
+      RaLayout: {
+        styleOverrides: {
+          root: {
+            height: '100vh',
+            minHeight: 0,
+            overflow: 'hidden',
+
+            '& .RaLayout-appFrame': {
+              minHeight: 0,
+              overflow: 'hidden',
+            },
+            '& .RaLayout-contentWithSidebar': {
+              minHeight: 0,
+              overflow: 'hidden',
+            },
+            '& .RaLayout-content': {
+              minHeight: 0,
+              overflowY: 'auto',
+              overflowX: 'hidden',
+            },
+          },
+        },
+      },
+      RaList: {
+        styleOverrides: {
+          root: {
+            '& .RaList-content': { overflowX: 'auto' },
+          },
+        },
+      },
+      // Форми: підказка під полем налазила на підпис наступного поля —
+      // додаємо вертикальний проміжок між полями.
+      RaSimpleForm: {
+        styleOverrides: {
+          root: {
+            '& .MuiFormControl-root': { marginBottom: 12 },
+            '& .MuiFormHelperText-root': { marginBottom: 4 },
+          },
+        },
+      },
+      RaTabbedForm: {
+        styleOverrides: {
+          root: {
+            '& .MuiFormControl-root': { marginBottom: 12 },
+            '& .MuiFormHelperText-root': { marginBottom: 4 },
+          },
+        },
+      },
+      // Олівець редагування — нейтральний, темніє під курсором.
+      // Червоний лишається виключно за видаленням.
+      RaEditButton: {
+        styleOverrides: {
+          root: {
+            color: textSecondary,
+            '&:hover': {
+              color: textMain,
+              backgroundColor: alpha(tone.dark, isDark ? 0.3 : 0.06),
+            },
+          },
+        },
+      },
+      // Панель фільтрів: пошук і випадні списки мусять мати однакову висоту.
+      // Без цього SearchInput нижчий за SelectInput — вони різні за типом.
+      RaFilterForm: {
+        styleOverrides: {
+          root: {
+            alignItems: 'center',
+            '& .RaFilterFormInput-spacer': { display: 'none' },
+            '& .MuiFormControl-root': { marginTop: 0, marginBottom: 0 },
+            '& .MuiInputBase-root': {
+              height: 44,
+              minHeight: 44,
+            },
+            '& .MuiInputBase-input': {
+              paddingTop: 0,
+              paddingBottom: 0,
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+            },
+            '& .MuiSelect-select': {
+              paddingTop: 0,
+              paddingBottom: 0,
+              minHeight: 'unset',
+              display: 'flex',
+              alignItems: 'center',
+            },
+            // Підпис у «згорнутому» стані MUI рахує під висоту 56px. Поля
+            // фільтрів у нас 44px, тому підпис («Категорія», «Статус»)
+            // з'їжджав угору — зсуваємо його на середину.
+            '& .MuiInputLabel-root:not(.MuiInputLabel-shrink)': {
+              transform: 'translate(14px, 11px) scale(1)',
+            },
+          },
+        },
+      },
+      MuiChip: {
+        styleOverrides: {
+          root: { fontWeight: 600 },
+        },
+      },
+      MuiAppBar: {
+        styleOverrides: {
+          root: {
+            background: `linear-gradient(90deg, ${surfaceDark} 0%, ${alpha(tone.main, isDark ? 0.55 : 0.85)} 60%, ${
+              isDark ? tone.dark : tone.main
+            } 100%)`,
+            color: '#ffffff',
+            boxShadow: 'none',
+          },
+        },
+      },
+      MuiDrawer: {
+        styleOverrides: {
+          paper: sidebarSurface,
+        },
+      },
+      // react-admin малює бічну панель власним стилем
+      // `.RaSidebar-root .MuiPaper-root { background-color: transparent }`.
+      // Він специфічніший за MuiDrawer.paper, тому фон звідти не доходив:
+      // лишався світлий фон сторінки, а світлий текст на ньому зникав.
+      // Повторюємо ту саму специфічність — і фон із текстом знову збігаються.
+      RaSidebar: {
+        styleOverrides: {
+          root: {
+            // Sidebar має власний useScrollTrigger і при скролі піднімає себе
+            // на -48px, підганяючись під шапку, що ховається. Наша шапка
+            // alwaysOn і нікуди не зникає, тож компенсацію прибираємо —
+            // інакше меню «зʼїжджає» вгору й ховає перший пункт.
+            '&.RaSidebar-appBarCollapsed': {
+              marginTop: 0,
+              '@media (max-width:599.95px)': { marginTop: 0 },
+            },
+            // Панель тримає повну висоту вікна, тож темна смуга доходить
+            // до низу, а не обривається там, де закінчується меню.
+            // Документ більше не прокручується (див. RaLayout), тому
+            // підкладка нікуди не від'їжджає.
+            height: '100%',
+            '& .RaSidebar-fixed': {
+              height: '100%',
+              overflowY: 'auto',
+            },
+            '& .MuiPaper-root': { ...sidebarSurface, height: '100%' },
+          },
+        },
+      },
+      MuiListItemButton: {
+        styleOverrides: {
+          root: {
+            borderRadius: 10,
+            marginInline: 8,
+            transition: 'background-color 160ms ease, color 160ms ease',
+            // Поза бічною панеллю (напр. історія на екрані деталей) фон
+            // світлий, тому білий текст тут не нав'язуємо — колір лишається
+            // успадкованим. Білий діє лише всередині шухляди (MuiDrawer).
+            '&.Mui-selected': {
+              backgroundColor: alpha(tone.main, isDark ? 0.28 : 0.14),
+            },
+            '&.Mui-selected:hover': {
+              backgroundColor: alpha(tone.main, isDark ? 0.36 : 0.2),
+            },
+          },
+        },
+      },
+      // Активний пункт спливного підменю фарбуємо акцентом.
+      MuiMenuItem: {
+        styleOverrides: {
+          root: {
+            '&.Mui-selected': {
+              backgroundColor: alpha(tone.main, 0.14),
+              color: isDark ? tone.light : tone.main,
+              fontWeight: 700,
+            },
+            '&.Mui-selected:hover': {
+              backgroundColor: alpha(tone.main, 0.22),
+            },
           },
         },
       },
     },
-  },
-});
+  });
+};
+
+// Тема за замовчуванням — для точок входу, яким не потрібен вибір кольору.
+const theme = buildTheme();
 
 export default theme;

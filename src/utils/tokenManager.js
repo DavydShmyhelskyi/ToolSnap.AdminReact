@@ -1,42 +1,35 @@
-const API_URL = "https://localhost:7062";
+import { API_URL } from "../config";
 
 // Token storage keys
 const ACCESS_TOKEN_KEY = "auth_token";
-const REFRESH_TOKEN_KEY = "refresh_token";
+// Колишнє сховище токена оновлення: прибираємо те, що лишилось у браузері.
+localStorage.removeItem("refresh_token");
 const USER_INFO_KEY = "user_info";
 
 // Refresh lock to prevent multiple simultaneous refresh requests
 let refreshPromise = null;
 
+// Сервер відповідає або JSON із полем message, або простим текстом. Тіло
+// читається лише раз, тому спершу текст, а вже потім спроба розібрати JSON.
 const parseErrorMessage = async (response, fallback) => {
+  const text = await response.text().catch(() => "");
   try {
-    const data = await response.json();
-    return data?.message || fallback;
+    const data = JSON.parse(text);
+    return (typeof data === "string" ? data : data?.message) || fallback;
   } catch {
-    try {
-      const text = await response.text();
-      return text || fallback;
-    } catch {
-      return fallback;
-    }
+    return text || fallback;
   }
 };
 
 export const tokenManager = {
-  // Store tokens
-  setTokens: (accessToken, refreshToken) => {
+  // Токен оновлення панелі живе лише в httpOnly cookie, яку ставить сервер.
+  setAccessToken: (accessToken) => {
     localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-    localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
   },
 
   // Get access token
   getAccessToken: () => {
     return localStorage.getItem(ACCESS_TOKEN_KEY);
-  },
-
-  // Get refresh token
-  getRefreshToken: () => {
-    return localStorage.getItem(REFRESH_TOKEN_KEY);
   },
 
   // Store user info
@@ -58,7 +51,6 @@ export const tokenManager = {
   // Clear all tokens
   clearTokens: () => {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_INFO_KEY);
     refreshPromise = null;
   },
@@ -72,29 +64,39 @@ export const tokenManager = {
 
     refreshPromise = (async () => {
       try {
-        const refreshToken = tokenManager.getRefreshToken();
-        
-        if (!refreshToken) {
-          throw new Error("No refresh token available");
+        let response;
+        try {
+          response = await fetch(`${API_URL}/auth/refresh`, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: "{}",
+          });
+        } catch {
+          // Сервер недоступний (перезапуск API, немає мережі). Це не означає,
+          // що сесія недійсна, — токени лишаємо, спроба повториться пізніше.
+          throw Object.assign(new Error("Сервер недоступний"), { networkError: true });
         }
-
-        const response = await fetch(`${API_URL}/auth/refresh`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ refreshToken }),
-        });
 
         if (!response.ok) {
           const message = await parseErrorMessage(response, "Failed to refresh token");
+
+          // Лише явна відмова сервера (4xx) означає, що refresh-токен
+          // недійсний. На 5xx сесію зберігаємо.
+          // 429 — це лише обмеження частоти, сесія при цьому жива.
+          if (response.status >= 400 && response.status < 500 && response.status !== 429) {
+            tokenManager.clearTokens();
+          }
+
           throw new Error(message);
         }
 
         const data = await response.json();
 
         // Store new tokens
-        tokenManager.setTokens(data.accessToken, data.refreshToken);
+        tokenManager.setAccessToken(data.accessToken);
         tokenManager.setUserInfo({
           id: data.id,
           fullName: data.fullName,
@@ -105,10 +107,6 @@ export const tokenManager = {
         });
 
         return data.accessToken;
-      } catch (error) {
-        // Clear tokens on refresh failure
-        tokenManager.clearTokens();
-        throw error;
       } finally {
         // Clear the promise lock
         refreshPromise = null;
@@ -121,19 +119,13 @@ export const tokenManager = {
   // Revoke refresh token (logout)
   revokeToken: async () => {
     try {
-      const refreshToken = tokenManager.getRefreshToken();
-      const accessToken = tokenManager.getAccessToken();
-
-      if (refreshToken && accessToken) {
-        await fetch(`${API_URL}/auth/revoke`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${accessToken}`,
-          },
-          body: JSON.stringify({ refreshToken }),
-        });
-      }
+      // Сервер закриває сесію з cookie й прибирає саму cookie.
+      await fetch(`${API_URL}/auth/revoke`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
     } catch (error) {
       console.warn("Failed to revoke token:", error);
     } finally {

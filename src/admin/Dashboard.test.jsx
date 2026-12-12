@@ -1,0 +1,145 @@
+import { forwardRef } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const permissions = { value: "owner" };
+const getResource = vi.fn();
+
+vi.mock("react-admin", () => ({
+  useGetList: () => ({ data: [], isLoading: false }),
+  usePermissions: () => ({ permissions: permissions.value }),
+  useDataProvider: () => ({ getResource }),
+  Link: forwardRef(({ children }, ref) => <a ref={ref}>{children}</a>),
+}));
+
+import { Dashboard } from "./Dashboard";
+
+const company = {
+  period: { from: "2026-11-10", to: "2026-12-10" },
+  toolsTotal: 5,
+  onHands: 2,
+  overdue: 1,
+  takes: 12,
+  returns: 9,
+  damagedReturns: 1,
+  activeWorkers: 3,
+  averageHoldHours: 4.5,
+  debtCount: 1,
+  debtAmount: 1500,
+  perDay: [],
+};
+
+const renderDashboard = () =>
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <Dashboard />
+    </QueryClientProvider>
+  );
+
+const workerRow = { userId: "u1", fullName: "Олена Коваль", takes: 4, returns: 3, onHands: 1, overdue: 0, damagedReturns: 0, averageHoldHours: 1, debtCount: 0, debtAmount: 0, lastActionAt: null };
+
+describe("Огляд", () => {
+  beforeEach(() => {
+    permissions.value = "owner";
+    getResource.mockReset();
+    getResource.mockImplementation((path) =>
+      Promise.resolve(
+        path.startsWith("statistics/company")
+          ? company
+          : path.startsWith("statistics/locations")
+            ? [{ locationId: "l1", name: "Склад", takes: 3, returns: 2, onHands: 1, overdue: 0, damagedReturns: 0, averageHoldHours: 2 }]
+            : path.startsWith("statistics/workers/")
+              ? { worker: workerRow, perDay: [] }
+            : path.startsWith("tool-valuations/inventory")
+              ? { totalValue: 12345, toolCount: 5 }
+            : path.startsWith("statistics/workers")
+              ? [{ userId: "u1", fullName: "Олена Коваль", takes: 4, returns: 3, onHands: 1, overdue: 0, damagedReturns: 0, averageHoldHours: 1, debtCount: 0, debtAmount: 0, lastActionAt: null }]
+              : { totalVehicles: 2, assignedVehicles: 1 }
+      )
+    );
+  });
+
+  it("має вкладки статистики й головні показники зверху", () => {
+    renderDashboard();
+
+    expect(screen.getByText("Інструментів")).toBeInTheDocument();
+    for (const name of ["Автопарк", "Компанія", "Об'єкти", "Працівники"]) {
+      expect(screen.getByRole("tab", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("у вкладці «Компанія» не повторює плитки зверху", async () => {
+    renderDashboard();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Компанія" }));
+
+    expect(await screen.findByText("Видач за період")).toBeInTheDocument();
+    expect(screen.getAllByText("На руках")).toHaveLength(1);
+    expect(screen.queryByText("На руках зараз")).toBeNull();
+    expect(getResource).toHaveBeenCalledWith(expect.stringMatching(/^statistics\/company\?from=\d{4}-\d{2}-\d{2}&to=/));
+  });
+
+  it("показує об'єкти й картку працівника", async () => {
+    renderDashboard();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Об'єкти" }));
+    expect(await screen.findByText("Склад")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Працівники" }));
+    fireEvent.click(await screen.findByText("Олена Коваль"));
+    expect(await screen.findByText(/Середній час на руках/)).toBeInTheDocument();
+  });
+
+  it("бере числа інструменту зі зведень сервера, а не зі списків", async () => {
+    renderDashboard();
+
+    expect(await screen.findByText("Вільних: 3")).toBeInTheDocument();
+    expect(await screen.findByText(/^12\s345\s₴$/)).toBeInTheDocument();
+    expect(getResource).toHaveBeenCalledWith("statistics/company");
+    expect(getResource).toHaveBeenCalledWith("tool-valuations/inventory");
+  });
+
+  it("помилку зведення автопарку показує як помилку, а не нулі «усе гаразд»", async () => {
+    getResource.mockImplementation((path) =>
+      path === "fleet-stats" ? Promise.reject(new Error("500")) : Promise.resolve(company)
+    );
+
+    renderDashboard();
+
+    expect(await screen.findAllByText("Не вдалося завантажити. Оновіть сторінку.")).toHaveLength(4);
+    expect(screen.queryByText("Усі заправки підтверджено")).toBeNull();
+    expect(screen.queryByText("Спливають у найближчі 30 днів")).toBeNull();
+  });
+
+  it("помилку зведення інструменту показує на плитках інструменту", async () => {
+    getResource.mockImplementation((path) =>
+      path === "statistics/company" ? Promise.reject(new Error("500")) : Promise.resolve({ totalValue: 0 })
+    );
+
+    renderDashboard();
+
+    expect(await screen.findAllByText("Не вдалося завантажити. Оновіть сторінку.")).toHaveLength(3);
+    expect(screen.queryByText("Усе в межах терміну")).toBeNull();
+  });
+
+  it("працівнику вкладок статистики немає", () => {
+    permissions.value = "worker";
+
+    renderDashboard();
+
+    expect(screen.getByRole("tab", { name: "Автопарк" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Компанія" })).toBeNull();
+    expect(getResource).not.toHaveBeenCalledWith(expect.stringContaining("statistics"));
+  });
+
+  it("розробнику застосунку не показує даних компаній", () => {
+    permissions.value = "appdeveloper";
+
+    renderDashboard();
+
+    expect(screen.getByRole("heading", { name: "Розробник застосунку" })).toBeInTheDocument();
+    expect(screen.getByText("Перейти до ліміту розпізнавань")).toBeInTheDocument();
+    expect(getResource).not.toHaveBeenCalled();
+  });
+});

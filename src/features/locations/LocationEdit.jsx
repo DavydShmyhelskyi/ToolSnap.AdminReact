@@ -9,6 +9,7 @@ import {
   DateTimeInput,
   required,
 } from "react-admin";
+import { Box } from "@mui/material";
 import { useFormContext } from "react-hook-form";
 import { MapPicker } from "./MapPicker";
 
@@ -18,12 +19,12 @@ const MapPickerWrapper = () => {
   const longitude = watch("longitude");
 
   const handleCoordinateSelect = (coords) => {
-    setValue("latitude", coords.latitude);
-    setValue("longitude", coords.longitude);
+    setValue("latitude", coords.latitude, { shouldDirty: true });
+    setValue("longitude", coords.longitude, { shouldDirty: true });
   };
 
   const handleAddressUpdate = (address) => {
-    setValue("address", address);
+    setValue("address", address, { shouldDirty: true });
   };
 
   return (
@@ -37,23 +38,42 @@ const MapPickerWrapper = () => {
 };
 
 export const LocationEdit = () => (
-  <Edit>
-    <SimpleForm>
-      <TextInput source="name" validate={[required()]} fullWidth />
-      
-      <ReferenceInput source="locationTypeId" reference="location-types">
-        <SelectInput optionText="title" validate={[required()]} />
-      </ReferenceInput>
-      
-      <TextInput source="address" fullWidth />
-      
+  <Edit title="Локація" mutationMode="pessimistic">
+    <SimpleForm sx={{ width: "100%" }}>
+      {/* Поля в один рядок: так вони не з'їдають висоту, а карта лишається
+          на всю ширину форми. */}
+      <Box
+        sx={{
+          display: "grid",
+          gap: 2,
+          width: "100%",
+          // Вирівнюємо поля по верхньому краю: SelectInput усередині
+          // ReferenceInput має margin="dense" (зайві 8px згори), а TextInput
+          // — ні, через що «Тип локації» стояв нижче за сусідів.
+          alignItems: "start",
+          "& .MuiFormControl-root": { marginTop: 0 },
+          gridTemplateColumns: { xs: "1fr", md: "2fr 1fr 2fr" },
+        }}
+      >
+        <TextInput source="name" label="Назва" validate={[required()]} fullWidth />
+
+        <ReferenceInput source="locationTypeId" reference="location-types">
+          <SelectInput optionText="title" label="Тип локації" validate={[required()]} fullWidth />
+        </ReferenceInput>
+
+        <TextInput source="address" label="Адреса" fullWidth />
+      </Box>
+
       <MapPickerWrapper />
-      
-      <NumberInput source="latitude" validate={[required()]} style={{ display: "none" }} />
-      <NumberInput source="longitude" validate={[required()]} style={{ display: "none" }} />
-      
-      <BooleanInput source="isActive" />
-      <DateTimeInput source="createdAt" disabled />
+
+      {/* Координати заповнює карта — у формі вони приховані. */}
+      <NumberInput source="latitude" label="Широта" validate={[required()]} style={{ display: "none" }} />
+      <NumberInput source="longitude" label="Довгота" validate={[required()]} style={{ display: "none" }} />
+
+      <Box sx={{ display: "flex", gap: 3, alignItems: "center", flexWrap: "wrap" }}>
+        <BooleanInput source="isActive" label="Активна" />
+        <DateTimeInput source="createdAt" label="Створено" disabled />
+      </Box>
     </SimpleForm>
   </Edit>
 );

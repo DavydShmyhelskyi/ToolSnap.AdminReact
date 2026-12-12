@@ -1,0 +1,18 @@
+import { Title } from "react-admin";
+import { useNavigate } from "react-router-dom";
+import { Card, CardContent } from "@mui/material";
+import { VehiclePlateSearch } from "../../components/VehiclePlateSearch";
+
+// Окрема сторінка пошуку: те саме, чим користується водій у застосунку.
+export const PlateSearchPage = () => {
+  const navigate = useNavigate();
+
+  return (
+    <Card sx={{ mt: 2 }}>
+      <Title title="Пошук техніки за номером" />
+      <CardContent>
+        <VehiclePlateSearch onSelect={(vehicle) => navigate(`/vehicles/${vehicle.id}`)} />
+      </CardContent>
+    </Card>
+  );
+};

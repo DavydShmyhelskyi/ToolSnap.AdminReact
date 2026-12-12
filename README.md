@@ -1,16 +1,87 @@
-# React + Vite
+# ToolSnap — панель адміністратора
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Веб-панель для системи обліку інструментів і техніки ToolSnap: інструменти, працівники,
+локації, техніка й автопарк, історія видач і повернень, статистика в «Огляді», імпорт даних
+з Excel, звіти про прострочені повернення. Працює з API з репозиторію `ToolSnap`.
 
-Currently, two official plugins are available:
+## Скріншоти
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+> Додайте знімки екрана в `docs/screenshots/` і підключіть їх тут.
 
-## React Compiler
+| Огляд | Імпорт з Excel | Карта локацій |
+|---|---|---|
+| _скріншот_ | _скріншот_ | _скріншот_ |
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+## Технології
 
-## Expanding the ESLint configuration
+React 19, react-admin 5, MUI 7, Vite, Leaflet (карти), ExcelJS (читання `.xlsx` у браузері),
+Vitest і Testing Library (тести).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Запуск
+
+Потрібен Node.js 20 або новіший і запущений API (див. репозиторій `ToolSnap`).
+
+```bash
+npm install
+npm run dev
+```
+
+Панель відкриється на адресі, яку покаже Vite. Інші команди:
+
+```bash
+npm run build   # збірка в dist/
+npm run lint    # перевірка ESLint
+npm test        # тести
+```
+
+## Перевірки доступності
+
+Повний аудит і правила для нових екранів — `ToolSnap/docs/ui-ux.md` у серверному
+репозиторії. Автоматичні перевірки (крок U0) поки **попереджають**, а не ламають збірку:
+
+```bash
+npm run lint        # ESLint з правилами jsx-a11y: порушення показуються як warning
+npm run test:a11y   # axe-core на ключових компонентах (src/**/*.a11y.test.jsx)
+npm test            # звичайні тести, серед них контраст кольорів теми (src/theme/theme.test.js)
+```
+
+- `test:a11y` — окремий набір (режим Vite `a11y`), у звичайний `npm test` не входить. У CI
+  він іде окремим кроком з `continue-on-error`: невдача видна в журналі, але збірка зелена.
+- axe у jsdom не рахує контраст: його перевіряє `theme.test.js` за кольорами теми — для
+  кожного акценту в обох темах текст на кнопках і акцентний текст на фоні мають бути
+  ≥ 4,5:1 (WCAG AA). Цей тест — звичайний і ламає збірку.
+- jsx-a11y бачить лише HTML-елементи, а не компоненти MUI. Тому для кнопок-значків
+  (`IconButton`) назву перевіряють тести компонентів: `aria-label` або обгортка `Tooltip`.
+- Новий компонент з кнопками-значками, діалогом чи формою варто додати в
+  `src/test/components.a11y.test.jsx`.
+- Шрифт Manrope входить у збірку (`@fontsource/manrope`), запитів до Google Fonts немає.
+
+Коли наявні попередження виправлено, рівень правил jsx-a11y в `eslint.config.js` можна
+підняти до `error`, а з кроку CI прибрати `continue-on-error`.
+
+## Адреса API
+
+Типово панель звертається до `/api` на тому самому домені. У розробці Vite проксіює його на
+`https://localhost:7062` (інша адреса — змінна `API_PROXY_TARGET`). Для API на окремому
+піддомені задайте `VITE_API_URL` під час збірки. Токен оновлення зберігається лише в
+httpOnly cookie, яку ставить сервер.
+
+## Вхід
+
+Вхід у панель — за кодом: панель показує код, який підтверджується в застосунку на телефоні.
+Вхід за паролем вмикається на сервері лише для розробки (`AdminLogin:AllowPassword`).
+
+## Структура
+
+```
+src/
+  admin/        каркас react-admin: dataProvider, authProvider, меню, «Огляд»
+  features/     екрани за сутностями (інструменти, техніка, імпорт, статистика тощо)
+  components/   спільні компоненти
+  i18n/         переклади (українська)
+  theme/        тема MUI
+```
+
+## Ліцензія
+
+MIT — див. файл [LICENSE](LICENSE).
