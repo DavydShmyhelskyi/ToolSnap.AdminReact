@@ -26,7 +26,7 @@ import { useViewMode, VIEW_CARDS } from "../../hooks/useViewMode";
 import { ListPagination } from "../../components/ListPagination";
 import { COL } from "../../components/tableTokens";
 import { TruncatedTextField } from "../../components/TableColumns";
-import { tr } from "../../i18n";
+import { dateLocale, tr } from "../../i18n";
 
 const ToolListActions = ({ view, onViewChange }) => (
   <TopToolbar>
@@ -90,6 +90,7 @@ const ToolDatagrid = () => (
     <NumberField
       source="price"
       label={tr("ToolList.tsina")}
+      locales={dateLocale()}
       options={{ style: "currency", currency: "UAH", maximumFractionDigits: 0 }}
       {...COL.num}
     />

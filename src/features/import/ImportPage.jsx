@@ -48,7 +48,8 @@ import {
 } from "./excel";
 import { fillCoordinates } from "../../utils/geocoder";
 import { generalHelp, typeHelp } from "./help";
-import { currentLanguage, serverText, tr } from "../../i18n";
+import { serverText, tr } from "../../i18n";
+import { localizeSchemas } from "./localizeSchemas";
 
 const STEPS = [tr("ImportPage.shablon"), tr("ImportPage.zapovnyty"), tr("ImportPage.fail"), tr("ImportPage.perevirka"), tr("ImportPage.import")];
 
@@ -522,26 +523,6 @@ const ImportTab = ({ schema, limits }) => {
     </Box>
   );
 };
-
-// Назви й підказки колонок сервер віддає українською: показуємо (і пишемо в шаблон) мовою панелі.
-// Значення для вибору лишаються як у довідниках.
-const translated = (key, fallback) => {
-  const text = tr(key);
-  return text === key ? fallback : text;
-};
-
-const localizeSchemas = (data) => currentLanguage() === "uk" ? data : ({
-  ...data,
-  types: data.types.map((type) => ({
-    ...type,
-    title: translated(`import.${type.type}.title`, type.title),
-    columns: type.columns.map((column) => ({
-      ...column,
-      title: translated(`import.${type.type}.${column.key}.title`, column.title),
-      help: translated(`import.${type.type}.${column.key}.help`, column.help),
-    })),
-  })),
-});
 
 export const ImportPage = () => {
   const dataProvider = useDataProvider();
