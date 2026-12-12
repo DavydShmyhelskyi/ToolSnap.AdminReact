@@ -51,7 +51,7 @@ const PAYMENT_KIND = {
 };
 
 const errorText = (result, fallback) =>
-  (result.data?.errors ? Object.values(result.data.errors).flat().join(" ") : null) || result.message || fallback;
+  result.message || (result.data?.errors ? Object.values(result.data.errors).flat().join(" ") : null) || fallback;
 
 // Значення для <input type="datetime-local"> у місцевому часі.
 const toLocalInput = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);

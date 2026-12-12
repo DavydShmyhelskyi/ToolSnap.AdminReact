@@ -17,7 +17,7 @@ import {
   Typography,
 } from "@mui/material";
 import { formatMoment } from "../../utils/datetime";
-import { tr } from "../../i18n";
+import { serverText, tr } from "../../i18n";
 
 const PROBLEMS_KEY = ["sync-problems"];
 
@@ -91,7 +91,7 @@ export const SyncProblemsPage = () => {
                       <Chip size="small" label={tr("SyncProblemsPage.vymknenyi_prystrii")} sx={{ ml: 1 }} />
                     )}
                   </TableCell>
-                  <TableCell>{problem.error ?? "—"}</TableCell>
+                  <TableCell>{serverText(problem, problem.error) ?? "—"}</TableCell>
                   <TableCell>{formatMoment(problem.occurredAt)}</TableCell>
                   <TableCell>{formatMoment(problem.receivedAt)}</TableCell>
                   <TableCell align="right">

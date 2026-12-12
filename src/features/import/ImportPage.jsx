@@ -48,7 +48,7 @@ import {
 } from "./excel";
 import { fillCoordinates } from "../../utils/geocoder";
 import { generalHelp, typeHelp } from "./help";
-import { tr } from "../../i18n";
+import { serverText, tr } from "../../i18n";
 
 const STEPS = [tr("ImportPage.shablon"), tr("ImportPage.zapovnyty"), tr("ImportPage.fail"), tr("ImportPage.perevirka"), tr("ImportPage.import")];
 
@@ -415,7 +415,7 @@ const ImportTab = ({ schema, limits }) => {
                       <TableRow key={`${error.row}-${error.column ?? ""}-${index}`}>
                         <TableCell>{error.row}</TableCell>
                         <TableCell>{columnTitle(error.column)}</TableCell>
-                        <TableCell>{error.message}</TableCell>
+                        <TableCell>{serverText(error, error.message)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -464,7 +464,7 @@ const ImportTab = ({ schema, limits }) => {
                   <TableRow key={`${error.row}-${error.column ?? ""}-${index}`}>
                     <TableCell>{error.row}</TableCell>
                     <TableCell>{columnTitle(error.column)}</TableCell>
-                    <TableCell>{error.message}</TableCell>
+                    <TableCell>{serverText(error, error.message)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

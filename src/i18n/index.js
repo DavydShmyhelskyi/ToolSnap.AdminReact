@@ -40,6 +40,16 @@ export const tr = (key, params) =>
 // Системні записи довідників перекладаються за ідентифікатором; записи компаній — як введені.
 export const dictName = (id, title) => overrides.entries[`dict.${id}`] ?? title;
 
+// Сторони фото сервер називає ключами: перекладаємо їх тут.
+const translateParams = (params) =>
+  params?.list
+    ? { ...params, list: params.list.split(", ").map((side) => tr(`errorSide.${side}`)).join(", ") }
+    : params;
+
+// Текст відмови, що вже є в даних (рядок імпорту, дія з телефона): той самий переклад за кодом.
+export const serverText = (row, text) =>
+  row?.code ? errorText(JSON.stringify({ code: row.code, params: row.params, message: text })) : text;
+
 // Відмова сервера: { code, params, message }. Відомий код перекладаємо, інакше — текст сервера.
 export const errorText = (body) => {
   try {
@@ -47,7 +57,7 @@ export const errorText = (body) => {
     if (!error?.code) return body;
     const key = `error.${error.code}`;
     const known = overrides.entries[key] ?? DICTIONARIES[currentLanguage()][key];
-    return known ? format(known, error.params) : (error.message ?? body);
+    return known ? format(known, translateParams(error.params)) : (error.message ?? body);
   } catch {
     return body;
   }

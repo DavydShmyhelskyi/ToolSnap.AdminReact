@@ -1,4 +1,4 @@
-import { tr } from "../../i18n";
+import { serverText, tr } from "../../i18n";
 // Робота з файлами .xlsx для імпорту: шаблон, читання, звіти. Усе в браузері, сервер
 // отримує лише рядки. Пакет exceljs завантажується лише тоді, коли він потрібен.
 
@@ -246,7 +246,7 @@ export const buildErrorReport = (schema, errors) =>
     sheet.addRow([tr("excel.riadok"), tr("excel.kolonka"), tr("excel.shcho_ne_tak")]).font = { bold: true };
     errors.forEach((error) => {
       const column = schema.columns.find((c) => c.key === error.column);
-      sheet.addRow([error.row, column?.title ?? "", safeText(error.message)]);
+      sheet.addRow([error.row, column?.title ?? "", safeText(serverText(error, error.message))]);
     });
     [10, 28, 90].forEach((width, i) => {
       sheet.getColumn(i + 1).width = width;
