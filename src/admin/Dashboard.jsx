@@ -23,7 +23,8 @@ import HandshakeRoundedIcon from "@mui/icons-material/HandshakeRounded";
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
 import PhotoCameraRoundedIcon from "@mui/icons-material/PhotoCameraRounded";
 import { MODULES, useModules } from "../features/modules/useModules";
-import { AttentionRow, useModuleSummary } from "../features/attention/Overview";
+import { AttentionRow } from "../features/attention/Overview";
+import { useModuleSummary } from "../features/attention/useModuleSummary";
 
 // Головний екран: показники, які мають читатись першими. Усі числа - готові зведення
 // із сервера (/statistics/company, /tool-valuations/inventory, /fleet-stats): списки

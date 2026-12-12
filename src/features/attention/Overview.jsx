@@ -1,5 +1,4 @@
 import { Link } from "react-admin";
-import { useQuery } from "@tanstack/react-query";
 import { Box, Chip, Typography } from "@mui/material";
 import { useAttention } from "./useAttention";
 import { tr } from "../../i18n";
@@ -33,13 +32,3 @@ export const AttentionRow = () => {
     </Box>
   );
 };
-
-export const useModuleSummary = (dataProvider, key, path, enabled) =>
-  useQuery({
-    queryKey: ["dashboard", key],
-    queryFn: async () => {
-      const data = await dataProvider.getResource(path);
-      return Array.isArray(data) ? data : [];
-    },
-    enabled,
-  });
