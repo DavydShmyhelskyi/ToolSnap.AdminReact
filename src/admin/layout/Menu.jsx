@@ -43,12 +43,26 @@ const MenuGroup = ({ icon, label, items, open, expanded, highlighted, onToggle }
 
   if (items.length === 0) return null;
 
+  // Клавіатура: Esc і Tab закривають підменю й повертають фокус на модуль. Події з Popper
+  // доходять сюди, бо React передає їх за деревом компонентів, а не за DOM.
+  const handleKeyDown = (event) => {
+    if (!expanded || (event.key !== "Escape" && event.key !== "Tab")) return;
+    // Tab із самої кнопки модуля не перехоплюємо: фокус має піти далі по меню.
+    if (event.key === "Escape" || !anchorEl?.contains(event.target)) {
+      event.preventDefault();
+      anchorEl?.focus();
+    }
+    onToggle();
+  };
+
   return (
-    <Box>
+    <Box onKeyDown={handleKeyDown}>
       <ListItemButton
         ref={setAnchorEl}
         onClick={onToggle}
         selected={highlighted}
+        aria-expanded={expanded}
+        aria-haspopup="menu"
         sx={{
           borderRadius: 1,
           mx: 0.5,
