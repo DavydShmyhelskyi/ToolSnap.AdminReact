@@ -23,6 +23,8 @@ import SwitchAccountRoundedIcon from "@mui/icons-material/SwitchAccountRounded";
 import { useNavigate } from "react-router-dom";
 import { ThemeSettingsButton } from "../../components/ThemeSettingsButton";
 import { ThemeSync } from "../../features/settings/ThemeSync";
+import { developerCompany, leaveCompany } from "../../features/developer/company";
+import Chip from "@mui/material/Chip";
 import { tokenManager } from "../../utils/tokenManager";
 import { NotificationBell } from "./NotificationBell";
 import { SubscriptionBanner } from "../../components/SubscriptionBanner";
@@ -121,6 +123,14 @@ const SwitchUserMenuItem = forwardRef((props, ref) => {
 });
 SwitchUserMenuItem.displayName = "SwitchUserMenuItem";
 
+// Розробник у чужій компанії: видно, чиї це дані, і як вийти.
+const VisitingChip = () => {
+  const company = developerCompany();
+  return company ? (
+    <Chip color="warning" label={tr("devaccess.visiting", { name: company.name })} onDelete={leaveCompany} />
+  ) : null;
+};
+
 const CustomAppBar = () => (
   // alwaysOn: інакше react-admin ховає шапку при скролі.
   <AppBar alwaysOn>
@@ -145,6 +155,7 @@ const CustomAppBar = () => (
         }}
       />
       <ThemeSync />
+      <VisitingChip />
       <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: 0.4 }}>
         ToolSnap
       </Typography>

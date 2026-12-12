@@ -71,14 +71,32 @@ const load = async (dataProvider) => {
   return items.sort((a, b) => b.at.localeCompare(a.at));
 };
 
+// Розробникові — лише нові запити компаній.
+const loadRequests = async (dataProvider) => {
+  const rows = await dataProvider.getResource("developer/requests");
+  const fresh = (Array.isArray(rows) ? rows : []).filter((r) => r.status === "new");
+  return fresh.length === 0
+    ? []
+    : [{
+        id: "requests",
+        kind: "page",
+        path: "/requests",
+        count: fresh.length,
+        at: fresh[0].createdAt,
+        title: tr("requests.title"),
+        text: tr("NotificationBell.potrebuiut_perehliadu", { length: fresh.length }),
+      }];
+};
+
 export const useAttention = () => {
   const dataProvider = useDataProvider();
   const { permissions } = usePermissions();
-  const allowed = !isAppDeveloper(permissions) && hasAccess(permissions, "reports");
+  const developer = isAppDeveloper(permissions);
+  const allowed = developer || hasAccess(permissions, "reports");
   // useRefresh() після дій над записом оновлює й цей запит.
   const { data = [] } = useQuery({
     queryKey: ["attention"],
-    queryFn: () => load(dataProvider),
+    queryFn: () => (developer ? loadRequests(dataProvider) : load(dataProvider)),
     enabled: allowed,
     refetchInterval: REFRESH_MS,
     refetchIntervalInBackground: false,

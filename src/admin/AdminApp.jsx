@@ -13,6 +13,9 @@ import { WorkReportsPage } from "../features/workReports/WorkReportsPage";
 import { RentalsPage } from "../features/rentals/RentalsPage";
 import { DetectionLimitPage } from "../features/detectionLimit/DetectionLimitPage";
 import { Dashboard } from "./Dashboard";
+import { RequestsPage } from "../features/developer/RequestsPage";
+import { DeveloperAccessPage } from "../features/developer/DeveloperAccessPage";
+import { DeveloperCompaniesPage } from "../features/developer/DeveloperCompaniesPage";
 import { CompanyPage } from "../features/settings/CompanyPage";
 import { DictionariesPage } from "../features/settings/DictionariesPage";
 import { TranslationsPage } from "../features/translations/TranslationsPage";
@@ -184,6 +187,9 @@ export const AdminApp = () => {
           {permissions === ROLE_OWNER && <Route path="/modules" element={<ModulesPage />} />}
           {permissions === ROLE_OWNER && <Route path="/company" element={<CompanyPage />} />}
           <Route path="/dictionaries" element={<DictionariesPage />} />
+          <Route path="/requests" element={<RequestsPage />} />
+          {permissions === ROLE_OWNER && <Route path="/developer-access" element={<DeveloperAccessPage />} />}
+          {hasAccess(permissions, "system") && <Route path="/developer-companies" element={<DeveloperCompaniesPage />} />}
           {hasAccess(permissions, "people") && <Route path="/work-time" element={<WorkTimePage />} />}
           {hasAccess(permissions, "people") && <Route path="/work-reports" element={<WorkReportsPage />} />}
           {hasAccess(permissions, "people") && <Route path="/rentals" element={<RentalsPage />} />}

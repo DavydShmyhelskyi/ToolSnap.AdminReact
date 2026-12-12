@@ -1,5 +1,6 @@
+import { developerCompany } from "../features/developer/company";
 import { tokenManager } from "../utils/tokenManager";
-import { isAllowedInAdmin, normalizeRole } from "../utils/roles";
+import { isAllowedInAdmin, isAppDeveloper, normalizeRole, ROLE_ADMIN } from "../utils/roles";
 import { API_URL } from "../config";
 import { tr } from "../i18n";
 
@@ -264,7 +265,10 @@ const authProvider = {
   // замість сторінки входу.
   getPermissions: () => {
     const user = tokenManager.getUserInfo();
-    return Promise.resolve(user ? normalizeRole(user.role) : null);
+    if (!user) return Promise.resolve(null);
+    const role = normalizeRole(user.role);
+    // Розробник у вибраній компанії бачить панель як адміністратор; зайве відсікають меню й сервер.
+    return Promise.resolve(isAppDeveloper(role) && developerCompany() ? ROLE_ADMIN : role);
   },
 };
 

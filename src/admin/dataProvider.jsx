@@ -1,3 +1,4 @@
+import { developerCompany } from "../features/developer/company";
 import { tokenManager } from "../utils/tokenManager";
 import { API_URL } from "../config";
 import { ATTENTION_SUBJECTS, needsAttention } from "../utils/attention";
@@ -16,6 +17,8 @@ const getAuthHeaders = (isFormData = false) => {
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
   }
+  const company = developerCompany();
+  if (company) headers["X-Developer-Company"] = company.companyId;
   return headers;
 };
 

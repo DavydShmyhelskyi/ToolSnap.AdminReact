@@ -54,6 +54,9 @@ import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
 import SpeedRoundedIcon from "@mui/icons-material/SpeedRounded";
 import TranslateRoundedIcon from "@mui/icons-material/TranslateRounded";
 import { useAttention } from "../../features/attention/useAttention";
+import { developerCompany, MENU_PERMISSIONS } from "../../features/developer/company";
+import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
+import SupportAgentRoundedIcon from "@mui/icons-material/SupportAgentRounded";
 
 // Меню з двох рівнів. У розгорнутій панелі група розкривається вниз на місці, відкритими можуть
 // лишатися кілька, стан запам'ятовується. У згорнутій — спливне меню.
@@ -228,6 +231,10 @@ export const CustomMenu = () => {
       });
   };
 
+  // Розробник у чужій компанії бачить лише видані йому пункти.
+  const visiting = developerCompany();
+  const granted = (entry) => !visiting || Boolean(visiting.permissions[MENU_PERMISSIONS[entry.to]]);
+
   const canCatalog = hasAccess(permissions, "catalog");
   const canReports = hasAccess(permissions, "reports");
   const canLocations = hasAccess(permissions, "locations");
@@ -290,11 +297,13 @@ export const CustomMenu = () => {
     ]),
     group("settings", "menu.settings", SettingsSuggestRoundedIcon, [
       ...(canCatalog ? [item("/dictionaries", "Menu.dovidnyky", CategoryRoundedIcon)] : []),
+      ...(canPeople && !visiting ? [item("/requests", "requests.title", SupportAgentRoundedIcon)] : []),
       ...(canPeople ? [item("/import", "Menu.import_z_excel", UploadFileRoundedIcon)] : []),
       ...(isOwner
         ? [
             item("/modules", "Menu.moduli", ExtensionRoundedIcon),
             item("/company", "menu.company", ApartmentRoundedIcon),
+            item("/developer-access", "devaccess.title", KeyRoundedIcon),
           ]
         : []),
     ]),
@@ -307,11 +316,14 @@ export const CustomMenu = () => {
           item("/detection-limit", "Menu.limit_rozpiznavan", SpeedRoundedIcon),
           item("/dictionaries", "Menu.dovidnyky", CategoryRoundedIcon),
           item("/translations", "Menu.translations", TranslateRoundedIcon),
+          item("/developer-companies", "devaccess.companies", ApartmentRoundedIcon),
+          item("/requests", "requests.title", SupportAgentRoundedIcon),
         ]
       : []),
   ];
 
-  const renderGroup = (entry) => {
+  const renderGroup = (source) => {
+    const entry = { ...source, items: source.items.filter(granted) };
     const active = entry.items.some((i) => location.pathname.startsWith(i.to));
     return (
       <MenuGroup
@@ -358,7 +370,7 @@ export const CustomMenu = () => {
         ) : (
           <>
             {groups.map(renderGroup)}
-            {modules.map(single)}
+            {modules.filter(granted).map(single)}
             {tail.map(renderGroup)}
           </>
         )}
