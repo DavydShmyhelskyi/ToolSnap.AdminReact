@@ -13,6 +13,8 @@ import { WorkReportsPage } from "../features/workReports/WorkReportsPage";
 import { RentalsPage } from "../features/rentals/RentalsPage";
 import { DetectionLimitPage } from "../features/detectionLimit/DetectionLimitPage";
 import { Dashboard } from "./Dashboard";
+import { DamageReportsPage } from "../features/damage/DamageReportsPage";
+import { ContoursPage } from "../features/contours/ContoursPage";
 import { RequestsPage } from "../features/developer/RequestsPage";
 import { DeveloperAccessPage } from "../features/developer/DeveloperAccessPage";
 import { DeveloperCompaniesPage } from "../features/developer/DeveloperCompaniesPage";
@@ -188,6 +190,8 @@ export const AdminApp = () => {
           {permissions === ROLE_OWNER && <Route path="/company" element={<CompanyPage />} />}
           <Route path="/dictionaries" element={<DictionariesPage />} />
           <Route path="/requests" element={<RequestsPage />} />
+          {hasAccess(permissions, "reports") && <Route path="/damage-reports" element={<DamageReportsPage />} />}
+          <Route path="/contours" element={<ContoursPage />} />
           {permissions === ROLE_OWNER && <Route path="/developer-access" element={<DeveloperAccessPage />} />}
           {hasAccess(permissions, "system") && <Route path="/developer-companies" element={<DeveloperCompaniesPage />} />}
           {hasAccess(permissions, "people") && <Route path="/work-time" element={<WorkTimePage />} />}

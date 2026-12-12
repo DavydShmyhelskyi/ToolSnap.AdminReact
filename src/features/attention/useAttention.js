@@ -25,12 +25,13 @@ const load = async (dataProvider) => {
       return [];
     }
   };
-  const [liabilities, problems, flags, fuel, overdue] = await Promise.all([
+  const [liabilities, problems, flags, fuel, overdue, reports] = await Promise.all([
     get(`${VALUATIONS_RESOURCE}/attention`),
     get("sync/problems"),
     get("attention-flags?open=true"),
     get("fuel-logs/pending"),
     get("overdue-report"),
+    get("damage-reports"),
   ]);
 
   const items = liabilities.map(({ liability: l, userName }) => ({
@@ -65,6 +66,8 @@ const load = async (dataProvider) => {
     const rows = [...new Set(flags.filter((f) => f.subjectType === subject).map((f) => f.subjectId))];
     group(path, rows, tr(title), flags.find((f) => f.subjectType === subject)?.createdAt);
   }
+  const fresh = reports.filter((r) => r.status === "new");
+  group("/damage-reports", fresh, tr("damage.new_reports"), fresh[0]?.reportedAt);
   group("/fuel-logs", fuel, tr("attention.fuel"), fuel[0]?.fueledAt);
   group("/overdue-report", overdue, tr("attention.overdue"));
 

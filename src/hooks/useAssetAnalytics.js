@@ -26,9 +26,11 @@ export const formatDays = (days) => {
 export const useToolAnalytics = (toolId) => {
   // Поточний час — через useNow (Date.now() у рендері порушує чистоту).
   const now = useNow();
-  const { data: assignments, isLoading } = useGetList("tool-assignments", BY_TAKEN, {
-    enabled: Boolean(toolId),
-  });
+  const { data: assignments, isLoading } = useGetList(
+    "tool-assignments",
+    { ...BY_TAKEN, pagination: { page: 1, perPage: 500 }, filter: { toolId } },
+    { enabled: Boolean(toolId) }
+  );
 
   const { data: transfers } = useGetList("tool-transfers", BIG_PAGE, { enabled: Boolean(toolId) });
 

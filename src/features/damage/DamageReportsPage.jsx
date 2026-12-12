@@ -1,0 +1,221 @@
+import { useState } from "react";
+import { Title, useDataProvider, useNotify } from "react-admin";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Table, TableBody,
+  TableCell, TableHead, TableRow, TextField, Typography,
+} from "@mui/material";
+import { AuthImage } from "../../components/AuthImage";
+import { dateLocale, tr } from "../../i18n";
+
+const STATUSES = ["new", "checking", "repair", "closed", "rejected"];
+const PAYERS = ["worker", "company", "insurance"];
+const SEVERITY_COLOR = { minor: "default", partial: "warning", broken: "error" };
+const moment = (value) => (value ? new Date(value).toLocaleString(dateLocale()) : "—");
+const days = (from) => Math.floor((Date.now() - new Date(from).getTime()) / 86_400_000);
+
+const Photos = ({ sessionId, label }) =>
+  sessionId ? (
+    <Box>
+      <Typography variant="caption" color="text.secondary">{label}</Typography>
+      <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+        <AuthImage path={`photos-for-detection/session/${sessionId}/files`} mode="json" height={96} alt={label} />
+      </Box>
+    </Box>
+  ) : null;
+
+// Рішення по репорту: борг виникає лише тут, коли адміністратор вибрав платника й сам вписав суму.
+const DecideDialog = ({ id, names, maintenance, onClose }) => {
+  const dataProvider = useDataProvider();
+  const notify = useNotify();
+  const details = useQuery({ queryKey: ["damage", id], queryFn: () => dataProvider.getResource(`damage-reports/${id}`) });
+  const [status, setStatus] = useState("");
+  const [payer, setPayer] = useState("");
+  const [amount, setAmount] = useState("");
+  const [repairCost, setRepairCost] = useState("");
+  const [note, setNote] = useState("");
+  const [maintenanceId, setMaintenanceId] = useState("");
+
+  const data = details.data;
+  if (!data?.report) return null;
+  const report = data.report;
+  const decided = Boolean(report.decidedAt);
+  const item = names(report);
+
+  const save = async () => {
+    const result = await dataProvider.sendJson("PATCH", `damage-reports/${id}/decide`, {
+      status: status || report.status,
+      payer: payer || null,
+      amount: amount === "" ? null : Number(amount),
+      repairCost: repairCost === "" ? null : Number(repairCost),
+      note: note.trim() || null,
+      maintenanceId: maintenanceId || null,
+    });
+    if (!result.ok) return notify(result.message, { type: "error" });
+    notify(tr("damage.saved"), { type: "success" });
+    onClose(true);
+  };
+
+  return (
+    <Dialog open onClose={() => onClose(false)} maxWidth="md" fullWidth>
+      <DialogTitle>{item}</DialogTitle>
+      <DialogContent sx={{ display: "grid", gap: 1.5 }}>
+        <Typography sx={{ whiteSpace: "pre-wrap" }}>{report.description}</Typography>
+        <Typography variant="body2" color="text.secondary">
+          {[tr(`damage.severity.${report.severity}`), tr(`damage.type.${report.type}`), report.place, report.usage,
+            moment(report.occurredAt)].filter(Boolean).join(" · ")}
+        </Typography>
+        <Typography variant="body2">
+          {tr("damage.responsible", { name: data.responsibleName ?? "—" })} ·{" "}
+          {tr("damage.reporter", { name: data.reporterName ?? "—" })}
+        </Typography>
+        {data.itemCreatedAt && (
+          <Typography variant="body2" color="text.secondary">
+            {tr("damage.age", { days: days(data.itemCreatedAt), hours: Math.round(data.heldHours) })}
+          </Typography>
+        )}
+        <Photos sessionId={report.photoSessionId} label={tr("damage.report_photos")} />
+
+        <Typography variant="subtitle2">{tr("damage.chain")}</Typography>
+        {data.chain.map((link) => (
+          <Box key={link.assignmentId} sx={{ borderLeft: 3, borderColor: "divider", pl: 1 }}>
+            <Typography variant="body2">
+              {link.userName ?? "—"}: {moment(link.takenAt)} — {moment(link.returnedAt)}
+              {data.acknowledgedBy.includes(link.userId) ? ` · ${tr("damage.knew")}` : ""}
+            </Typography>
+            <Box sx={{ display: "flex", gap: 2 }}>
+              <Photos sessionId={link.takePhotoSessionId} label={tr("damage.at_take")} />
+              <Photos sessionId={link.returnPhotoSessionId} label={tr("damage.at_return")} />
+            </Box>
+          </Box>
+        ))}
+
+        <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
+          <TextField select size="small" label={tr("damage.status")} value={status || report.status}
+            onChange={(e) => setStatus(e.target.value)}>
+            {STATUSES.map((s) => <MenuItem key={s} value={s}>{tr(`damage.status.${s}`)}</MenuItem>)}
+          </TextField>
+          <TextField select size="small" label={tr("damage.payer")} value={payer || report.payer || ""}
+            disabled={decided} onChange={(e) => setPayer(e.target.value)}>
+            {PAYERS.map((p) => <MenuItem key={p} value={p}>{tr(`damage.payer.${p}`)}</MenuItem>)}
+          </TextField>
+          {payer === "worker" && !decided && (
+            <Box sx={{ display: "flex", gap: 1 }}>
+              {/* Сума порожня й обов'язкова: ціна — лише підказка. */}
+              <TextField size="small" type="number" required fullWidth label={tr("damage.amount")} value={amount}
+                helperText={data.itemPrice != null ? tr("damage.price_hint", { price: data.itemPrice }) : ""}
+                onChange={(e) => setAmount(e.target.value)} />
+              {data.itemPrice != null && (
+                <Button onClick={() => setAmount(String(data.itemPrice))}>{tr("damage.full_price")}</Button>
+              )}
+            </Box>
+          )}
+          <TextField size="small" type="number" label={tr("damage.repair_cost")}
+            value={repairCost === "" ? (report.repairCost ?? "") : repairCost}
+            onChange={(e) => setRepairCost(e.target.value)} />
+          {report.vehicleId && (
+            <TextField select size="small" label={tr("damage.maintenance")}
+              value={maintenanceId || report.maintenanceId || ""} onChange={(e) => setMaintenanceId(e.target.value)}>
+              <MenuItem value="">—</MenuItem>
+              {maintenance.filter((m) => m.vehicleId === report.vehicleId).map((m) => (
+                <MenuItem key={m.id} value={m.id}>{moment(m.performedAt)} · {m.description ?? m.kind}</MenuItem>
+              ))}
+            </TextField>
+          )}
+        </Box>
+        <TextField size="small" label={tr("damage.note")} value={note} onChange={(e) => setNote(e.target.value)} />
+        {decided && report.amount != null && (
+          <Alert severity="info">{tr("damage.debt", { amount: report.amount })}</Alert>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={() => onClose(false)}>{tr("damage.close")}</Button>
+        <Button variant="contained" onClick={save} disabled={payer === "worker" && !decided && !(Number(amount) > 0)}>
+          {tr("common.save")}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
+export const DamageReportsPage = () => {
+  const dataProvider = useDataProvider();
+  const list = (path) => async () => {
+    const data = await dataProvider.getResource(path);
+    return Array.isArray(data) ? data : [];
+  };
+  const reports = useQuery({ queryKey: ["damage"], queryFn: list("damage-reports") });
+  const tools = useQuery({ queryKey: ["tools-all"], queryFn: list("tools") });
+  const vehicles = useQuery({ queryKey: ["vehicles-all"], queryFn: list("vehicles") });
+  const maintenance = useQuery({ queryKey: ["maintenance-all"], queryFn: list("vehicle-maintenance") });
+  const [status, setStatus] = useState("");
+  const [kind, setKind] = useState("");
+  const [opened, setOpened] = useState(null);
+
+  const names = (r) =>
+    r.toolId
+      ? (tools.data?.find((t) => t.id === r.toolId)?.serialNumber ?? tr("damage.tool"))
+      : (vehicles.data?.find((v) => v.id === r.vehicleId)?.plateNumber ?? tr("damage.vehicle"));
+  const rows = (reports.data ?? []).filter(
+    (r) => (!status || r.status === status) && (!kind || (kind === "tool" ? r.toolId : r.vehicleId))
+  );
+
+  return (
+    <Box sx={{ p: 2, display: "grid", gap: 2 }}>
+      <Title title={tr("damage.title")} />
+      <Box sx={{ display: "flex", gap: 2 }}>
+        <TextField select size="small" sx={{ minWidth: 180 }} label={tr("damage.status")} value={status}
+          onChange={(e) => setStatus(e.target.value)}>
+          <MenuItem value="">{tr("damage.all")}</MenuItem>
+          {STATUSES.map((s) => <MenuItem key={s} value={s}>{tr(`damage.status.${s}`)}</MenuItem>)}
+        </TextField>
+        <TextField select size="small" sx={{ minWidth: 180 }} label={tr("damage.kind")} value={kind}
+          onChange={(e) => setKind(e.target.value)}>
+          <MenuItem value="">{tr("damage.all")}</MenuItem>
+          <MenuItem value="tool">{tr("damage.tool")}</MenuItem>
+          <MenuItem value="vehicle">{tr("damage.vehicle")}</MenuItem>
+        </TextField>
+      </Box>
+      <Table size="small">
+        <TableHead>
+          <TableRow>
+            <TableCell>{tr("damage.date")}</TableCell>
+            <TableCell>{tr("damage.item")}</TableCell>
+            <TableCell>{tr("damage.severity")}</TableCell>
+            <TableCell>{tr("damage.description")}</TableCell>
+            <TableCell>{tr("damage.status")}</TableCell>
+            <TableCell />
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {rows.map((r) => (
+            <TableRow key={r.id}>
+              <TableCell>{moment(r.occurredAt)}</TableCell>
+              <TableCell>{names(r)}</TableCell>
+              <TableCell>
+                <Chip size="small" color={SEVERITY_COLOR[r.severity]} label={tr(`damage.severity.${r.severity}`)} />
+              </TableCell>
+              <TableCell>{r.description}</TableCell>
+              <TableCell>{tr(`damage.status.${r.status}`)}</TableCell>
+              <TableCell>
+                <Button size="small" onClick={() => setOpened(r.id)}>{tr("damage.open")}</Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      {rows.length === 0 && <Typography>{tr("damage.none")}</Typography>}
+      {opened && (
+        <DecideDialog
+          id={opened}
+          names={names}
+          maintenance={maintenance.data ?? []}
+          onClose={(changed) => {
+            setOpened(null);
+            if (changed) reports.refetch();
+          }}
+        />
+      )}
+    </Box>
+  );
+};

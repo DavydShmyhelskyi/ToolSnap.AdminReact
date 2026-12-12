@@ -24,6 +24,7 @@ import { formatMoment } from "../../utils/datetime";
 import { formatDays, useToolAnalytics } from "../../hooks/useAssetAnalytics";
 import { hasAccess } from "../../utils/roles";
 import { tr } from "../../i18n";
+import { LastHolder } from "../damage/LastHolder";
 
 const BIG_PAGE = { pagination: { page: 1, perPage: 1000 } };
 
@@ -182,6 +183,11 @@ const ToolTrace = () => {
             <ToolStatusChipField source="toolStatusId" />
             <ToolAvailabilityField />
           </Box>
+
+          {/* Вільний інструмент: хто брав останнім і коли. */}
+          {!analytics.activeAssignment && analytics.assignments[0] && (
+            <LastHolder assignment={analytics.assignments[0]} />
+          )}
 
           <Divider sx={{ my: 0.5 }} />
 

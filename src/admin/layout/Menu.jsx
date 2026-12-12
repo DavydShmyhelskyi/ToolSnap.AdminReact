@@ -273,6 +273,7 @@ export const CustomMenu = () => {
     ]),
     group("damage", "menu.damage_debts", ReportProblemRoundedIcon, canReports
       ? [
+          item("/damage-reports", "damage.title", ReportProblemRoundedIcon),
           item("/tool-valuations", "Menu.materialna_vidpovidalnist", PaidRoundedIcon),
           item("/overdue-report", "Menu.prostrochennia", ScheduleRoundedIcon),
         ]
@@ -298,6 +299,7 @@ export const CustomMenu = () => {
     group("settings", "menu.settings", SettingsSuggestRoundedIcon, [
       ...(canCatalog ? [item("/dictionaries", "Menu.dovidnyky", CategoryRoundedIcon)] : []),
       ...(canPeople && !visiting ? [item("/requests", "requests.title", SupportAgentRoundedIcon)] : []),
+      ...(canCatalog ? [item("/contours", "contours.title", PhotoCameraRoundedIcon)] : []),
       ...(canPeople ? [item("/import", "Menu.import_z_excel", UploadFileRoundedIcon)] : []),
       ...(isOwner
         ? [
@@ -317,6 +319,7 @@ export const CustomMenu = () => {
           item("/dictionaries", "Menu.dovidnyky", CategoryRoundedIcon),
           item("/translations", "Menu.translations", TranslateRoundedIcon),
           item("/developer-companies", "devaccess.companies", ApartmentRoundedIcon),
+          item("/contours", "contours.title", PhotoCameraRoundedIcon),
           item("/requests", "requests.title", SupportAgentRoundedIcon),
         ]
       : []),

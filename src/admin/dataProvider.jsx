@@ -157,7 +157,12 @@ const dataProvider = {
   getList: async (resource, params) => {
     // API_URL може бути відносним (/api) — тоді адреса будується від сторінки.
     const url = new URL(`${API_URL}/${resource}`, window.location.origin);
-    const hasFilter = params.filter && Object.keys(params.filter).length > 0;
+    // Історію видач за інструментом, працівником і станом фільтрує сервер.
+    const serverFiltered =
+      resource === "tool-assignments" &&
+      Object.keys(params.filter ?? {}).length > 0 &&
+      Object.keys(params.filter).every((key) => ["toolId", "userId", "state"].includes(key));
+    const hasFilter = !serverFiltered && params.filter && Object.keys(params.filter).length > 0;
 
     // З активним фільтром пагінацію серверу не надсилаємо — інакше він
     // віддасть сторінку ДО фільтрації.
