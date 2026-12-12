@@ -14,10 +14,11 @@ import {
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const PhotoSessionListActions = () => (
   <TopToolbar>
-    <CreateButton label="Нова сесія" />
+    <CreateButton label={tr("PhotoSessionList.nova_sesiia")} />
     <ExportButton filename="sesii-zyomky" />
   </TopToolbar>
 );
@@ -32,15 +33,15 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const PhotoSessionList = () => (
-  <List pagination={<ListPagination />} actions={<PhotoSessionListActions />} title="Сесії зйомки">
+  <List pagination={<ListPagination />} actions={<PhotoSessionListActions />} title={tr("PhotoSessionList.sesii_ziomky")}>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <NumberField source="latitude" label="Широта" />
-      <NumberField source="longitude" label="Довгота" />
-      <ReferenceField source="actionTypeId" reference="action-types" label="Тип дії" link={false}>
+      <NumberField source="latitude" label={tr("PhotoSessionList.shyrota")} />
+      <NumberField source="longitude" label={tr("PhotoSessionList.dovhota")} />
+      <ReferenceField source="actionTypeId" reference="action-types" label={tr("PhotoSessionList.typ_dii")} link={false}>
         <TextField source="title" />
       </ReferenceField>
-      <DateField source="createdAt" label="Створено" showTime />
+      <DateField source="createdAt" label={tr("PhotoSessionList.stvoreno")} showTime />
       <DeleteButton label="" />
     </Datagrid>
   </List>

@@ -82,6 +82,12 @@ src/
   theme/        тема MUI
 ```
 
+## Переклад і нові розділи
+
+Тексти інтерфейсу — ключі в `src/i18n/uk.json` та `en.json` (`tr("ключ")`); тест перевіряє, що набори ключів однакові.
+Нові сторінки: «Репорти» (`features/damage`), «Контури камери» (`features/contours`), «Термін редагування»
+(`features/settings/EditPolicyPage.jsx`), доступ розробника та запити (`features/developer`).
+
 ## Ліцензія
 
 MIT — див. файл [LICENSE](LICENSE).

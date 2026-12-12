@@ -1,12 +1,13 @@
 import { Create, SimpleForm, TextInput, required } from "react-admin";
+import { tr } from "../../i18n";
 
 export const ToolTypeCreate = () => (
-  <Create title="Нова категорія">
+  <Create title={tr("ToolTypeCreate.nova_katehoriia")}>
     <SimpleForm>
       <TextInput
         source="title"
-        label="Назва категорії"
-        helperText="Напр.: електроінструмент, бензоінструмент, ручний інструмент"
+        label={tr("ToolTypeCreate.nazva_katehorii")}
+        helperText={tr("ToolTypeCreate.napr_elektroinstrument_benzoinstrument_ruchnyi")}
         validate={[required()]}
         fullWidth
       />

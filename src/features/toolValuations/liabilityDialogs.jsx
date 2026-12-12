@@ -15,7 +15,8 @@ import {
   Typography,
 } from "@mui/material";
 
-import { ACTIONS, VALUATIONS_RESOURCE, useBlobUrl } from "./liabilityApi";
+import { ACTIONS, VALUATIONS_RESOURCE, depreciatedValue, useBlobUrl } from "./liabilityApi";
+import { dateLocale, tr } from "../../i18n";
 
 /** Перегляд квитанції або фото поверх поточної сторінки. */
 export const FilePreviewDialog = ({ file, onClose }) => {
@@ -30,7 +31,7 @@ export const FilePreviewDialog = ({ file, onClose }) => {
     <Dialog open onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>{file.name}</DialogTitle>
       <DialogContent>
-        {failed && <Typography color="error">Не вдалося завантажити файл</Typography>}
+        {failed && <Typography color="error">{tr("liabilityDialogs.ne_vdalosia_zavantazhyty_fail")}</Typography>}
         {!failed && !url && (
           <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
             <CircularProgress />
@@ -40,7 +41,7 @@ export const FilePreviewDialog = ({ file, onClose }) => {
           <Box component="iframe" src={`${url}#navpanes=0`} title={file.name} sx={{ width: "100%", height: "70vh", border: 0 }} />
         )}
         {url && isHeic && (
-          <Typography>Браузер не показує HEIC — завантажте файл, щоб відкрити його.</Typography>
+          <Typography>{tr("liabilityDialogs.brauzer_ne_pokazuie_heic")}</Typography>
         )}
         {url && !isPdf && !isHeic && (
           <Box
@@ -54,11 +55,11 @@ export const FilePreviewDialog = ({ file, onClose }) => {
       <DialogActions>
         {url && (
           <Button component="a" href={url} download={file.name}>
-            Завантажити
+            {tr("liabilityDialogs.zavantazhyty")}
           </Button>
         )}
         <Button onClick={onClose} variant="contained">
-          Закрити
+          {tr("liabilityDialogs.zakryty")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -72,7 +73,9 @@ export const ActionDialog = ({ action, record, onClose }) => {
   const dataProvider = useDataProvider();
   const notify = useNotify();
   const refresh = useRefresh();
-  const [amount, setAmount] = useState(() => currentAmount(record));
+  const [amount, setAmount] = useState(() => (action.emptyAmount ? "" : currentAmount(record)));
+  // Момент відкриття вікна: від нього рахується знос.
+  const [openedAt] = useState(() => Date.now());
   const [note, setNote] = useState(() => (action.keepNote ? (record.note ?? "") : ""));
   const [busy, setBusy] = useState(false);
 
@@ -86,7 +89,7 @@ export const ActionDialog = ({ action, record, onClose }) => {
       onClose();
       refresh();
     } catch (error) {
-      notify(error.message || "Не вдалося виконати дію", { type: "error" });
+      notify(error.message || tr("liabilityDialogs.ne_vdalosia_vykonaty_diiu"), { type: "error" });
       setBusy(false);
     }
   };
@@ -104,19 +107,29 @@ export const ActionDialog = ({ action, record, onClose }) => {
 
           {action.withAmount && (
             <TextField
-              label="Сума, ₴"
+              label={tr("liabilityDialogs.suma")}
               type="number"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              helperText={`Ціна на момент видачі: ${record.priceAtAssignment} ₴`}
+              helperText={tr("liabilityDialogs.tsina_na_moment_vydachi", { priceAtAssignment: record.priceAtAssignment })}
               size="small"
+              required={action.emptyAmount}
               fullWidth
             />
+          )}
+          {action.emptyAmount && (
+            <Button
+              onClick={() =>
+                setAmount(action === ACTIONS.lost ? depreciatedValue(record, openedAt) : record.priceAtAssignment)
+              }
+            >
+              {action === ACTIONS.lost ? tr("liabilityDialogs.povna_tsina_z_znosom") : tr("damage.full_price")}
+            </Button>
           )}
 
           {!action.noNote && (
             <TextField
-              label="Примітка"
+              label={tr("liabilityDialogs.prymitka")}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               size="small"
@@ -130,7 +143,7 @@ export const ActionDialog = ({ action, record, onClose }) => {
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={busy}>
-          Скасувати
+          {tr("liabilityDialogs.skasuvaty")}
         </Button>
         <Button
           onClick={submit}
@@ -138,7 +151,7 @@ export const ActionDialog = ({ action, record, onClose }) => {
           color={action === ACTIONS.delete ? "error" : "primary"}
           disabled={busy || amountInvalid}
         >
-          {action === ACTIONS.delete ? "Видалити" : "Підтвердити"}
+          {action === ACTIONS.delete ? tr("liabilityDialogs.vydalyty") : tr("liabilityDialogs.pidtverdyty")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -154,6 +167,7 @@ export const CreateLiabilityDialog = ({ onClose }) => {
   const [assignment, setAssignment] = useState(null);
   const [lost, setLost] = useState(false);
   const [amount, setAmount] = useState("");
+  const [openedAt] = useState(() => Date.now());
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -182,10 +196,11 @@ export const CreateLiabilityDialog = ({ onClose }) => {
             .map((a) => ({
               id: a.id,
               price: toolById.get(a.toolId)?.price ?? 0,
+              takenAt: a.takenAt,
               label: [
-                toolById.get(a.toolId)?.serialNumber ?? "без номера",
+                toolById.get(a.toolId)?.serialNumber ?? tr("liabilityDialogs.bez_nomera"),
                 userById.get(a.userId)?.fullName ?? "—",
-                new Date(a.takenAt).toLocaleDateString("uk-UA"),
+                new Date(a.takenAt).toLocaleDateString(dateLocale()),
               ].join(" · "),
             }))
         );
@@ -208,7 +223,7 @@ export const CreateLiabilityDialog = ({ onClose }) => {
           note: note || null,
         },
       });
-      notify("Борг додано", { type: "success" });
+      notify(tr("liabilityDialogs.borh_dodano"), { type: "success" });
       onClose();
       refresh();
     } catch (error) {
@@ -219,7 +234,7 @@ export const CreateLiabilityDialog = ({ onClose }) => {
 
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Додати борг</DialogTitle>
+      <DialogTitle>{tr("liabilityDialogs.dodaty_borh")}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1 }}>
           <Autocomplete
@@ -228,33 +243,48 @@ export const CreateLiabilityDialog = ({ onClose }) => {
             value={assignment}
             onChange={(_, value) => {
               setAssignment(value);
-              setAmount(value ? value.price : "");
+              setAmount("");
             }}
             getOptionKey={(option) => option.id}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             renderInput={(params) => (
-              <TextField {...params} label="Видача (інструмент · працівник · дата)" size="small" />
+              <TextField {...params} label={tr("liabilityDialogs.vydacha_instrument_pratsivnyk_data")} size="small" />
             )}
           />
           <TextField
             select
-            label="Причина"
+            label={tr("liabilityDialogs.prychyna")}
             value={lost ? "lost" : "damaged"}
             onChange={(e) => setLost(e.target.value === "lost")}
             size="small"
           >
-            <MenuItem value="damaged">Пошкоджено</MenuItem>
-            <MenuItem value="lost">Втрачено</MenuItem>
+            <MenuItem value="damaged">{tr("liabilityDialogs.poshkodzheno")}</MenuItem>
+            <MenuItem value="lost">{tr("liabilityDialogs.vtracheno")}</MenuItem>
           </TextField>
           <TextField
-            label="Сума, ₴"
+            label={tr("liabilityDialogs.suma")}
             type="number"
+            required
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
+            helperText={assignment ? tr("liabilityDialogs.tsina_instrumenta", { price: assignment.price }) : ""}
             size="small"
           />
+          {assignment && (
+            <Button
+              onClick={() =>
+                setAmount(
+                  lost
+                    ? depreciatedValue({ priceAtAssignment: assignment.price, assignedAt: assignment.takenAt }, openedAt)
+                    : assignment.price
+                )
+              }
+            >
+              {lost ? tr("liabilityDialogs.povna_tsina_z_znosom") : tr("damage.full_price")}
+            </Button>
+          )}
           <TextField
-            label="Примітка"
+            label={tr("liabilityDialogs.prymitka")}
             value={note}
             onChange={(e) => setNote(e.target.value)}
             size="small"
@@ -266,14 +296,14 @@ export const CreateLiabilityDialog = ({ onClose }) => {
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={busy}>
-          Скасувати
+          {tr("liabilityDialogs.skasuvaty")}
         </Button>
         <Button
           onClick={submit}
           variant="contained"
           disabled={busy || !assignment || amount === "" || Number(amount) < 0}
         >
-          Додати
+          {tr("liabilityDialogs.dodaty")}
         </Button>
       </DialogActions>
     </Dialog>

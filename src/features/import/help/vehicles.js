@@ -1,16 +1,17 @@
+import { tr } from "../../../i18n";
 // Інструкція вкладки «Техніка й машини» (кнопка «і»). Опис колонок береться з поточної схеми сервера.
 export const help = {
-  purpose: "Завантажити машини й техніку: вантажівки, автокрани, екскаватори, причепи. Кожен рядок — окрема одиниця.",
+  purpose: tr("vehicles.zavantazhyty_mashyny_i_tekhniku"),
   notes: [
-    "Ключ для пошуку наявної одиниці — держномер, а якщо його немає, VIN (регістр і пробіли не важливі).",
-    "Вид, марку й модель можна обрати зі списку або вписати свої: якщо їх ще немає, вони самі додадуться в довідники.",
-    "«Облік напрацювання» діє лише для нового виду: «км» (типово), «мотогодини» або «не міряється» (причепи).",
-    "Статус обирається зі списку."
+    tr("vehicles.kliuch_dlia_poshuku_naiavnoi"),
+    tr("vehicles.vyd_marku_i_model"),
+    tr("vehicles.oblik_napratsiuvannia_diie_lyshe"),
+    tr("vehicles.status_obyraietsia_zi_spysku")
 ],
   mistakes: [
-    "Не вказано ні держномера, ні VIN.",
-    "Модель указано без марки.",
-    "Рік випуску не чотирицифровий (наприклад, 19).",
-    "Те саме авто записано двічі з різними номерами: це буде два записи."
+    tr("vehicles.ne_vkazano_ni_derzhnomera"),
+    tr("vehicles.model_ukazano_bez_marky"),
+    tr("vehicles.rik_vypusku_ne_chotyrytsyfrovyi"),
+    tr("vehicles.te_same_avto_zapysano")
 ],
 };

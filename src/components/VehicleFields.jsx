@@ -2,6 +2,7 @@ import { Typography } from "@mui/material";
 import { useRecordContext, useGetOne, useGetList } from "react-admin";
 import { StatusChip } from "./StatusChips";
 import { statusTone } from "./tableTokens";
+import { dictName, tr } from "../i18n";
 
 export const VehicleStatusChipField = (props) => {
   const { source = "vehicleStatusId" } = props;
@@ -17,11 +18,11 @@ export const VehicleStatusChipField = (props) => {
   if (!statusId) return <StatusChip label="—" />;
   if (isLoading) return <StatusChip label="…" />;
 
-  const title = data?.title ?? "невідомо";
+  const title = data?.title ?? tr("VehicleFields.nevidomo");
   // Мапінг статусів спільний з інструментом (StatusChips.statusTone).
-  return <StatusChip label={title} tone={statusTone(title)} />;
+  return <StatusChip label={dictName(statusId, title)} tone={statusTone(title)} />;
 };
-VehicleStatusChipField.defaultProps = { label: "Статус" };
+VehicleStatusChipField.defaultProps = { label: tr("VehicleFields.status") };
 
 // Активне закріплення техніки: сервер не має поля «хто за кермом»,
 // тому шукаємо незакрите закріплення у списку.
@@ -42,11 +43,11 @@ export const VehicleAvailabilityField = (props) => {
 
   if (!record) return null;
   if (isLoading) return <StatusChip label="…" />;
-  if (!assignment) return <StatusChip label="Вільна" tone="success" />;
-  if (assignment.isOverdue) return <StatusChip label="Прострочено" tone="error" />;
-  return <StatusChip label="Закріплена" tone="info" />;
+  if (!assignment) return <StatusChip label={tr("VehicleFields.vilna")} tone="success" />;
+  if (assignment.isOverdue) return <StatusChip label={tr("VehicleFields.prostrocheno")} tone="error" />;
+  return <StatusChip label={tr("VehicleFields.zakriplena")} tone="info" />;
 };
-VehicleAvailabilityField.defaultProps = { label: "Закріплення" };
+VehicleAvailabilityField.defaultProps = { label: tr("VehicleFields.zakriplennia") };
 
 export const VehicleDriverField = (props) => {
   const record = useRecordContext(props);
@@ -68,7 +69,7 @@ export const VehicleDriverField = (props) => {
 
   return <Typography variant="body2">{user?.fullName ?? "…"}</Typography>;
 };
-VehicleDriverField.defaultProps = { label: "Водій" };
+VehicleDriverField.defaultProps = { label: tr("VehicleFields.vodii") };
 
 // Зчіпка: показуємо, з чим саме зчеплена одиниця техніки.
 export const VehicleCouplingField = (props) => {
@@ -86,6 +87,6 @@ export const VehicleCouplingField = (props) => {
   if (!record || !coupling) return null;
 
   const isTractor = coupling.tractorVehicleId === record.id;
-  return <StatusChip label={isTractor ? "З причепом" : "У зчіпці"} tone="info" />;
+  return <StatusChip label={isTractor ? tr("VehicleFields.z_prychepom") : tr("VehicleFields.u_zchiptsi")} tone="info" />;
 };
-VehicleCouplingField.defaultProps = { label: "Зчіпка" };
+VehicleCouplingField.defaultProps = { label: tr("VehicleFields.zchipka") };

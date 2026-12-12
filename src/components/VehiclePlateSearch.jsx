@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useGetList, useGetOne } from "react-admin";
 import { Box, TextField, Typography, Card, CardActionArea, CardContent } from "@mui/material";
 import { AuthImage } from "./AuthImage";
+import { dictName, tr } from "../i18n";
 
 /**
  * Пошук авто за частиною номера: вписуєш кілька цифр — сервер шукає
@@ -26,10 +27,10 @@ const VehicleCard = ({ vehicle, onSelect }) => {
         </Box>
         <CardContent sx={{ py: 1.25 }}>
           <Typography variant="subtitle2" sx={{ fontWeight: 700, letterSpacing: 0.5 }}>
-            {vehicle.plateNumber ?? "без номера"}
+            {vehicle.plateNumber ?? tr("VehiclePlateSearch.bez_nomera")}
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            {category?.title ?? "—"}
+            {category ? dictName(category.id, category.title) : "—"}
           </Typography>
         </CardContent>
       </CardActionArea>
@@ -37,7 +38,7 @@ const VehicleCard = ({ vehicle, onSelect }) => {
   );
 };
 
-export const VehiclePlateSearch = ({ onSelect, label = "Номер авто" }) => {
+export const VehiclePlateSearch = ({ onSelect, label = tr("VehiclePlateSearch.nomer_avto") }) => {
   const [query, setQuery] = useState("");
 
   // Пошук вмикається з двох символів, щоб не тягнути весь парк.
@@ -55,15 +56,15 @@ export const VehiclePlateSearch = ({ onSelect, label = "Номер авто" }) 
         label={label}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Напр.: 1234 або AA12"
-        helperText="Досить кількох цифр — шукаємо будь-який збіг у номері чи VIN"
+        placeholder={tr("VehiclePlateSearch.napr_1234_abo_aa12")}
+        helperText={tr("VehiclePlateSearch.dosyt_kilkokh_tsyfr_shukaiemo")}
         size="small"
         fullWidth
       />
 
       {enabled && !isLoading && (data ?? []).length === 0 && (
         <Typography variant="body2" color="text.secondary">
-          Нічого не знайдено.
+          {tr("VehiclePlateSearch.nichoho_ne_znaideno")}
         </Typography>
       )}
 

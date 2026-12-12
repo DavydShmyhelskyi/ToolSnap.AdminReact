@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Box, Skeleton } from "@mui/material";
 import { tokenManager } from "../utils/tokenManager";
 import { API_URL } from "../config";
+import { tr } from "../i18n";
 
 const MIME_BY_EXTENSION = {
   jpg: "image/jpeg",
@@ -31,7 +32,7 @@ export const AuthImage = ({
   radius = 8,
   mode = "blob",
   index = 0,
-  emptyLabel = "без фото",
+  emptyLabel = tr("AuthImage.bez_foto"),
   onLoaded,
 }) => {
   // Один стан на результат: у ньому лежить і шлях, з якого його отримано.

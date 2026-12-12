@@ -11,6 +11,7 @@ import {
 import { Box } from "@mui/material";
 import { useFormContext } from "react-hook-form";
 import { MapPicker } from "./MapPicker";
+import { tr } from "../../i18n";
 
 const MapPickerWrapper = () => {
   const { watch, setValue } = useFormContext();
@@ -37,7 +38,7 @@ const MapPickerWrapper = () => {
 };
 
 export const LocationCreate = () => (
-  <Create title="Нова локація">
+  <Create title={tr("LocationCreate.nova_lokatsiia")}>
     <SimpleForm sx={{ width: "100%" }}>
       {/* Поля в один рядок — карта займає всю ширину під ними. */}
       <Box
@@ -53,22 +54,22 @@ export const LocationCreate = () => (
           gridTemplateColumns: { xs: "1fr", md: "2fr 1fr 2fr" },
         }}
       >
-        <TextInput source="name" label="Назва" validate={[required()]} fullWidth />
+        <TextInput source="name" label={tr("LocationCreate.nazva")} validate={[required()]} fullWidth />
 
         <ReferenceInput source="locationTypeId" reference="location-types">
-          <SelectInput optionText="title" label="Тип локації" validate={[required()]} fullWidth />
+          <SelectInput optionText="title" label={tr("LocationCreate.typ_lokatsii")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
-        <TextInput source="address" label="Адреса" fullWidth />
+        <TextInput source="address" label={tr("LocationCreate.adresa")} fullWidth />
       </Box>
 
       <MapPickerWrapper />
 
       {/* Координати заповнює карта — у формі вони приховані. */}
-      <NumberInput source="latitude" label="Широта" validate={[required()]} style={{ display: "none" }} />
-      <NumberInput source="longitude" label="Довгота" validate={[required()]} style={{ display: "none" }} />
+      <NumberInput source="latitude" label={tr("LocationCreate.shyrota")} validate={[required()]} style={{ display: "none" }} />
+      <NumberInput source="longitude" label={tr("LocationCreate.dovhota")} validate={[required()]} style={{ display: "none" }} />
 
-      <BooleanInput source="isActive" label="Активна" defaultValue={true} />
+      <BooleanInput source="isActive" label={tr("LocationCreate.aktyvna")} defaultValue={true} />
     </SimpleForm>
   </Create>
 );

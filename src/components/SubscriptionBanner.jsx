@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Alert } from "@mui/material";
 import { formatMoment } from "../utils/datetime";
 import { isAppDeveloper, isOwner } from "../utils/roles";
+import { tr } from "../i18n";
 
 // Стан підписки показуємо лише коли щось потребує уваги. Сервер сам блокує зміни
 // після додаткового місяця (402), тут лише пояснення. Оплатити може лише замовник
@@ -24,10 +25,10 @@ export const SubscriptionBanner = () => {
   if (data.state === "restricted") {
     return (
       <Alert severity="error" sx={{ mb: 2 }}>
-        Підписку не оплачено: панель працює лише для перегляду. Дані збережено.{" "}
+        {tr("SubscriptionBanner.pidpysku_ne_oplacheno_panel")}{" "}
         {owner
-          ? "Оплатіть підписку в мобільному застосунку, щоб знову додавати працівників і вносити зміни."
-          : "Щоб знову додавати працівників і вносити зміни, зверніться до замовника: оплатити може лише він."}
+          ? tr("SubscriptionBanner.oplatit_pidpysku_v_mobilnomu")
+          : tr("SubscriptionBanner.shchob_znovu_dodavaty_pratsivnykiv")}
       </Alert>
     );
   }
@@ -35,9 +36,8 @@ export const SubscriptionBanner = () => {
   if (data.state === "grace") {
     return (
       <Alert severity="warning" sx={{ mb: 2 }}>
-        Підписка закінчилась. Усе працює до {formatMoment(data.restrictedFrom)}, далі доступ
-        буде обмежено.{" "}
-        {owner ? "Оплатіть у мобільному застосунку." : "Нагадайте замовнику про оплату."}
+        {tr("SubscriptionBanner.pidpyska_zakinchylas_use_pratsiuie")}{" "}{formatMoment(data.restrictedFrom)}{tr("SubscriptionBanner.dali_dostup_bude_obmezheno")}{" "}
+        {owner ? tr("SubscriptionBanner.oplatit_u_mobilnomu_zastosunku") : tr("SubscriptionBanner.nahadaite_zamovnyku_pro_oplatu")}
       </Alert>
     );
   }
@@ -48,8 +48,8 @@ export const SubscriptionBanner = () => {
   if (data.state === "active" && days !== null && days <= 7) {
     return (
       <Alert severity="info" sx={{ mb: 2 }}>
-        Підписка діє до {formatMoment(data.activeUntil)}.{" "}
-        {owner ? "Продовжіть її в мобільному застосунку." : "Продовжити її може замовник у застосунку."}
+        {tr("SubscriptionBanner.pidpyska_diie_do")}{" "}{formatMoment(data.activeUntil)}.{" "}
+        {owner ? tr("SubscriptionBanner.prodovzhit_ii_v_mobilnomu") : tr("SubscriptionBanner.prodovzhyty_ii_mozhe_zamovnyk")}
       </Alert>
     );
   }

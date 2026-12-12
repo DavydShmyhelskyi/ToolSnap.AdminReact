@@ -1,16 +1,17 @@
+import { tr } from "../../../i18n";
 // Інструкція вкладки «Працівники» (кнопка «і»). Опис колонок береться з поточної схеми сервера.
 export const help = {
-  purpose: "Створити облікові записи працівників. Кожен новий працівник отримує тимчасовий пароль.",
+  purpose: tr("workers.stvoryty_oblikovi_zapysy_pratsivnykiv"),
   notes: [
-    "Ключ — логін (унікальний у всій системі).",
-    "Тимчасові паролі показуються лише один раз одразу після імпорту. Завантажте їх у файл і передайте працівникам безпечним способом.",
-    "Працівник змінить пароль при першому вході.",
-    "Роль: «працівник» (типово, можна не заповнювати) або «адміністратор». Адміністратора може призначити лише замовник.",
-    "При оновленні змінюються ПІБ, пошта, телефон і роль; паролі не змінюються."
+    tr("workers.kliuch_lohin_unikalnyi_u"),
+    tr("workers.tymchasovi_paroli_pokazuiutsia_lyshe"),
+    tr("workers.pratsivnyk_zminyt_parol_pry"),
+    tr("workers.rol_pratsivnyk_typovo_mozhna"),
+    tr("workers.pry_onovlenni_zminiuiutsia_pib")
 ],
   mistakes: [
-    "Логін уже зайнятий іншою людиною в системі.",
-    "Телефон чи пошта вже використані іншим користувачем.",
-    "Логін із кирилицею чи пробілами: лише латиниця, цифри, крапка, дефіс, підкреслення."
+    tr("workers.lohin_uzhe_zainiatyi_inshoiu"),
+    tr("workers.telefon_chy_poshta_vzhe"),
+    tr("workers.lohin_iz_kyrylytseiu_chy")
 ],
 };

@@ -12,13 +12,14 @@ import { AutoHideAlert } from "../../components/AutoHideAlert";
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 // Категорія інструмента = довідник tool_types на сервері.
 // Базові категорії: електроінструмент, бензоінструмент, ручний інструмент.
 // «Техніка» — це окремий майбутній модуль, а не категорія інструмента.
 const ToolTypeListActions = () => (
   <TopToolbar>
-    <CreateButton label="Додати категорію" />
+    <CreateButton label={tr("ToolTypeList.dodaty_katehoriiu")} />
     <ExportButton filename="kategorii" />
   </TopToolbar>
 );
@@ -33,15 +34,13 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const ToolTypeList = () => (
-  <List pagination={<ListPagination />} actions={<ToolTypeListActions />} title="Категорії інструменту">
+  <List pagination={<ListPagination />} actions={<ToolTypeListActions />} title={tr("ToolTypeList.katehorii_instrumentu")}>
     <AutoHideAlert severity="info">
-      Тип інструмента — що це: дриль, молоток, болгарка, перфоратор,
-      бетономішалка. Джерело живлення (електричний / бензиновий / ручний) —
-      це підтип, він задається в моделі.
+      {tr("ToolTypeList.typ_instrumenta_shcho_tse")}
     </AutoHideAlert>
     <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="title" label="Категорія" />
+      <TextField source="title" label={tr("ToolTypeList.katehoriia")} />
       <CompanyEntryButtons />
     </Datagrid>
   </List>

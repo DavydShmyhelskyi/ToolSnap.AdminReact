@@ -27,6 +27,7 @@ import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { useTranslate } from "react-admin";
 import { AuthImage } from "../AuthImage";
+import { tr } from "../../i18n";
 import { formatMoment } from "../../utils/datetime";
 
 /** Спільна висота нижніх панелей: історія й карта мають бути однакові. */
@@ -206,6 +207,16 @@ export const TracePhotoPanel = ({ path, mode = "json", caption, emptyText, title
               <Box
                 key={index}
                 onClick={() => count > 0 && setOpened(index)}
+                // Мініатюра відкривається й з клавіатури.
+                role={count > 0 ? "button" : undefined}
+                tabIndex={count > 0 ? 0 : undefined}
+                aria-label={count > 0 ? tr("damage.open_photo", { index: index + 1 }) : undefined}
+                onKeyDown={(event) => {
+                  if (count > 0 && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault();
+                    setOpened(index);
+                  }
+                }}
                 sx={{
                   width: 76,
                   cursor: count > 0 ? "zoom-in" : "default",

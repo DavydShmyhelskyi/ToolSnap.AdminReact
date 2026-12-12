@@ -1,4 +1,5 @@
 import { API_URL } from "../config";
+import { tr } from "../i18n";
 
 // Token storage keys
 const ACCESS_TOKEN_KEY = "auth_token";
@@ -77,7 +78,7 @@ export const tokenManager = {
         } catch {
           // Сервер недоступний (перезапуск API, немає мережі). Це не означає,
           // що сесія недійсна, — токени лишаємо, спроба повториться пізніше.
-          throw Object.assign(new Error("Сервер недоступний"), { networkError: true });
+          throw Object.assign(new Error(tr("tokenManager.server_nedostupnyi")), { networkError: true });
         }
 
         if (!response.ok) {

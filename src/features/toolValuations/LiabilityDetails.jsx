@@ -5,14 +5,15 @@ import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import PhotoRoundedIcon from "@mui/icons-material/PhotoRounded";
 import { ACTIONS, VALUATIONS_RESOURCE } from "./liabilityApi";
 import { ActionDialog, FilePreviewDialog } from "./liabilityDialogs";
+import { dateLocale, tr } from "../../i18n";
 
 const CLAIM_STATUS = {
-  Pending: { label: "На розгляді", color: "warning" },
-  Accepted: { label: "Прийнято", color: "success" },
-  Rejected: { label: "Відхилено", color: "default" },
+  Pending: { label: tr("LiabilityDetails.na_rozhliadi"), color: "warning" },
+  Accepted: { label: tr("LiabilityDetails.pryiniato"), color: "success" },
+  Rejected: { label: tr("LiabilityDetails.vidkhyleno"), color: "default" },
 };
 
-const formatDate = (value) => (value ? new Date(value).toLocaleString("uk-UA") : "—");
+const formatDate = (value) => (value ? new Date(value).toLocaleString(dateLocale()) : "—");
 
 const Section = ({ title, children }) => (
   <Box sx={{ flex: 1, minWidth: 260 }}>
@@ -36,9 +37,9 @@ export const LiabilityDetails = () => {
 
   return (
     <Box sx={{ display: "flex", gap: 4, flexWrap: "wrap", py: 1 }}>
-      <Section title="Пошкодження">
+      <Section title={tr("LiabilityDetails.poshkodzhennia")}>
         <Typography variant="body2">
-          {record.damageNote || "Працівник не залишив опису"}
+          {record.damageNote || tr("LiabilityDetails.pratsivnyk_ne_zalyshyv_opysu")}
         </Typography>
         {record.hasDamagePhoto && (
           <Button
@@ -48,25 +49,25 @@ export const LiabilityDetails = () => {
             onClick={() =>
               setPreview({
                 path: `tool-assignments/${record.toolAssignmentId}/damage-photo`,
-                name: "Фото пошкодження",
+                name: tr("LiabilityDetails.foto_poshkodzhennia"),
                 contentType: "image/jpeg",
               })
             }
           >
-            Фото пошкодження
+            {tr("LiabilityDetails.foto_poshkodzhennia")}
           </Button>
         )}
         {record.note && record.note !== record.damageNote && (
           <Typography variant="body2" color="text.secondary">
-            Примітка: {record.note}
+            {tr("LiabilityDetails.prymitka")}{" "}{record.note}
           </Typography>
         )}
       </Section>
 
-      <Section title="Заявка про відшкодування">
+      <Section title={tr("LiabilityDetails.zaiavka_pro_vidshkoduvannia")}>
         {!claim && (
           <Typography variant="body2" color="text.secondary">
-            Працівник ще не надсилав квитанцію
+            {tr("LiabilityDetails.pratsivnyk_shche_ne_nadsylav")}
           </Typography>
         )}
         {claim && (
@@ -87,16 +88,16 @@ export const LiabilityDetails = () => {
               onClick={() =>
                 setPreview({
                   path: `${VALUATIONS_RESOURCE}/${record.id}/claim/receipt`,
-                  name: claim.fileName ?? "Квитанція",
+                  name: claim.fileName ?? tr("LiabilityDetails.kvytantsiia"),
                   contentType: claim.contentType,
                 })
               }
             >
-              {claim.fileName ?? "Квитанція"}
+              {claim.fileName ?? tr("LiabilityDetails.kvytantsiia")}
             </Button>
             {claim.resolutionNote && (
               <Typography variant="body2" color="text.secondary">
-                Відповідь: {claim.resolutionNote}
+                {tr("LiabilityDetails.vidpovid")}{" "}{claim.resolutionNote}
               </Typography>
             )}
             {claim.status === "Pending" && (
@@ -107,10 +108,10 @@ export const LiabilityDetails = () => {
                   color="success"
                   onClick={() => setAction(ACTIONS.compensate)}
                 >
-                  Прийняти оплату
+                  {tr("LiabilityDetails.pryiniaty_oplatu")}
                 </Button>
                 <Button size="small" color="error" onClick={() => setAction(ACTIONS["reject-claim"])}>
-                  Відхилити
+                  {tr("LiabilityDetails.vidkhylyty")}
                 </Button>
               </Box>
             )}

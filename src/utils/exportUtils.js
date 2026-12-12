@@ -1,6 +1,7 @@
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts.js";
 import * as XLSX from "xlsx";
+import { dateLocale, tr } from "../i18n";
 
 // Initialize vfs fonts with flexible structure detection
 try {
@@ -90,7 +91,7 @@ export const downloadCSV = (table, filename = "export.csv") => {
  * Справжній .xlsx: колонки отримують ширину за найдовшим значенням,
  * шапка закріплюється.
  */
-export const downloadXLSX = ({ headers, rows }, filename = "export.xlsx", sheetName = "Дані") => {
+export const downloadXLSX = ({ headers, rows }, filename = "export.xlsx", sheetName = tr("exportUtils.dani")) => {
   const sheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
 
   sheet["!cols"] = headers.map((header, index) => {
@@ -109,10 +110,10 @@ export const downloadXLSX = ({ headers, rows }, filename = "export.xlsx", sheetN
   XLSX.writeFile(book, filename);
 };
 
-export const downloadPDF = ({ headers, rows }, filename = "export.pdf", title = "Експорт даних") => {
+export const downloadPDF = ({ headers, rows }, filename = "export.pdf", title = tr("exportUtils.eksport_danykh")) => {
   try {
     if (!rows || rows.length === 0) {
-      alert("Немає даних для експорту");
+      alert(tr("exportUtils.nemaie_danykh_dlia_eksportu"));
       return;
     }
 
@@ -129,7 +130,7 @@ export const downloadPDF = ({ headers, rows }, filename = "export.pdf", title = 
       content: [
         { text: title, style: "title" },
         {
-          text: `Дата експорту: ${new Date().toLocaleString("uk-UA")}`,
+          text: tr("exportUtils.data_eksportu", { v1: new Date().toLocaleString(dateLocale()) }),
           style: "subtitle",
           margin: [0, 0, 0, 15],
         },
@@ -161,7 +162,7 @@ export const downloadPDF = ({ headers, rows }, filename = "export.pdf", title = 
     pdfMake.createPdf(docDefinition).download(filename);
   } catch (error) {
     console.error("PDF generation error:", error);
-    alert(`Помилка експорту: ${error.message}`);
+    alert(tr("exportUtils.pomylka_eksportu", { message: error.message }));
   }
 };
 

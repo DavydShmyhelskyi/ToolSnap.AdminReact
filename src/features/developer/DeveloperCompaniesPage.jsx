@@ -1,0 +1,54 @@
+import { useState } from "react";
+import { Title, useDataProvider, useNotify } from "react-admin";
+import { useQuery } from "@tanstack/react-query";
+import { Box, Button, Card, CardContent, TextField, Typography } from "@mui/material";
+import { enterCompany } from "./company";
+import { dateLocale, tr } from "../../i18n";
+
+// Розробник вводить одноразовий код і вибирає компанію; бачить лише видане.
+export const DeveloperCompaniesPage = () => {
+  const dataProvider = useDataProvider();
+  const notify = useNotify();
+  const [code, setCode] = useState("");
+  const companies = useQuery({
+    queryKey: ["developer-companies"],
+    queryFn: () => dataProvider.getResource("developer/companies"),
+  });
+
+  const redeem = async (event) => {
+    event.preventDefault();
+    const result = await dataProvider.sendJson("POST", "developer/redeem", { code });
+    if (!result.ok) return notify(result.message, { type: "error" });
+    setCode("");
+    companies.refetch();
+  };
+
+  const enter = async (company) => {
+    await dataProvider.sendJson("POST", `developer/companies/${company.companyId}/enter`, {});
+    enterCompany(company);
+  };
+
+  return (
+    <Box sx={{ p: 2, display: "grid", gap: 2, maxWidth: 700 }}>
+      <Title title={tr("devaccess.companies")} />
+      <Box component="form" onSubmit={redeem} sx={{ display: "flex", gap: 2 }}>
+        <TextField size="small" name="code" autoComplete="off" label={tr("devaccess.code")} value={code}
+          onChange={(e) => setCode(e.target.value)} />
+        <Button type="submit" variant="contained" disabled={!code.trim()}>{tr("devaccess.redeem")}</Button>
+      </Box>
+      {(companies.data ?? []).map((c) => (
+        <Card key={c.companyId}>
+          <CardContent sx={{ display: "flex", gap: 2, alignItems: "center" }}>
+            <Box sx={{ flexGrow: 1 }}>
+              <Typography>{c.name}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {tr("devaccess.until")}: {new Date(c.expiresAt).toLocaleString(dateLocale())}
+              </Typography>
+            </Box>
+            <Button onClick={() => enter(c)}>{tr("devaccess.open")}</Button>
+          </CardContent>
+        </Card>
+      ))}
+    </Box>
+  );
+};

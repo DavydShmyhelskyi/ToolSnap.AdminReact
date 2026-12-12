@@ -15,6 +15,7 @@ import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
+import { dateLocale, tr } from "../../i18n";
 
 // Сервер віддає звіт, згрупований по працівнику:
 // { userId, overdueCount, totalValueAtRisk, assignments: [...] }.
@@ -39,11 +40,11 @@ const SeverityField = () => {
   if (!record) return null;
 
   const count = record.overdueCount ?? 0;
-  if (count >= 5) return <StatusChip label="Критично" color="error" />;
-  if (count >= 2) return <StatusChip label="Увага" color="warning" />;
-  return <StatusChip label="Незначне" color="info" />;
+  if (count >= 5) return <StatusChip label={tr("OverdueReportList.krytychno")} color="error" />;
+  if (count >= 2) return <StatusChip label={tr("OverdueReportList.uvaha")} color="warning" />;
+  return <StatusChip label={tr("OverdueReportList.neznachne")} color="info" />;
 };
-SeverityField.defaultProps = { label: "Рівень" };
+SeverityField.defaultProps = { label: tr("OverdueReportList.riven") };
 
 // Розгортання рядка: конкретні прострочені видачі працівника.
 const OverdueDetails = () => {
@@ -69,14 +70,14 @@ const OverdueDetails = () => {
               borderRadius: 1,
             }}
           >
-            <Chip size="small" label={days >= 1 ? `${days} дн.` : "менше доби"} color="error" />
+            <Chip size="small" label={days >= 1 ? tr("OverdueReportList.dn", { days }) : tr("OverdueReportList.menshe_doby")} color="error" />
 
             <Typography variant="body2" sx={{ minWidth: 220 }}>
-              Термін: {item.dueAt ? new Date(item.dueAt).toLocaleString("uk-UA") : "—"}
+              {tr("OverdueReportList.termin")}{" "}{item.dueAt ? new Date(item.dueAt).toLocaleString(dateLocale()) : "—"}
             </Typography>
 
             <Typography variant="body2">
-              Під ризиком: <b>{item.valueAtRisk} ₴</b>
+              {tr("OverdueReportList.pid_ryzykom")}{" "}<b>{item.valueAtRisk} ₴</b>
             </Typography>
           </Box>
         );
@@ -86,8 +87,8 @@ const OverdueDetails = () => {
 };
 
 const overdueFilters = [
-  <ReferenceInput source="userId" reference="users" label="Працівник" key="user" alwaysOn>
-    <SelectInput optionText="fullName" label="Працівник" emptyText="Усі працівники" />
+  <ReferenceInput source="userId" reference="users" label={tr("OverdueReportList.pratsivnyk")} key="user" alwaysOn>
+    <SelectInput optionText="fullName" label={tr("OverdueReportList.pratsivnyk")} emptyText={tr("OverdueReportList.usi_pratsivnyky")} />
   </ReferenceInput>,
 ];
 
@@ -96,22 +97,22 @@ export const OverdueReportList = () => (
     actions={<OverdueReportActions />}
     filters={overdueFilters}
     sort={{ field: "totalValueAtRisk", order: "DESC" }}
-    title="Звіт про прострочення"
+    title={tr("OverdueReportList.zvit_pro_prostrochennia")}
     hasCreate={false}
     empty={false}
   >
     <Datagrid bulkActionButtons={false} size="small" rowClick="expand" expand={<OverdueDetails />}>
       <RowNumberField />
 
-      <ReferenceField source="userId" reference="users" label="Працівник" link={false}>
+      <ReferenceField source="userId" reference="users" label={tr("OverdueReportList.pratsivnyk")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
-      <SeverityField label="Рівень" />
-      <NumberField source="overdueCount" label="Прострочених видач" />
+      <SeverityField label={tr("OverdueReportList.riven")} />
+      <NumberField source="overdueCount" label={tr("OverdueReportList.prostrochenykh_vydach")} />
       <NumberField
         source="totalValueAtRisk"
-        label="Сума під ризиком, ₴"
+        label={tr("OverdueReportList.suma_pid_ryzykom")}
         options={{ maximumFractionDigits: 0 }}
       />
     </Datagrid>

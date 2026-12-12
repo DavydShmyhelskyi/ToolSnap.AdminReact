@@ -17,6 +17,8 @@ import {
   Typography,
 } from "@mui/material";
 import { formatMoment } from "../../utils/datetime";
+import { serverText, tr } from "../../i18n";
+import { actionLabel } from "./actionLabel";
 
 const PROBLEMS_KEY = ["sync-problems"];
 
@@ -56,29 +58,27 @@ export const SyncProblemsPage = () => {
 
   return (
     <Box sx={{ p: 2 }}>
-      <Title title="Дії з телефонів" />
+      <Title title={tr("SyncProblemsPage.dii_z_telefoniv")} />
       <Typography variant="h5" gutterBottom>
-        Дії, що не пройшли
+        {tr("SyncProblemsPage.dii_shcho_ne_proishly")}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Телефон надсилає дії, зроблені без зв'язку. Якщо сервер їх не прийняв або їх
-        надіслав вимкнений пристрій, вони потрапляють сюди. Нічого не виконується
-        автоматично: рішення за вами.
+        {tr("SyncProblemsPage.telefon_nadsylaie_dii_zrobleni")}
       </Typography>
 
       {error && <Alert severity="error">{error.message}</Alert>}
-      {!isPending && data.length === 0 && <Alert severity="success">Усі дії пройшли.</Alert>}
+      {!isPending && data.length === 0 && <Alert severity="success">{tr("SyncProblemsPage.usi_dii_proishly")}</Alert>}
 
       {data.length > 0 && (
         <TableContainer component={Paper}>
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell>Працівник</TableCell>
-                <TableCell>Дія</TableCell>
-                <TableCell>Чому не пройшла</TableCell>
-                <TableCell>Зроблено на телефоні</TableCell>
-                <TableCell>Отримано сервером</TableCell>
+                <TableCell>{tr("SyncProblemsPage.pratsivnyk")}</TableCell>
+                <TableCell>{tr("SyncProblemsPage.diia")}</TableCell>
+                <TableCell>{tr("SyncProblemsPage.chomu_ne_proishla")}</TableCell>
+                <TableCell>{tr("SyncProblemsPage.zrobleno_na_telefoni")}</TableCell>
+                <TableCell>{tr("SyncProblemsPage.otrymano_serverom")}</TableCell>
                 <TableCell />
               </TableRow>
             </TableHead>
@@ -87,19 +87,19 @@ export const SyncProblemsPage = () => {
                 <TableRow key={problem.id}>
                   <TableCell>{problem.userName ?? "—"}</TableCell>
                   <TableCell>
-                    {problem.summary ?? problem.type}
+                    {actionLabel(problem)}
                     {problem.status === "review" && (
-                      <Chip size="small" label="вимкнений пристрій" sx={{ ml: 1 }} />
+                      <Chip size="small" label={tr("SyncProblemsPage.vymknenyi_prystrii")} sx={{ ml: 1 }} />
                     )}
                   </TableCell>
-                  <TableCell>{problem.error ?? "—"}</TableCell>
+                  <TableCell>{serverText(problem, problem.error) ?? "—"}</TableCell>
                   <TableCell>{formatMoment(problem.occurredAt)}</TableCell>
                   <TableCell>{formatMoment(problem.receivedAt)}</TableCell>
                   <TableCell align="right">
                     <Stack direction="row" spacing={1} justifyContent="flex-end">
                       {problem.hasFile && (
                         <Button size="small" onClick={() => openFile(problem)}>
-                          Фото
+                          {tr("SyncProblemsPage.foto")}
                         </Button>
                       )}
                       <Button
@@ -108,7 +108,7 @@ export const SyncProblemsPage = () => {
                         disabled={busy === problem.id}
                         onClick={() => resolve(problem)}
                       >
-                        Переглянуто
+                        {tr("SyncProblemsPage.perehlianuto")}
                       </Button>
                     </Stack>
                   </TableCell>

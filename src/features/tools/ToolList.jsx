@@ -26,10 +26,11 @@ import { useViewMode, VIEW_CARDS } from "../../hooks/useViewMode";
 import { ListPagination } from "../../components/ListPagination";
 import { COL } from "../../components/tableTokens";
 import { TruncatedTextField } from "../../components/TableColumns";
+import { dateLocale, tr } from "../../i18n";
 
 const ToolListActions = ({ view, onViewChange }) => (
   <TopToolbar>
-    <CreateButton label="Додати інструмент" />
+    <CreateButton label={tr("ToolList.dodaty_instrument")} />
     <ExportButton filename="instrumenty" />
     <ViewModeToggle value={view} onChange={onViewChange} />
   </TopToolbar>
@@ -46,22 +47,22 @@ RowNumberField.defaultProps = { label: "#" };
 
 // Фільтри каталогу: пошук + тип + підтип + статус наявності.
 const toolFilters = [
-  <SearchInput source="q" alwaysOn placeholder="Пошук за серійним номером" key="q" />,
+  <SearchInput source="q" alwaysOn placeholder={tr("ToolList.poshuk_za_seriinym_nomerom")} key="q" />,
   // Типів уже дев'ять і список зростатиме — пошук зручніший за випадний.
-  <ReferenceInput source="toolTypeId" reference="tool-types" label="Тип" key="type" alwaysOn>
+  <ReferenceInput source="toolTypeId" reference="tool-types" label={tr("ToolList.typ")} key="type" alwaysOn>
     <AutocompleteInput
       optionText="title"
-      label="Тип"
-      emptyText="Усі типи"
-      noOptionsText="Нічого не знайдено"
+      label={tr("ToolList.typ")}
+      emptyText={tr("ToolList.usi_typy")}
+      noOptionsText={tr("ToolList.nichoho_ne_znaideno")}
     />
   </ReferenceInput>,
   // Підтип — чим працює: електричний / бензиновий / ручний.
-  <ReferenceInput source="toolSubtypeId" reference="tool-subtypes" label="Підтип" key="subtype" alwaysOn>
-    <SelectInput optionText="title" label="Підтип" emptyText="Усі підтипи" />
+  <ReferenceInput source="toolSubtypeId" reference="tool-subtypes" label={tr("ToolList.pidtyp")} key="subtype" alwaysOn>
+    <SelectInput optionText="title" label={tr("ToolList.pidtyp")} emptyText={tr("ToolList.usi_pidtypy")} />
   </ReferenceInput>,
-  <ReferenceInput source="toolStatusId" reference="tool-statuses" label="Статус" key="status" alwaysOn>
-    <SelectInput optionText="title" label="Статус" emptyText="Усі статуси" />
+  <ReferenceInput source="toolStatusId" reference="tool-statuses" label={tr("ToolList.status")} key="status" alwaysOn>
+    <SelectInput optionText="title" label={tr("ToolList.status")} emptyText={tr("ToolList.usi_statusy")} />
   </ReferenceInput>,
 ];
 
@@ -69,25 +70,27 @@ const toolFilters = [
 const ToolDatagrid = () => (
   <Datagrid rowClick="show" bulkActionButtons={false} size="small">
     <RowNumberField {...COL.fit} />
-    <TextField source="serialNumber" label="Серійний номер" {...COL.fit} />
+    <TextField source="nickname" label={tr("nickname.name")} emptyText="—" {...COL.fit} />
+    <TextField source="serialNumber" label={tr("ToolList.seriinyi_nomer")} {...COL.fit} />
 
     {/* Модель і категорія — гнучкі текстові колонки: ділять залишок ширини. */}
-    <ReferenceField source="modelId" reference="models" label="Модель" link={false} {...COL.growLg}>
+    <ReferenceField source="modelId" reference="models" label={tr("ToolList.model")} link={false} {...COL.growLg}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 
     {/* Категорія інструмента = довідник tool-types */}
-    <ReferenceField source="toolTypeId" reference="tool-types" label="Тип" link={false} {...COL.grow}>
+    <ReferenceField source="toolTypeId" reference="tool-types" label={tr("ToolList.typ")} link={false} {...COL.grow}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 
-    <ToolStatusChipField source="toolStatusId" label="Статус" {...COL.fit} />
-    <ToolAvailabilityField label="Наявність" {...COL.fit} />
-    <CurrentHolderField label="Хто тримає" {...COL.grow} />
+    <ToolStatusChipField source="toolStatusId" label={tr("ToolList.status")} {...COL.fit} />
+    <ToolAvailabilityField label={tr("ToolList.naiavnist")} {...COL.fit} />
+    <CurrentHolderField label={tr("ToolList.khto_trymaie")} {...COL.grow} />
 
     <NumberField
       source="price"
-      label="Ціна, ₴"
+      label={tr("ToolList.tsina")}
+      locales={dateLocale()}
       options={{ style: "currency", currency: "UAH", maximumFractionDigits: 0 }}
       {...COL.num}
     />
@@ -104,7 +107,7 @@ export const ToolList = () => {
       actions={<ToolListActions view={view} onViewChange={setView} />}
       filters={toolFilters}
       sort={{ field: "createdAt", order: "DESC" }}
-      title="Каталог інструменту"
+      title={tr("ToolList.kataloh_instrumentu")}
     >
       {/* key змушує Fade перезапуститись при зміні вигляду */}
       <Fade in key={view} timeout={220}>

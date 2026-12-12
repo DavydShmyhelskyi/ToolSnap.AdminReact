@@ -11,6 +11,7 @@ import {
 } from "react-admin";
 import { useWatch } from "react-hook-form";
 import { Alert } from "@mui/material";
+import { tr } from "../../i18n";
 
 // Модель обмежена обраними категорією та брендом: сервер відхилить модель,
 // що належить іншій категорії.
@@ -26,8 +27,8 @@ const VehicleModelInput = () => {
     <ReferenceInput source="vehicleModelId" reference="vehicle-models" filter={filter}>
       <SelectInput
         optionText="title"
-        label="Модель"
-        helperText="Порожньо — запишеться узагальнена модель категорії"
+        label={tr("VehicleCreate.model")}
+        helperText={tr("VehicleCreate.porozhno_zapyshetsia_uzahalnena_model")}
         fullWidth
       />
     </ReferenceInput>
@@ -35,47 +36,46 @@ const VehicleModelInput = () => {
 };
 
 export const VehicleCreate = () => (
-  <Create title="Нова одиниця техніки">
+  <Create title={tr("VehicleCreate.nova_odynytsia_tekhniky")}>
     <TabbedForm>
-      <FormTab label="Основне">
+      <FormTab label={tr("VehicleCreate.osnovne")}>
         <Alert severity="info" sx={{ mb: 2 }}>
-          Причіп чи навісний агрегат реєструється як окрема одиниця — так його
-          можна тримати в іншій локації й закріплювати окремо від тягача.
+          {tr("VehicleCreate.prychip_chy_navisnyi_ahrehat")}
         </Alert>
 
         <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories">
-          <SelectInput optionText="title" label="Категорія" validate={[required()]} fullWidth />
+          <SelectInput optionText="title" label={tr("VehicleCreate.katehoriia")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
         <ReferenceInput source="vehicleBrandId" reference="vehicle-brands">
-          <SelectInput optionText="title" label="Бренд" fullWidth />
+          <SelectInput optionText="title" label={tr("VehicleCreate.brend")} fullWidth />
         </ReferenceInput>
 
         <VehicleModelInput />
 
         <ReferenceInput source="vehicleStatusId" reference="vehicle-statuses">
-          <SelectInput optionText="title" label="Статус" validate={[required()]} fullWidth />
+          <SelectInput optionText="title" label={tr("VehicleCreate.status")} validate={[required()]} fullWidth />
         </ReferenceInput>
       </FormTab>
 
-      <FormTab label="Ідентифікація">
+      <FormTab label={tr("VehicleCreate.identyfikatsiia")}>
         <TextInput
           source="plateNumber"
-          label="Держномер"
-          helperText="Зберігається без пробілів у верхньому регістрі"
+          label={tr("VehicleCreate.derzhnomer")}
+          helperText={tr("VehicleCreate.zberihaietsia_bez_probiliv_u")}
           fullWidth
         />
-        <TextInput source="vin" label="VIN / заводський номер" fullWidth />
-        <NumberInput source="yearMade" label="Рік випуску" min={1950} max={2100} fullWidth />
+        <TextInput source="vin" label={tr("VehicleCreate.vin_zavodskyi_nomer")} fullWidth />
+        <NumberInput source="yearMade" label={tr("VehicleCreate.rik_vypusku")} min={1950} max={2100} fullWidth />
       </FormTab>
 
-      <FormTab label="Вартість">
+      <FormTab label={tr("VehicleCreate.vartist")}>
         <NumberInput
           source="price"
-          label="Вартість, ₴"
+          label={tr("VehicleCreate.vartist_2")}
           min={0}
           step={1000}
-          helperText="Використовується у зведенні по автопарку"
+          helperText={tr("VehicleCreate.vykorystovuietsia_u_zvedenni_po")}
           fullWidth
         />
       </FormTab>

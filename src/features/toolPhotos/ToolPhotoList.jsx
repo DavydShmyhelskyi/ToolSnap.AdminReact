@@ -13,10 +13,11 @@ import {
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const ToolPhotoListActions = () => (
   <TopToolbar>
-    <CreateButton label="Завантажити фото" />
+    <CreateButton label={tr("ToolPhotoList.zavantazhyty_foto")} />
     <ExportButton filename="foto-instrumentu" />
   </TopToolbar>
 );
@@ -31,15 +32,15 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const ToolPhotoList = () => (
-  <List pagination={<ListPagination />} actions={<ToolPhotoListActions />} title="Фото інструменту">
+  <List pagination={<ListPagination />} actions={<ToolPhotoListActions />} title={tr("ToolPhotoList.foto_instrumentu")}>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="originalName" label="Файл" />
-      <ReferenceField source="toolId" reference="tools" label="Інструмент" link="edit">
+      <TextField source="originalName" label={tr("ToolPhotoList.fail")} />
+      <ReferenceField source="toolId" reference="tools" label={tr("ToolPhotoList.instrument")} link="edit">
         <TextField source="serialNumber" />
       </ReferenceField>
-      <DateField source="uploadDate" label="Завантажено" showTime />
-      <ReferenceField source="photoTypeId" reference="photo-types" label="Тип фото" link={false}>
+      <DateField source="uploadDate" label={tr("ToolPhotoList.zavantazheno")} showTime />
+      <ReferenceField source="photoTypeId" reference="photo-types" label={tr("ToolPhotoList.typ_foto")} link={false}>
         <TextField source="title" />
       </ReferenceField>
       <DeleteButton label="" />

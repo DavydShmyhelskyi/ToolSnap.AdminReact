@@ -12,6 +12,7 @@ import {
 } from "react-admin";
 import { Alert, Box, Typography } from "@mui/material";
 import { VehiclePlateSearch } from "../../components/VehiclePlateSearch";
+import { tr } from "../../i18n";
 
 /**
  * Закріплення техніки за водієм. Техніку обираємо пошуком за номером —
@@ -25,7 +26,7 @@ export const VehicleAssignmentCreate = () => {
 
   const save = async (values) => {
     if (!vehicle) {
-      notify("Спершу оберіть техніку за номером", { type: "warning" });
+      notify(tr("VehicleAssignmentCreate.spershu_oberit_tekhniku_za"), { type: "warning" });
       return;
     }
 
@@ -33,39 +34,38 @@ export const VehicleAssignmentCreate = () => {
       await dataProvider.create("vehicle-assignments", {
         data: { ...values, vehicleId: vehicle.id },
       });
-      notify("Техніку закріплено", { type: "success" });
+      notify(tr("VehicleAssignmentCreate.tekhniku_zakripleno"), { type: "success" });
       redirect("list", "vehicle-assignments");
     } catch (error) {
-      notify(error.message || "Не вдалося закріпити техніку", { type: "error" });
+      notify(error.message || tr("VehicleAssignmentCreate.ne_vdalosia_zakripyty_tekhniku"), { type: "error" });
     }
   };
 
   return (
-    <Create title="Закріпити техніку">
+    <Create title={tr("VehicleAssignmentCreate.zakripyty_tekhniku")}>
       <SimpleForm onSubmit={save}>
         <Alert severity="info" sx={{ mb: 2 }}>
-          Причіп або агрегат закріплюється окремо — зчіпка оформлюється в розділі
-          «Зчіпки».
+          {tr("VehicleAssignmentCreate.prychip_abo_ahrehat_zakripliuietsia")}
         </Alert>
 
         <Box sx={{ width: "100%", mb: 2 }}>
           <VehiclePlateSearch onSelect={setVehicle} />
           {vehicle && (
             <Typography variant="body2" sx={{ mt: 1 }}>
-              Обрано: <b>{vehicle.plateNumber ?? "без номера"}</b>
+              {tr("VehicleAssignmentCreate.obrano")}{" "}<b>{vehicle.plateNumber ?? tr("VehicleAssignmentCreate.bez_nomera")}</b>
             </Typography>
           )}
         </Box>
 
         <ReferenceInput source="userId" reference="users">
-          <SelectInput optionText="fullName" label="Водій" validate={[required()]} fullWidth />
+          <SelectInput optionText="fullName" label={tr("VehicleAssignmentCreate.vodii")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
         <ReferenceInput source="takenLocationId" reference="locations">
-          <SelectInput optionText="name" label="Локація видачі" validate={[required()]} fullWidth />
+          <SelectInput optionText="name" label={tr("VehicleAssignmentCreate.lokatsiia_vydachi")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
-        <DateTimeInput source="dueAt" label="Повернути до" fullWidth />
+        <DateTimeInput source="dueAt" label={tr("VehicleAssignmentCreate.povernuty_do")} fullWidth />
       </SimpleForm>
     </Create>
   );

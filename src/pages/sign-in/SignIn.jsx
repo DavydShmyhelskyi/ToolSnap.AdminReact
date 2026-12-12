@@ -23,6 +23,7 @@ import { useLogin, useNotify } from 'react-admin';
 import ForgotPassword from './components/ForgotPassword';
 import { ChangeTemporaryPassword } from './ChangeTemporaryPassword';
 import CodeLogin from './CodeLogin';
+import { tr } from "../../i18n";
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
@@ -98,7 +99,7 @@ export default function SignIn() {
 
     if (!loginField.value.trim()) {
       setEmailError(true);
-      setEmailErrorMessage('Введіть пошту, телефон або ім’я користувача.');
+      setEmailErrorMessage(tr("SignIn.vvedit_poshtu_telefon_abo"));
       isValid = false;
     } else {
       setEmailError(false);
@@ -107,7 +108,7 @@ export default function SignIn() {
 
     if (!password.value || password.value.length < 6) {
       setPasswordError(true);
-      setPasswordErrorMessage('Пароль має містити щонайменше 6 символів.');
+      setPasswordErrorMessage(tr("SignIn.parol_maie_mistyty_shchonaimenshe"));
       isValid = false;
     } else {
       setPasswordError(false);
@@ -128,7 +129,7 @@ export default function SignIn() {
     setError('');
 
     const data = new FormData(event.currentTarget);
-    const loginName = data.get('login').trim();
+    const loginName = data.get('username').trim();
     const password = data.get('password');
 
     try {
@@ -139,9 +140,9 @@ export default function SignIn() {
         setLoading(false);
         return;
       }
-      setError(err.message || 'Не вдалося увійти');
+      setError(err.message || tr("SignIn.ne_vdalosia_uviity"));
       setLoading(false);
-      notify('Не вдалося увійти', { type: 'warning' });
+      notify(tr("SignIn.ne_vdalosia_uviity"), { type: 'warning' });
     }
   };
 
@@ -153,10 +154,10 @@ export default function SignIn() {
             variant="h4"
             sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
           >
-            Вхід
+            {tr("SignIn.vkhid")}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ width: '100%' }}>
-            ToolSnap — облік інструменту
+            {tr("SignIn.toolsnap_oblik_instrumentu")}
           </Typography>
           
           {error && (
@@ -176,7 +177,7 @@ export default function SignIn() {
           {!temporary && <CodeLogin />}
 
           {/* Пароль — лише для розробки; на хостингу сервер його не приймає. */}
-          {!temporary && import.meta.env.DEV && <Divider>або паролем (розробка)</Divider>}
+          {!temporary && import.meta.env.DEV && <Divider>{tr("SignIn.abo_parolem_rozrobka")}</Divider>}
 
           <Box
             component="form"
@@ -191,13 +192,13 @@ export default function SignIn() {
             }}
           >
             <FormControl>
-              <FormLabel htmlFor="login">Пошта, телефон або ім’я користувача</FormLabel>
+              <FormLabel htmlFor="login">{tr("SignIn.poshta_telefon_abo_im")}</FormLabel>
               <TextField
                 error={emailError}
                 helperText={emailErrorMessage}
                 id="login"
                 type="text"
-                name="login"
+                name="username"
                 autoComplete="username"
                 autoFocus
                 required
@@ -208,7 +209,7 @@ export default function SignIn() {
               />
             </FormControl>
             <FormControl>
-              <FormLabel htmlFor="password">Пароль</FormLabel>
+              <FormLabel htmlFor="password">{tr("SignIn.parol")}</FormLabel>
               <TextField
                 error={passwordError}
                 helperText={passwordErrorMessage}
@@ -227,14 +228,14 @@ export default function SignIn() {
                   input: {
                     endAdornment: (
                       <InputAdornment position="end">
-                        <Tooltip title={showPassword ? 'Сховати пароль' : 'Показати пароль'}>
+                        <Tooltip title={showPassword ? tr("SignIn.skhovaty_parol") : tr("SignIn.pokazaty_parol")}>
                           <span>
                             <IconButton
                               // type="button" обов'язково: кнопка всередині
                               // <form> інакше вважається submit і надсилає форму.
                               type="button"
                               onClick={() => setShowPassword((visible) => !visible)}
-                              aria-label={showPassword ? 'Сховати пароль' : 'Показати пароль'}
+                              aria-label={showPassword ? tr("SignIn.skhovaty_parol") : tr("SignIn.pokazaty_parol")}
                               aria-pressed={showPassword}
                               edge="end"
                               size="small"
@@ -256,7 +257,7 @@ export default function SignIn() {
             </FormControl>
             <FormControlLabel
               control={<Checkbox value="remember" color="primary" disabled={loading} />}
-              label="Запам'ятати мене"
+              label={tr("SignIn.zapam_iataty_mene")}
             />
             <ForgotPassword open={open} handleClose={handleClose} />
             <Button
@@ -269,8 +270,8 @@ export default function SignIn() {
                 position: 'relative',
               }}
             >
-              {loading ? <CircularProgress size={24} sx={{ position: 'absolute' }} /> : 'Увійти'}
-              {loading && <span style={{ visibility: 'hidden' }}>Увійти</span>}
+              {loading ? <CircularProgress size={24} sx={{ position: 'absolute' }} /> : tr("SignIn.uviity")}
+              {loading && <span style={{ visibility: 'hidden' }}>{tr("SignIn.uviity")}</span>}
             </Button>
             <Link
               component="button"
@@ -280,7 +281,7 @@ export default function SignIn() {
               sx={{ alignSelf: 'center' }}
               disabled={loading}
             >
-              Забули пароль?
+              {tr("SignIn.zabuly_parol")}
             </Link>
           </Box>
         </Card>

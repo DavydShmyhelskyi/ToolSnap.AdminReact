@@ -11,6 +11,7 @@ import {
 import { CardMetric, CardMetrics } from "./CardGrid";
 import { formatDays, useVehicleAnalytics } from "../../hooks/useAssetAnalytics";
 import { USAGE_UNIT_LABELS } from "../../features/vehicleCategories/usageUnits";
+import { dateLocale, tr } from "../../i18n";
 
 const BIG_PAGE = { pagination: { page: 1, perPage: 1000 } };
 
@@ -92,7 +93,7 @@ export const VehicleCard = () => {
           <CardMetrics>
             <CardMetric
               label={translate("toolsnap.metrics.usage")}
-              value={analytics.usage != null ? analytics.usage.toLocaleString("uk-UA") : "—"}
+              value={analytics.usage != null ? analytics.usage.toLocaleString(dateLocale()) : "—"}
             />
             <CardMetric
               label={translate("toolsnap.metrics.inWork")}
@@ -124,7 +125,7 @@ export const VehicleCard = () => {
               label={translate("toolsnap.metrics.fuel")}
               value={
                 analytics.fuelLiters
-                  ? `${Math.round(analytics.fuelLiters).toLocaleString("uk-UA")} л`
+                  ? tr("VehicleCard.l", { v1: Math.round(analytics.fuelLiters).toLocaleString(dateLocale()) })
                   : "—"
               }
             />
@@ -132,7 +133,7 @@ export const VehicleCard = () => {
 
           <Typography variant="body2" sx={{ mt: 1, fontWeight: 700, color: "secondary.main" }}>
             {record.price != null
-              ? `${Math.round(record.price).toLocaleString("uk-UA")} ₴`
+              ? `${Math.round(record.price).toLocaleString(dateLocale())} ₴`
               : "—"}
           </Typography>
 

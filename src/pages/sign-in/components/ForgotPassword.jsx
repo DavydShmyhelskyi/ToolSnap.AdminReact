@@ -6,20 +6,20 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
+import { tr } from "../../../i18n";
 
 function ForgotPassword({ open, handleClose }) {
   return (
     <Dialog open={open} onClose={handleClose} slotProps={{ paper: { sx: { backgroundImage: 'none' } } }}>
-      <DialogTitle>Забули пароль?</DialogTitle>
+      <DialogTitle>{tr("ForgotPassword.zabuly_parol")}</DialogTitle>
       <DialogContent>
         <DialogContentText>
-          Попросіть замовника або адміністратора скинути пароль у картці працівника:
-          вони отримають новий тимчасовий пароль для вас.
+          {tr("ForgotPassword.poprosit_zamovnyka_abo_administratora")}
         </DialogContentText>
       </DialogContent>
       <DialogActions sx={{ pb: 3, px: 3 }}>
         <Button variant="contained" onClick={handleClose}>
-          Зрозуміло
+          {tr("ForgotPassword.zrozumilo")}
         </Button>
       </DialogActions>
     </Dialog>

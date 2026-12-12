@@ -1,9 +1,10 @@
 import { Create, SimpleForm, TextInput, required } from "react-admin";
+import { tr } from "../../i18n";
 
 export const PhotoTypeCreate = () => (
-  <Create title="Типи фото: новий запис">
+  <Create title={tr("PhotoTypeCreate.typy_foto_novyi_zapys")}>
     <SimpleForm>
-      <TextInput source="title" label="Тип фото" validate={[required()]} fullWidth />
+      <TextInput source="title" label={tr("PhotoTypeCreate.typ_foto")} validate={[required()]} fullWidth />
     </SimpleForm>
   </Create>
 );

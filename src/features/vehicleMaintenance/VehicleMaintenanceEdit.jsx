@@ -9,34 +9,35 @@ import {
   required,
 } from "react-admin";
 import { MAINTENANCE_KIND_CHOICES } from "./maintenanceKinds";
+import { tr } from "../../i18n";
 
 export const VehicleMaintenanceEdit = () => (
-  <Edit title="Запис ТО" mutationMode="pessimistic">
+  <Edit title={tr("VehicleMaintenanceEdit.zapys_to")} mutationMode="pessimistic">
     <SimpleForm>
       <SelectInput
         source="kind"
-        label="Вид робіт"
+        label={tr("VehicleMaintenanceEdit.vyd_robit")}
         choices={MAINTENANCE_KIND_CHOICES}
         defaultValue="Scheduled"
         validate={[required()]}
         fullWidth
       />
 
-      <DateTimeInput source="performedAt" label="Виконано" validate={[required()]} fullWidth />
+      <DateTimeInput source="performedAt" label={tr("VehicleMaintenanceEdit.vykonano")} validate={[required()]} fullWidth />
 
       <NumberInput
         source="usageAtEvent"
-        label="Пробіг / мотогодини на момент робіт"
+        label={tr("VehicleMaintenanceEdit.probih_motohodyny_na_moment")}
         min={0}
-        helperText="З цих значень рахується поточне напрацювання техніки"
+        helperText={tr("VehicleMaintenanceEdit.z_tsykh_znachen_rakhuietsia")}
         fullWidth
       />
 
-      <NumberInput source="cost" label="Вартість, ₴" min={0} step={100} fullWidth />
-      <TextInput source="note" label="Примітка" multiline fullWidth />
+      <NumberInput source="cost" label={tr("VehicleMaintenanceEdit.vartist")} min={0} step={100} fullWidth />
+      <TextInput source="note" label={tr("VehicleMaintenanceEdit.prymitka")} multiline fullWidth />
 
-      <DateTimeInput source="nextDueAt" label="Наступне ТО (дата)" fullWidth />
-      <NumberInput source="nextDueUsage" label="Наступне ТО (напрацювання)" min={0} fullWidth />
+      <DateTimeInput source="nextDueAt" label={tr("VehicleMaintenanceEdit.nastupne_to_data")} fullWidth />
+      <NumberInput source="nextDueUsage" label={tr("VehicleMaintenanceEdit.nastupne_to_napratsiuvannia")} min={0} fullWidth />
     </SimpleForm>
   </Edit>
 );

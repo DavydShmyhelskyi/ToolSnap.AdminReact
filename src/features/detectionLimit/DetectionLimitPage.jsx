@@ -17,6 +17,7 @@ import {
   Typography,
 } from "@mui/material";
 import { MAX_DAILY_LIMIT, parseLimit } from "./limit";
+import { tr } from "../../i18n";
 
 const SYSTEM_KEY = ["detection-limit", "system"];
 const COMPANIES_KEY = ["detection-limit", "companies"];
@@ -28,7 +29,7 @@ const LimitInput = ({ label, value, onChange, error }) => (
     size="small"
     inputMode="numeric"
     error={error}
-    helperText={error ? `Ціле число від 0 до ${MAX_DAILY_LIMIT}` : " "}
+    helperText={error ? tr("DetectionLimitPage.tsile_chyslo_vid_0", { MAX_DAILY_LIMIT }) : " "}
     sx={{ width: 180 }}
   />
 );
@@ -42,16 +43,16 @@ const CompanyRow = ({ row, onSave, onReset, busy }) => {
     <TableRow>
       <TableCell>{row.name}</TableCell>
       <TableCell>
-        <LimitInput label={`Окремий ліміт: ${row.name}`} value={text} onChange={setText} error={invalid} />
+        <LimitInput label={tr("DetectionLimitPage.okremyi_limit", { name: row.name })} value={text} onChange={setText} error={invalid} />
       </TableCell>
       <TableCell>{row.effectiveLimit}</TableCell>
       <TableCell>
         <Stack direction="row" spacing={1}>
           <Button variant="contained" size="small" disabled={busy || parsed === null} onClick={() => onSave(row, parsed)}>
-            Зберегти
+            {tr("DetectionLimitPage.zberehty")}
           </Button>
           <Button size="small" disabled={busy || row.dailyLimit == null} onClick={() => onReset(row)}>
-            Як системний
+            {tr("DetectionLimitPage.iak_systemnyi")}
           </Button>
         </Stack>
       </TableCell>
@@ -94,7 +95,7 @@ export const DetectionLimitPage = () => {
     try {
       const result = await action();
       if (result && result.ok === false) {
-        notify(result.status === 403 ? "Змінювати ліміт може лише розробник застосунку." : result.message || "Не вдалося зберегти", {
+        notify(result.status === 403 ? tr("DetectionLimitPage.zminiuvaty_limit_mozhe_lyshe") : result.message || tr("DetectionLimitPage.ne_vdalosia_zberehty"), {
           type: "error",
         });
         return;
@@ -102,63 +103,62 @@ export const DetectionLimitPage = () => {
       notify(success, { type: "info" });
       refresh();
     } catch (error) {
-      notify(error.message || "Не вдалося зберегти", { type: "error" });
+      notify(error.message || tr("DetectionLimitPage.ne_vdalosia_zberehty"), { type: "error" });
     } finally {
       setBusy(false);
     }
   };
 
   const saveSystem = () =>
-    run(() => dataProvider.sendJson("PUT", "system/detection-limit", { dailyLimit: systemParsed }), "Типовий ліміт збережено").then(
+    run(() => dataProvider.sendJson("PUT", "system/detection-limit", { dailyLimit: systemParsed }), tr("DetectionLimitPage.typovyi_limit_zberezheno")).then(
       () => setSystemText(null)
     );
   const saveCompany = (row, value) =>
     run(
       () => dataProvider.sendJson("PUT", `system/detection-limit/companies/${row.companyId}`, { dailyLimit: value }),
-      `Ліміт для «${row.name}» збережено`
+      tr("DetectionLimitPage.limit_dlia_zberezheno", { name: row.name })
     );
   const resetCompany = (row) =>
     run(
       () => dataProvider.deleteAction(`system/detection-limit/companies/${row.companyId}`),
-      `Для «${row.name}» діє типовий ліміт`
+      tr("DetectionLimitPage.dlia_diie_typovyi_limit", { name: row.name })
     );
 
   const failed = system.error || companies.error;
 
   return (
     <Stack spacing={2} sx={{ p: 2, maxWidth: 960 }}>
-      <Title title="Ліміт розпізнавань" />
+      <Title title={tr("DetectionLimitPage.limit_rozpiznavan")} />
       <Typography variant="h5" component="h1">
-        Ліміт розпізнавань
+        {tr("DetectionLimitPage.limit_rozpiznavan")}
       </Typography>
       <Typography color="text.secondary">
-        Скільки розпізнавань фото компанія може зробити за добу (за київським часом). Коли ліміт вичерпано,
-        застосунок пропонує обрати інструмент вручну. Окреме значення має перевагу над типовим.
+        {tr("DetectionLimitPage.skilky_rozpiznavan_foto_kompaniia")}
       </Typography>
 
       {failed && (
         <Alert severity="error" role="alert">
-          Не вдалося завантажити ліміти. Оновіть сторінку.
+          {tr("DetectionLimitPage.ne_vdalosia_zavantazhyty_limity")}
         </Alert>
       )}
 
       <Card variant="outlined">
         <CardContent>
           <Typography variant="h6" component="h2" gutterBottom>
-            Типовий ліміт для всіх компаній
+            {tr("DetectionLimitPage.typovyi_limit_dlia_vsikh")}
           </Typography>
           {system.isPending ? (
-            <CircularProgress size={24} aria-label="Завантаження" />
+            <CircularProgress size={24} aria-label={tr("DetectionLimitPage.zavantazhennia")} />
           ) : (
             <Stack direction="row" spacing={2} alignItems="flex-start">
               <LimitInput
-                label="Розпізнавань на добу"
+                label={tr("DetectionLimitPage.rozpiznavan_na_dobu")}
                 value={shownSystem}
                 onChange={setSystemText}
                 error={shownSystem !== "" && systemParsed === null}
               />
               <Button variant="contained" disabled={busy || systemParsed === null} onClick={saveSystem} sx={{ mt: 0.5 }}>
-                Зберегти
+                {tr("DetectionLimitPage.zberehty")}
               </Button>
             </Stack>
           )}
@@ -168,27 +168,27 @@ export const DetectionLimitPage = () => {
       <Card variant="outlined">
         <CardContent>
           <Typography variant="h6" component="h2" gutterBottom>
-            Окремі значення для компаній
+            {tr("DetectionLimitPage.okremi_znachennia_dlia_kompanii")}
           </Typography>
           <TextField
-            label="Пошук компанії за назвою"
+            label={tr("DetectionLimitPage.poshuk_kompanii_za_nazvoiu")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             size="small"
             sx={{ mb: 2, width: 320, maxWidth: "100%" }}
           />
           {companies.isPending ? (
-            <CircularProgress size={24} aria-label="Завантаження" />
+            <CircularProgress size={24} aria-label={tr("DetectionLimitPage.zavantazhennia")} />
           ) : filtered.length === 0 ? (
-            <Typography color="text.secondary">Компаній не знайдено.</Typography>
+            <Typography color="text.secondary">{tr("DetectionLimitPage.kompanii_ne_znaideno")}</Typography>
           ) : (
-            <Table size="small" aria-label="Ліміти компаній">
+            <Table size="small" aria-label={tr("DetectionLimitPage.limity_kompanii")}>
               <TableHead>
                 <TableRow>
-                  <TableCell>Компанія</TableCell>
-                  <TableCell>Окремий ліміт</TableCell>
-                  <TableCell>Діє зараз</TableCell>
-                  <TableCell>Дії</TableCell>
+                  <TableCell>{tr("DetectionLimitPage.kompaniia")}</TableCell>
+                  <TableCell>{tr("DetectionLimitPage.okremyi_limit_2")}</TableCell>
+                  <TableCell>{tr("DetectionLimitPage.diie_zaraz")}</TableCell>
+                  <TableCell>{tr("DetectionLimitPage.dii")}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

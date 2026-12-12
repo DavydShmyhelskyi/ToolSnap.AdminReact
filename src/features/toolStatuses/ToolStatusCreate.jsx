@@ -1,10 +1,11 @@
 import { Create, SimpleForm, TextInput, required } from "react-admin";
+import { tr } from "../../i18n";
 
 export const ToolStatusCreate = () => (
-  <Create title="Статуси інструменту: новий запис">
+  <Create title={tr("ToolStatusCreate.statusy_instrumentu_novyi_zapys")}>
     <SimpleForm>
-      <TextInput source="title" label="Статус" validate={[required()]} fullWidth
-        helperText="Напр.: доступний, використовується, на обслуговуванні, втрачений." />
+      <TextInput source="title" label={tr("ToolStatusCreate.status")} validate={[required()]} fullWidth
+        helperText={tr("ToolStatusCreate.napr_dostupnyi_vykorystovuietsia_na")} />
     </SimpleForm>
   </Create>
 );

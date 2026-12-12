@@ -1,10 +1,11 @@
+import { serverText, tr } from "../../i18n";
 // Робота з файлами .xlsx для імпорту: шаблон, читання, звіти. Усе в браузері, сервер
 // отримує лише рядки. Пакет exceljs завантажується лише тоді, коли він потрібен.
 
-const DATA_SHEET = "Дані";
-const LISTS_SHEET = "Списки";
-const HINTS_SHEET = "Підказки";
-export const EXAMPLE_PREFIX = "Приклад: ";
+const DATA_SHEET = tr("excel.dani");
+const LISTS_SHEET = tr("excel.spysky");
+const HINTS_SHEET = tr("excel.pidkazky");
+export const EXAMPLE_PREFIX = tr("excel.pryklad");
 // Скільки рядків під заголовком мають випадні списки, якщо ліміт сервера невідомий.
 const DEFAULT_VALIDATED_ROWS = 2000;
 
@@ -20,11 +21,11 @@ const headerTitle = (column) => (column.required ? `${column.title} *` : column.
 
 const kindDescription = (column) =>
   ({
-    text: "Текст",
-    number: "Число",
-    choice: "Значення зі списку",
-    bool: "«так» або «ні»",
-  })[column.kind] ?? "Текст";
+    text: tr("excel.tekst"),
+    number: tr("excel.chyslo"),
+    choice: tr("excel.znachennia_zi_spysku"),
+    bool: tr("excel.tak_abo_ni"),
+  })[column.kind] ?? tr("excel.tekst");
 
 const columnLetter = (index) => {
   let n = index + 1;
@@ -81,7 +82,7 @@ export const buildTemplate = async (schema, limits) => {
       });
       formulae = [`'${LISTS_SHEET}'!$${columnLetter(index)}$1:$${columnLetter(index)}$${column.choices.length}`];
     } else if (column.kind === "bool") {
-      formulae = ['"так,ні"'];
+      formulae = [tr("excel.tak_ni")];
     }
 
     if (formulae) {
@@ -95,8 +96,8 @@ export const buildTemplate = async (schema, limits) => {
           errorStyle: column.allowNew ? "warning" : "stop",
           errorTitle: column.title,
           error: column.allowNew
-            ? "Такого значення немає в списку: воно додасться в довідник."
-            : "Оберіть значення зі списку.",
+            ? tr("excel.takoho_znachennia_nemaie_v")
+            : tr("excel.oberit_znachennia_zi_spysku"),
         };
       }
     }
@@ -104,11 +105,11 @@ export const buildTemplate = async (schema, limits) => {
 
   hints.addRow([schema.title]).font = { bold: true, size: 14 };
   hints.addRow([]);
-  hints.addRow(["Колонка", "Обов'язкова", "Формат", "Приклад", "Підказка"]).font = { bold: true };
+  hints.addRow([tr("excel.kolonka"), tr("excel.obov_iazkova"), tr("excel.format"), tr("excel.pryklad_2"), tr("excel.pidkazka")]).font = { bold: true };
   schema.columns.forEach((column) => {
     hints.addRow([
       column.title,
-      column.required ? "так" : "ні",
+      column.required ? tr("excel.tak") : tr("excel.ni"),
       kindDescription(column),
       column.example,
       column.help,
@@ -116,15 +117,15 @@ export const buildTemplate = async (schema, limits) => {
   });
   hints.addRow([]);
   hints.addRow([
-    `Ключ для пошуку наявних записів: «${schema.columns.find((c) => c.key === schema.keyColumn)?.title ?? schema.keyColumn}».`,
+    tr("excel.kliuch_dlia_poshuku_naiavnykh", { v1: schema.columns.find((c) => c.key === schema.keyColumn)?.title ?? schema.keyColumn }),
   ]);
   hints.addRow([
-    "Рядок із позначкою «Приклад:» у першій колонці буде пропущено; заповнюйте дані з третього рядка.",
+    tr("excel.riadok_iz_poznachkoiu_pryklad"),
   ]);
   if (limits) {
-    hints.addRow([`Не більше ${limits.maxRows} рядків; файл не більший за ${limits.maxFileMegabytes} МБ; лише формат .xlsx.`]);
+    hints.addRow([tr("excel.ne_bilshe_riadkiv_fail", { maxRows: limits.maxRows, maxFileMegabytes: limits.maxFileMegabytes })]);
   }
-  hints.addRow(["Клітинка не може починатися з «=», «+», «-» чи «@». Фото через Excel не імпортуються."]);
+  hints.addRow([tr("excel.klitynka_ne_mozhe_pochynatysia")]);
   [24, 14, 24, 28, 70].forEach((width, i) => {
     hints.getColumn(i + 1).width = width;
   });
@@ -136,20 +137,20 @@ export const buildTemplate = async (schema, limits) => {
 export const checkFile = async (file, limits) => {
   const name = (file.name ?? "").toLowerCase();
   if (!name.endsWith(".xlsx")) {
-    return "Потрібен файл у форматі .xlsx. Файли з макросами (.xlsm), .xls та CSV не приймаються.";
+    return tr("excel.potriben_fail_u_formati");
   }
   if (file.size > limits.maxFileMegabytes * 1024 * 1024) {
-    return `Файл більший за ${limits.maxFileMegabytes} МБ.`;
+    return tr("excel.fail_bilshyi_za_mb", { maxFileMegabytes: limits.maxFileMegabytes });
   }
   const buffer = await file.arrayBuffer();
   const bytes = new Uint8Array(buffer);
   // .xlsx — це zip: починається з «PK».
   if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
-    return "Файл не схожий на книгу Excel (.xlsx).";
+    return tr("excel.fail_ne_skhozhyi_na");
   }
   // У книзі з макросами всередині лежить vbaProject.bin.
   const text = new TextDecoder("latin1").decode(bytes);
-  if (text.includes("vbaProject")) return "У файлі є макроси: такі файли не приймаються.";
+  if (text.includes("vbaProject")) return tr("excel.u_faili_ie_makrosy");
   return null;
 };
 
@@ -171,11 +172,11 @@ export const readWorkbook = async (buffer, schema, limits) => {
   try {
     await workbook.xlsx.load(buffer);
   } catch {
-    return { problem: "Не вдалося прочитати файл. Збережіть його як книгу Excel (.xlsx) і спробуйте знову." };
+    return { problem: tr("excel.ne_vdalosia_prochytaty_fail") };
   }
 
   const sheet = workbook.getWorksheet(DATA_SHEET) ?? workbook.worksheets[0];
-  if (!sheet) return { problem: "У файлі немає жодного аркуша." };
+  if (!sheet) return { problem: tr("excel.u_faili_nemaie_zhodnoho") };
 
   const byHeader = new Map();
   schema.columns.forEach((column) => {
@@ -195,7 +196,7 @@ export const readWorkbook = async (buffer, schema, limits) => {
   );
   if (missing.length) {
     return {
-      problem: `У файлі немає обов'язкових колонок: ${missing.map((c) => `«${c.title}»`).join(", ")}. Скористайтесь шаблоном.`,
+      problem: tr("excel.u_faili_nemaie_obov", { v1: missing.map((c) => `«${c.title}»`).join(", ") }),
     };
   }
 
@@ -209,7 +210,7 @@ export const readWorkbook = async (buffer, schema, limits) => {
     columns.forEach((column, index) => {
       const cell = row.getCell(index);
       if (cell.formula || cell.sharedFormula || cell.value?.formula) {
-        cellErrors.push({ row: number, column: column.key, message: "Клітинка містить формулу: вставте значення." });
+        cellErrors.push({ row: number, column: column.key, message: tr("excel.klitynka_mistyt_formulu_vstavte") });
         any = true;
         return;
       }
@@ -224,10 +225,10 @@ export const readWorkbook = async (buffer, schema, limits) => {
   }
 
   if (rows.length === 0 && cellErrors.length === 0) {
-    return { problem: "У файлі немає рядків з даними (заповнюйте з третього рядка)." };
+    return { problem: tr("excel.u_faili_nemaie_riadkiv") };
   }
   if (rows.length > limits.maxRows) {
-    return { problem: `У файлі ${rows.length} рядків, а можна не більше ${limits.maxRows}. Розділіть його на кілька.` };
+    return { problem: tr("excel.u_faili_riadkiv_a", { length: rows.length, maxRows: limits.maxRows }) };
   }
   return { rows, cellErrors };
 };
@@ -241,11 +242,11 @@ const downloadableBuffer = async (build) => {
 
 export const buildErrorReport = (schema, errors) =>
   downloadableBuffer((workbook) => {
-    const sheet = workbook.addWorksheet("Помилки");
-    sheet.addRow(["Рядок", "Колонка", "Що не так"]).font = { bold: true };
+    const sheet = workbook.addWorksheet(tr("excel.pomylky"));
+    sheet.addRow([tr("excel.riadok"), tr("excel.kolonka"), tr("excel.shcho_ne_tak")]).font = { bold: true };
     errors.forEach((error) => {
       const column = schema.columns.find((c) => c.key === error.column);
-      sheet.addRow([error.row, column?.title ?? "", safeText(error.message)]);
+      sheet.addRow([error.row, column?.title ?? "", safeText(serverText(error, error.message))]);
     });
     [10, 28, 90].forEach((width, i) => {
       sheet.getColumn(i + 1).width = width;
@@ -254,11 +255,11 @@ export const buildErrorReport = (schema, errors) =>
 
 export const buildSecretsReport = (notes) =>
   downloadableBuffer((workbook) => {
-    const sheet = workbook.addWorksheet("Паролі");
-    sheet.addRow(["Логін", "Тимчасовий пароль"]).font = { bold: true };
+    const sheet = workbook.addWorksheet(tr("excel.paroli"));
+    sheet.addRow([tr("excel.lohin"), tr("excel.tymchasovyi_parol")]).font = { bold: true };
     notes.forEach((note) => sheet.addRow([note.key, note.secret]));
     sheet.addRow([]);
-    sheet.addRow(["Файл містить паролі: передайте їх працівникам і видаліть файл."]);
+    sheet.addRow([tr("excel.fail_mistyt_paroli_peredaite")]);
     [28, 28].forEach((width, i) => {
       sheet.getColumn(i + 1).width = width;
     });

@@ -9,6 +9,7 @@ import {
   AutocompleteInput,
 } from "react-admin";
 import { useWatch } from "react-hook-form";
+import { tr } from "../../i18n";
 
 // Та сама логіка, що й у ToolEdit: моделі фільтруються обраною категорією/брендом.
 const ModelInput = () => {
@@ -23,8 +24,8 @@ const ModelInput = () => {
     <ReferenceInput source="modelId" reference="models" filter={filter}>
       <SelectInput
         optionText="title"
-        label="Модель"
-        helperText="Якщо моделі немає — інструмент запишеться як «узагальнена модель» категорії"
+        label={tr("ToolCreate.model")}
+        helperText={tr("ToolCreate.iakshcho_modeli_nemaie_instrument")}
         fullWidth
       />
     </ReferenceInput>
@@ -32,37 +33,37 @@ const ModelInput = () => {
 };
 
 export const ToolCreate = () => (
-  <Create title="Новий інструмент">
+  <Create title={tr("ToolCreate.novyi_instrument")}>
     <SimpleForm>
-      <TextInput source="serialNumber" label="Серійний номер" fullWidth />
+      <TextInput source="serialNumber" label={tr("ToolCreate.seriinyi_nomer")} fullWidth />
 
       <ReferenceInput source="toolTypeId" reference="tool-types">
         <AutocompleteInput
           optionText="title"
-          label="Тип"
+          label={tr("ToolCreate.typ")}
           validate={[required()]}
-          noOptionsText="Нічого не знайдено"
+          noOptionsText={tr("ToolCreate.nichoho_ne_znaideno")}
           fullWidth
         />
       </ReferenceInput>
 
       <ReferenceInput source="brandId" reference="brands">
-        <SelectInput optionText="title" label="Бренд" fullWidth />
+        <SelectInput optionText="title" label={tr("ToolCreate.brend")} fullWidth />
       </ReferenceInput>
 
       <ModelInput />
 
       <ReferenceInput source="toolStatusId" reference="tool-statuses">
-        <SelectInput optionText="title" label="Статус" validate={[required()]} fullWidth />
+        <SelectInput optionText="title" label={tr("ToolCreate.status")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
       <NumberInput
         source="price"
-        label="Ціна придбання, ₴"
+        label={tr("ToolCreate.tsina_prydbannia")}
         min={0}
         step={100}
         defaultValue={0}
-        helperText="Знадобиться для оцінки збитку при втраті"
+        helperText={tr("ToolCreate.znadobytsia_dlia_otsinky_zbytku")}
         fullWidth
       />
     </SimpleForm>

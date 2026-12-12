@@ -11,6 +11,7 @@ import {
 } from "react-admin";
 import { useWatch } from "react-hook-form";
 import { Alert } from "@mui/material";
+import { tr } from "../../i18n";
 
 // Модель обмежена обраними категорією та брендом: сервер відхилить модель,
 // що належить іншій категорії.
@@ -26,8 +27,8 @@ const VehicleModelInput = () => {
     <ReferenceInput source="vehicleModelId" reference="vehicle-models" filter={filter}>
       <SelectInput
         optionText="title"
-        label="Модель"
-        helperText="Порожньо — запишеться узагальнена модель категорії"
+        label={tr("VehicleEdit.model")}
+        helperText={tr("VehicleEdit.porozhno_zapyshetsia_uzahalnena_model")}
         fullWidth
       />
     </ReferenceInput>
@@ -35,45 +36,45 @@ const VehicleModelInput = () => {
 };
 
 export const VehicleEdit = () => (
-  <Edit title="Техніка" mutationMode="pessimistic">
+  <Edit title={tr("VehicleEdit.tekhnika")} mutationMode="pessimistic">
     <TabbedForm>
-      <FormTab label="Основне">
+      <FormTab label={tr("VehicleEdit.osnovne")}>
         <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories">
-          <SelectInput optionText="title" label="Категорія" validate={[required()]} fullWidth />
+          <SelectInput optionText="title" label={tr("VehicleEdit.katehoriia")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
         <ReferenceInput source="vehicleBrandId" reference="vehicle-brands">
-          <SelectInput optionText="title" label="Бренд" fullWidth />
+          <SelectInput optionText="title" label={tr("VehicleEdit.brend")} fullWidth />
         </ReferenceInput>
 
         <VehicleModelInput />
 
         <ReferenceInput source="vehicleStatusId" reference="vehicle-statuses">
-          <SelectInput optionText="title" label="Статус" validate={[required()]} fullWidth />
+          <SelectInput optionText="title" label={tr("VehicleEdit.status")} validate={[required()]} fullWidth />
         </ReferenceInput>
       </FormTab>
 
-      <FormTab label="Ідентифікація">
+      <FormTab label={tr("VehicleEdit.identyfikatsiia")}>
         <TextInput
           source="plateNumber"
-          label="Держномер"
-          helperText="Зберігається без пробілів у верхньому регістрі"
+          label={tr("VehicleEdit.derzhnomer")}
+          helperText={tr("VehicleEdit.zberihaietsia_bez_probiliv_u")}
           fullWidth
         />
-        <TextInput source="vin" label="VIN / заводський номер" fullWidth />
-        <NumberInput source="yearMade" label="Рік випуску" min={1950} max={2100} fullWidth />
+        <TextInput source="vin" label={tr("VehicleEdit.vin_zavodskyi_nomer")} fullWidth />
+        <NumberInput source="yearMade" label={tr("VehicleEdit.rik_vypusku")} min={1950} max={2100} fullWidth />
       </FormTab>
 
-      <FormTab label="Вартість">
+      <FormTab label={tr("VehicleEdit.vartist")}>
         <NumberInput
           source="price"
-          label="Вартість, ₴"
+          label={tr("VehicleEdit.vartist_2")}
           min={0}
           step={1000}
-          helperText="Використовується у зведенні по автопарку"
+          helperText={tr("VehicleEdit.vykorystovuietsia_u_zvedenni_po")}
           fullWidth
         />
-        <DateTimeInput source="createdAt" label="Додано" disabled fullWidth />
+        <DateTimeInput source="createdAt" label={tr("VehicleEdit.dodano")} disabled fullWidth />
       </FormTab>
     </TabbedForm>
   </Edit>

@@ -19,10 +19,11 @@ import { ExportButton } from "../../components/ExportButton";
 import { LocationMap } from "./LocationMap";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const LocationListActions = () => (
   <TopToolbar>
-    <CreateButton label="Додати локацію" />
+    <CreateButton label={tr("LocationList.dodaty_lokatsiiu")} />
     <ExportButton filename="lokacii" />
   </TopToolbar>
 );
@@ -42,27 +43,27 @@ const LocationSimpleList = () => (
     linkType="edit"
     primaryText={(record) => record.name}
     secondaryText={(record) => record.address || "—"}
-    tertiaryText={(record) => (record.isActive ? "Активна" : "Вимкнена")}
+    tertiaryText={(record) => (record.isActive ? tr("LocationList.aktyvna") : tr("LocationList.vymknena"))}
   />
 );
 
 export const LocationList = () => {
   const narrow = useNarrowScreen();
   return (
-  <List pagination={<ListPagination />} actions={<LocationListActions />} title="Локації">
+  <List pagination={<ListPagination />} actions={<LocationListActions />} title={tr("LocationList.lokatsii")}>
     <LocationMap />
     {narrow ? <LocationSimpleList /> : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="name" label="Назва" />
-      <ReferenceField source="locationTypeId" reference="location-types" label="Тип" link={false}>
+      <TextField source="name" label={tr("LocationList.nazva")} />
+      <ReferenceField source="locationTypeId" reference="location-types" label={tr("LocationList.typ")} link={false}>
         <TextField source="title" />
       </ReferenceField>
-      <TextField source="address" label="Адреса" emptyText="—" />
-      <NumberField source="latitude" label="Широта" />
-      <NumberField source="longitude" label="Довгота" />
-      <BooleanField source="isActive" label="Активна" />
-      <DateField source="createdAt" label="Створено" showTime />
+      <TextField source="address" label={tr("LocationList.adresa")} emptyText="—" />
+      <NumberField source="latitude" label={tr("LocationList.shyrota")} />
+      <NumberField source="longitude" label={tr("LocationList.dovhota")} />
+      <BooleanField source="isActive" label={tr("LocationList.aktyvna")} />
+      <DateField source="createdAt" label={tr("LocationList.stvoreno")} showTime />
       <EditButton label="" />
       <DeleteButton label="" />
     </Datagrid>

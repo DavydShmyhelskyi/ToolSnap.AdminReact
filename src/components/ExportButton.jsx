@@ -6,13 +6,14 @@ import TableViewRoundedIcon from "@mui/icons-material/TableViewRounded";
 import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
 import PictureAsPdfRoundedIcon from "@mui/icons-material/PictureAsPdfRounded";
 import { readVisibleTable, downloadCSV, downloadPDF, downloadXLSX } from "../utils/exportUtils";
+import { tr } from "../i18n";
 
 /**
  * Експортує саме те, що видно в таблиці: підписи колонок і підставлені
  * значення. Сирі поля запису (ідентифікатори, службові прапорці) до файлу
  * не потрапляють.
  */
-export const ExportButton = ({ filename = "export", title = "Експорт даних" }) => {
+export const ExportButton = ({ filename = "export", title = tr("ExportButton.eksport_danykh") }) => {
   const { data } = useListContext();
   const notify = useNotify();
   const [anchorEl, setAnchorEl] = useState(null);
@@ -28,7 +29,7 @@ export const ExportButton = ({ filename = "export", title = "Експорт да
 
       // Таблиці немає лише у вигляді карток — там експортувати нічого.
       if (!table || table.rows.length === 0) {
-        notify("Експорт доступний у вигляді списку", { type: "info" });
+        notify(tr("ExportButton.eksport_dostupnyi_u_vyhliadi"), { type: "info" });
         return;
       }
 
@@ -39,7 +40,7 @@ export const ExportButton = ({ filename = "export", title = "Експорт да
       else downloadPDF(table, `${filename}_${timestamp}.pdf`, title);
     } catch (error) {
       console.error("Export error:", error);
-      notify("Не вдалося сформувати файл", { type: "error" });
+      notify(tr("ExportButton.ne_vdalosia_sformuvaty_fail"), { type: "error" });
     } finally {
       setIsExporting(false);
       handleClose();
@@ -61,7 +62,7 @@ export const ExportButton = ({ filename = "export", title = "Експорт да
         variant="outlined"
         size="small"
       >
-        Експорт
+        {tr("ExportButton.eksport")}
       </Button>
 
       <Menu id="export-menu" anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>

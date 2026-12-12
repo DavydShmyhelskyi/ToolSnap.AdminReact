@@ -25,6 +25,7 @@ import { defaultPeriod } from "../statistics/period";
 import { formatMoment } from "../../utils/datetime";
 import { REPORT_STATUS } from "./reportStatus";
 import { downloadReportsPdf } from "./reportPdf";
+import { tr } from "../../i18n";
 
 const errorText = (result, fallback) =>
   (result.data?.errors ? Object.values(result.data.errors).flat().join(" ") : null) || result.message || fallback;
@@ -43,7 +44,7 @@ const NeedsInfoDialog = ({ onClose, onSubmit }) => {
   const [text, setText] = useState("");
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Що потрібно уточнити?</DialogTitle>
+      <DialogTitle>{tr("WorkReportsPage.shcho_potribno_utochnyty")}</DialogTitle>
       <DialogContent>
         <TextField
           autoFocus
@@ -53,13 +54,13 @@ const NeedsInfoDialog = ({ onClose, onSubmit }) => {
           sx={{ mt: 1 }}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Напр.: додайте фото щитка після монтажу"
+          placeholder={tr("WorkReportsPage.napr_dodaite_foto_shchytka")}
         />
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Скасувати</Button>
+        <Button onClick={onClose}>{tr("WorkReportsPage.skasuvaty")}</Button>
         <Button variant="contained" disabled={!text.trim()} onClick={() => onSubmit(text.trim())}>
-          Надіслати працівнику
+          {tr("WorkReportsPage.nadislaty_pratsivnyku")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -80,7 +81,7 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
     const result = await dataProvider.sendJson(method, path, body);
     setBusy(false);
     if (!result.ok) {
-      notify(errorText(result, "Не вдалося виконати дію"), { type: "error" });
+      notify(errorText(result, tr("WorkReportsPage.ne_vdalosia_vykonaty_diiu")), { type: "error" });
       return false;
     }
     notify(success, { type: "info" });
@@ -90,10 +91,10 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
 
   const review = (value, text) =>
     send("PATCH", `work-reports/${report.id}/review`, { status: value, comment: text ?? null },
-      value === "accepted" ? "Звіт прийнято" : "Працівнику надіслано запит на уточнення");
+      value === "accepted" ? tr("WorkReportsPage.zvit_pryiniato") : tr("WorkReportsPage.pratsivnyku_nadislano_zapyt_na"));
 
   const addComment = async () => {
-    if (await send("POST", `work-reports/${report.id}/comments`, { text: comment.trim() }, "Коментар додано")) {
+    if (await send("POST", `work-reports/${report.id}/comments`, { text: comment.trim() }, tr("WorkReportsPage.komentar_dodano"))) {
       setComment("");
     }
   };
@@ -109,9 +110,10 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
         </Stack>
         <Typography variant="body2" color="text.secondary">
           {report.userName}
-          {report.reviewerName && ` · рішення: ${report.reviewerName}, ${formatMoment(report.reviewedAt)}`}
+          {report.reviewerName && tr("WorkReportsPage.rishennia", { reviewerName: report.reviewerName, v2: formatMoment(report.reviewedAt) })}
         </Typography>
         <Typography sx={{ my: 1.5, whiteSpace: "pre-wrap" }}>{report.note}</Typography>
+        {report.editedAt && <Chip size="small" label={tr("editpolicy.revised")} />}
 
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
           {report.photos.map((photo) => {
@@ -127,7 +129,7 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
         {report.toolIds.length > 0 && (
           <Stack direction="row" spacing={0.5} sx={{ mt: 1, flexWrap: "wrap", rowGap: 0.5 }}>
             <Typography variant="body2" color="text.secondary" sx={{ mr: 0.5 }}>
-              Інструмент:
+              {tr("WorkReportsPage.instrument")}
             </Typography>
             {report.toolIds.map((id) => (
               <Chip key={id} size="small" variant="outlined" label={toolTitles[id] ?? "—"} />
@@ -154,13 +156,13 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
         <Stack direction={{ xs: "column", md: "row" }} spacing={1} sx={{ mt: 2 }} alignItems={{ md: "center" }}>
           <TextField
             size="small"
-            placeholder="Коментар"
+            placeholder={tr("WorkReportsPage.komentar")}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             sx={{ flex: 1 }}
           />
           <Button disabled={busy || !comment.trim()} onClick={addComment}>
-            Коментувати
+            {tr("WorkReportsPage.komentuvaty")}
           </Button>
           <Button
             color="success"
@@ -168,10 +170,10 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
             disabled={busy || report.status === "accepted"}
             onClick={() => review("accepted")}
           >
-            Прийнято
+            {tr("WorkReportsPage.pryiniato")}
           </Button>
           <Button color="warning" variant="outlined" disabled={busy} onClick={() => setAskInfo(true)}>
-            Потрібні уточнення
+            {tr("WorkReportsPage.potribni_utochnennia")}
           </Button>
         </Stack>
       </CardContent>
@@ -214,7 +216,7 @@ export const WorkReportsPage = () => {
   const tools = useQuery({ queryKey: ["tools-all"], queryFn: () => dataProvider.getResource("tools") });
 
   const toolTitles = useMemo(
-    () => Object.fromEntries((tools.data ?? []).map((t) => [t.id, t.serialNumber || "без номера"])),
+    () => Object.fromEntries((tools.data ?? []).map((t) => [t.id, t.serialNumber || tr("WorkReportsPage.bez_nomera")])),
     [tools.data],
   );
 
@@ -225,11 +227,11 @@ export const WorkReportsPage = () => {
       await downloadReportsPdf({
         reports: reports.data,
         getBlob: dataProvider.getBlob,
-        title: place ? `Фотозвіти: ${place}` : "Фотозвіти",
+        title: place ? tr("WorkReportsPage.fotozvity", { place }) : tr("WorkReportsPage.fotozvity_2"),
         filename: `fotozvity-${period.from}-${period.to}.pdf`,
       });
     } catch (error) {
-      notify(`Не вдалося сформувати PDF: ${error.message}`, { type: "error" });
+      notify(tr("WorkReportsPage.ne_vdalosia_sformuvaty_pdf", { message: error.message }), { type: "error" });
     } finally {
       setExporting(false);
     }
@@ -237,10 +239,10 @@ export const WorkReportsPage = () => {
 
   return (
     <Stack spacing={2} sx={{ p: 2, minWidth: 0 }}>
-      <Title title="Фотозвіти" />
+      <Title title={tr("WorkReportsPage.fotozvity_2")} />
       <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ md: "center" }}>
         <Typography variant="h5" sx={{ flex: 1 }}>
-          Фотозвіти
+          {tr("WorkReportsPage.fotozvity_2")}
         </Typography>
         <Button
           variant="outlined"
@@ -248,32 +250,32 @@ export const WorkReportsPage = () => {
           disabled={exporting || !reports.data?.length}
           onClick={exportPdf}
         >
-          PDF для замовника
+          {tr("WorkReportsPage.pdf_dlia_zamovnyka")}
         </Button>
       </Stack>
 
       <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
-        <TextField label="З" type="date" size="small" value={period.from} InputLabelProps={{ shrink: true }}
+        <TextField label={tr("WorkReportsPage.z")} type="date" size="small" value={period.from} InputLabelProps={{ shrink: true }}
           onChange={(e) => e.target.value && setPeriod((p) => ({ ...p, from: e.target.value }))} />
-        <TextField label="По" type="date" size="small" value={period.to} InputLabelProps={{ shrink: true }}
+        <TextField label={tr("WorkReportsPage.po")} type="date" size="small" value={period.to} InputLabelProps={{ shrink: true }}
           onChange={(e) => e.target.value && setPeriod((p) => ({ ...p, to: e.target.value }))} />
-        <TextField select label="Об'єкт" size="small" value={locationId} sx={{ minWidth: 200 }}
+        <TextField select label={tr("WorkReportsPage.ob_iekt")} size="small" value={locationId} sx={{ minWidth: 200 }}
           onChange={(e) => setLocationId(e.target.value)}>
-          <MenuItem value="">Усі</MenuItem>
+          <MenuItem value="">{tr("WorkReportsPage.usi")}</MenuItem>
           {(locations.data ?? []).map((l) => (
             <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>
           ))}
         </TextField>
-        <TextField select label="Працівник" size="small" value={userId} sx={{ minWidth: 200 }}
+        <TextField select label={tr("WorkReportsPage.pratsivnyk")} size="small" value={userId} sx={{ minWidth: 200 }}
           onChange={(e) => setUserId(e.target.value)}>
-          <MenuItem value="">Усі</MenuItem>
+          <MenuItem value="">{tr("WorkReportsPage.usi")}</MenuItem>
           {(users.data ?? []).map((u) => (
             <MenuItem key={u.id} value={u.id}>{u.fullName}</MenuItem>
           ))}
         </TextField>
-        <TextField select label="Статус" size="small" value={status} sx={{ minWidth: 200 }}
+        <TextField select label={tr("WorkReportsPage.status")} size="small" value={status} sx={{ minWidth: 200 }}
           onChange={(e) => setStatus(e.target.value)}>
-          <MenuItem value="">Усі</MenuItem>
+          <MenuItem value="">{tr("WorkReportsPage.usi")}</MenuItem>
           {Object.entries(REPORT_STATUS).map(([value, s]) => (
             <MenuItem key={value} value={value}>{s.label}</MenuItem>
           ))}
@@ -282,7 +284,7 @@ export const WorkReportsPage = () => {
 
       {reports.isPending && <CircularProgress size={28} />}
       {reports.error && <Alert severity="error">{reports.error.message}</Alert>}
-      {reports.data?.length === 0 && <Typography color="text.secondary">Звітів за цими умовами немає.</Typography>}
+      {reports.data?.length === 0 && <Typography color="text.secondary">{tr("WorkReportsPage.zvitiv_za_tsymy_umovamy")}</Typography>}
       {reports.data?.map((report) => (
         <ReportCard
           key={report.id}

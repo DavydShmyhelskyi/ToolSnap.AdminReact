@@ -19,8 +19,9 @@ import {
 } from "@mui/material";
 import { TemporaryPasswordDialog } from "./TemporaryPasswordDialog";
 import { formatMoment } from "../../utils/datetime";
+import { tr } from "../../i18n";
 
-const CLIENTS = { mobile: "Телефон", admin: "Панель" };
+const CLIENTS = { mobile: tr("UserSecurity.telefon"), admin: tr("UserSecurity.panel") };
 
 // Доступ працівника: вимкнути його самого, окремий пристрій або видати новий пароль.
 export const UserSecurity = () => {
@@ -53,7 +54,7 @@ export const UserSecurity = () => {
   };
 
   const resetPassword = () => {
-    if (!window.confirm("Скинути пароль? Працівник вийде з усіх пристроїв.")) return;
+    if (!window.confirm(tr("UserSecurity.skynuty_parol_pratsivnyk_vyide"))) return;
     run(async () => {
       const result = await dataProvider.postAction(`users/${userId}/reset-password`);
       setPassword(result.temporaryPassword);
@@ -61,41 +62,41 @@ export const UserSecurity = () => {
   };
 
   const toggleActive = () => {
-    if (record.isActive && !window.confirm("Вимкнути працівника? Усі його пристрої втратять доступ."))
+    if (record.isActive && !window.confirm(tr("UserSecurity.vymknuty_pratsivnyka_usi_ioho")))
       return;
     run(
       () => dataProvider.patchAction(`users/${userId}/${record.isActive ? "deactivate" : "activate"}`),
-      record.isActive ? "Працівника вимкнено" : "Працівника увімкнено"
+      record.isActive ? tr("UserSecurity.pratsivnyka_vymkneno") : tr("UserSecurity.pratsivnyka_uvimkneno")
     );
   };
 
   const revoke = (sessionId) => {
-    if (!window.confirm("Вимкнути цей пристрій?")) return;
-    run(() => dataProvider.deleteAction(`users/${userId}/sessions/${sessionId}`), "Пристрій вимкнено");
+    if (!window.confirm(tr("UserSecurity.vymknuty_tsei_prystrii"))) return;
+    run(() => dataProvider.deleteAction(`users/${userId}/sessions/${sessionId}`), tr("UserSecurity.prystrii_vymkneno"));
   };
 
   return (
     <Box sx={{ width: "100%", mt: 2 }}>
       <Divider sx={{ mb: 2 }} />
       <Typography variant="h6" gutterBottom>
-        Доступ
+        {tr("UserSecurity.dostup")}
       </Typography>
 
       {!isSelf && (
         <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
           <Button variant="outlined" onClick={resetPassword}>
-            Скинути пароль
+            {tr("UserSecurity.skynuty_parol")}
           </Button>
           <Button variant="outlined" color={record.isActive ? "error" : "success"} onClick={toggleActive}>
-            {record.isActive ? "Вимкнути працівника" : "Увімкнути працівника"}
+            {record.isActive ? tr("UserSecurity.vymknuty_pratsivnyka") : tr("UserSecurity.uvimknuty_pratsivnyka")}
           </Button>
         </Stack>
       )}
 
-      <Typography variant="subtitle2">Пристрої з активним входом</Typography>
+      <Typography variant="subtitle2">{tr("UserSecurity.prystroi_z_aktyvnym_vkhodom")}</Typography>
       {sessions.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
-          Немає
+          {tr("UserSecurity.nemaie")}
         </Typography>
       ) : (
         <List dense>
@@ -106,18 +107,18 @@ export const UserSecurity = () => {
               secondaryAction={
                 session.isCurrent ? (
                   <Typography variant="body2" color="text.secondary">
-                    цей пристрій
+                    {tr("UserSecurity.tsei_prystrii")}
                   </Typography>
                 ) : (
                   <Button size="small" color="error" onClick={() => revoke(session.id)}>
-                    Вимкнути
+                    {tr("UserSecurity.vymknuty")}
                   </Button>
                 )
               }
             >
               <ListItemText
-                primary={`${CLIENTS[session.client] ?? session.client}: ${session.deviceName || "невідомий пристрій"}`}
-                secondary={`Останній запит ${formatMoment(session.lastUsedAt)}`}
+                primary={`${CLIENTS[session.client] ?? session.client}: ${session.deviceName || tr("UserSecurity.nevidomyi_prystrii")}`}
+                secondary={tr("UserSecurity.ostannii_zapyt", { v1: formatMoment(session.lastUsedAt) })}
                 sx={{ pr: 12, wordBreak: "break-word" }}
               />
             </ListItem>

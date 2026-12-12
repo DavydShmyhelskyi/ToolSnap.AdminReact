@@ -20,10 +20,11 @@ import { StatusChip } from "../../components/StatusChips";
 import { MAINTENANCE_KIND_CHOICES, MAINTENANCE_KIND_LABELS } from "./maintenanceKinds";
 
 import { ListPagination } from "../../components/ListPagination";
+import { dateLocale, tr } from "../../i18n";
 
 const Actions = () => (
   <TopToolbar>
-    <CreateButton label="Додати запис" />
+    <CreateButton label={tr("VehicleMaintenanceList.dodaty_zapys")} />
     <ExportButton filename="to-i-remont" />
   </TopToolbar>
 );
@@ -46,7 +47,7 @@ const KindField = () => {
 
   return <StatusChip label={MAINTENANCE_KIND_LABELS[record.kind] ?? record.kind} color={color} />;
 };
-KindField.defaultProps = { label: "Вид робіт" };
+KindField.defaultProps = { label: tr("VehicleMaintenanceList.vyd_robit") };
 
 // Напрацювання на момент події: одиниця залежить від категорії техніки.
 const UsageField = () => {
@@ -58,32 +59,32 @@ const UsageField = () => {
       </Typography>
     );
   }
-  return <Typography variant="body2">{record.usageAtEvent.toLocaleString("uk-UA")}</Typography>;
+  return <Typography variant="body2">{record.usageAtEvent.toLocaleString(dateLocale())}</Typography>;
 };
-UsageField.defaultProps = { label: "Напрацювання" };
+UsageField.defaultProps = { label: tr("VehicleMaintenanceList.napratsiuvannia") };
 
 const filters = [
-  <SelectInput source="kind" label="Вид робіт" choices={MAINTENANCE_KIND_CHOICES} emptyText="Усі" key="kind" alwaysOn />,
-  <ReferenceInput source="vehicleId" reference="vehicles" label="Техніка" key="vehicle" alwaysOn>
-    <SelectInput optionText="plateNumber" label="Техніка" emptyText="Уся техніка" />
+  <SelectInput source="kind" label={tr("VehicleMaintenanceList.vyd_robit")} choices={MAINTENANCE_KIND_CHOICES} emptyText={tr("VehicleMaintenanceList.usi")} key="kind" alwaysOn />,
+  <ReferenceInput source="vehicleId" reference="vehicles" label={tr("VehicleMaintenanceList.tekhnika")} key="vehicle" alwaysOn>
+    <SelectInput optionText="plateNumber" label={tr("VehicleMaintenanceList.tekhnika")} emptyText={tr("VehicleMaintenanceList.usia_tekhnika")} />
   </ReferenceInput>,
 ];
 
 export const VehicleMaintenanceList = () => (
-  <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "performedAt", order: "DESC" }} title="ТО і ремонт">
+  <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "performedAt", order: "DESC" }} title={tr("VehicleMaintenanceList.to_i_remont")}>
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
 
-      <ReferenceField source="vehicleId" reference="vehicles" label="Техніка" link="edit">
-        <TextField source="plateNumber" emptyText="без номера" />
+      <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleMaintenanceList.tekhnika")} link="edit">
+        <TextField source="plateNumber" emptyText={tr("VehicleMaintenanceList.bez_nomera")} />
       </ReferenceField>
 
-      <KindField label="Вид робіт" />
-      <DateField source="performedAt" label="Виконано" />
-      <UsageField label="Напрацювання" />
-      <NumberField source="cost" label="Вартість, ₴" options={{ maximumFractionDigits: 0 }} />
-      <DateField source="nextDueAt" label="Наступне ТО" emptyText="—" />
-      <TextField source="note" label="Примітка" emptyText="—" />
+      <KindField label={tr("VehicleMaintenanceList.vyd_robit")} />
+      <DateField source="performedAt" label={tr("VehicleMaintenanceList.vykonano")} />
+      <UsageField label={tr("VehicleMaintenanceList.napratsiuvannia")} />
+      <NumberField source="cost" label={tr("VehicleMaintenanceList.vartist")} options={{ maximumFractionDigits: 0 }} />
+      <DateField source="nextDueAt" label={tr("VehicleMaintenanceList.nastupne_to")} emptyText="—" />
+      <TextField source="note" label={tr("VehicleMaintenanceList.prymitka")} emptyText="—" />
 
       <EditButton label="" />
       <DeleteButton label="" />

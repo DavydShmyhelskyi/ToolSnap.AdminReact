@@ -2,6 +2,7 @@ import { Chip } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { useRecordContext, useGetOne } from "react-admin";
 import { statusTone } from "./tableTokens";
+import { dictName, tr } from "../i18n";
 
 // Єдина семантична система статусів для ВСІХ списків застосунку.
 // Тільки ці п'ять варіантів — нових кольорів не додаємо:
@@ -68,29 +69,30 @@ export const ToolStatusChipField = (props) => {
   if (!statusId) return <StatusChip label="—" />;
   if (isLoading) return <StatusChip label="…" />;
 
-  const title = data?.title ?? "невідомо";
-  return <StatusChip label={title} tone={statusTone(title)} />;
+  const title = data?.title ?? tr("StatusChips.nevidomo");
+  return <StatusChip label={dictName(statusId, title)} tone={statusTone(title)} />;
 };
-ToolStatusChipField.defaultProps = { label: "Статус" };
+ToolStatusChipField.defaultProps = { label: tr("StatusChips.status") };
 
 // Стан видачі: видано / повернуто / прострочено.
 export const AssignmentStateField = (props) => {
   const record = useRecordContext(props);
   if (!record) return null;
 
-  if (record.returnedAt) return <StatusChip label="Повернуто" tone="success" />;
-  if (record.isOverdue) return <StatusChip label="Прострочено" tone="error" />;
-  if (record.dueAt) return <StatusChip label="Видано (є термін)" tone="info" />;
-  return <StatusChip label="Видано" tone="info" />;
+  if (record.cancelledAt) return <StatusChip label={tr("StatusChips.skasovano")} tone="neutral" />;
+  if (record.returnedAt) return <StatusChip label={tr("StatusChips.povernuto")} tone="success" />;
+  if (record.isOverdue) return <StatusChip label={tr("StatusChips.prostrocheno")} tone="error" />;
+  if (record.dueAt) return <StatusChip label={tr("StatusChips.vydano_ie_termin")} tone="info" />;
+  return <StatusChip label={tr("StatusChips.vydano")} tone="info" />;
 };
-AssignmentStateField.defaultProps = { label: "Стан" };
+AssignmentStateField.defaultProps = { label: tr("StatusChips.stan") };
 
 // Статус передачі інструмента між працівниками (enum сервера).
 const TRANSFER_STATUS = {
-  Pending: { label: "Очікує", tone: "warning" },
-  Accepted: { label: "Прийнято", tone: "success" },
-  Rejected: { label: "Відхилено", tone: "error" },
-  Cancelled: { label: "Скасовано", tone: "neutral" },
+  Pending: { label: tr("StatusChips.ochikuie"), tone: "warning" },
+  Accepted: { label: tr("StatusChips.pryiniato"), tone: "success" },
+  Rejected: { label: tr("StatusChips.vidkhyleno"), tone: "error" },
+  Cancelled: { label: tr("StatusChips.skasovano"), tone: "neutral" },
 };
 
 export const TransferStatusField = (props) => {
@@ -100,18 +102,19 @@ export const TransferStatusField = (props) => {
   const preset = TRANSFER_STATUS[raw] ?? { label: raw ?? "—", tone: "neutral" };
   return <StatusChip label={preset.label} tone={preset.tone} />;
 };
-TransferStatusField.defaultProps = { label: "Статус" };
+TransferStatusField.defaultProps = { label: tr("StatusChips.status") };
 
 // Статус матеріальної відповідальності (життєвий цикл зобов'язання).
 const LIABILITY_STATUS = {
-  Open: { label: "Активне", tone: "info" },
-  Returned: { label: "Повернуто", tone: "success" },
-  Transferred: { label: "Передано", tone: "neutral" },
-  DamageReported: { label: "Очікує підтвердження", tone: "warning" },
-  Damaged: { label: "Пошкоджено", tone: "warning" },
-  Lost: { label: "Втрачено", tone: "error" },
-  Compensated: { label: "Відшкодовано", tone: "success" },
-  WrittenOff: { label: "Списано", tone: "neutral" },
+  Open: { label: tr("StatusChips.aktyvne"), tone: "info" },
+  Returned: { label: tr("StatusChips.povernuto"), tone: "success" },
+  Transferred: { label: tr("StatusChips.peredano"), tone: "neutral" },
+  DamageReported: { label: tr("StatusChips.ochikuie_pidtverdzhennia"), tone: "warning" },
+  Damaged: { label: tr("StatusChips.poshkodzheno"), tone: "warning" },
+  Lost: { label: tr("StatusChips.vtracheno"), tone: "error" },
+  Compensated: { label: tr("StatusChips.vidshkodovano"), tone: "success" },
+  WrittenOff: { label: tr("StatusChips.spysano"), tone: "neutral" },
+  Cancelled: { label: tr("StatusChips.skasovano"), tone: "neutral" },
 };
 
 export const LiabilityStatusField = (props) => {
@@ -121,7 +124,7 @@ export const LiabilityStatusField = (props) => {
   const preset = LIABILITY_STATUS[raw] ?? { label: raw ?? "—", tone: "neutral" };
   return <StatusChip label={preset.label} tone={preset.tone} />;
 };
-LiabilityStatusField.defaultProps = { label: "Статус" };
+LiabilityStatusField.defaultProps = { label: tr("StatusChips.status") };
 
 export const LIABILITY_STATUS_CHOICES = Object.entries(LIABILITY_STATUS).map(([id, preset]) => ({
   id,

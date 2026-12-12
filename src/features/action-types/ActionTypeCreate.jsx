@@ -1,10 +1,11 @@
 import { Create, SimpleForm, TextInput, required } from "react-admin";
+import { tr } from "../../i18n";
 
 export const ActionTypeCreate = () => (
-  <Create title="Типи дій: новий запис">
+  <Create title={tr("ActionTypeCreate.typy_dii_novyi_zapys")}>
     <SimpleForm>
-      <TextInput source="title" label="Тип дії" validate={[required()]} fullWidth
-        helperText="Використовуються сесіями зйомки: видача, повернення, інвентаризація." />
+      <TextInput source="title" label={tr("ActionTypeCreate.typ_dii")} validate={[required()]} fullWidth
+        helperText={tr("ActionTypeCreate.vykorystovuiutsia_sesiiamy_ziomky_vydacha")} />
     </SimpleForm>
   </Create>
 );

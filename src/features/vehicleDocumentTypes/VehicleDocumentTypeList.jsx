@@ -12,10 +12,11 @@ import { CompanyEntryButtons } from "../../components/CompanyEntryButtons";
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const VehicleDocumentTypeListActions = () => (
   <TopToolbar>
-    <CreateButton label="Додати тип" />
+    <CreateButton label={tr("VehicleDocumentTypeList.dodaty_typ")} />
     <ExportButton filename="typy-dokumentiv" />
   </TopToolbar>
 );
@@ -29,13 +30,13 @@ const RowNumberField = () => {
 };
 RowNumberField.defaultProps = { label: "#" };
 
-const filters = [<SearchInput source="q" alwaysOn placeholder="Пошук" key="q" />];
+const filters = [<SearchInput source="q" alwaysOn placeholder={tr("VehicleDocumentTypeList.poshuk")} key="q" />];
 
 export const VehicleDocumentTypeList = () => (
-  <List pagination={<ListPagination />} actions={<VehicleDocumentTypeListActions />} filters={filters} title="Типи документів">
+  <List pagination={<ListPagination />} actions={<VehicleDocumentTypeListActions />} filters={filters} title={tr("VehicleDocumentTypeList.typy_dokumentiv")}>
     <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="title" label="Тип документа" />
+      <TextField source="title" label={tr("VehicleDocumentTypeList.typ_dokumenta")} />
       <CompanyEntryButtons />
     </Datagrid>
   </List>

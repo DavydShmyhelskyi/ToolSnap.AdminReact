@@ -14,6 +14,7 @@ import {
 import { useEffect } from "react";
 import { useWatch, useFormContext } from "react-hook-form";
 import { Alert } from "@mui/material";
+import { tr } from "../../i18n";
 
 // Модель показуємо лише ту, що відповідає обраній категорії та бренду:
 // сервер відхилить інструмент, чия модель належить іншому типу/бренду.
@@ -42,8 +43,8 @@ const ModelInput = () => {
     <ReferenceInput source="modelId" reference="models" filter={filter}>
       <SelectInput
         optionText="title"
-        label="Модель"
-        helperText="Список обмежений обраною категорією та брендом"
+        label={tr("ToolEdit.model")}
+        helperText={tr("ToolEdit.spysok_obmezhenyi_obranoiu_katehoriieiu")}
         fullWidth
       />
     </ReferenceInput>
@@ -51,49 +52,47 @@ const ModelInput = () => {
 };
 
 export const ToolEdit = () => (
-  <Edit title="Інструмент" mutationMode="pessimistic">
+  <Edit title={tr("ToolEdit.instrument")} mutationMode="pessimistic">
     <TabbedForm>
-      <FormTab label="Основне">
-        <TextInput source="serialNumber" label="Серійний номер" fullWidth />
+      <FormTab label={tr("ToolEdit.osnovne")}>
+        <TextInput source="serialNumber" label={tr("ToolEdit.seriinyi_nomer")} fullWidth />
 
         <ReferenceInput source="toolTypeId" reference="tool-types">
           <AutocompleteInput
             optionText="title"
-            label="Тип"
+            label={tr("ToolEdit.typ")}
             validate={[required()]}
-            noOptionsText="Нічого не знайдено"
+            noOptionsText={tr("ToolEdit.nichoho_ne_znaideno")}
             fullWidth
           />
         </ReferenceInput>
 
         <ReferenceInput source="brandId" reference="brands">
-          <SelectInput optionText="title" label="Бренд" fullWidth />
+          <SelectInput optionText="title" label={tr("ToolEdit.brend")} fullWidth />
         </ReferenceInput>
 
         <ModelInput />
 
         <ReferenceInput source="toolStatusId" reference="tool-statuses">
-          <SelectInput optionText="title" label="Статус" validate={[required()]} fullWidth />
+          <SelectInput optionText="title" label={tr("ToolEdit.status")} validate={[required()]} fullWidth />
         </ReferenceInput>
       </FormTab>
 
-      <FormTab label="Вартість та облік">
+      <FormTab label={tr("ToolEdit.vartist_ta_oblik")}>
         <Alert severity="info" sx={{ mb: 2 }}>
-          Ціна потрібна для оцінки збитку, якщо інструмент втрачено або пошкоджено.
-          Поле обов'язково лишається у формі: сервер приймає повний PUT і без нього
-          обнулив би ціну.
+          {tr("ToolEdit.tsina_potribna_dlia_otsinky")}
         </Alert>
 
         <NumberInput
           source="price"
-          label="Ціна придбання, ₴"
+          label={tr("ToolEdit.tsina_prydbannia")}
           min={0}
           step={100}
-          helperText="Використовується у звіті «Оцінка втрат» (ціна мінус зношення)"
+          helperText={tr("ToolEdit.vykorystovuietsia_u_zviti_otsinka")}
           fullWidth
         />
 
-        <DateTimeInput source="createdAt" label="Створено" disabled fullWidth />
+        <DateTimeInput source="createdAt" label={tr("ToolEdit.stvoreno")} disabled fullWidth />
       </FormTab>
     </TabbedForm>
   </Edit>

@@ -1,6 +1,7 @@
 import { pdfMake } from "../../utils/exportUtils";
 import { formatMoment } from "../../utils/datetime";
 import { REPORT_STATUS } from "./reportStatus";
+import { dateLocale, tr } from "../../i18n";
 
 // pdfmake розуміє лише JPEG і PNG, тож будь-яке фото (зокрема WebP) перемальовуємо
 // в JPEG і зменшуємо: PDF для замовника не має важити десятки мегабайт.
@@ -22,7 +23,7 @@ const toJpeg = async (blob, maxSide = 900) => {
 export const downloadReportsPdf = async ({ reports, getBlob, title, filename = "fotozvity.pdf" }) => {
   const content = [
     { text: title, style: "title" },
-    { text: `Сформовано: ${new Date().toLocaleString("uk-UA")} · звітів: ${reports.length}`, style: "subtitle" },
+    { text: tr("reportPdf.sformovano_zvitiv", { v1: new Date().toLocaleString(dateLocale()), length: reports.length }), style: "subtitle" },
   ];
 
   for (const report of reports) {
@@ -32,7 +33,7 @@ export const downloadReportsPdf = async ({ reports, getBlob, title, filename = "
         const blob = await getBlob(`work-reports/${report.id}/photos/${photo.id}`);
         photos.push({ image: await toJpeg(blob), fit: [250, 190], margin: [0, 0, 8, 8] });
       } catch {
-        photos.push({ text: "(фото не завантажилось)", style: "muted" });
+        photos.push({ text: tr("reportPdf.foto_ne_zavantazhylos"), style: "muted" });
       }
     }
 

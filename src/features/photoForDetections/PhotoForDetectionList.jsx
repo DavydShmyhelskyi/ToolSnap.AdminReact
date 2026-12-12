@@ -13,10 +13,11 @@ import {
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const PhotoForDetectionListActions = () => (
   <TopToolbar>
-    <CreateButton label="Завантажити фото" />
+    <CreateButton label={tr("PhotoForDetectionList.zavantazhyty_foto")} />
     <ExportButton filename="foto-dlya-rozpiznavannya" />
   </TopToolbar>
 );
@@ -31,14 +32,14 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const PhotoForDetectionList = () => (
-  <List pagination={<ListPagination />} actions={<PhotoForDetectionListActions />} title="Фото для розпізнавання">
+  <List pagination={<ListPagination />} actions={<PhotoForDetectionListActions />} title={tr("PhotoForDetectionList.foto_dlia_rozpiznavannia")}>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <ReferenceField source="photoSessionId" reference="photo-sessions" label="Сесія зйомки" link={false}>
+      <ReferenceField source="photoSessionId" reference="photo-sessions" label={tr("PhotoForDetectionList.sesiia_ziomky")} link={false}>
         <TextField source="id" />
       </ReferenceField>
-      <TextField source="originalName" label="Файл" />
-      <DateField source="uploadDate" label="Завантажено" showTime />
+      <TextField source="originalName" label={tr("PhotoForDetectionList.fail")} />
+      <DateField source="uploadDate" label={tr("PhotoForDetectionList.zavantazheno")} showTime />
       <DeleteButton label="" />
     </Datagrid>
   </List>

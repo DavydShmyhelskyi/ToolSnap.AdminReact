@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 import { API_URL } from "../../config";
+import { tr } from "../../i18n";
 
 // Перший вхід із тимчасовим паролем: сервер нічого іншого не дозволяє, доки
 // його не змінено.
@@ -12,9 +13,9 @@ export const ChangeTemporaryPassword = ({ session, currentPassword, onChanged })
 
   const submit = async (event) => {
     event.preventDefault();
-    if (password.length < 6) return setError("Пароль має містити щонайменше 6 символів.");
-    if (password !== repeat) return setError("Паролі не збігаються.");
-    if (password === currentPassword) return setError("Новий пароль має відрізнятися від тимчасового.");
+    if (password.length < 6) return setError(tr("ChangeTemporaryPassword.parol_maie_mistyty_shchonaimenshe"));
+    if (password !== repeat) return setError(tr("ChangeTemporaryPassword.paroli_ne_zbihaiutsia"));
+    if (password === currentPassword) return setError(tr("ChangeTemporaryPassword.novyi_parol_maie_vidrizniatysia"));
 
     setSaving(true);
     setError("");
@@ -27,7 +28,7 @@ export const ChangeTemporaryPassword = ({ session, currentPassword, onChanged })
         },
         body: JSON.stringify({ currentPassword, newPassword: password }),
       });
-      if (!response.ok) throw new Error("Не вдалося змінити пароль.");
+      if (!response.ok) throw new Error(tr("ChangeTemporaryPassword.ne_vdalosia_zminyty_parol"));
       await onChanged(password);
     } catch (err) {
       setError(err.message);
@@ -38,12 +39,13 @@ export const ChangeTemporaryPassword = ({ session, currentPassword, onChanged })
   return (
     <Box component="form" onSubmit={submit} noValidate sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <Typography variant="body2">
-        Ви увійшли з тимчасовим паролем. Придумайте власний, щоб продовжити.
+        {tr("ChangeTemporaryPassword.vy_uviishly_z_tymchasovym")}
       </Typography>
       {error && <Alert severity="error">{error}</Alert>}
       <TextField
-        label="Новий пароль"
+        label={tr("ChangeTemporaryPassword.novyi_parol")}
         type="password"
+        name="new-password"
         autoComplete="new-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
@@ -51,15 +53,16 @@ export const ChangeTemporaryPassword = ({ session, currentPassword, onChanged })
         fullWidth
       />
       <TextField
-        label="Новий пароль ще раз"
+        label={tr("ChangeTemporaryPassword.novyi_parol_shche_raz")}
         type="password"
+        name="repeat-password"
         autoComplete="new-password"
         value={repeat}
         onChange={(e) => setRepeat(e.target.value)}
         fullWidth
       />
       <Button type="submit" variant="contained" disabled={saving}>
-        Зберегти й увійти
+        {tr("ChangeTemporaryPassword.zberehty_i_uviity")}
       </Button>
     </Box>
   );

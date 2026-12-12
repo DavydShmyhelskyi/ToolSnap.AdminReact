@@ -10,6 +10,7 @@ import {
 } from "react-admin";
 import { Box } from "@mui/material";
 import { FileInput } from "../../components/FileInput";
+import { tr } from "../../i18n";
 
 export const ToolPhotoCreate = () => {
   const [file, setFile] = useState(null);
@@ -20,8 +21,8 @@ export const ToolPhotoCreate = () => {
   // Імена полів форми — camelCase, як їх віддає API.
   const transform = (data) => {
     if (!file) {
-      notify("Оберіть файл фото", { type: "warning" });
-      throw new Error("Потрібен файл");
+      notify(tr("ToolPhotoCreate.oberit_fail_foto"), { type: "warning" });
+      throw new Error(tr("ToolPhotoCreate.potriben_fail"));
     }
 
     const formData = new FormData();
@@ -33,23 +34,23 @@ export const ToolPhotoCreate = () => {
   };
 
   const onSuccess = () => {
-    notify("Фото інструмента додано", { type: "success" });
+    notify(tr("ToolPhotoCreate.foto_instrumenta_dodano"), { type: "success" });
     redirect("list", "tool-photos");
   };
 
   return (
-    <Create transform={transform} mutationOptions={{ onSuccess }} title="Нове фото інструмента">
+    <Create transform={transform} mutationOptions={{ onSuccess }} title={tr("ToolPhotoCreate.nove_foto_instrumenta")}>
       <SimpleForm>
         <ReferenceInput source="toolId" reference="tools">
-          <SelectInput optionText="serialNumber" label="Інструмент" validate={[required()]} fullWidth />
+          <SelectInput optionText="serialNumber" label={tr("ToolPhotoCreate.instrument")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
         <ReferenceInput source="photoTypeId" reference="photo-types">
-          <SelectInput optionText="title" label="Тип фото" validate={[required()]} fullWidth />
+          <SelectInput optionText="title" label={tr("ToolPhotoCreate.typ_foto")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
         <Box sx={{ width: "100%", mt: 2 }}>
-          <FileInput value={file} onChange={setFile} accept="image/*" label="Файл фото *" />
+          <FileInput value={file} onChange={setFile} accept="image/*" label={tr("ToolPhotoCreate.fail_foto")} />
         </Box>
       </SimpleForm>
     </Create>

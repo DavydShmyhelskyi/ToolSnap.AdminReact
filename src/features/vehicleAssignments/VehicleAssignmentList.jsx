@@ -29,10 +29,12 @@ import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
+import { AttentionField } from "../../components/Attention";
+import { tr } from "../../i18n";
 
 const VehicleAssignmentListActions = () => (
   <TopToolbar>
-    <CreateButton label="Закріпити техніку" />
+    <CreateButton label={tr("VehicleAssignmentList.zakripyty_tekhniku")} />
     <ExportButton filename="zakriplennya-tehniky" />
   </TopToolbar>
 );
@@ -50,11 +52,11 @@ const AssignmentStateField = () => {
   const record = useRecordContext();
   if (!record) return null;
 
-  if (record.returnedAt) return <StatusChip label="Повернуто" color="success" />;
-  if (record.isOverdue) return <StatusChip label="Прострочено" color="error" />;
-  return <StatusChip label="На руках" color="info" />;
+  if (record.returnedAt) return <StatusChip label={tr("VehicleAssignmentList.povernuto")} color="success" />;
+  if (record.isOverdue) return <StatusChip label={tr("VehicleAssignmentList.prostrocheno")} color="error" />;
+  return <StatusChip label={tr("VehicleAssignmentList.na_rukakh")} color="info" />;
 };
-AssignmentStateField.defaultProps = { label: "Стан" };
+AssignmentStateField.defaultProps = { label: tr("VehicleAssignmentList.stan") };
 
 // Повернення техніки: сервер чекає локацію, куди її поставили.
 const ReturnDialog = ({ record, onClose }) => {
@@ -70,11 +72,11 @@ const ReturnDialog = ({ record, onClose }) => {
       await dataProvider.patchAction(`vehicle-assignments/${record.id}/return`, {
         returnedLocationId: locationId,
       });
-      notify("Техніку повернуто", { type: "success" });
+      notify(tr("VehicleAssignmentList.tekhniku_povernuto"), { type: "success" });
       refresh();
       onClose();
     } catch (error) {
-      notify(error.message || "Не вдалося оформити повернення", { type: "error" });
+      notify(error.message || tr("VehicleAssignmentList.ne_vdalosia_oformyty_povernennia"), { type: "error" });
     } finally {
       setBusy(false);
     }
@@ -82,16 +84,16 @@ const ReturnDialog = ({ record, onClose }) => {
 
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>Повернення техніки</DialogTitle>
+      <DialogTitle>{tr("VehicleAssignmentList.povernennia_tekhniky")}</DialogTitle>
       <DialogContent>
         <LocationSelect value={locationId} onChange={setLocationId} />
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={busy}>
-          Скасувати
+          {tr("VehicleAssignmentList.skasuvaty")}
         </Button>
         <Button onClick={submit} variant="contained" disabled={busy || !locationId}>
-          Повернути
+          {tr("VehicleAssignmentList.povernuty")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -108,7 +110,7 @@ const LocationSelect = ({ value, onChange }) => {
   return (
     <MuiTextField
       select
-      label="Локація повернення"
+      label={tr("VehicleAssignmentList.lokatsiia_povernennia")}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       size="small"
@@ -133,29 +135,37 @@ const ReturnButton = () => {
   return (
     <>
       <Button size="small" onClick={() => setOpen(true)}>
-        Повернути
+        {tr("VehicleAssignmentList.povernuty")}
       </Button>
       {open && <ReturnDialog record={record} onClose={() => setOpen(false)} />}
     </>
   );
 };
-ReturnButton.defaultProps = { label: "Дія" };
+ReturnButton.defaultProps = { label: tr("VehicleAssignmentList.diia") };
 
 const filters = [
   <SelectInput
+    source="attention"
+    label={tr("VehicleAssignmentList.potrebuie_uvahy")}
+    choices={[{ id: "yes", name: tr("VehicleAssignmentList.lyshe_z_poznachkamy") }]}
+    emptyText={tr("VehicleAssignmentList.usi")}
+    key="attention"
+    alwaysOn
+  />,
+  <SelectInput
     source="state"
-    label="Стан"
-    emptyText="Усі"
+    label={tr("VehicleAssignmentList.stan")}
+    emptyText={tr("VehicleAssignmentList.usi")}
     choices={[
-      { id: "issued", name: "На руках" },
-      { id: "overdue", name: "Прострочені" },
-      { id: "returned", name: "Повернуті" },
+      { id: "issued", name: tr("VehicleAssignmentList.na_rukakh") },
+      { id: "overdue", name: tr("VehicleAssignmentList.prostrocheni") },
+      { id: "returned", name: tr("VehicleAssignmentList.povernuti") },
     ]}
     key="state"
     alwaysOn
   />,
-  <ReferenceInput source="userId" reference="users" label="Водій" key="user" alwaysOn>
-    <SelectInput optionText="fullName" label="Водій" emptyText="Усі водії" />
+  <ReferenceInput source="userId" reference="users" label={tr("VehicleAssignmentList.vodii")} key="user" alwaysOn>
+    <SelectInput optionText="fullName" label={tr("VehicleAssignmentList.vodii")} emptyText={tr("VehicleAssignmentList.usi_vodii")} />
   </ReferenceInput>,
 ];
 
@@ -164,25 +174,26 @@ export const VehicleAssignmentList = () => (
     actions={<VehicleAssignmentListActions />}
     filters={filters}
     sort={{ field: "takenAt", order: "DESC" }}
-    title="Закріплення техніки"
+    title={tr("VehicleAssignmentList.zakriplennia_tekhniky")}
   >
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField />
 
-      <ReferenceField source="vehicleId" reference="vehicles" label="Техніка" link="edit">
-        <TextField source="plateNumber" emptyText="без номера" />
+      <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleAssignmentList.tekhnika")} link="edit">
+        <TextField source="plateNumber" emptyText={tr("VehicleAssignmentList.bez_nomera")} />
       </ReferenceField>
 
-      <ReferenceField source="userId" reference="users" label="Водій" link={false}>
+      <ReferenceField source="userId" reference="users" label={tr("VehicleAssignmentList.vodii")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
-      <AssignmentStateField label="Стан" />
-      <DateField source="takenAt" label="Закріплено" showTime />
-      <DateField source="dueAt" label="Повернути до" showTime emptyText="—" />
-      <DateField source="returnedAt" label="Повернуто" showTime emptyText="—" />
+      <AssignmentStateField label={tr("VehicleAssignmentList.stan")} />
+      <DateField source="takenAt" label={tr("VehicleAssignmentList.zakripleno")} showTime />
+      <DateField source="dueAt" label={tr("VehicleAssignmentList.povernuty_do")} showTime emptyText="—" />
+      <DateField source="returnedAt" label={tr("VehicleAssignmentList.povernuto")} showTime emptyText="—" />
 
-      <ReturnButton label="Дія" />
+      <ReturnButton label={tr("VehicleAssignmentList.diia")} />
+      <AttentionField subjectType="vehicle_assignment" label={tr("VehicleAssignmentList.poznachky")} />
     </Datagrid>
   </List>
 );

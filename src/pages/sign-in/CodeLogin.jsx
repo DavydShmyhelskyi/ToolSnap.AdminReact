@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLogin } from "react-admin";
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from "@mui/material";
 import { API_URL } from "../../config";
+import { tr } from "../../i18n";
 
 const POLL_MS = 2000;
 
@@ -25,8 +26,8 @@ export default function CodeLogin() {
       if (!response.ok) {
         throw new Error(
           response.status === 429
-            ? "Забагато спроб. Зачекайте хвилину."
-            : "Не вдалося отримати код. Спробуйте ще раз."
+            ? tr("CodeLogin.zabahato_sprob_zachekaite_khvylynu")
+            : tr("CodeLogin.ne_vdalosia_otrymaty_kod")
         );
       }
       const data = await response.json();
@@ -52,7 +53,7 @@ export default function CodeLogin() {
         // Код прострочено, відхилено або секрет не підійшов: зупиняємось.
         stopped.current = true;
         setRequest(null);
-        setError(e.message || "Вхід не вдався. Запросіть новий код.");
+        setError(e.message || tr("CodeLogin.vkhid_ne_vdavsia_zaprosit"));
       } finally {
         polling.current = false;
       }
@@ -69,7 +70,7 @@ export default function CodeLogin() {
         if (value <= 1) {
           stopped.current = true;
           setRequest(null);
-          setError("Код прострочено. Запросіть новий.");
+          setError(tr("CodeLogin.kod_prostrocheno_zaprosit_novyi"));
           return 0;
         }
         return value - 1;
@@ -87,10 +88,10 @@ export default function CodeLogin() {
       <Stack spacing={1.5} sx={{ width: "100%" }}>
         {error && <Alert severity="error">{error}</Alert>}
         <Button fullWidth variant="contained" onClick={start} disabled={busy}>
-          {busy ? <CircularProgress size={22} /> : "Увійти через застосунок"}
+          {busy ? <CircularProgress size={22} /> : tr("CodeLogin.uviity_cherez_zastosunok")}
         </Button>
         <Typography variant="body2" color="text.secondary">
-          Замовник чи адміністратор підтверджує вхід у мобільному застосунку ToolSnap.
+          {tr("CodeLogin.zamovnyk_chy_administrator_pidtverdzhuie")}
         </Typography>
       </Stack>
     );
@@ -99,10 +100,10 @@ export default function CodeLogin() {
   return (
     <Stack spacing={2} alignItems="center" sx={{ width: "100%" }}>
       <Typography variant="body2" color="text.secondary" textAlign="center">
-        Відкрийте застосунок ToolSnap → меню → «Вхід у панель» і введіть код:
+        {tr("CodeLogin.vidkryite_zastosunok_toolsnap_meniu")}
       </Typography>
       <Box
-        aria-label="Код входу"
+        aria-label={tr("CodeLogin.kod_vkhodu")}
         sx={{
           fontFamily: "monospace",
           fontSize: "2.6rem",
@@ -114,11 +115,11 @@ export default function CodeLogin() {
         {request.code}
       </Box>
       <Typography variant="body2" color="text.secondary">
-        Код діє ще {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+        {tr("CodeLogin.kod_diie_shche")}{" "}{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
       </Typography>
       <Stack direction="row" spacing={1} alignItems="center">
         <CircularProgress size={16} />
-        <Typography variant="body2">Очікуємо підтвердження в застосунку…</Typography>
+        <Typography variant="body2">{tr("CodeLogin.ochikuiemo_pidtverdzhennia_v_zastosunku")}</Typography>
       </Stack>
       <Button
         size="small"
@@ -127,7 +128,7 @@ export default function CodeLogin() {
           setRequest(null);
         }}
       >
-        Скасувати
+        {tr("CodeLogin.skasuvaty")}
       </Button>
     </Stack>
   );

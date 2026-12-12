@@ -16,10 +16,11 @@ import { StatusChip } from "../../components/StatusChips";
 import { USAGE_UNIT_CHOICES, USAGE_UNIT_LABELS } from "./usageUnits";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const VehicleCategoryListActions = () => (
   <TopToolbar>
-    <CreateButton label="Додати категорію" />
+    <CreateButton label={tr("VehicleCategoryList.dodaty_katehoriiu")} />
     <ExportButton filename="kategorii-tehniky" />
   </TopToolbar>
 );
@@ -44,30 +45,29 @@ const UsageUnitField = () => {
 
   return <StatusChip label={label} color={color} variant="outlined" />;
 };
-UsageUnitField.defaultProps = { label: "Напрацювання" };
+UsageUnitField.defaultProps = { label: tr("VehicleCategoryList.napratsiuvannia") };
 
 const filters = [
-  <SearchInput source="q" alwaysOn placeholder="Пошук категорії" key="q" />,
+  <SearchInput source="q" alwaysOn placeholder={tr("VehicleCategoryList.poshuk_katehorii")} key="q" />,
   <SelectInput
     source="usageUnit"
-    label="Напрацювання"
+    label={tr("VehicleCategoryList.napratsiuvannia")}
     choices={USAGE_UNIT_CHOICES}
-    emptyText="Усі"
+    emptyText={tr("VehicleCategoryList.usi")}
     key="unit"
     alwaysOn
   />,
 ];
 
 export const VehicleCategoryList = () => (
-  <List pagination={<ListPagination />} actions={<VehicleCategoryListActions />} filters={filters} title="Категорії техніки">
+  <List pagination={<ListPagination />} actions={<VehicleCategoryListActions />} filters={filters} title={tr("VehicleCategoryList.katehorii_tekhniky")}>
     <AutoHideAlert severity="info" sx={{ mb: 2 }}>
-      Дорожня техніка міряється кілометрами, спецтехніка — мотогодинами,
-      причепи не міряються взагалі.
+      {tr("VehicleCategoryList.dorozhnia_tekhnika_miriaietsia_kilometramy")}
     </AutoHideAlert>
     <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="title" label="Категорія" />
-      <UsageUnitField label="Напрацювання" />
+      <TextField source="title" label={tr("VehicleCategoryList.katehoriia")} />
+      <UsageUnitField label={tr("VehicleCategoryList.napratsiuvannia")} />
       <CompanyEntryButtons />
     </Datagrid>
   </List>

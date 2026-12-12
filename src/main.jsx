@@ -9,6 +9,10 @@ import '@fontsource/manrope/600.css';
 import '@fontsource/manrope/700.css';
 import '@fontsource/manrope/800.css';
 import './index.css';
+import { refreshDictionary } from './i18n';
+import { API_URL } from './config';
+
+refreshDictionary(API_URL);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <ThemeSettingsProvider>
