@@ -39,7 +39,7 @@ export const NicknameButton = ({ record }) => {
         <DialogTitle>{tr("nickname.title")}</DialogTitle>
         <form onSubmit={save}>
           <DialogContent sx={{ display: "grid", gap: 2 }}>
-            <TextField autoFocus size="small" label={tr("nickname.name")} value={values.nickname}
+            <TextField size="small" label={tr("nickname.name")} value={values.nickname}
               slotProps={{ htmlInput: { maxLength: 60 } }}
               onChange={(e) => setValues({ ...values, nickname: e.target.value })} />
             <TextField size="small" label={tr("nickname.note")} value={values.note}
