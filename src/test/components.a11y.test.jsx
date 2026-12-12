@@ -11,8 +11,12 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("react-admin", () => ({
   usePermissions: () => ({ permissions: "admin" }),
   useDataProvider: () => ({
-    getResource: (path) =>
-      Promise.resolve(path === "subscription" ? { state: "restricted" } : { toolsTotal: 3, onHands: 1, overdue: 0 }),
+    getResource: (path) => {
+      if (path === "subscription") return Promise.resolve({ state: "restricted" });
+      // «Огляд» тепер запитує ще й списки для рядка «Потребує уваги» та вкладок.
+      const summary = path === "statistics/company" || path === "tool-valuations/inventory" || path === "fleet-stats";
+      return Promise.resolve(summary ? { toolsTotal: 3, onHands: 1, overdue: 0 } : []);
+    },
   }),
   useTranslate: () => (key) => key,
   useGetList: () => ({ data: [], isLoading: false }),
