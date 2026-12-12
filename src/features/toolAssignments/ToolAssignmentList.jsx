@@ -18,6 +18,7 @@ import { AssignmentStateField } from "../../components/StatusChips";
 import { useNow } from "../../utils/useNow";
 
 import { ListPagination } from "../../components/ListPagination";
+import { AttentionField } from "../../components/Attention";
 
 const ToolAssignmentListActions = () => (
   <TopToolbar>
@@ -60,6 +61,14 @@ const OverdueForField = () => {
 OverdueForField.defaultProps = { label: "Прострочено на" };
 
 const assignmentFilters = [
+  <SelectInput
+    source="attention"
+    label="Потребує уваги"
+    choices={[{ id: "yes", name: "Лише з позначками" }]}
+    emptyText="Усі"
+    key="attention"
+    alwaysOn
+  />,
   <SelectInput
     source="state"
     label="Стан"
@@ -105,6 +114,7 @@ export const ToolAssignmentList = () => (
       <DateField source="returnedAt" label="Повернуто" showTime emptyText="—" />
 
       <EditButton label="" />
+      <AttentionField subjectType="tool_assignment" label="Позначки" />
     </Datagrid>
   </List>
 );

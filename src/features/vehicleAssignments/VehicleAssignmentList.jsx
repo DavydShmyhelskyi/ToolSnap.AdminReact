@@ -29,6 +29,7 @@ import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
+import { AttentionField } from "../../components/Attention";
 
 const VehicleAssignmentListActions = () => (
   <TopToolbar>
@@ -143,6 +144,14 @@ ReturnButton.defaultProps = { label: "Дія" };
 
 const filters = [
   <SelectInput
+    source="attention"
+    label="Потребує уваги"
+    choices={[{ id: "yes", name: "Лише з позначками" }]}
+    emptyText="Усі"
+    key="attention"
+    alwaysOn
+  />,
+  <SelectInput
     source="state"
     label="Стан"
     emptyText="Усі"
@@ -183,6 +192,7 @@ export const VehicleAssignmentList = () => (
       <DateField source="returnedAt" label="Повернуто" showTime emptyText="—" />
 
       <ReturnButton label="Дія" />
+      <AttentionField subjectType="vehicle_assignment" label="Позначки" />
     </Datagrid>
   </List>
 );

@@ -28,6 +28,7 @@ import EventRoundedIcon from "@mui/icons-material/EventRounded";
 import CancelRoundedIcon from "@mui/icons-material/CancelRounded";
 import { AssignmentStateField, LiabilityStatusField, StatusChip } from "../../components/StatusChips";
 import { hasAccess } from "../../utils/roles";
+import { AttentionPanel } from "../../components/Attention";
 
 // Сервер не має PUT /tool-assignments/{id}: видача створюється й повертається
 // у застосунку працівника. Єдина дія адміністратора — термін повернення
@@ -170,6 +171,11 @@ const AssignmentActions = () => {
   );
 };
 
+const AssignmentFlags = () => {
+  const record = useRecordContext();
+  return record ? <AttentionPanel subjectType="tool_assignment" subjectId={record.id} /> : null;
+};
+
 const CancelledInfo = () => {
   const record = useRecordContext();
   if (!record?.cancelledAt) return <Typography variant="body2">—</Typography>;
@@ -272,6 +278,10 @@ export const ToolAssignmentShow = () => (
         >
           <TextField source="name" />
         </ReferenceField>
+      </TabbedShowLayout.Tab>
+
+      <TabbedShowLayout.Tab label="Позначки">
+        <AssignmentFlags />
       </TabbedShowLayout.Tab>
 
       <TabbedShowLayout.Tab label="Відповідальність">

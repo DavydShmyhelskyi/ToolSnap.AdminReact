@@ -14,6 +14,7 @@ import { ExportButton } from "../../components/ExportButton";
 import { TransferStatusField, TRANSFER_STATUS_CHOICES } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
+import { AttentionField } from "../../components/Attention";
 
 // Журнал передач техніки між водіями: ініціює водій у застосунку.
 const VehicleTransferListActions = () => (
@@ -32,6 +33,14 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 const filters = [
+  <SelectInput
+    source="attention"
+    label="Потребує уваги"
+    choices={[{ id: "yes", name: "Лише з позначками" }]}
+    emptyText="Усі"
+    key="attention"
+    alwaysOn
+  />,
   <SelectInput
     source="status"
     label="Статус"
@@ -70,6 +79,7 @@ export const VehicleTransferList = () => (
       <TransferStatusField source="status" label="Статус" />
       <DateField source="initiatedAt" label="Ініційовано" showTime />
       <DateField source="respondedAt" label="Відповідь" showTime emptyText="—" />
+      <AttentionField subjectType="vehicle_transfer" label="Позначки" />
     </Datagrid>
   </List>
 );

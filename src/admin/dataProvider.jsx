@@ -1,5 +1,6 @@
 import { tokenManager } from "../utils/tokenManager";
 import { API_URL } from "../config";
+import { ATTENTION_SUBJECTS, needsAttention } from "../utils/attention";
 
 // Заголовки авторизації. Для FormData Content-Type не ставимо — браузер
 // додасть його сам разом із boundary.
@@ -167,7 +168,18 @@ const dataProvider = {
       throw new Error(`API повернув ${response.status}: ${error}`);
     }
 
-    const data = normalizeRecords(resource, await response.json());
+    let data = normalizeRecords(resource, await response.json());
+
+    // «Потребує уваги»: сервер позначки віддає окремо, тому тут їх приєднуємо.
+    if (params.filter?.attention && ATTENTION_SUBJECTS[resource]) {
+      const flags = await fetchWithRetry(`${API_URL}/attention-flags?open=true`, {
+        method: "GET",
+        credentials: "omit",
+      });
+      if (!flags.ok) throw new Error(`API повернув ${flags.status}`);
+      const ids = needsAttention(await flags.json(), ATTENTION_SUBJECTS[resource]);
+      data = data.filter((record) => ids.has(record.id));
+    }
 
     // Якщо сервер прислав Content-Range — він уже порізав сторінку сам.
     const contentRange = response.headers.get("Content-Range");

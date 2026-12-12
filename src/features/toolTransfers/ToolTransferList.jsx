@@ -15,6 +15,7 @@ import { ExportButton } from "../../components/ExportButton";
 import { TransferStatusField, TRANSFER_STATUS_CHOICES } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
+import { AttentionField } from "../../components/Attention";
 
 // Передачі ініціюють працівники з мобільного застосунку (POST /tool-transfers),
 // тому в панелі це журнал: хто → кому → коли → чим закінчилось.
@@ -55,6 +56,14 @@ TransferToolField.defaultProps = { label: "Інструмент" };
 
 const transferFilters = [
   <SelectInput
+    source="attention"
+    label="Потребує уваги"
+    choices={[{ id: "yes", name: "Лише з позначками" }]}
+    emptyText="Усі"
+    key="attention"
+    alwaysOn
+  />,
+  <SelectInput
     source="status"
     label="Статус"
     choices={TRANSFER_STATUS_CHOICES}
@@ -92,6 +101,7 @@ export const ToolTransferList = () => (
       <TransferStatusField source="status" label="Статус" />
       <DateField source="initiatedAt" label="Ініційовано" showTime />
       <DateField source="respondedAt" label="Відповідь" showTime emptyText="—" />
+      <AttentionField subjectType="tool_transfer" label="Позначки" />
     </Datagrid>
   </List>
 );
