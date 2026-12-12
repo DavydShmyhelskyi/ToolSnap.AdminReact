@@ -301,6 +301,7 @@ export const CustomMenu = () => {
       ...(canPeople && !visiting ? [item("/requests", "requests.title", SupportAgentRoundedIcon)] : []),
       ...(canCatalog ? [item("/contours", "contours.title", PhotoCameraRoundedIcon)] : []),
       ...(canPeople ? [item("/import", "Menu.import_z_excel", UploadFileRoundedIcon)] : []),
+      ...(canPeople ? [item("/edit-policy", "editpolicy.title", ScheduleRoundedIcon)] : []),
       ...(isOwner
         ? [
             item("/modules", "Menu.moduli", ExtensionRoundedIcon),

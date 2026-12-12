@@ -113,6 +113,7 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
           {report.reviewerName && tr("WorkReportsPage.rishennia", { reviewerName: report.reviewerName, v2: formatMoment(report.reviewedAt) })}
         </Typography>
         <Typography sx={{ my: 1.5, whiteSpace: "pre-wrap" }}>{report.note}</Typography>
+        {report.editedAt && <Chip size="small" label={tr("editpolicy.revised")} />}
 
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
           {report.photos.map((photo) => {

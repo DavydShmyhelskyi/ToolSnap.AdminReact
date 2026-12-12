@@ -144,6 +144,10 @@ const History = ({ shiftId }) => {
           </Typography>
           <Typography variant="body2" color="text.secondary">
             {tr("WorkTimePage.prychyna")}{" "}{edit.reason}
+            {edit.newWorkedMinutes != null &&
+              ` · ${tr("editpolicy.diff", {
+                value: `${edit.newWorkedMinutes >= edit.oldWorkedMinutes ? "+" : "−"}${duration(Math.abs(edit.newWorkedMinutes - edit.oldWorkedMinutes))}`,
+              })}`}
           </Typography>
         </Paper>
       ))}
@@ -258,7 +262,11 @@ const Shifts = ({ shifts, onEdit }) =>
             <TableRow key={shift.id} hover>
               <TableCell>{shift.userName}</TableCell>
               <TableCell>{shift.locationName}</TableCell>
-              <TableCell>{formatMoment(shift.startedAt)}</TableCell>
+              <TableCell>{formatMoment(shift.startedAt)}
+                {/* Позначки правок працівника. */}
+                {shift.source === "manual" && <Chip size="small" variant="outlined" label={tr("editpolicy.manual")} sx={{ ml: 1 }} />}
+                {shift.editedAt && <Chip size="small" variant="outlined" label={tr("editpolicy.changed")} sx={{ ml: 1 }} />}
+              </TableCell>
               <TableCell>
                 {shift.endedAt ? (
                   formatMoment(shift.endedAt)

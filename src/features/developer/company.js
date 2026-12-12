@@ -39,6 +39,7 @@ export const MENU_PERMISSIONS = {
   "/overdue-report": "damage.overdue",
   "/damage-reports": "damage.reports",
   "/contours": "settings.contours",
+  "/edit-policy": "people.hours",
   "/work-time": "people.hours",
   "/work-reports": "work.reports",
   "/rentals": "work.rentals",
