@@ -129,7 +129,7 @@ export default function SignIn() {
     setError('');
 
     const data = new FormData(event.currentTarget);
-    const loginName = data.get('login').trim();
+    const loginName = data.get('username').trim();
     const password = data.get('password');
 
     try {
@@ -198,7 +198,7 @@ export default function SignIn() {
                 helperText={emailErrorMessage}
                 id="login"
                 type="text"
-                name="login"
+                name="username"
                 autoComplete="username"
                 autoFocus
                 required

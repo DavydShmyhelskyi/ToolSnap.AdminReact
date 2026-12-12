@@ -45,6 +45,7 @@ export const ChangeTemporaryPassword = ({ session, currentPassword, onChanged })
       <TextField
         label={tr("ChangeTemporaryPassword.novyi_parol")}
         type="password"
+        name="new-password"
         autoComplete="new-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
@@ -54,6 +55,7 @@ export const ChangeTemporaryPassword = ({ session, currentPassword, onChanged })
       <TextField
         label={tr("ChangeTemporaryPassword.novyi_parol_shche_raz")}
         type="password"
+        name="repeat-password"
         autoComplete="new-password"
         value={repeat}
         onChange={(e) => setRepeat(e.target.value)}

@@ -466,6 +466,14 @@ export const ProfilePage = () => {
         fullWidth
       >
         <DialogTitle>{tr("ProfilePage.zmina_parolia")}</DialogTitle>
+        {/* Справжня форма: менеджер паролів бачить поточний і новий пароль та пропонує зберегти. */}
+        <Box
+          component="form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleChangePassword();
+          }}
+        >
         <DialogContent>
           {passwordError && (
             <Alert severity="error" sx={{ mb: 2 }}>
@@ -477,6 +485,8 @@ export const ProfilePage = () => {
             fullWidth
             label={tr("ProfilePage.potochnyi_parol")}
             type="password"
+            name="current-password"
+            autoComplete="current-password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             sx={{ mb: 2, mt: 1 }}
@@ -486,6 +496,8 @@ export const ProfilePage = () => {
             fullWidth
             label={tr("ProfilePage.novyi_parol")}
             type="password"
+            name="new-password"
+            autoComplete="new-password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             sx={{ mb: 2 }}
@@ -495,23 +507,26 @@ export const ProfilePage = () => {
             fullWidth
             label={tr("ProfilePage.povtorit_novyi_parol")}
             type="password"
+            name="repeat-password"
+            autoComplete="new-password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             disabled={saving}
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setPasswordDialogOpen(false)} disabled={saving}>
+          <Button type="button" onClick={() => setPasswordDialogOpen(false)} disabled={saving}>
             {tr("ProfilePage.skasuvaty")}
           </Button>
           <Button
-            onClick={handleChangePassword}
+            type="submit"
             variant="contained"
             disabled={saving}
           >
             {saving ? <CircularProgress size={24} /> : tr("ProfilePage.zminyty_parol")}
           </Button>
         </DialogActions>
+        </Box>
       </Dialog>
     </Box>
   );
