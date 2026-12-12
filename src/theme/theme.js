@@ -449,6 +449,11 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
               height: '100%',
               overflowY: 'auto',
             },
+            // На широкому екрані панель починається під шапкою (48px): без цього
+            // її низ виходить за вікно й останні пункти розгорнутого меню недоступні.
+            '@media (min-width:600px)': {
+              '& .RaSidebar-fixed': { height: 'calc(100vh - 48px)' },
+            },
             '& .MuiPaper-root': { ...sidebarSurface, height: '100%' },
           },
         },

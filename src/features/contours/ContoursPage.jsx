@@ -21,7 +21,7 @@ const Picker = ({ label, value, options, onChange }) => (
     <TextField select size="small" sx={{ minWidth: 200 }} label={label} value={value ?? ""}
       onChange={(e) => onChange(e.target.value || null)}>
       <MenuItem value="">{tr("contours.none")}</MenuItem>
-      {options.map((c) => <MenuItem key={c.id} value={c.id}>{c.title}</MenuItem>)}
+      {options.map((c) => <MenuItem key={c.id} value={c.id}>{dictName(c.id, c.title)}</MenuItem>)}
     </TextField>
     <Preview path={options.find((c) => c.id === value)?.path} />
   </Box>
@@ -69,7 +69,7 @@ const Library = ({ set, reload }) => {
             <CardContent sx={{ display: "grid", gap: 0.5 }}>
               <Preview path={c.path} />
               <Typography variant="body2">
-                {c.title}{c.side !== "any" ? ` · ${tr(`contours.side.${c.side}`)}` : ""}
+                {dictName(c.id, c.title)}{c.side !== "any" ? ` · ${tr(`contours.side.${c.side}`)}` : ""}
               </Typography>
               <Button size="small" color="error"
                 onClick={async () => { await dataProvider.deleteAction(`contours/${c.id}`); reload(); }}>
