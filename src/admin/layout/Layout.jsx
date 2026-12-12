@@ -22,6 +22,7 @@ import PersonIcon from "@mui/icons-material/Person";
 import SwitchAccountRoundedIcon from "@mui/icons-material/SwitchAccountRounded";
 import { useNavigate } from "react-router-dom";
 import { ThemeSettingsButton } from "../../components/ThemeSettingsButton";
+import { ThemeSync } from "../../features/settings/ThemeSync";
 import { tokenManager } from "../../utils/tokenManager";
 import { NotificationBell } from "./NotificationBell";
 import { SubscriptionBanner } from "../../components/SubscriptionBanner";
@@ -132,16 +133,18 @@ const CustomAppBar = () => (
         width: "100%",
       }}
     >
-      {/* Індикатор фарбується акцентом теми. */}
+      {/* Логотип: силует іконки застосунку, залитий акцентним кольором. */}
       <Box
+        aria-hidden
         sx={{
-          width: 10,
-          height: 10,
-          borderRadius: "50%",
+          width: 32,
+          height: 32,
           backgroundColor: "secondary.main",
-          boxShadow: (theme) => `0 0 0 4px ${theme.palette.secondary.main}40`,
+          mask: "url(/logo.png) center / contain no-repeat",
+          WebkitMask: "url(/logo.png) center / contain no-repeat",
         }}
       />
+      <ThemeSync />
       <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: 0.4 }}>
         ToolSnap
       </Typography>

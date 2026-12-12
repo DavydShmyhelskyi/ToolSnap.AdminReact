@@ -1,17 +1,17 @@
-import { useState } from "react";
+import { createElement, useState } from "react";
 import { useSidebarState, usePermissions } from "react-admin";
 import { Link, useLocation } from "react-router-dom";
 import {
+  Badge,
   Box,
+  Chip,
   ClickAwayListener,
+  Collapse,
   Divider,
-  Grow,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  MenuItem,
-  MenuList,
   Paper,
   Popper,
   Typography,
@@ -20,7 +20,6 @@ import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
 import BuildRoundedIcon from "@mui/icons-material/BuildRounded";
 import LocalShippingRoundedIcon from "@mui/icons-material/LocalShippingRounded";
-import AssessmentRoundedIcon from "@mui/icons-material/AssessmentRounded";
 import CategoryRoundedIcon from "@mui/icons-material/CategoryRounded";
 import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
 import PeopleAltRoundedIcon from "@mui/icons-material/PeopleAltRounded";
@@ -31,304 +30,338 @@ import { hasAccess, isAppDeveloper, ROLE_OWNER } from "../../utils/roles";
 import { MODULES, useModules } from "../../features/modules/useModules";
 import { tr } from "../../i18n";
 
-// Меню з двох рівнів: основні модулі видно завжди, підпункти відкриваються
-// КЛІКОМ по модулю (не наведенням) і закриваються кліком поза меню — так
-// підменю не «стрибає» під курсором при русі мишею через список.
-// Новий модуль додається одним записом у GROUPS.
-// Підсвічений пункт завжди рівно один — який саме, вирішує CustomMenu.
-const MenuGroup = ({ icon, label, items, open, expanded, highlighted, onToggle }) => {
+import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
+import PhotoCameraRoundedIcon from "@mui/icons-material/PhotoCameraRounded";
+import HandshakeRoundedIcon from "@mui/icons-material/HandshakeRounded";
+import Inventory2RoundedIcon from "@mui/icons-material/Inventory2Rounded";
+import SwapVertRoundedIcon from "@mui/icons-material/SwapVertRounded";
+import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
+import ImageRoundedIcon from "@mui/icons-material/ImageRounded";
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import AssignmentIndRoundedIcon from "@mui/icons-material/AssignmentIndRounded";
+import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
+import BuildCircleRoundedIcon from "@mui/icons-material/BuildCircleRounded";
+import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
+import LocalGasStationRoundedIcon from "@mui/icons-material/LocalGasStationRounded";
+import ReportProblemRoundedIcon from "@mui/icons-material/ReportProblemRounded";
+import PaidRoundedIcon from "@mui/icons-material/PaidRounded";
+import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
+import BadgeRoundedIcon from "@mui/icons-material/BadgeRounded";
+import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
+import PhonelinkRoundedIcon from "@mui/icons-material/PhonelinkRounded";
+import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
+import SpeedRoundedIcon from "@mui/icons-material/SpeedRounded";
+import TranslateRoundedIcon from "@mui/icons-material/TranslateRounded";
+import { useAttention } from "../../features/attention/useAttention";
+
+// Меню з двох рівнів. У розгорнутій панелі група розкривається вниз на місці, відкритими можуть
+// лишатися кілька, стан запам'ятовується. У згорнутій — спливне меню.
+const STORAGE_KEY = "toolsnap.menu";
+
+const readOpen = () => {
+  try {
+    return new Set(JSON.parse(window.localStorage.getItem(STORAGE_KEY)) ?? []);
+  } catch {
+    return new Set();
+  }
+};
+
+const Count = ({ count, children }) => (
+  <Badge badgeContent={count} color="error" max={99} invisible={!count}>
+    {children}
+  </Badge>
+);
+
+const rowSx = (highlighted) => ({
+  borderRadius: 1,
+  mx: 0.5,
+  my: 0.25,
+  // Смужка активного пункту — світлий відтінок акценту: видима в обох темах.
+  borderLeft: 3,
+  borderColor: highlighted ? "primary.light" : "transparent",
+});
+
+const SubItem = ({ item, count, onClick }) => {
+  const location = useLocation();
+  const selected = location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
+
+  return (
+    <ListItemButton
+      role="menuitem"
+      component={Link}
+      to={item.to}
+      selected={selected}
+      onClick={onClick}
+      sx={{ ...rowSx(selected), pl: 4, py: 0.25 }}
+    >
+      <ListItemIcon sx={{ minWidth: 28, color: "inherit", "& svg": { fontSize: 18 } }}>{item.icon}</ListItemIcon>
+      <ListItemText primary={item.label} slotProps={{ primary: { variant: "body2" } }} />
+      {count > 0 && (
+        <Chip size="small" color="error" label={count} aria-label={tr("attention.count", { count })} />
+      )}
+    </ListItemButton>
+  );
+};
+
+const MenuGroup = ({ icon, label, items, sidebarOpen, expanded, highlighted, counts, onToggle, onClose }) => {
   // Якір Popper тримаємо в стані (а не в ref): читати ref під час рендера
   // не можна, а Popper потрібен сам DOM-вузол.
   const [anchorEl, setAnchorEl] = useState(null);
-  const location = useLocation();
 
   if (items.length === 0) return null;
+  const total = items.reduce((sum, item) => sum + (counts[item.to] ?? 0), 0);
 
-  // Клавіатура: Esc і Tab закривають підменю й повертають фокус на модуль. Події з Popper
-  // доходять сюди, бо React передає їх за деревом компонентів, а не за DOM.
+  // Клавіатура: Esc закриває групу й повертає фокус на неї. У спливному меню так само діє Tab.
   const handleKeyDown = (event) => {
-    if (!expanded || (event.key !== "Escape" && event.key !== "Tab")) return;
-    // Tab із самої кнопки модуля не перехоплюємо: фокус має піти далі по меню.
+    if (!expanded || (event.key !== "Escape" && (sidebarOpen || event.key !== "Tab"))) return;
     if (event.key === "Escape" || !anchorEl?.contains(event.target)) {
       event.preventDefault();
       anchorEl?.focus();
     }
-    onToggle();
+    onClose();
   };
+
+  const list = (
+    <List role="menu" aria-label={label} dense disablePadding>
+      {items.map((item) => (
+        <SubItem
+          key={item.to}
+          item={item}
+          count={counts[item.to]}
+          onClick={sidebarOpen ? undefined : onClose}
+        />
+      ))}
+    </List>
+  );
 
   return (
     <Box onKeyDown={handleKeyDown}>
       <ListItemButton
         ref={setAnchorEl}
         onClick={onToggle}
-        selected={highlighted}
+        selected={highlighted && !sidebarOpen}
         aria-expanded={expanded}
         aria-haspopup="menu"
-        sx={{
-          borderRadius: 1,
-          mx: 0.5,
-          my: 0.25,
-          // Смужка активного модуля — світлий відтінок акценту: на насиченому
-          // фоні активного пункта він видимий в обох темах.
-          borderLeft: 3,
-          borderColor: highlighted ? "primary.light" : "transparent",
-        }}
+        aria-label={sidebarOpen ? undefined : label}
+        sx={rowSx(highlighted)}
       >
         {/* Колір успадковується: в активному пункті він білий (тема, MuiDrawer). */}
         <ListItemIcon sx={{ minWidth: 40, color: "inherit" }}>
-          {icon}
+          <Count count={expanded && sidebarOpen ? 0 : total}>{icon}</Count>
         </ListItemIcon>
-        {open && (
+        {sidebarOpen && (
           <>
             <ListItemText
               primary={label}
-              primaryTypographyProps={{ fontWeight: highlighted ? 700 : 500, color: "inherit" }}
+              slotProps={{ primary: { sx: { fontWeight: highlighted ? 700 : 500 } } }}
             />
             <ChevronRightRoundedIcon
               fontSize="small"
               sx={{
-                color: highlighted ? "inherit" : "text.disabled",
+                color: "text.disabled",
                 transform: expanded ? "rotate(90deg)" : "none",
-                transition: "transform 180ms ease, color 180ms ease",
+                transition: "transform 180ms ease",
               }}
             />
           </>
         )}
       </ListItemButton>
 
-      <Popper
-        open={expanded}
-        anchorEl={anchorEl}
-        placement="right-start"
-        // modifiers без flip: підменю лишається праворуч і не переставляється.
-        modifiers={[{ name: "offset", options: { offset: [0, 6] } }]}
-        transition
-        sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
-      >
-        {({ TransitionProps }) => (
-          <Grow {...TransitionProps} timeout={180} style={{ transformOrigin: "left top" }}>
-            <Paper elevation={8} sx={{ minWidth: 244, overflow: "hidden" }}>
-              {/* Заголовок відокремлений від пунктів фоном і лінією, щоб не
-                  читався як ще один клікабельний пункт меню. */}
-              <Box
-                sx={{
-                  px: 2,
-                  py: 1,
-                  bgcolor: "action.hover",
-                  borderBottom: 1,
-                  borderColor: "divider",
-                }}
-              >
-                <Typography
-                  variant="overline"
-                  sx={{ fontWeight: 700, color: "text.secondary", letterSpacing: 0.8 }}
-                >
-                  {label}
-                </Typography>
-              </Box>
-              <MenuList dense autoFocusItem sx={{ pt: 0.5 }}>
-                {items.map((item) => (
-                  <MenuItem
-                    key={item.to}
-                    component={Link}
-                    to={item.to}
-                    selected={location.pathname.startsWith(item.to)}
-                    onClick={onToggle}
-                  >
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </MenuList>
-            </Paper>
-          </Grow>
-        )}
-      </Popper>
+      {sidebarOpen ? (
+        <Collapse in={expanded} unmountOnExit>
+          {list}
+        </Collapse>
+      ) : (
+        <Popper
+          open={expanded}
+          anchorEl={anchorEl}
+          placement="right-start"
+          modifiers={[{ name: "offset", options: { offset: [0, 6] } }]}
+          sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
+        >
+          <Paper elevation={8} sx={{ minWidth: 244, py: 0.5 }}>
+            <Typography variant="overline" sx={{ px: 2, fontWeight: 700, color: "text.secondary" }}>
+              {label}
+            </Typography>
+            {list}
+          </Paper>
+        </Popper>
+      )}
     </Box>
   );
 };
 
 export const CustomMenu = () => {
-  const [open] = useSidebarState();
+  const [sidebarOpen] = useSidebarState();
   const { permissions } = usePermissions();
   const location = useLocation();
+  const { counts } = useAttention();
+  const { isEnabled } = useModules();
 
-  // Відкрита лише одна група; вибір пункту або клік поза меню її закриває.
-  const [expandedKey, setExpandedKey] = useState(null);
+  const [openGroups, setOpenGroups] = useState(readOpen);
+  const [flyout, setFlyout] = useState(null);
+
+  const save = (next) => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]));
+    } catch {
+      // Приватний режим — стан живе лише до перезавантаження.
+    }
+    return next;
+  };
+  const toggle = (key) => {
+    if (!sidebarOpen) return setFlyout((current) => (current === key ? null : key));
+    setOpenGroups((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return save(next);
+    });
+  };
+  const close = (key) => {
+    setFlyout(null);
+    if (sidebarOpen)
+      setOpenGroups((current) => {
+        const next = new Set(current);
+        next.delete(key);
+        return save(next);
+      });
+  };
 
   const canCatalog = hasAccess(permissions, "catalog");
   const canReports = hasAccess(permissions, "reports");
   const canLocations = hasAccess(permissions, "locations");
   const canPeople = hasAccess(permissions, "people");
-  const { isEnabled } = useModules();
+  const isOwner = permissions === ROLE_OWNER;
 
-  // Пункти додаткових модулів з'являються, лише коли модуль увімкнено;
-  // керує модулями тільки замовник.
-  const moduleItems = canPeople
+  const item = (to, label, icon) => ({ to, label: tr(label), icon: createElement(icon) });
+  const group = (key, label, icon, items) => ({ key, label: tr(label), icon: createElement(icon), items });
+
+  // Додаткові модулі — окремі пункти верхнього рівня, лише коли ввімкнені.
+  const modules = canPeople
     ? [
-        ...(isEnabled(MODULES.workTime) ? [{ to: "/work-time", label: tr("Menu.robochyi_chas") }] : []),
-        ...(isEnabled(MODULES.workReport) ? [{ to: "/work-reports", label: tr("Menu.fotozvity") }] : []),
-        ...(isEnabled(MODULES.toolRental) ? [{ to: "/rentals", label: tr("Menu.orenda") }] : []),
-        ...(permissions === ROLE_OWNER ? [{ to: "/modules", label: tr("Menu.keruvannia_moduliamy") }] : []),
+        ...(isEnabled(MODULES.workTime) ? [item("/work-time", "Menu.robochyi_chas", AccessTimeRoundedIcon)] : []),
+        ...(isEnabled(MODULES.workReport) ? [item("/work-reports", "Menu.fotozvity", PhotoCameraRoundedIcon)] : []),
+        ...(isEnabled(MODULES.toolRental) ? [item("/rentals", "Menu.orenda", HandshakeRoundedIcon)] : []),
       ]
     : [];
 
-  // Розробнику застосунку — лише системні налаштування, без даних компаній.
-  const systemGroup = {
-    key: "system",
-    label: tr("Menu.systema"),
-    icon: <SettingsSuggestRoundedIcon />,
-    items: hasAccess(permissions, "system")
+  const groups = [
+    group("tools", "Menu.instrument", BuildRoundedIcon, [
+      item("/tools", "menu.catalog", Inventory2RoundedIcon),
+      item("/tool-assignments", "Menu.vydachi_ta_povernennia", SwapVertRoundedIcon),
+      item("/tool-transfers", "Menu.peredachi", SwapHorizRoundedIcon),
+      item("/tool-photos", "menu.photos", ImageRoundedIcon),
+      item("/detected-tools", "Menu.rozpiznane", AutoAwesomeRoundedIcon),
+    ]),
+    group("fleet", "Menu.tekhnika", LocalShippingRoundedIcon, [
+      item("/vehicles", "Menu.avtopark", LocalShippingRoundedIcon),
+      item("/fleet-search", "Menu.poshuk_za_nomerom", SearchRoundedIcon),
+      item("/vehicle-assignments", "Menu.zakriplennia", AssignmentIndRoundedIcon),
+      item("/vehicle-transfers", "Menu.peredachi", SwapHorizRoundedIcon),
+      item("/vehicle-couplings", "Menu.zchipky", LinkRoundedIcon),
+      item("/vehicle-maintenance", "Menu.to_i_remont", BuildCircleRoundedIcon),
+      item("/vehicle-documents", "Menu.dokumenty", DescriptionRoundedIcon),
+      item("/fuel-logs", "Menu.zapravky", LocalGasStationRoundedIcon),
+    ]),
+    group("damage", "menu.damage_debts", ReportProblemRoundedIcon, canReports
       ? [
-          { to: "/detection-limit", label: tr("Menu.limit_rozpiznavan") },
-          { to: "/translations", label: tr("Menu.translations") },
+          item("/tool-valuations", "Menu.materialna_vidpovidalnist", PaidRoundedIcon),
+          item("/overdue-report", "Menu.prostrochennia", ScheduleRoundedIcon),
         ]
-      : [],
-  };
-
-  const groups = isAppDeveloper(permissions) ? [systemGroup] : [
-    {
-      key: "tools",
-      label: tr("Menu.instrument"),
-      icon: <BuildRoundedIcon />,
-      items: [
-        { to: "/tools", label: tr("Menu.kataloh_instrumentu") },
-        { to: "/tool-assignments", label: tr("Menu.vydachi_ta_povernennia") },
-        { to: "/tool-transfers", label: tr("Menu.peredachi") },
-        { to: "/tool-photos", label: tr("Menu.foto_instrumentu") },
-        { to: "/detected-tools", label: tr("Menu.rozpiznane") },
-      ],
-    },
-    {
-      key: "fleet",
-      label: tr("Menu.tekhnika"),
-      icon: <LocalShippingRoundedIcon />,
-      items: [
-        { to: "/vehicles", label: tr("Menu.avtopark") },
-        { to: "/fleet-search", label: tr("Menu.poshuk_za_nomerom") },
-        { to: "/vehicle-assignments", label: tr("Menu.zakriplennia") },
-        { to: "/vehicle-transfers", label: tr("Menu.peredachi") },
-        { to: "/vehicle-couplings", label: tr("Menu.zchipky") },
-        { to: "/vehicle-maintenance", label: tr("Menu.to_i_remont") },
-        { to: "/vehicle-documents", label: tr("Menu.dokumenty") },
-        { to: "/fuel-logs", label: tr("Menu.zapravky") },
-      ],
-    },
-    {
-      key: "reports",
-      label: tr("Menu.zvitnist"),
-      icon: <AssessmentRoundedIcon />,
-      items: canReports
-        ? [
-            { to: "/overdue-report", label: tr("Menu.prostrochennia") },
-            { to: "/tool-valuations", label: tr("Menu.materialna_vidpovidalnist") },
-          ]
-        : [],
-    },
-    {
-      key: "dictionaries",
-      label: tr("Menu.dovidnyky"),
-      icon: <CategoryRoundedIcon />,
-      items: canCatalog
-        ? [
-            { to: "/tool-types", label: tr("Menu.katehorii_instrumentu") },
-            { to: "/brands", label: tr("Menu.brendy_instrumentu") },
-            { to: "/models", label: tr("Menu.modeli_instrumentu") },
-            { to: "/tool-statuses", label: tr("Menu.statusy_instrumentu") },
-            { to: "/vehicle-categories", label: tr("Menu.katehorii_tekhniky") },
-            { to: "/vehicle-brands", label: tr("Menu.brendy_tekhniky") },
-            { to: "/vehicle-models", label: tr("Menu.modeli_tekhniky") },
-            { to: "/vehicle-statuses", label: tr("Menu.statusy_tekhniky") },
-            { to: "/vehicle-document-types", label: tr("Menu.typy_dokumentiv") },
-            { to: "/action-types", label: tr("Menu.typy_dii") },
-            { to: "/photo-types", label: tr("Menu.typy_foto") },
-          ]
-        : [],
-    },
-    {
-      key: "locations",
-      label: tr("Menu.lokatsii"),
-      icon: <LocationOnRoundedIcon />,
-      items: canLocations
-        ? [
-            { to: "/locations", label: tr("Menu.lokatsii") },
-            { to: "/location-types", label: tr("Menu.typy_lokatsii") },
-          ]
-        : [],
-    },
-    {
-      key: "people",
-      label: tr("Menu.liudy"),
-      icon: <PeopleAltRoundedIcon />,
-      items: canPeople
-        ? [
-            { to: "/users", label: tr("Menu.pratsivnyky") },
-            { to: "/sync-problems", label: tr("Menu.dii_z_telefoniv") },
-            { to: "/roles", label: tr("Menu.roli") },
-          ]
-        : [],
-    },
-    {
-      key: "modules",
-      label: tr("Menu.moduli"),
-      icon: <ExtensionRoundedIcon />,
-      items: moduleItems,
-    },
-    {
-      key: "import",
-      label: tr("Menu.import"),
-      icon: <UploadFileRoundedIcon />,
-      // Імпорт з Excel доступний власнику й адміністратору (сервер перевіряє роль і підписку).
-      items: canPeople ? [{ to: "/import", label: tr("Menu.import_z_excel") }] : [],
-    },
+      : []),
   ];
 
-  // Підсвічуємо рівно один пункт. Поки відкрите контекстне підменю — це його
-  // модуль; щойно підменю зникає, підсвітка повертається до модуля поточної
-  // сторінки. Двох підсвічених пунктів одночасно не буває.
-  const activeKey =
-    groups.find((group) => group.items.some((item) => location.pathname.startsWith(item.to)))?.key ??
-    null;
+  const tail = [
+    group("people", "menu.people_places", PeopleAltRoundedIcon, [
+      ...(canPeople
+        ? [
+            item("/users", "Menu.pratsivnyky", BadgeRoundedIcon),
+            item("/roles", "Menu.roli", AdminPanelSettingsRoundedIcon),
+            item("/sync-problems", "Menu.dii_z_telefoniv", PhonelinkRoundedIcon),
+          ]
+        : []),
+      ...(canLocations
+        ? [
+            item("/locations", "Menu.lokatsii", LocationOnRoundedIcon),
+            item("/location-types", "Menu.typy_lokatsii", CategoryRoundedIcon),
+          ]
+        : []),
+    ]),
+    group("settings", "menu.settings", SettingsSuggestRoundedIcon, [
+      ...(canCatalog ? [item("/dictionaries", "Menu.dovidnyky", CategoryRoundedIcon)] : []),
+      ...(canPeople ? [item("/import", "Menu.import_z_excel", UploadFileRoundedIcon)] : []),
+      ...(isOwner
+        ? [
+            item("/modules", "Menu.moduli", ExtensionRoundedIcon),
+            item("/company", "menu.company", ApartmentRoundedIcon),
+          ]
+        : []),
+    ]),
+  ];
 
-  const highlightedKey = expandedKey ?? activeKey;
-  const isDashboard = location.pathname === "/" && highlightedKey === null;
+  // Розробнику застосунку — лише системні налаштування, без даних компаній.
+  const developer = [
+    group("system", "Menu.systema", SettingsSuggestRoundedIcon, hasAccess(permissions, "system")
+      ? [
+          item("/detection-limit", "Menu.limit_rozpiznavan", SpeedRoundedIcon),
+          item("/dictionaries", "Menu.dovidnyky", CategoryRoundedIcon),
+          item("/translations", "Menu.translations", TranslateRoundedIcon),
+        ]
+      : []),
+  ];
+
+  const renderGroup = (entry) => {
+    const active = entry.items.some((i) => location.pathname.startsWith(i.to));
+    return (
+      <MenuGroup
+        key={entry.key}
+        {...entry}
+        sidebarOpen={sidebarOpen}
+        expanded={sidebarOpen ? openGroups.has(entry.key) : flyout === entry.key}
+        highlighted={active}
+        counts={counts}
+        onToggle={() => toggle(entry.key)}
+        onClose={() => close(entry.key)}
+      />
+    );
+  };
+
+  const single = (entry) => {
+    const selected = entry.to === "/" ? location.pathname === "/" : location.pathname.startsWith(entry.to);
+    return (
+      <ListItemButton
+        key={entry.to}
+        component={Link}
+        to={entry.to}
+        selected={selected}
+        aria-label={sidebarOpen ? undefined : entry.label}
+        onClick={() => setFlyout(null)}
+        sx={rowSx(selected)}
+      >
+        <ListItemIcon sx={{ minWidth: 40, color: "inherit" }}>
+          <Count count={counts[entry.to]}>{entry.icon}</Count>
+        </ListItemIcon>
+        {sidebarOpen && <ListItemText primary={entry.label} slotProps={{ primary: { sx: { fontWeight: 500 } } }} />}
+      </ListItemButton>
+    );
+  };
 
   return (
-    // Клік поза меню закриває відкрите підменю.
-    <ClickAwayListener onClickAway={() => setExpandedKey(null)}>
+    // Клік поза меню закриває спливне меню згорнутої панелі.
+    <ClickAwayListener onClickAway={() => setFlyout(null)}>
       <List sx={{ pt: 1 }}>
-        <ListItemButton
-          component={Link}
-          to="/"
-          selected={isDashboard}
-          onClick={() => setExpandedKey(null)}
-          sx={{
-            borderRadius: 1,
-            mx: 0.5,
-            my: 0.25,
-            borderLeft: 3,
-            borderColor: isDashboard ? "primary.light" : "transparent",
-          }}
-        >
-          <ListItemIcon sx={{ minWidth: 40, color: "inherit" }}>
-            <DashboardRoundedIcon />
-          </ListItemIcon>
-          {open && <ListItemText primary={tr("Menu.ohliad")} primaryTypographyProps={{ fontWeight: 500 }} />}
-        </ListItemButton>
-
+        {single(item("/", "Menu.ohliad", DashboardRoundedIcon))}
         <Divider sx={{ my: 1 }} />
-
-        {groups.map((group) => (
-          <MenuGroup
-            key={group.key}
-            icon={group.icon}
-            label={group.label}
-            items={group.items}
-            open={open}
-            expanded={expandedKey === group.key}
-            highlighted={highlightedKey === group.key}
-            onToggle={() => setExpandedKey((current) => (current === group.key ? null : group.key))}
-          />
-        ))}
+        {isAppDeveloper(permissions) ? (
+          developer.map(renderGroup)
+        ) : (
+          <>
+            {groups.map(renderGroup)}
+            {modules.map(single)}
+            {tail.map(renderGroup)}
+          </>
+        )}
       </List>
     </ClickAwayListener>
   );

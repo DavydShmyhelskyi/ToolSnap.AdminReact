@@ -13,6 +13,8 @@ import { WorkReportsPage } from "../features/workReports/WorkReportsPage";
 import { RentalsPage } from "../features/rentals/RentalsPage";
 import { DetectionLimitPage } from "../features/detectionLimit/DetectionLimitPage";
 import { Dashboard } from "./Dashboard";
+import { CompanyPage } from "../features/settings/CompanyPage";
+import { DictionariesPage } from "../features/settings/DictionariesPage";
 import { TranslationsPage } from "../features/translations/TranslationsPage";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import { ukrainianMessages } from "../i18n/ukrainianMessages";
@@ -180,6 +182,8 @@ export const AdminApp = () => {
           {hasAccess(permissions, "people") && <Route path="/import" element={<ImportPage />} />}
           {/* Додаткові модулі: сторінки є завжди, але без увімкненого модуля сервер відповідає 404. */}
           {permissions === ROLE_OWNER && <Route path="/modules" element={<ModulesPage />} />}
+          {permissions === ROLE_OWNER && <Route path="/company" element={<CompanyPage />} />}
+          <Route path="/dictionaries" element={<DictionariesPage />} />
           {hasAccess(permissions, "people") && <Route path="/work-time" element={<WorkTimePage />} />}
           {hasAccess(permissions, "people") && <Route path="/work-reports" element={<WorkReportsPage />} />}
           {hasAccess(permissions, "people") && <Route path="/rentals" element={<RentalsPage />} />}

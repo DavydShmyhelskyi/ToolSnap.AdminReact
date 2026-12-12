@@ -13,6 +13,15 @@ vi.mock("react-admin", () => ({
   Link: forwardRef(({ children }, ref) => <a ref={ref}>{children}</a>),
 }));
 
+const enabledModules = new Set();
+vi.mock("../features/modules/useModules", () => ({
+  MODULES: { workTime: "work_time", workReport: "work_report", toolRental: "tool_rental" },
+  useModules: () => ({ isEnabled: (module) => enabledModules.has(module) }),
+}));
+vi.mock("../features/attention/useAttention", () => ({
+  useAttention: () => ({ allowed: false, items: [], counts: {} }),
+}));
+
 import { Dashboard } from "./Dashboard";
 
 const company = {
@@ -43,6 +52,8 @@ describe("Огляд", () => {
   beforeEach(() => {
     permissions.value = "owner";
     getResource.mockReset();
+    window.localStorage.clear();
+    enabledModules.clear();
     getResource.mockImplementation((path) =>
       Promise.resolve(
         path.startsWith("statistics/company")
@@ -69,13 +80,24 @@ describe("Огляд", () => {
     }
   });
 
+  it("вкладки модулів з'являються лише для ввімкнених, а вибір запам'ятовується", () => {
+    enabledModules.add("tool_rental");
+
+    renderDashboard();
+
+    expect(screen.queryByRole("tab", { name: "Фотозвіти" })).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Оренда" }));
+    expect(screen.getByText("Відкриті оренди")).toBeInTheDocument();
+    expect(window.localStorage.getItem("toolsnap.overviewTab")).toBe("rentals");
+  });
+
   it("у вкладці «Компанія» не повторює плитки зверху", async () => {
     renderDashboard();
 
     fireEvent.click(screen.getByRole("tab", { name: "Компанія" }));
 
     expect(await screen.findByText("Видач за період")).toBeInTheDocument();
-    expect(screen.getAllByText("На руках")).toHaveLength(1);
+    expect(screen.queryByText("Інструментів")).toBeNull();
     expect(screen.queryByText("На руках зараз")).toBeNull();
     expect(getResource).toHaveBeenCalledWith(expect.stringMatching(/^statistics\/company\?from=\d{4}-\d{2}-\d{2}&to=/));
   });
@@ -106,6 +128,7 @@ describe("Огляд", () => {
     );
 
     renderDashboard();
+    fireEvent.click(screen.getByRole("tab", { name: "Автопарк" }));
 
     expect(await screen.findAllByText("Не вдалося завантажити. Оновіть сторінку.")).toHaveLength(4);
     expect(screen.queryByText("Усі заправки підтверджено")).toBeNull();

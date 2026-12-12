@@ -19,6 +19,11 @@ import {
 } from "../features/statistics/StatisticsTabs";
 import { defaultPeriod } from "../features/statistics/period";
 import { dateLocale, tr } from "../i18n";
+import HandshakeRoundedIcon from "@mui/icons-material/HandshakeRounded";
+import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
+import PhotoCameraRoundedIcon from "@mui/icons-material/PhotoCameraRounded";
+import { MODULES, useModules } from "../features/modules/useModules";
+import { AttentionRow, useModuleSummary } from "../features/attention/Overview";
 
 // Головний екран: показники, які мають читатись першими. Усі числа - готові зведення
 // із сервера (/statistics/company, /tool-valuations/inventory, /fleet-stats): списки
@@ -90,6 +95,15 @@ const KpiGrid = ({ children }) => (
   </Box>
 );
 
+const TAB_KEY = "toolsnap.overviewTab";
+const readTab = () => {
+  try {
+    return window.localStorage.getItem(TAB_KEY);
+  } catch {
+    return null;
+  }
+};
+
 const money = (value) => `${Math.round(value ?? 0).toLocaleString(dateLocale())} ₴`;
 
 // Розробнику застосунку даних компаній не показуємо: лише посилання на його розділ.
@@ -159,20 +173,95 @@ const CompanyDashboard = () => {
   const onHands = summary.data?.onHands ?? 0;
   const overdue = summary.data?.overdue ?? 0;
   const inventoryValue = inventory.data?.totalValue ?? 0;
-  const [tab, setTab] = useState(0);
   const [period, setPeriod] = useState(defaultPeriod);
+  const { isEnabled } = useModules();
 
-  // Нижче головних показників: автопарк і статистика (її рахує сервер).
-  const tabs = (
-    <Box sx={{ display: "grid", gap: 2 }}>
-      <Tabs value={canStatistics ? tab : 0} onChange={(_, value) => setTab(value)}>
-        <Tab label={tr("Dashboard.avtopark")} />
-        {canStatistics && <Tab label={tr("Dashboard.kompaniia")} />}
-        {canStatistics && <Tab label={tr("Dashboard.ob_iekty")} />}
-        {canStatistics && <Tab label={tr("Dashboard.pratsivnyky")} />}
+  // Вкладки: «Інструмент» поряд з іншими, модулі — лише ввімкнені. Вибрана запам'ятовується.
+  const rentalOn = canStatistics && isEnabled(MODULES.toolRental);
+  const shiftsOn = canStatistics && isEnabled(MODULES.workTime);
+  const reportsOn = canStatistics && isEnabled(MODULES.workReport);
+  const names = [
+    ...(canStatistics ? [["tools", "Dashboard.instrument"]] : []),
+    ["fleet", "Dashboard.avtopark"],
+    ...(canStatistics
+      ? [["company", "Dashboard.kompaniia"], ["locations", "Dashboard.ob_iekty"], ["workers", "Dashboard.pratsivnyky"]]
+      : []),
+    ...(rentalOn ? [["rentals", "Menu.orenda"]] : []),
+    ...(shiftsOn ? [["shifts", "Menu.robochyi_chas"]] : []),
+    ...(reportsOn ? [["reports", "Menu.fotozvity"]] : []),
+  ];
+  const [chosen, setChosen] = useState(readTab);
+  const tab = names.some(([key]) => key === chosen) ? chosen : names[0][0];
+  const selectTab = (value) => {
+    setChosen(value);
+    try {
+      window.localStorage.setItem(TAB_KEY, value);
+    } catch {
+      // Приватний режим — вибір живе лише до перезавантаження.
+    }
+  };
+
+  const rentals = useModuleSummary(dataProvider, "rentals", "rentals?status=open", tab === "rentals");
+  const shifts = useModuleSummary(dataProvider, "shifts", "work-shifts", tab === "shifts");
+  const reports = useModuleSummary(dataProvider, "reports", "work-reports", tab === "reports");
+
+  return (
+    <Box sx={{ display: "grid", gap: 2, mt: 2 }}>
+      <AttentionRow />
+      <Tabs value={tab} onChange={(_, value) => selectTab(value)} variant="scrollable" scrollButtons="auto">
+        {names.map(([key, label]) => (
+          <Tab key={key} value={key} label={tr(label)} />
+        ))}
       </Tabs>
-      {tab > 0 && canStatistics && <PeriodBar period={period} onChange={setPeriod} />}
-      {(tab === 0 || !canStatistics) && (
+      {["company", "locations", "workers"].includes(tab) && <PeriodBar period={period} onChange={setPeriod} />}
+      {tab === "tools" && (
+          <KpiGrid>
+            <KpiCard
+              icon={<BuildRoundedIcon fontSize="small" />}
+              delay={0}
+              label={tr("Dashboard.instrumentiv")}
+              value={toolCount}
+              hint={tr("Dashboard.vilnykh", { v1: Math.max(0, toolCount - onHands) })}
+              to="/tools"
+              loading={summary.isLoading}
+              error={summary.isError}
+            />
+            <KpiCard
+              icon={<AssignmentRoundedIcon fontSize="small" />}
+              delay={70}
+              label={tr("Dashboard.na_rukakh")}
+              value={onHands}
+              hint={tr("Dashboard.nezakryti_vydachi")}
+              to="/tool-assignments"
+              color="info.main"
+              loading={summary.isLoading}
+              error={summary.isError}
+            />
+            <KpiCard
+              icon={<ReportProblemRoundedIcon fontSize="small" />}
+              delay={140}
+              label={tr("Dashboard.prostrochen")}
+              value={overdue}
+              hint={overdue ? tr("Dashboard.potribna_uvaha") : tr("Dashboard.use_v_mezhakh_terminu")}
+              to={hasAccess(permissions, "reports") ? "/overdue-report" : undefined}
+              color={overdue ? "error.main" : "success.main"}
+              loading={summary.isLoading}
+              error={summary.isError}
+            />
+            <KpiCard
+              icon={<PaidRoundedIcon fontSize="small" />}
+              delay={210}
+              label={tr("Dashboard.vartist_inventariu")}
+              value={money(inventoryValue)}
+              hint={tr("Dashboard.suma_tsin_prydbannia")}
+              to={hasAccess(permissions, "reports") ? "/tool-valuations" : undefined}
+              color="secondary.main"
+              loading={inventory.isLoading}
+              error={inventory.isError}
+            />
+          </KpiGrid>
+      )}
+      {tab === "fleet" && (
         <KpiGrid>
             <KpiCard
               icon={<LocalShippingRoundedIcon fontSize="small" />}
@@ -227,69 +316,50 @@ const CompanyDashboard = () => {
             />
           </KpiGrid>
       )}
-      {tab === 1 && canStatistics && <CompanyTab period={period} />}
-      {tab === 2 && canStatistics && <LocationsTab period={period} />}
-      {tab === 3 && canStatistics && <WorkersTab period={period} />}
-    </Box>
-  );
-
-  return (
-    <Box sx={{ display: "grid", gap: 3, mt: 2 }}>
-      {canStatistics && (
-        <Box sx={{ display: "grid", gap: 1.5 }}>
-          <Typography variant="h5" sx={{ fontWeight: 800 }}>
-            {tr("Dashboard.instrument")}
-          </Typography>
-
-          <KpiGrid>
-            <KpiCard
-              icon={<BuildRoundedIcon fontSize="small" />}
-              delay={0}
-              label={tr("Dashboard.instrumentiv")}
-              value={toolCount}
-              hint={tr("Dashboard.vilnykh", { v1: Math.max(0, toolCount - onHands) })}
-              to="/tools"
-              loading={summary.isLoading}
-              error={summary.isError}
-            />
-            <KpiCard
-              icon={<AssignmentRoundedIcon fontSize="small" />}
-              delay={70}
-              label={tr("Dashboard.na_rukakh")}
-              value={onHands}
-              hint={tr("Dashboard.nezakryti_vydachi")}
-              to="/tool-assignments"
-              color="info.main"
-              loading={summary.isLoading}
-              error={summary.isError}
-            />
-            <KpiCard
-              icon={<ReportProblemRoundedIcon fontSize="small" />}
-              delay={140}
-              label={tr("Dashboard.prostrochen")}
-              value={overdue}
-              hint={overdue ? tr("Dashboard.potribna_uvaha") : tr("Dashboard.use_v_mezhakh_terminu")}
-              to={hasAccess(permissions, "reports") ? "/overdue-report" : undefined}
-              color={overdue ? "error.main" : "success.main"}
-              loading={summary.isLoading}
-              error={summary.isError}
-            />
-            <KpiCard
-              icon={<PaidRoundedIcon fontSize="small" />}
-              delay={210}
-              label={tr("Dashboard.vartist_inventariu")}
-              value={money(inventoryValue)}
-              hint={tr("Dashboard.suma_tsin_prydbannia")}
-              to={hasAccess(permissions, "reports") ? "/tool-valuations" : undefined}
-              color="secondary.main"
-              loading={inventory.isLoading}
-              error={inventory.isError}
-            />
-          </KpiGrid>
-        </Box>
+      {tab === "company" && <CompanyTab period={period} />}
+      {tab === "locations" && <LocationsTab period={period} />}
+      {tab === "workers" && <WorkersTab period={period} />}
+      {tab === "rentals" && (
+        <KpiGrid>
+          <KpiCard
+            icon={<HandshakeRoundedIcon fontSize="small" />}
+            label={tr("overview.rentals_open")}
+            value={rentals.data?.length ?? 0}
+            hint={tr("overview.rentals_overdue", {
+              count: (rentals.data ?? []).filter((x) => x.dueAt && new Date(x.dueAt) < new Date()).length,
+            })}
+            to="/rentals"
+            loading={rentals.isLoading}
+            error={rentals.isError}
+          />
+        </KpiGrid>
       )}
-
-      {tabs}
+      {tab === "shifts" && (
+        <KpiGrid>
+          <KpiCard
+            icon={<AccessTimeRoundedIcon fontSize="small" />}
+            label={tr("overview.shifts_open")}
+            value={(shifts.data ?? []).filter((x) => !x.endedAt).length}
+            hint={tr("overview.shifts_today", { count: shifts.data?.length ?? 0 })}
+            to="/work-time"
+            loading={shifts.isLoading}
+            error={shifts.isError}
+          />
+        </KpiGrid>
+      )}
+      {tab === "reports" && (
+        <KpiGrid>
+          <KpiCard
+            icon={<PhotoCameraRoundedIcon fontSize="small" />}
+            label={tr("overview.reports_new")}
+            value={(reports.data ?? []).filter((x) => x.status === "new").length}
+            hint={tr("overview.reports_total", { count: reports.data?.length ?? 0 })}
+            to="/work-reports"
+            loading={reports.isLoading}
+            error={reports.isError}
+          />
+        </KpiGrid>
+      )}
     </Box>
   );
 };
