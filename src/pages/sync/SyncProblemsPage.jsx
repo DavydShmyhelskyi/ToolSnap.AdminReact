@@ -17,7 +17,14 @@ import {
   Typography,
 } from "@mui/material";
 import { formatMoment } from "../../utils/datetime";
-import { serverText, tr } from "../../i18n";
+import { currentLanguage, serverText, tr } from "../../i18n";
+
+// Підпис дії сервер зберігає українською; іншою мовою беремо назву за типом і номер після двокрапки.
+const actionLabel = ({ type, summary }) => {
+  if (currentLanguage() === "uk") return summary ?? type;
+  const [, subject] = summary?.split(": ") ?? [];
+  return subject ? `${tr(`syncType.${type}`)}: ${subject}` : tr(`syncType.${type}`);
+};
 
 const PROBLEMS_KEY = ["sync-problems"];
 
@@ -86,7 +93,7 @@ export const SyncProblemsPage = () => {
                 <TableRow key={problem.id}>
                   <TableCell>{problem.userName ?? "—"}</TableCell>
                   <TableCell>
-                    {problem.summary ?? problem.type}
+                    {actionLabel(problem)}
                     {problem.status === "review" && (
                       <Chip size="small" label={tr("SyncProblemsPage.vymknenyi_prystrii")} sx={{ ml: 1 }} />
                     )}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useGetList, useGetOne } from "react-admin";
 import { Box, TextField, Typography, Card, CardActionArea, CardContent } from "@mui/material";
 import { AuthImage } from "./AuthImage";
-import { tr } from "../i18n";
+import { dictName, tr } from "../i18n";
 
 /**
  * Пошук авто за частиною номера: вписуєш кілька цифр — сервер шукає
@@ -30,7 +30,7 @@ const VehicleCard = ({ vehicle, onSelect }) => {
             {vehicle.plateNumber ?? tr("VehiclePlateSearch.bez_nomera")}
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            {category?.title ?? "—"}
+            {category ? dictName(category.id, category.title) : "—"}
           </Typography>
         </CardContent>
       </CardActionArea>

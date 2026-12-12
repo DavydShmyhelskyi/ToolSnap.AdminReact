@@ -2,7 +2,7 @@ import { Typography } from "@mui/material";
 import { useRecordContext, useGetOne, useGetList } from "react-admin";
 import { StatusChip } from "./StatusChips";
 import { statusTone } from "./tableTokens";
-import { tr } from "../i18n";
+import { dictName, tr } from "../i18n";
 
 export const VehicleStatusChipField = (props) => {
   const { source = "vehicleStatusId" } = props;
@@ -20,7 +20,7 @@ export const VehicleStatusChipField = (props) => {
 
   const title = data?.title ?? tr("VehicleFields.nevidomo");
   // Мапінг статусів спільний з інструментом (StatusChips.statusTone).
-  return <StatusChip label={title} tone={statusTone(title)} />;
+  return <StatusChip label={dictName(statusId, title)} tone={statusTone(title)} />;
 };
 VehicleStatusChipField.defaultProps = { label: tr("VehicleFields.status") };
 

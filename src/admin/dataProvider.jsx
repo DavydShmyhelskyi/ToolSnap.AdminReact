@@ -64,6 +64,9 @@ const DICTIONARIES = new Set([
   "vehicle-categories",
   "vehicle-statuses",
   "vehicle-document-types",
+  // Службові моделі «тип (generic)»; назви компаній сервер не перекладає.
+  "models",
+  "vehicle-models",
 ]);
 
 const normalizeRecords = (resource, data) => {
