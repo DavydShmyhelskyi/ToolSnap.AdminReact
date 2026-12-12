@@ -36,6 +36,7 @@ import { AuthImage } from "../../components/AuthImage";
 import { hasAccess } from "../../utils/roles";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const Actions = () => (
   <TopToolbar>
@@ -53,9 +54,9 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 const FUEL_STATUS = {
-  Pending: { label: "Очікує підтвердження", color: "warning" },
-  Approved: { label: "Підтверджено", color: "success" },
-  Rejected: { label: "Відхилено", color: "error" },
+  Pending: { label: tr("FuelLogList.ochikuie_pidtverdzhennia"), color: "warning" },
+  Approved: { label: tr("FuelLogList.pidtverdzheno"), color: "success" },
+  Rejected: { label: tr("FuelLogList.vidkhyleno"), color: "error" },
 };
 
 const FuelStatusField = () => {
@@ -63,17 +64,17 @@ const FuelStatusField = () => {
   const preset = FUEL_STATUS[record?.status] ?? { label: record?.status ?? "—", color: "default" };
   return <StatusChip label={preset.label} color={preset.color} />;
 };
-FuelStatusField.defaultProps = { label: "Статус" };
+FuelStatusField.defaultProps = { label: tr("FuelLogList.status") };
 
 // Чек - обовязкова частина заправки, тож показуємо його прямо в діалозі.
 const ReceiptDialog = ({ record, onClose }) => (
   <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
-    <DialogTitle>Чек заправки</DialogTitle>
+    <DialogTitle>{tr("FuelLogList.chek_zapravky")}</DialogTitle>
     <DialogContent>
-      <AuthImage path={`fuel-logs/${record.id}/receipt`} alt="чек заправки" height={420} />
+      <AuthImage path={`fuel-logs/${record.id}/receipt`} alt={tr("FuelLogList.chek_zapravky_2")} height={420} />
     </DialogContent>
     <DialogActions>
-      <Button onClick={onClose}>Закрити</Button>
+      <Button onClick={onClose}>{tr("FuelLogList.zakryty")}</Button>
     </DialogActions>
   </Dialog>
 );
@@ -93,11 +94,11 @@ const ReviewDialog = ({ record, action, onClose }) => {
         approvedByUserId: identity?.id,
         note,
       });
-      notify(action === "approve" ? "Заправку підтверджено" : "Заправку відхилено", { type: "success" });
+      notify(action === "approve" ? tr("FuelLogList.zapravku_pidtverdzheno") : tr("FuelLogList.zapravku_vidkhyleno"), { type: "success" });
       refresh();
       onClose();
     } catch (error) {
-      notify(error.message || "Не вдалося виконати дію", { type: "error" });
+      notify(error.message || tr("FuelLogList.ne_vdalosia_vykonaty_diiu"), { type: "error" });
     } finally {
       setBusy(false);
     }
@@ -105,13 +106,13 @@ const ReviewDialog = ({ record, action, onClose }) => {
 
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>{action === "approve" ? "Підтвердити заправку" : "Відхилити заправку"}</DialogTitle>
+      <DialogTitle>{action === "approve" ? tr("FuelLogList.pidtverdyty_zapravku") : tr("FuelLogList.vidkhylyty_zapravku")}</DialogTitle>
       <DialogContent>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          {record.liters} л на суму {record.amount} ₴
+          {record.liters}{" "}{tr("FuelLogList.l_na_sumu")}{" "}{record.amount} ₴
         </Typography>
         <MuiTextField
-          label="Примітка"
+          label={tr("FuelLogList.prymitka")}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           size="small"
@@ -122,10 +123,10 @@ const ReviewDialog = ({ record, action, onClose }) => {
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={busy}>
-          Скасувати
+          {tr("FuelLogList.skasuvaty")}
         </Button>
         <Button onClick={submit} variant="contained" disabled={busy}>
-          Підтвердити
+          {tr("FuelLogList.pidtverdyty")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -175,42 +176,42 @@ const FuelLogActions = () => {
     </>
   );
 };
-FuelLogActions.defaultProps = { label: "Дії" };
+FuelLogActions.defaultProps = { label: tr("FuelLogList.dii") };
 
 const filters = [
   <SelectInput
     source="status"
-    label="Статус"
-    emptyText="Усі"
+    label={tr("FuelLogList.status")}
+    emptyText={tr("FuelLogList.usi")}
     choices={Object.entries(FUEL_STATUS).map(([id, preset]) => ({ id, name: preset.label }))}
     key="status"
     alwaysOn
   />,
-  <ReferenceInput source="vehicleId" reference="vehicles" label="Техніка" key="vehicle" alwaysOn>
-    <SelectInput optionText="plateNumber" label="Техніка" emptyText="Уся техніка" />
+  <ReferenceInput source="vehicleId" reference="vehicles" label={tr("FuelLogList.tekhnika")} key="vehicle" alwaysOn>
+    <SelectInput optionText="plateNumber" label={tr("FuelLogList.tekhnika")} emptyText={tr("FuelLogList.usia_tekhnika")} />
   </ReferenceInput>,
 ];
 
 export const FuelLogList = () => (
-  <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "fueledAt", order: "DESC" }} title="Заправки">
+  <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "fueledAt", order: "DESC" }} title={tr("FuelLogList.zapravky")}>
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField />
 
-      <ReferenceField source="vehicleId" reference="vehicles" label="Техніка" link="edit">
-        <TextField source="plateNumber" emptyText="без номера" />
+      <ReferenceField source="vehicleId" reference="vehicles" label={tr("FuelLogList.tekhnika")} link="edit">
+        <TextField source="plateNumber" emptyText={tr("FuelLogList.bez_nomera")} />
       </ReferenceField>
 
-      <ReferenceField source="userId" reference="users" label="Водій" link={false}>
+      <ReferenceField source="userId" reference="users" label={tr("FuelLogList.vodii")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
-      <FuelStatusField label="Статус" />
-      <TextField source="fuelKind" label="Пальне" />
-      <NumberField source="liters" label="Літри" options={{ maximumFractionDigits: 1 }} />
-      <NumberField source="amount" label="Сума, ₴" options={{ maximumFractionDigits: 0 }} />
-      <DateField source="fueledAt" label="Заправлено" showTime />
+      <FuelStatusField label={tr("FuelLogList.status")} />
+      <TextField source="fuelKind" label={tr("FuelLogList.palne")} />
+      <NumberField source="liters" label={tr("FuelLogList.litry")} options={{ maximumFractionDigits: 1 }} />
+      <NumberField source="amount" label={tr("FuelLogList.suma")} options={{ maximumFractionDigits: 0 }} />
+      <DateField source="fueledAt" label={tr("FuelLogList.zapravleno")} showTime />
 
-      <FuelLogActions label="Дії" />
+      <FuelLogActions label={tr("FuelLogList.dii")} />
     </Datagrid>
   </List>
 );

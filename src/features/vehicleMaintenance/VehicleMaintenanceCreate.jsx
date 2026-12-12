@@ -9,38 +9,39 @@ import {
   required,
 } from "react-admin";
 import { MAINTENANCE_KIND_CHOICES } from "./maintenanceKinds";
+import { tr } from "../../i18n";
 
 export const VehicleMaintenanceCreate = () => (
-  <Create title="Новий запис ТО">
+  <Create title={tr("VehicleMaintenanceCreate.novyi_zapys_to")}>
     <SimpleForm>
       <ReferenceInput source="vehicleId" reference="vehicles">
-        <SelectInput optionText="plateNumber" label="Техніка" validate={[required()]} fullWidth />
+        <SelectInput optionText="plateNumber" label={tr("VehicleMaintenanceCreate.tekhnika")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
       <SelectInput
         source="kind"
-        label="Вид робіт"
+        label={tr("VehicleMaintenanceCreate.vyd_robit")}
         choices={MAINTENANCE_KIND_CHOICES}
         defaultValue="Scheduled"
         validate={[required()]}
         fullWidth
       />
 
-      <DateTimeInput source="performedAt" label="Виконано" validate={[required()]} fullWidth />
+      <DateTimeInput source="performedAt" label={tr("VehicleMaintenanceCreate.vykonano")} validate={[required()]} fullWidth />
 
       <NumberInput
         source="usageAtEvent"
-        label="Пробіг / мотогодини на момент робіт"
+        label={tr("VehicleMaintenanceCreate.probih_motohodyny_na_moment")}
         min={0}
-        helperText="З цих значень рахується поточне напрацювання техніки"
+        helperText={tr("VehicleMaintenanceCreate.z_tsykh_znachen_rakhuietsia")}
         fullWidth
       />
 
-      <NumberInput source="cost" label="Вартість, ₴" min={0} step={100} fullWidth />
-      <TextInput source="note" label="Примітка" multiline fullWidth />
+      <NumberInput source="cost" label={tr("VehicleMaintenanceCreate.vartist")} min={0} step={100} fullWidth />
+      <TextInput source="note" label={tr("VehicleMaintenanceCreate.prymitka")} multiline fullWidth />
 
-      <DateTimeInput source="nextDueAt" label="Наступне ТО (дата)" fullWidth />
-      <NumberInput source="nextDueUsage" label="Наступне ТО (напрацювання)" min={0} fullWidth />
+      <DateTimeInput source="nextDueAt" label={tr("VehicleMaintenanceCreate.nastupne_to_data")} fullWidth />
+      <NumberInput source="nextDueUsage" label={tr("VehicleMaintenanceCreate.nastupne_to_napratsiuvannia")} min={0} fullWidth />
     </SimpleForm>
   </Create>
 );

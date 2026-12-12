@@ -22,6 +22,7 @@ import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const RowNumberField = () => {
   const record = useRecordContext();
@@ -36,12 +37,12 @@ const CouplingStateField = () => {
   const record = useRecordContext();
   if (!record) return null;
   return record.uncoupledAt ? (
-    <StatusChip label="Розчеплено" color="default" />
+    <StatusChip label={tr("VehicleCouplingList.rozchepleno")} color="default" />
   ) : (
-    <StatusChip label="Активна" color="success" />
+    <StatusChip label={tr("VehicleCouplingList.aktyvna")} color="success" />
   );
 };
-CouplingStateField.defaultProps = { label: "Стан" };
+CouplingStateField.defaultProps = { label: tr("VehicleCouplingList.stan") };
 
 // Нова зчіпка: тягач + причіп. Обидві одиниці лишаються самостійними.
 const CoupleDialog = ({ onClose }) => {
@@ -52,29 +53,29 @@ const CoupleDialog = ({ onClose }) => {
   const save = async (values) => {
     try {
       await dataProvider.create("vehicle-couplings", { data: values });
-      notify("Зчіпку створено", { type: "success" });
+      notify(tr("VehicleCouplingList.zchipku_stvoreno"), { type: "success" });
       refresh();
       onClose();
     } catch (error) {
-      notify(error.message || "Не вдалося створити зчіпку", { type: "error" });
+      notify(error.message || tr("VehicleCouplingList.ne_vdalosia_stvoryty_zchipku"), { type: "error" });
     }
   };
 
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>Зчепити техніку</DialogTitle>
+      <DialogTitle>{tr("VehicleCouplingList.zchepyty_tekhniku")}</DialogTitle>
       <DialogContent>
         <SimpleForm onSubmit={save} toolbar={false} sx={{ p: 0 }}>
           <ReferenceInput source="tractorVehicleId" reference="vehicles">
-            <SelectInput optionText="plateNumber" label="Тягач" fullWidth />
+            <SelectInput optionText="plateNumber" label={tr("VehicleCouplingList.tiahach")} fullWidth />
           </ReferenceInput>
 
           <ReferenceInput source="trailerVehicleId" reference="vehicles">
-            <SelectInput optionText="plateNumber" label="Причіп / агрегат" fullWidth />
+            <SelectInput optionText="plateNumber" label={tr("VehicleCouplingList.prychip_ahrehat")} fullWidth />
           </ReferenceInput>
 
           <Button type="submit" variant="contained" fullWidth>
-            Зчепити
+            {tr("VehicleCouplingList.zchepyty")}
           </Button>
         </SimpleForm>
       </DialogContent>
@@ -88,7 +89,7 @@ const CouplingActions = () => {
   return (
     <TopToolbar>
       <Button size="small" startIcon={<AddLinkRoundedIcon />} onClick={() => setOpen(true)}>
-        Зчепити
+        {tr("VehicleCouplingList.zchepyty")}
       </Button>
       <ExportButton filename="zchipky" />
       {open && <CoupleDialog onClose={() => setOpen(false)} />}
@@ -107,39 +108,39 @@ const UncoupleButton = () => {
   const uncouple = async () => {
     try {
       await dataProvider.patchAction(`vehicle-couplings/${record.id}/uncouple`, {});
-      notify("Розчеплено", { type: "success" });
+      notify(tr("VehicleCouplingList.rozchepleno"), { type: "success" });
       refresh();
     } catch (error) {
-      notify(error.message || "Не вдалося розчепити", { type: "error" });
+      notify(error.message || tr("VehicleCouplingList.ne_vdalosia_rozchepyty"), { type: "error" });
     }
   };
 
   return (
     <Button size="small" startIcon={<LinkOffRoundedIcon />} onClick={uncouple}>
-      Розчепити
+      {tr("VehicleCouplingList.rozchepyty")}
     </Button>
   );
 };
-UncoupleButton.defaultProps = { label: "Дія" };
+UncoupleButton.defaultProps = { label: tr("VehicleCouplingList.diia") };
 
 export const VehicleCouplingList = () => (
-  <List pagination={<ListPagination />} actions={<CouplingActions />} sort={{ field: "coupledAt", order: "DESC" }} title="Зчіпки">
+  <List pagination={<ListPagination />} actions={<CouplingActions />} sort={{ field: "coupledAt", order: "DESC" }} title={tr("VehicleCouplingList.zchipky")}>
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField />
 
-      <ReferenceField source="tractorVehicleId" reference="vehicles" label="Тягач" link="edit">
-        <TextField source="plateNumber" emptyText="без номера" />
+      <ReferenceField source="tractorVehicleId" reference="vehicles" label={tr("VehicleCouplingList.tiahach")} link="edit">
+        <TextField source="plateNumber" emptyText={tr("VehicleCouplingList.bez_nomera")} />
       </ReferenceField>
 
-      <ReferenceField source="trailerVehicleId" reference="vehicles" label="Причіп / агрегат" link="edit">
-        <TextField source="plateNumber" emptyText="без номера" />
+      <ReferenceField source="trailerVehicleId" reference="vehicles" label={tr("VehicleCouplingList.prychip_ahrehat")} link="edit">
+        <TextField source="plateNumber" emptyText={tr("VehicleCouplingList.bez_nomera")} />
       </ReferenceField>
 
-      <CouplingStateField label="Стан" />
-      <DateField source="coupledAt" label="Зчеплено" showTime />
-      <DateField source="uncoupledAt" label="Розчеплено" showTime emptyText="—" />
+      <CouplingStateField label={tr("VehicleCouplingList.stan")} />
+      <DateField source="coupledAt" label={tr("VehicleCouplingList.zchepleno")} showTime />
+      <DateField source="uncoupledAt" label={tr("VehicleCouplingList.rozchepleno")} showTime emptyText="—" />
 
-      <UncoupleButton label="Дія" />
+      <UncoupleButton label={tr("VehicleCouplingList.diia")} />
     </Datagrid>
   </List>
 );

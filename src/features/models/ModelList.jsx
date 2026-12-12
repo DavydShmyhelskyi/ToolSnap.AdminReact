@@ -17,10 +17,11 @@ import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const ModelListActions = () => (
   <TopToolbar>
-    <CreateButton label="Додати модель" />
+    <CreateButton label={tr("ModelList.dodaty_model")} />
     <ExportButton filename="modeli" />
   </TopToolbar>
 );
@@ -39,39 +40,39 @@ RowNumberField.defaultProps = { label: "#" };
 const GenericFlagField = () => {
   const record = useRecordContext();
   if (!record?.isGeneric) return null;
-  return <StatusChip label="Службова" color="default" variant="outlined" />;
+  return <StatusChip label={tr("ModelList.sluzhbova")} color="default" variant="outlined" />;
 };
 GenericFlagField.defaultProps = { label: "" };
 
 const modelFilters = [
-  <SearchInput source="q" alwaysOn placeholder="Пошук моделі" key="q" />,
-  <ReferenceInput source="toolTypeId" reference="tool-types" label="Тип" key="type" alwaysOn>
+  <SearchInput source="q" alwaysOn placeholder={tr("ModelList.poshuk_modeli")} key="q" />,
+  <ReferenceInput source="toolTypeId" reference="tool-types" label={tr("ModelList.typ")} key="type" alwaysOn>
     <AutocompleteInput
       optionText="title"
-      label="Тип"
-      emptyText="Усі типи"
-      noOptionsText="Нічого не знайдено"
+      label={tr("ModelList.typ")}
+      emptyText={tr("ModelList.usi_typy")}
+      noOptionsText={tr("ModelList.nichoho_ne_znaideno")}
     />
   </ReferenceInput>,
-  <ReferenceInput source="toolSubtypeId" reference="tool-subtypes" label="Підтип" key="subtype" alwaysOn>
-    <SelectInput optionText="title" label="Підтип" emptyText="Усі підтипи" />
+  <ReferenceInput source="toolSubtypeId" reference="tool-subtypes" label={tr("ModelList.pidtyp")} key="subtype" alwaysOn>
+    <SelectInput optionText="title" label={tr("ModelList.pidtyp")} emptyText={tr("ModelList.usi_pidtypy")} />
   </ReferenceInput>,
-  <ReferenceInput source="brandId" reference="brands" label="Бренд" key="brand" alwaysOn>
-    <SelectInput optionText="title" label="Бренд" emptyText="Усі бренди" />
+  <ReferenceInput source="brandId" reference="brands" label={tr("ModelList.brend")} key="brand" alwaysOn>
+    <SelectInput optionText="title" label={tr("ModelList.brend")} emptyText={tr("ModelList.usi_brendy")} />
   </ReferenceInput>,
 ];
 
 export const ModelList = () => (
-  <List pagination={<ListPagination />} actions={<ModelListActions />} filters={modelFilters} title="Моделі">
+  <List pagination={<ListPagination />} actions={<ModelListActions />} filters={modelFilters} title={tr("ModelList.modeli")}>
     <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="title" label="Модель" />
+      <TextField source="title" label={tr("ModelList.model")} />
 
-      <ReferenceField source="brandId" reference="brands" label="Бренд" link={false}>
+      <ReferenceField source="brandId" reference="brands" label={tr("ModelList.brend")} link={false}>
         <TextField source="title" />
       </ReferenceField>
 
-      <ReferenceField source="toolTypeId" reference="tool-types" label="Тип" link={false}>
+      <ReferenceField source="toolTypeId" reference="tool-types" label={tr("ModelList.typ")} link={false}>
         <TextField source="title" />
       </ReferenceField>
 
@@ -79,7 +80,7 @@ export const ModelList = () => (
       <ReferenceField
         source="toolSubtypeId"
         reference="tool-subtypes"
-        label="Підтип"
+        label={tr("ModelList.pidtyp")}
         link={false}
         emptyText="—"
       >

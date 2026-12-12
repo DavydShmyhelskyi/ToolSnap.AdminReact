@@ -1,6 +1,7 @@
 import { Typography } from "@mui/material";
 import { useRecordContext, useGetList, useGetOne } from "react-admin";
 import { StatusChip } from "./StatusChips";
+import { tr } from "../i18n";
 
 // Сервер не має ендпоінта «хто зараз тримає інструмент», тому визначаємо це
 // з активної видачі: returnedAt === null. Список видач тягнеться один раз на
@@ -23,11 +24,11 @@ export const ToolAvailabilityField = (props) => {
 
   if (!record) return null;
   if (isLoading) return <StatusChip label="…" />;
-  if (!assignment) return <StatusChip label="В наявності" tone="success" />;
-  if (assignment.isOverdue) return <StatusChip label="Прострочено" tone="error" />;
-  return <StatusChip label="Видано" tone="info" />;
+  if (!assignment) return <StatusChip label={tr("ToolHoldingFields.v_naiavnosti")} tone="success" />;
+  if (assignment.isOverdue) return <StatusChip label={tr("ToolHoldingFields.prostrocheno")} tone="error" />;
+  return <StatusChip label={tr("ToolHoldingFields.vydano")} tone="info" />;
 };
-ToolAvailabilityField.defaultProps = { label: "Наявність" };
+ToolAvailabilityField.defaultProps = { label: tr("ToolHoldingFields.naiavnist") };
 
 // Хто зараз тримає інструмент (порожньо, якщо на складі).
 export const CurrentHolderField = (props) => {
@@ -50,4 +51,4 @@ export const CurrentHolderField = (props) => {
 
   return <Typography variant="body2">{user?.fullName ?? "…"}</Typography>;
 };
-CurrentHolderField.defaultProps = { label: "Хто тримає" };
+CurrentHolderField.defaultProps = { label: tr("ToolHoldingFields.khto_trymaie") };

@@ -48,12 +48,13 @@ import {
 } from "./excel";
 import { fillCoordinates } from "../../utils/geocoder";
 import { generalHelp, typeHelp } from "./help";
+import { tr } from "../../i18n";
 
-const STEPS = ["Шаблон", "Заповнити", "Файл", "Перевірка", "Імпорт"];
+const STEPS = [tr("ImportPage.shablon"), tr("ImportPage.zapovnyty"), tr("ImportPage.fail"), tr("ImportPage.perevirka"), tr("ImportPage.import")];
 
 // Компактна смуга кроків: поточний крок підсвічено, решта сірі.
 const StepStrip = ({ active }) => (
-  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2 }} aria-label="Кроки імпорту">
+  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2 }} aria-label={tr("ImportPage.kroky_importu")}>
     {STEPS.map((label, index) => (
       <Chip
         key={label}
@@ -92,14 +93,14 @@ const GeneralHelp = ({ limits }) => (
     <Typography variant="body2" sx={{ mb: 2 }}>
       {generalHelp.intro}
     </Typography>
-    <Typography variant="subtitle2">Як це працює</Typography>
+    <Typography variant="subtitle2">{tr("ImportPage.iak_tse_pratsiuie")}</Typography>
     <Bullets ordered items={generalHelp.steps} />
     <Typography variant="subtitle2" sx={{ mt: 2 }}>
-      Правила
+      {tr("ImportPage.pravyla")}
     </Typography>
     <Bullets items={generalHelp.rules} />
     <Typography variant="subtitle2" sx={{ mt: 2 }}>
-      Ліміти
+      {tr("ImportPage.limity")}
     </Typography>
     <Bullets items={generalHelp.limits(limits.maxRows, limits.maxFileMegabytes)} />
     <Alert severity="info" sx={{ mt: 2 }}>
@@ -115,16 +116,16 @@ const TypeHelp = ({ schema }) => {
       <Typography variant="body2" sx={{ mb: 2 }}>
         {help?.purpose}
       </Typography>
-      <Typography variant="subtitle2">Колонки</Typography>
+      <Typography variant="subtitle2">{tr("ImportPage.kolonky")}</Typography>
       <Bullets
         items={schema.columns.map(
-          (column) => `${column.title}${column.required ? " (обов'язкова)" : ""}: ${column.help} Приклад: ${column.example}.`
+          (column) => tr("ImportPage.pryklad", { title: column.title, v2: column.required ? tr("ImportPage.obov_iazkova") : "", help: column.help, example: column.example })
         )}
       />
       {help?.notes?.length > 0 && (
         <>
           <Typography variant="subtitle2" sx={{ mt: 2 }}>
-            Важливо
+            {tr("ImportPage.vazhlyvo")}
           </Typography>
           <Bullets items={help.notes} />
         </>
@@ -132,7 +133,7 @@ const TypeHelp = ({ schema }) => {
       {help?.mistakes?.length > 0 && (
         <>
           <Typography variant="subtitle2" sx={{ mt: 2 }}>
-            Типові помилки
+            {tr("ImportPage.typovi_pomylky")}
           </Typography>
           <Bullets items={help.mistakes} />
         </>
@@ -182,10 +183,10 @@ const ImportTab = ({ schema, limits }) => {
         rows: source.rows.map((row) => ({ row: row.row, cells: row.cells })),
       });
       if (response.status === 402) {
-        throw new Error("Імпорт недоступний: потрібна оплачена підписка.");
+        throw new Error(tr("ImportPage.import_nedostupnyi_potribna_oplachena"));
       }
-      if (response.status === 403) throw new Error("Імпортувати можуть лише замовник і адміністратор.");
-      if (!response.ok) throw new Error(response.message || "Не вдалося виконати імпорт.");
+      if (response.status === 403) throw new Error(tr("ImportPage.importuvaty_mozhut_lyshe_zamovnyk"));
+      if (!response.ok) throw new Error(response.message || tr("ImportPage.ne_vdalosia_vykonaty_import"));
       return response.data;
     },
     [dataProvider, schema.type]
@@ -211,9 +212,9 @@ const ImportTab = ({ schema, limits }) => {
   const downloadTemplate = async () => {
     setProblem("");
     try {
-      saveBuffer(await buildTemplate(schema, limits), `шаблон-${schema.type}.xlsx`);
+      saveBuffer(await buildTemplate(schema, limits), tr("ImportPage.shablon_xlsx", { type: schema.type }));
     } catch {
-      setProblem("Не вдалося створити шаблон.");
+      setProblem(tr("ImportPage.ne_vdalosia_stvoryty_shablon"));
     }
   };
 
@@ -242,9 +243,9 @@ const ImportTab = ({ schema, limits }) => {
       if (schema.type === "locations" && !result.cellErrors.length) {
         // Координати за адресою визначає браузер (не сервер): так менше навантаження на сервер,
         // а ліміти геокодера дотримано в одному місці.
-        setProgress("Визначаю координати за адресою…");
+        setProgress(tr("ImportPage.vyznachaiu_koordynaty_za_adresoiu"));
         const located = await fillCoordinates(result.rows, {
-          onProgress: (done, total) => setProgress(`Визначаю координати за адресою: ${done} з ${total}`),
+          onProgress: (done, total) => setProgress(tr("ImportPage.vyznachaiu_koordynaty_za_adresoiu_2", { done, total })),
         });
         source.rows = located.rows;
         source.notLocated = located.notFound;
@@ -260,8 +261,8 @@ const ImportTab = ({ schema, limits }) => {
     } catch (error) {
       setProblem(
         schema.type === "locations" && error instanceof TypeError
-          ? "Не вдалося визначити координати за адресою: перевірте інтернет або вкажіть координати в файлі."
-          : error.message || "Не вдалося прочитати файл."
+          ? tr("ImportPage.ne_vdalosia_vyznachyty_koordynaty")
+          : error.message || tr("ImportPage.ne_vdalosia_prochytaty_fail")
       );
     } finally {
       setProgress("");
@@ -294,7 +295,7 @@ const ImportTab = ({ schema, limits }) => {
   };
 
   const downloadErrors = async () =>
-    saveBuffer(await buildErrorReport(schema, preview.errors), `помилки-${schema.type}.xlsx`);
+    saveBuffer(await buildErrorReport(schema, preview.errors), tr("ImportPage.pomylky_xlsx", { type: schema.type }));
 
   const errors = preview?.errors ?? [];
   const savable = preview ? preview.created + preview.updated + preview.skipped : 0;
@@ -310,8 +311,8 @@ const ImportTab = ({ schema, limits }) => {
     <Box>
       <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
         <Typography variant="h6">{schema.title}</Typography>
-        <Tooltip title="Інструкція до цієї вкладки">
-          <IconButton size="small" aria-label={`Інструкція: ${schema.title}`} onClick={() => setHelpOpen(true)}>
+        <Tooltip title={tr("ImportPage.instruktsiia_do_tsiiei_vkladky")}>
+          <IconButton size="small" aria-label={tr("ImportPage.instruktsiia", { title: schema.title })} onClick={() => setHelpOpen(true)}>
             <InfoOutlinedIcon fontSize="small" />
           </IconButton>
         </Tooltip>
@@ -324,7 +325,7 @@ const ImportTab = ({ schema, limits }) => {
 
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ sm: "center" }} sx={{ mb: 2 }}>
         <Button variant="outlined" startIcon={<DownloadRoundedIcon />} onClick={downloadTemplate}>
-          Завантажити шаблон
+          {tr("ImportPage.zavantazhyty_shablon")}
         </Button>
         <Button
           variant="contained"
@@ -332,7 +333,7 @@ const ImportTab = ({ schema, limits }) => {
           onClick={() => fileInput.current?.click()}
           disabled={busy}
         >
-          Завантажити файл
+          {tr("ImportPage.zavantazhyty_fail")}
         </Button>
         <input
           ref={fileInput}
@@ -346,19 +347,19 @@ const ImportTab = ({ schema, limits }) => {
           <TextField
             select
             size="small"
-            label="Наявні записи"
+            label={tr("ImportPage.naiavni_zapysy")}
             value={mode}
             onChange={changeMode}
             sx={{ minWidth: 220 }}
             disabled={busy}
           >
-            <MenuItem value="skip">Пропускати</MenuItem>
-            <MenuItem value="update">Оновлювати</MenuItem>
+            <MenuItem value="skip">{tr("ImportPage.propuskaty")}</MenuItem>
+            <MenuItem value="update">{tr("ImportPage.onovliuvaty")}</MenuItem>
           </TextField>
         )}
         <FormControlLabel
           control={<Switch checked={skipInvalid} onChange={changeSkipInvalid} disabled={busy} />}
-          label="Імпортувати лише коректні рядки"
+          label={tr("ImportPage.importuvaty_lyshe_korektni_riadky")}
         />
         {busy && <CircularProgress size={22} />}
         {progress && <Typography variant="body2">{progress}</Typography>}
@@ -372,24 +373,24 @@ const ImportTab = ({ schema, limits }) => {
 
       {loaded && !done && (
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          Файл: {loaded.name}, рядків з даними: {loaded.rows.length}
+          {tr("ImportPage.fail_2")}{" "}{loaded.name}{tr("ImportPage.riadkiv_z_danymy")}{" "}{loaded.rows.length}
         </Typography>
       )}
 
       {preview && !done && (
         <Stack spacing={2}>
           <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
-            <Counter label="Буде створено" value={preview.created} color="success.main" />
-            <Counter label="Буде оновлено" value={preview.updated} color="info.main" />
-            <Counter label="Буде пропущено" value={preview.skipped} />
-            <Counter label="Помилок" value={errors.length} color={errors.length ? "error.main" : undefined} />
+            <Counter label={tr("ImportPage.bude_stvoreno")} value={preview.created} color="success.main" />
+            <Counter label={tr("ImportPage.bude_onovleno")} value={preview.updated} color="info.main" />
+            <Counter label={tr("ImportPage.bude_propushcheno")} value={preview.skipped} />
+            <Counter label={tr("ImportPage.pomylok")} value={errors.length} color={errors.length ? "error.main" : undefined} />
           </Stack>
 
           {loaded?.notLocated?.length > 0 && (
             <Alert severity="info" data-testid="not-located">
-              Координати не знайдено для рядків:{" "}
-              {loaded.notLocated.map((item) => `${item.row} («${item.address}»${item.reason === "limit" ? ", перевищено ліміт пошуку" : ""}`).join("), ") + ")"}
-              . Уточніть адресу або впишіть широту й довготу.
+              {tr("ImportPage.koordynaty_ne_znaideno_dlia")}{" "}
+              {loaded.notLocated.map((item) => `${item.row} («${item.address}»${item.reason === "limit" ? tr("ImportPage.perevyshcheno_limit_poshuku") : ""}`).join("), ") + ")"}
+              {tr("ImportPage.utochnit_adresu_abo_vpyshit")}
             </Alert>
           )}
 
@@ -397,16 +398,16 @@ const ImportTab = ({ schema, limits }) => {
             <>
               <Alert severity="warning">
                 {skipInvalid
-                  ? `Рядки з помилками (${errors.length}) буде пропущено, решта імпортується. Звіт про помилки можна завантажити.`
-                  : "Є помилки, тож нічого не імпортується (усе або нічого). Виправте файл і завантажте його знову, або увімкніть «Імпортувати лише коректні рядки»."}
+                  ? tr("ImportPage.riadky_z_pomylkamy_bude", { length: errors.length })
+                  : tr("ImportPage.ie_pomylky_tozh_nichoho")}
               </Alert>
               <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 360 }}>
                 <Table size="small" stickyHeader>
                   <TableHead>
                     <TableRow>
-                      <TableCell>Рядок</TableCell>
-                      <TableCell>Колонка</TableCell>
-                      <TableCell>Що не так</TableCell>
+                      <TableCell>{tr("ImportPage.riadok")}</TableCell>
+                      <TableCell>{tr("ImportPage.kolonka")}</TableCell>
+                      <TableCell>{tr("ImportPage.shcho_ne_tak")}</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -422,7 +423,7 @@ const ImportTab = ({ schema, limits }) => {
               </TableContainer>
               <Box>
                 <Button variant="outlined" startIcon={<DownloadRoundedIcon />} onClick={downloadErrors}>
-                  Завантажити звіт про помилки
+                  {tr("ImportPage.zavantazhyty_zvit_pro_pomylky")}
                 </Button>
               </Box>
             </>
@@ -430,7 +431,7 @@ const ImportTab = ({ schema, limits }) => {
 
           <Box>
             <Button variant="contained" color="success" disabled={!canImport} onClick={importNow}>
-              Імпортувати
+              {tr("ImportPage.importuvaty")}
             </Button>
           </Box>
         </Stack>
@@ -439,23 +440,23 @@ const ImportTab = ({ schema, limits }) => {
       {done && (
         <Alert severity={done.alreadyImported ? "info" : "success"}>
           {done.alreadyImported
-            ? `Цей файл уже імпортовано раніше (створено ${done.created}, оновлено ${done.updated}, пропущено ${done.skipped}). Нічого не змінено.`
-            : `Готово: створено ${done.created}, оновлено ${done.updated}, пропущено ${done.skipped}.`}
+            ? tr("ImportPage.tsei_fail_uzhe_importovano", { created: done.created, updated: done.updated, skipped: done.skipped })
+            : tr("ImportPage.hotovo_stvoreno_onovleno_propushcheno", { created: done.created, updated: done.updated, skipped: done.skipped })}
         </Alert>
       )}
 
       {done && !done.alreadyImported && done.errors?.length > 0 && (
         <Stack spacing={1} sx={{ mt: 2 }}>
           <Alert severity="warning">
-            Не імпортовано рядків: {done.errors.length}. Виправте їх у файлі й завантажте окремо.
+            {tr("ImportPage.ne_importovano_riadkiv")}{" "}{done.errors.length}{tr("ImportPage.vypravte_ikh_u_faili")}
           </Alert>
           <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 280 }}>
             <Table size="small" stickyHeader>
               <TableHead>
                 <TableRow>
-                  <TableCell>Рядок</TableCell>
-                  <TableCell>Колонка</TableCell>
-                  <TableCell>Чому пропущено</TableCell>
+                  <TableCell>{tr("ImportPage.riadok")}</TableCell>
+                  <TableCell>{tr("ImportPage.kolonka")}</TableCell>
+                  <TableCell>{tr("ImportPage.chomu_propushcheno")}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -473,26 +474,26 @@ const ImportTab = ({ schema, limits }) => {
             <Button
               variant="outlined"
               startIcon={<DownloadRoundedIcon />}
-              onClick={async () => saveBuffer(await buildErrorReport(schema, done.errors), `помилки-${schema.type}.xlsx`)}
+              onClick={async () => saveBuffer(await buildErrorReport(schema, done.errors), tr("ImportPage.pomylky_xlsx", { type: schema.type }))}
             >
-              Завантажити звіт про пропущені рядки
+              {tr("ImportPage.zavantazhyty_zvit_pro_propushcheni")}
             </Button>
           </Box>
         </Stack>
       )}
 
       <Dialog open={Boolean(done?.notes?.length)} maxWidth="sm" fullWidth>
-        <DialogTitle>Тимчасові паролі працівників</DialogTitle>
+        <DialogTitle>{tr("ImportPage.tymchasovi_paroli_pratsivnykiv")}</DialogTitle>
         <DialogContent>
           <Alert severity="warning" sx={{ mb: 2 }}>
-            Паролі показуються лише зараз і більше ніде не зберігаються. Завантажте файл і передайте їх працівникам.
+            {tr("ImportPage.paroli_pokazuiutsia_lyshe_zaraz")}
           </Alert>
           <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 320 }}>
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>Логін</TableCell>
-                  <TableCell>Пароль</TableCell>
+                  <TableCell>{tr("ImportPage.lohin")}</TableCell>
+                  <TableCell>{tr("ImportPage.parol")}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -508,13 +509,13 @@ const ImportTab = ({ schema, limits }) => {
         </DialogContent>
         <DialogActions>
           <Button
-            onClick={async () => saveBuffer(await buildSecretsReport(done.notes), "паролі-працівників.xlsx")}
+            onClick={async () => saveBuffer(await buildSecretsReport(done.notes), tr("ImportPage.paroli_pratsivnykiv_xlsx"))}
             startIcon={<DownloadRoundedIcon />}
           >
-            Завантажити паролі
+            {tr("ImportPage.zavantazhyty_paroli")}
           </Button>
           <Button variant="contained" onClick={() => setDone({ ...done, notes: [] })}>
-            Закрити
+            {tr("ImportPage.zakryty")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -539,11 +540,11 @@ export const ImportPage = () => {
 
   return (
     <Box sx={{ p: 2 }}>
-      <Title title="Імпорт" />
+      <Title title={tr("ImportPage.import")} />
       <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
-        <Typography variant="h5">Імпорт</Typography>
-        <Tooltip title="Як працює імпорт">
-          <IconButton aria-label="Загальна інструкція з імпорту" onClick={() => setHelpOpen(true)}>
+        <Typography variant="h5">{tr("ImportPage.import")}</Typography>
+        <Tooltip title={tr("ImportPage.iak_pratsiuie_import")}>
+          <IconButton aria-label={tr("ImportPage.zahalna_instruktsiia_z_importu")} onClick={() => setHelpOpen(true)}>
             <InfoOutlinedIcon />
           </IconButton>
         </Tooltip>
@@ -553,7 +554,7 @@ export const ImportPage = () => {
       </HelpDrawer>
 
       {isPending && <CircularProgress size={28} />}
-      {error && <Alert severity="error">Не вдалося завантажити перелік типів імпорту.</Alert>}
+      {error && <Alert severity="error">{tr("ImportPage.ne_vdalosia_zavantazhyty_perelik")}</Alert>}
       {data && (
         <>
           <Tabs

@@ -29,6 +29,7 @@ import {
 import { defaultPeriod } from "../statistics/period";
 import { formatMoment } from "../../utils/datetime";
 import { duration } from "./duration";
+import { dateLocale, tr } from "../../i18n";
 
 // Значення для <input type="datetime-local"> у місцевому часі.
 const toLocalInput = (value) => {
@@ -75,7 +76,7 @@ const Loading = ({ query }) =>
 const Timesheet = ({ stats, period }) => {
   const days = daysOf(period);
   if (stats.workers.length === 0) {
-    return <Typography color="text.secondary">За цей період змін не було.</Typography>;
+    return <Typography color="text.secondary">{tr("WorkTimePage.za_tsei_period_zmin")}</Typography>;
   }
   return (
     // width: 0 + minWidth: 100% — таблиця не розпирає сторінку, а гортається всередині.
@@ -83,13 +84,13 @@ const Timesheet = ({ stats, period }) => {
       <Table size="small" stickyHeader>
         <TableHead>
           <TableRow>
-            <TableCell sx={{ position: "sticky", left: 0, zIndex: 3, bgcolor: "background.paper" }}>Працівник</TableCell>
+            <TableCell sx={{ position: "sticky", left: 0, zIndex: 3, bgcolor: "background.paper" }}>{tr("WorkTimePage.pratsivnyk")}</TableCell>
             {days.map((day) => (
               <TableCell key={day} align="center" sx={{ whiteSpace: "nowrap", px: 0.75 }}>
-                {new Date(`${day}T00:00:00Z`).toLocaleDateString("uk-UA", { day: "2-digit", month: "2-digit", timeZone: "UTC" })}
+                {new Date(`${day}T00:00:00Z`).toLocaleDateString(dateLocale(), { day: "2-digit", month: "2-digit", timeZone: "UTC" })}
               </TableCell>
             ))}
-            <TableCell align="right">Разом</TableCell>
+            <TableCell align="right">{tr("WorkTimePage.razom")}</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -100,7 +101,7 @@ const Timesheet = ({ stats, period }) => {
                 <TableCell sx={{ position: "sticky", left: 0, bgcolor: "background.paper", whiteSpace: "nowrap" }}>
                   {worker.fullName}
                   {worker.needsReview > 0 && (
-                    <Chip size="small" color="warning" label="забута зміна" sx={{ ml: 1 }} />
+                    <Chip size="small" color="warning" label={tr("WorkTimePage.zabuta_zmina")} sx={{ ml: 1 }} />
                   )}
                 </TableCell>
                 {days.map((day) => (
@@ -127,7 +128,7 @@ const History = ({ shiftId }) => {
     queryFn: () => dataProvider.getResource(`work-shifts/${shiftId}/edits`),
   });
   if (!query.data) return <Loading query={query} />;
-  if (query.data.length === 0) return <Typography color="text.secondary">Виправлень не було.</Typography>;
+  if (query.data.length === 0) return <Typography color="text.secondary">{tr("WorkTimePage.vypravlen_ne_bulo")}</Typography>;
   return (
     <Stack spacing={1}>
       {query.data.map((edit) => (
@@ -136,13 +137,13 @@ const History = ({ shiftId }) => {
             {formatMoment(edit.editedAt)} · {edit.editorName ?? "—"}
           </Typography>
           <Typography variant="body2">
-            Було: {formatMoment(edit.oldStartedAt)} – {edit.oldEndedAt ? formatMoment(edit.oldEndedAt) : "не закрита"}
+            {tr("WorkTimePage.bulo")}{" "}{formatMoment(edit.oldStartedAt)} – {edit.oldEndedAt ? formatMoment(edit.oldEndedAt) : tr("WorkTimePage.ne_zakryta")}
           </Typography>
           <Typography variant="body2">
-            Стало: {formatMoment(edit.newStartedAt)} – {edit.newEndedAt ? formatMoment(edit.newEndedAt) : "не закрита"}
+            {tr("WorkTimePage.stalo")}{" "}{formatMoment(edit.newStartedAt)} – {edit.newEndedAt ? formatMoment(edit.newEndedAt) : tr("WorkTimePage.ne_zakryta")}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Причина: {edit.reason}
+            {tr("WorkTimePage.prychyna")}{" "}{edit.reason}
           </Typography>
         </Paper>
       ))}
@@ -170,10 +171,10 @@ const CorrectDialog = ({ shift, onClose, onSaved }) => {
     setSaving(false);
     if (!result.ok) {
       const errors = result.data?.errors ? Object.values(result.data.errors).flat().join(" ") : null;
-      notify(errors || result.message || "Не вдалося зберегти", { type: "error" });
+      notify(errors || result.message || tr("WorkTimePage.ne_vdalosia_zberehty"), { type: "error" });
       return;
     }
-    notify("Зміну виправлено", { type: "info" });
+    notify(tr("WorkTimePage.zminu_vypravleno"), { type: "info" });
     onSaved();
   };
 
@@ -183,40 +184,40 @@ const CorrectDialog = ({ shift, onClose, onSaved }) => {
         {shift.userName} · {shift.locationName}
       </DialogTitle>
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ px: 3 }}>
-        <Tab label="Виправити" />
-        <Tab label="Історія" />
+        <Tab label={tr("WorkTimePage.vypravyty")} />
+        <Tab label={tr("WorkTimePage.istoriia")} />
       </Tabs>
       <DialogContent>
         {tab === 0 ? (
           <Stack spacing={2} sx={{ pt: 1 }}>
             {shift.needsReview && (
               <Alert severity="warning">
-                Зміна відкрита понад 16 годин. Імовірно, працівник забув її закрити — вкажіть фактичний кінець.
+                {tr("WorkTimePage.zmina_vidkryta_ponad_16")}
               </Alert>
             )}
             <TextField
-              label="Початок"
+              label={tr("WorkTimePage.pochatok")}
               type="datetime-local"
               value={startedAt}
               onChange={(e) => setStartedAt(e.target.value)}
               InputLabelProps={{ shrink: true }}
             />
             <TextField
-              label="Кінець"
+              label={tr("WorkTimePage.kinets")}
               type="datetime-local"
               value={endedAt}
               onChange={(e) => setEndedAt(e.target.value)}
               InputLabelProps={{ shrink: true }}
-              helperText={shift.endedAt ? "" : "Порожньо — зміна лишається відкритою"}
+              helperText={shift.endedAt ? "" : tr("WorkTimePage.porozhno_zmina_lyshaietsia_vidkrytoiu")}
             />
             <TextField
-              label="Причина виправлення"
+              label={tr("WorkTimePage.prychyna_vypravlennia")}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               required
               multiline
               minRows={2}
-              helperText="Обов'язково: зберігається в історії зміни"
+              helperText={tr("WorkTimePage.obov_iazkovo_zberihaietsia_v")}
             />
           </Stack>
         ) : (
@@ -224,10 +225,10 @@ const CorrectDialog = ({ shift, onClose, onSaved }) => {
         )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Закрити</Button>
+        <Button onClick={onClose}>{tr("WorkTimePage.zakryty")}</Button>
         {tab === 0 && (
           <Button variant="contained" onClick={save} disabled={saving || !reason.trim() || !startedAt}>
-            Зберегти
+            {tr("WorkTimePage.zberehty")}
           </Button>
         )}
       </DialogActions>
@@ -237,18 +238,18 @@ const CorrectDialog = ({ shift, onClose, onSaved }) => {
 
 const Shifts = ({ shifts, onEdit }) =>
   shifts.length === 0 ? (
-    <Typography color="text.secondary">Змін за період немає.</Typography>
+    <Typography color="text.secondary">{tr("WorkTimePage.zmin_za_period_nemaie")}</Typography>
   ) : (
     <TableContainer component={Paper} variant="outlined" sx={{ width: 0, minWidth: "100%", overflowX: "auto" }}>
       <Table size="small">
         <TableHead>
           <TableRow>
-            <TableCell>Працівник</TableCell>
-            <TableCell>Об'єкт</TableCell>
-            <TableCell>Початок</TableCell>
-            <TableCell>Кінець</TableCell>
-            <TableCell align="right">Перерви</TableCell>
-            <TableCell align="right">Відпрацьовано</TableCell>
+            <TableCell>{tr("WorkTimePage.pratsivnyk")}</TableCell>
+            <TableCell>{tr("WorkTimePage.ob_iekt")}</TableCell>
+            <TableCell>{tr("WorkTimePage.pochatok")}</TableCell>
+            <TableCell>{tr("WorkTimePage.kinets")}</TableCell>
+            <TableCell align="right">{tr("WorkTimePage.perervy")}</TableCell>
+            <TableCell align="right">{tr("WorkTimePage.vidpratsovano")}</TableCell>
             <TableCell />
           </TableRow>
         </TableHead>
@@ -262,16 +263,16 @@ const Shifts = ({ shifts, onEdit }) =>
                 {shift.endedAt ? (
                   formatMoment(shift.endedAt)
                 ) : shift.needsReview ? (
-                  <Chip size="small" color="warning" label="забута" />
+                  <Chip size="small" color="warning" label={tr("WorkTimePage.zabuta")} />
                 ) : (
-                  <Chip size="small" color="success" label="триває" />
+                  <Chip size="small" color="success" label={tr("WorkTimePage.tryvaie")} />
                 )}
               </TableCell>
               <TableCell align="right">{shift.breaks.length}</TableCell>
               <TableCell align="right">{duration(shift.workedMinutes)}</TableCell>
               <TableCell align="right">
                 <Button size="small" onClick={() => onEdit(shift)}>
-                  {shift.needsReview ? "Закрити" : "Виправити"}
+                  {shift.needsReview ? tr("WorkTimePage.zakryty") : tr("WorkTimePage.vypravyty")}
                 </Button>
               </TableCell>
             </TableRow>
@@ -303,13 +304,13 @@ export const WorkTimePage = () => {
 
   return (
     <Stack spacing={2} sx={{ p: 2 }}>
-      <Title title="Робочий час" />
+      <Title title={tr("WorkTimePage.robochyi_chas")} />
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ sm: "center" }}>
         <Typography variant="h5" sx={{ flex: 1 }}>
-          Робочий час
+          {tr("WorkTimePage.robochyi_chas")}
         </Typography>
         <TextField
-          label="З"
+          label={tr("WorkTimePage.z")}
           type="date"
           size="small"
           value={period.from}
@@ -317,7 +318,7 @@ export const WorkTimePage = () => {
           InputLabelProps={{ shrink: true }}
         />
         <TextField
-          label="По"
+          label={tr("WorkTimePage.po")}
           type="date"
           size="small"
           value={period.to}
@@ -329,19 +330,19 @@ export const WorkTimePage = () => {
       {stats.data ? (
         <Grid container spacing={2}>
           <Grid size={{ xs: 6, md: 3 }}>
-            <Tile label="Відпрацьовано" value={duration(stats.data.workedMinutes)} hint="без перерв" />
+            <Tile label={tr("WorkTimePage.vidpratsovano")} value={duration(stats.data.workedMinutes)} hint={tr("WorkTimePage.bez_pererv")} />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
-            <Tile label="Змін" value={stats.data.shifts} />
+            <Tile label={tr("WorkTimePage.zmin")} value={stats.data.shifts} />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
-            <Tile label="Працівників" value={stats.data.workers.length} />
+            <Tile label={tr("WorkTimePage.pratsivnykiv")} value={stats.data.workers.length} />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
             <Tile
-              label="Забуті зміни"
+              label={tr("WorkTimePage.zabuti_zminy")}
               value={stats.data.needsReview}
-              hint="відкриті понад 16 год"
+              hint={tr("WorkTimePage.vidkryti_ponad_16_hod")}
               tone={stats.data.needsReview > 0 ? "warning.main" : undefined}
             />
           </Grid>
@@ -351,8 +352,8 @@ export const WorkTimePage = () => {
       )}
 
       <Tabs value={tab} onChange={(_, v) => setTab(v)}>
-        <Tab label="Табель" />
-        <Tab label="Зміни" />
+        <Tab label={tr("WorkTimePage.tabel")} />
+        <Tab label={tr("WorkTimePage.zminy")} />
       </Tabs>
       {tab === 0 &&
         (stats.data ? <Timesheet stats={stats.data} period={period} /> : <Loading query={stats} />)}

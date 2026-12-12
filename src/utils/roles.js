@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 // Ролі та розмежування доступу в адмін-панелі.
 //
 // УВАГА: це розмежування лише на рівні UI. Права перевіряє сервер: власник і
@@ -37,10 +38,10 @@ const ROLE_ALIASES = {
 export const normalizeRole = (raw) => ROLE_ALIASES[(raw || "").trim().toLowerCase()] ?? null;
 
 export const ROLE_LABELS = {
-  [ROLE_OWNER]: "Замовник",
-  [ROLE_ADMIN]: "Адміністратор",
-  [ROLE_WORKER]: "Робітник",
-  [ROLE_APP_DEVELOPER]: "Розробник застосунку",
+  [ROLE_OWNER]: tr("roles.zamovnyk"),
+  [ROLE_ADMIN]: tr("roles.administrator"),
+  [ROLE_WORKER]: tr("roles.robitnyk"),
+  [ROLE_APP_DEVELOPER]: tr("roles.rozrobnyk_zastosunku"),
 };
 
 export const roleLabel = (title) => ROLE_LABELS[normalizeRole(title)] ?? title;

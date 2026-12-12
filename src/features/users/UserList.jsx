@@ -22,10 +22,11 @@ import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
 import { roleLabel } from "../../utils/roles";
+import { tr } from "../../i18n";
 
 const UserListActions = () => (
   <TopToolbar>
-    <CreateButton label="Додати працівника" />
+    <CreateButton label={tr("UserList.dodaty_pratsivnyka")} />
     <ExportButton filename="pracivnyky" />
   </TopToolbar>
 );
@@ -43,17 +44,17 @@ const ActiveField = () => {
   const record = useRecordContext();
   if (!record) return null;
   return record.isActive ? (
-    <StatusChip label="Активний" color="success" />
+    <StatusChip label={tr("UserList.aktyvnyi")} color="success" />
   ) : (
-    <StatusChip label="Вимкнений" color="default" />
+    <StatusChip label={tr("UserList.vymknenyi")} color="default" />
   );
 };
-ActiveField.defaultProps = { label: "Стан" };
+ActiveField.defaultProps = { label: tr("UserList.stan") };
 
 const userFilters = [
-  <SearchInput source="q" alwaysOn placeholder="Пошук за іменем чи логіном" key="q" />,
-  <ReferenceInput source="roleId" reference="roles" label="Роль" key="role" alwaysOn>
-    <SelectInput optionText={(role) => roleLabel(role.title)} label="Роль" emptyText="Усі ролі" />
+  <SearchInput source="q" alwaysOn placeholder={tr("UserList.poshuk_za_imenem_chy")} key="q" />,
+  <ReferenceInput source="roleId" reference="roles" label={tr("UserList.rol")} key="role" alwaysOn>
+    <SelectInput optionText={(role) => roleLabel(role.title)} label={tr("UserList.rol")} emptyText={tr("UserList.usi_roli")} />
   </ReferenceInput>,
 ];
 
@@ -62,30 +63,30 @@ const UserSimpleList = () => (
   <SimpleList
     linkType="edit"
     primaryText={(record) => record.fullName}
-    secondaryText={(record) => record.username ? `Логін: ${record.username}` : record.email || "—"}
-    tertiaryText={(record) => (record.isActive ? "Активний" : "Вимкнений")}
+    secondaryText={(record) => record.username ? tr("UserList.lohin", { username: record.username }) : record.email || "—"}
+    tertiaryText={(record) => (record.isActive ? tr("UserList.aktyvnyi") : tr("UserList.vymknenyi"))}
   />
 );
 
 export const UserList = () => {
   const narrow = useNarrowScreen();
   return (
-  <List pagination={<ListPagination />} actions={<UserListActions />} filters={userFilters} title="Працівники">
+  <List pagination={<ListPagination />} actions={<UserListActions />} filters={userFilters} title={tr("UserList.pratsivnyky")}>
     {narrow ? <UserSimpleList /> : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="fullName" label="ПІБ" />
-      <TextField source="username" label="Логін" emptyText="—" />
-      <TextField source="phone" label="Телефон" emptyText="—" />
-      <TextField source="email" label="Пошта" emptyText="—" />
+      <TextField source="fullName" label={tr("UserList.pib")} />
+      <TextField source="username" label={tr("UserList.lohin_2")} emptyText="—" />
+      <TextField source="phone" label={tr("UserList.telefon")} emptyText="—" />
+      <TextField source="email" label={tr("UserList.poshta")} emptyText="—" />
 
-      <ReferenceField source="roleId" reference="roles" label="Роль" link={false}>
+      <ReferenceField source="roleId" reference="roles" label={tr("UserList.rol")} link={false}>
         <FunctionField render={(role) => roleLabel(role.title)} />
       </ReferenceField>
 
-      <ActiveField label="Стан" />
-      <BooleanField source="confirmedEmail" label="Пошту підтверджено" />
-      <DateField source="createdAt" label="Створено" showTime />
+      <ActiveField label={tr("UserList.stan")} />
+      <BooleanField source="confirmedEmail" label={tr("UserList.poshtu_pidtverdzheno")} />
+      <DateField source="createdAt" label={tr("UserList.stvoreno")} showTime />
 
       <EditButton label="" />
     </Datagrid>

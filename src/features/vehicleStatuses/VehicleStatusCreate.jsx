@@ -1,9 +1,10 @@
 import { Create, SimpleForm, TextInput, required } from "react-admin";
+import { tr } from "../../i18n";
 
 export const VehicleStatusCreate = () => (
-  <Create title="Статуси техніки: новий запис">
+  <Create title={tr("VehicleStatusCreate.statusy_tekhniky_novyi_zapys")}>
     <SimpleForm>
-      <TextInput source="title" label="Статус" validate={[required()]} fullWidth />
+      <TextInput source="title" label={tr("VehicleStatusCreate.status")} validate={[required()]} fullWidth />
     </SimpleForm>
   </Create>
 );

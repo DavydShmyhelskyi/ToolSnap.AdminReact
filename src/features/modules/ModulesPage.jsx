@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import { MODULE_INFO, MODULES_QUERY_KEY, useModules } from "./useModules";
 import { formatMoment } from "../../utils/datetime";
+import { tr } from "../../i18n";
 
 // Розділ «Модулі»: замовник вмикає додаткові модулі компанії. Вимкнення
 // нічого не видаляє — дані повертаються, коли модуль увімкнуть знову.
@@ -27,22 +28,21 @@ export const ModulesPage = () => {
     const result = await dataProvider.sendJson("PUT", `modules/${module}`, { enabled });
     setSaving(null);
     if (!result.ok) {
-      notify(result.status === 403 ? "Модулі вмикає лише замовник." : result.message || "Не вдалося змінити модуль", {
+      notify(result.status === 403 ? tr("ModulesPage.moduli_vmykaie_lyshe_zamovnyk") : result.message || tr("ModulesPage.ne_vdalosia_zminyty_modul"), {
         type: "error",
       });
       return;
     }
     queryClient.setQueryData(MODULES_QUERY_KEY, result.data);
-    notify(enabled ? "Модуль увімкнено" : "Модуль вимкнено. Дані збережено.", { type: "info" });
+    notify(enabled ? tr("ModulesPage.modul_uvimkneno") : tr("ModulesPage.modul_vymkneno_dani_zberezheno"), { type: "info" });
   };
 
   return (
     <Stack spacing={2} sx={{ p: 2, maxWidth: 820 }}>
-      <Title title="Модулі" />
-      <Typography variant="h5">Модулі</Typography>
+      <Title title={tr("ModulesPage.moduli")} />
+      <Typography variant="h5">{tr("ModulesPage.moduli")}</Typography>
       <Typography color="text.secondary">
-        Облік інструменту й техніки працює завжди. Додаткові модулі вмикаються окремо для вашої компанії;
-        вимкнений модуль зникає з меню й застосунку, але його дані зберігаються.
+        {tr("ModulesPage.oblik_instrumentu_i_tekhniky")}
       </Typography>
       {query.isPending && <CircularProgress size={28} />}
       {query.error && <Alert severity="error">{query.error.message}</Alert>}
@@ -59,7 +59,7 @@ export const ModulesPage = () => {
                   </Typography>
                   {item.enabled && item.enabledAt && (
                     <Typography variant="caption" color="text.secondary">
-                      Увімкнено {formatMoment(item.enabledAt)}
+                      {tr("ModulesPage.uvimkneno")}{" "}{formatMoment(item.enabledAt)}
                     </Typography>
                   )}
                 </Stack>

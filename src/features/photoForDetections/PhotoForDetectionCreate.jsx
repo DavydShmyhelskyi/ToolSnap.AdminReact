@@ -10,6 +10,7 @@ import {
 } from "react-admin";
 import { Box } from "@mui/material";
 import { FileInput } from "../../components/FileInput";
+import { tr } from "../../i18n";
 
 export const PhotoForDetectionCreate = () => {
   const [file, setFile] = useState(null);
@@ -20,8 +21,8 @@ export const PhotoForDetectionCreate = () => {
   // Назву файлу й тип сервер бере з самого файлу, окремих полів не треба.
   const transform = (data) => {
     if (!file) {
-      notify("Оберіть файл фото", { type: "warning" });
-      throw new Error("Потрібен файл");
+      notify(tr("PhotoForDetectionCreate.oberit_fail_foto"), { type: "warning" });
+      throw new Error(tr("PhotoForDetectionCreate.potriben_fail"));
     }
 
     const formData = new FormData();
@@ -32,19 +33,19 @@ export const PhotoForDetectionCreate = () => {
   };
 
   const onSuccess = () => {
-    notify("Фото додано до сесії", { type: "success" });
+    notify(tr("PhotoForDetectionCreate.foto_dodano_do_sesii"), { type: "success" });
     redirect("list", "photos-for-detection");
   };
 
   return (
-    <Create transform={transform} mutationOptions={{ onSuccess }} title="Фото для розпізнавання">
+    <Create transform={transform} mutationOptions={{ onSuccess }} title={tr("PhotoForDetectionCreate.foto_dlia_rozpiznavannia")}>
       <SimpleForm>
         <ReferenceInput source="photoSessionId" reference="photo-sessions">
-          <SelectInput optionText="id" label="Сесія зйомки" validate={[required()]} fullWidth />
+          <SelectInput optionText="id" label={tr("PhotoForDetectionCreate.sesiia_ziomky")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
         <Box sx={{ width: "100%", mt: 2 }}>
-          <FileInput value={file} onChange={setFile} accept="image/*" label="Файл фото *" />
+          <FileInput value={file} onChange={setFile} accept="image/*" label={tr("PhotoForDetectionCreate.fail_foto")} />
         </Box>
       </SimpleForm>
     </Create>

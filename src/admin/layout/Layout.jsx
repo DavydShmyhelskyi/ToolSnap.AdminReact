@@ -26,6 +26,9 @@ import { tokenManager } from "../../utils/tokenManager";
 import { NotificationBell } from "./NotificationBell";
 import { SubscriptionBanner } from "../../components/SubscriptionBanner";
 import { API_URL } from "../../config";
+import { tr } from "../../i18n";
+import { currentLanguage, setLanguage } from "../../i18n";
+import { loadPreferences } from "../../i18n/preferences";
 
 /**
  * Кнопка профілю: показує аватарку користувача, якщо вона завантажена,
@@ -63,6 +66,14 @@ const ProfileButton = () => {
 
     load();
 
+    // Мова з профілю: вибрана на іншому пристрої застосовується й тут.
+    if (tokenManager.getAccessToken()) {
+      loadPreferences().then((preferences) => {
+        const language = preferences?.languageCode ?? preferences?.companyLanguageCode;
+        if (!cancelled && language && language !== currentLanguage()) setLanguage(language);
+      });
+    }
+
     return () => {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -70,7 +81,7 @@ const ProfileButton = () => {
   }, []);
 
   return (
-    <Tooltip title="Мій профіль">
+    <Tooltip title={tr("Layout.mii_profil")}>
       <IconButton
         onClick={() => navigate("/profile")}
         sx={{
@@ -103,7 +114,7 @@ const SwitchUserMenuItem = forwardRef((props, ref) => {
       <ListItemIcon sx={{ minWidth: 36 }}>
         <SwitchAccountRoundedIcon fontSize="small" />
       </ListItemIcon>
-      <ListItemText>Змінити користувача</ListItemText>
+      <ListItemText>{tr("Layout.zminyty_korystuvacha")}</ListItemText>
     </MenuItem>
   );
 });

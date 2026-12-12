@@ -15,6 +15,7 @@ import { TransferStatusField, TRANSFER_STATUS_CHOICES } from "../../components/S
 
 import { ListPagination } from "../../components/ListPagination";
 import { AttentionField } from "../../components/Attention";
+import { tr } from "../../i18n";
 
 // Журнал передач техніки між водіями: ініціює водій у застосунку.
 const VehicleTransferListActions = () => (
@@ -35,22 +36,22 @@ RowNumberField.defaultProps = { label: "#" };
 const filters = [
   <SelectInput
     source="attention"
-    label="Потребує уваги"
-    choices={[{ id: "yes", name: "Лише з позначками" }]}
-    emptyText="Усі"
+    label={tr("VehicleTransferList.potrebuie_uvahy")}
+    choices={[{ id: "yes", name: tr("VehicleTransferList.lyshe_z_poznachkamy") }]}
+    emptyText={tr("VehicleTransferList.usi")}
     key="attention"
     alwaysOn
   />,
   <SelectInput
     source="status"
-    label="Статус"
+    label={tr("VehicleTransferList.status")}
     choices={TRANSFER_STATUS_CHOICES}
-    emptyText="Усі статуси"
+    emptyText={tr("VehicleTransferList.usi_statusy")}
     key="status"
     alwaysOn
   />,
-  <ReferenceInput source="toUserId" reference="users" label="Кому" key="to">
-    <SelectInput optionText="fullName" label="Кому" emptyText="Будь-хто" />
+  <ReferenceInput source="toUserId" reference="users" label={tr("VehicleTransferList.komu")} key="to">
+    <SelectInput optionText="fullName" label={tr("VehicleTransferList.komu")} emptyText={tr("VehicleTransferList.bud_khto")} />
   </ReferenceInput>,
 ];
 
@@ -59,27 +60,27 @@ export const VehicleTransferList = () => (
     actions={<VehicleTransferListActions />}
     filters={filters}
     sort={{ field: "initiatedAt", order: "DESC" }}
-    title="Передачі техніки"
+    title={tr("VehicleTransferList.peredachi_tekhniky")}
   >
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField />
 
-      <ReferenceField source="vehicleId" reference="vehicles" label="Техніка" link="edit" emptyText="—">
-        <TextField source="plateNumber" emptyText="без номера" />
+      <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleTransferList.tekhnika")} link="edit" emptyText="—">
+        <TextField source="plateNumber" emptyText={tr("VehicleTransferList.bez_nomera")} />
       </ReferenceField>
 
-      <ReferenceField source="fromUserId" reference="users" label="Від кого" link={false}>
+      <ReferenceField source="fromUserId" reference="users" label={tr("VehicleTransferList.vid_koho")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
-      <ReferenceField source="toUserId" reference="users" label="Кому" link={false}>
+      <ReferenceField source="toUserId" reference="users" label={tr("VehicleTransferList.komu")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
-      <TransferStatusField source="status" label="Статус" />
-      <DateField source="initiatedAt" label="Ініційовано" showTime />
-      <DateField source="respondedAt" label="Відповідь" showTime emptyText="—" />
-      <AttentionField subjectType="vehicle_transfer" label="Позначки" />
+      <TransferStatusField source="status" label={tr("VehicleTransferList.status")} />
+      <DateField source="initiatedAt" label={tr("VehicleTransferList.initsiiovano")} showTime />
+      <DateField source="respondedAt" label={tr("VehicleTransferList.vidpovid")} showTime emptyText="—" />
+      <AttentionField subjectType="vehicle_transfer" label={tr("VehicleTransferList.poznachky")} />
     </Datagrid>
   </List>
 );

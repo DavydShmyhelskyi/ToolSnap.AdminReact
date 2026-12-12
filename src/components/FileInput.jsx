@@ -11,8 +11,9 @@ import {
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ImageIcon from '@mui/icons-material/Image';
+import { tr } from "../i18n";
 
-export const FileInput = ({ value, onChange, accept = "image/*", label = "Файл" }) => {
+export const FileInput = ({ value, onChange, accept = "image/*", label = tr("FileInput.fail") }) => {
   const [preview, setPreview] = useState(null);
   const [file, setFile] = useState(value || null);
 
@@ -64,7 +65,7 @@ export const FileInput = ({ value, onChange, accept = "image/*", label = "Фай
             },
           }}
         >
-          Обрати файл
+          {tr("FileInput.obraty_fail")}
           <input
             type="file"
             hidden
@@ -112,7 +113,7 @@ export const FileInput = ({ value, onChange, accept = "image/*", label = "Фай
               </Typography>
             </Box>
 
-            <IconButton onClick={handleRemove} color="error" aria-label="Прибрати файл">
+            <IconButton onClick={handleRemove} color="error" aria-label={tr("FileInput.prybraty_fail")}>
               <DeleteIcon />
             </IconButton>
           </Stack>

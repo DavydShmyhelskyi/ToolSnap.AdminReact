@@ -12,6 +12,7 @@ import {
   Typography,
 } from "@mui/material";
 import { ATTENTION_CODES, ATTENTION_SEVERITIES, attentionText } from "../utils/attention";
+import { dateLocale, tr } from "../i18n";
 
 // Позначки «потребує уваги»: колір завжди з текстом, «Перевірено» прибирає
 // позначку зі списку, але в картці лишається, хто, коли й що написав.
@@ -44,11 +45,11 @@ const FlagRow = ({ flag, onReviewed }) => {
       await dataProvider.patchAction(`attention-flags/${flag.id}/review`, {
         comment: comment.trim() || null,
       });
-      notify("Позначку перевірено", { type: "success" });
+      notify(tr("Attention.poznachku_perevireno"), { type: "success" });
       refresh();
       onReviewed?.();
     } catch (error) {
-      notify(error.message || "Не вдалося зберегти", { type: "error" });
+      notify(error.message || tr("Attention.ne_vdalosia_zberehty"), { type: "error" });
     } finally {
       setBusy(false);
     }
@@ -62,7 +63,7 @@ const FlagRow = ({ flag, onReviewed }) => {
       </Box>
       {flag.reviewedAt ? (
         <Typography variant="body2" color="text.secondary">
-          Перевірено {new Date(flag.reviewedAt).toLocaleString("uk-UA")}
+          {tr("Attention.perevireno")}{" "}{new Date(flag.reviewedAt).toLocaleString(dateLocale())}
           {flag.reviewedByName ? `, ${flag.reviewedByName}` : ""}
           {flag.reviewComment ? `: ${flag.reviewComment}` : ""}
         </Typography>
@@ -71,13 +72,13 @@ const FlagRow = ({ flag, onReviewed }) => {
           <TextField
             size="small"
             fullWidth
-            label="Коментар (необов'язково)"
+            label={tr("Attention.komentar_neobov_iazkovo")}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             slotProps={{ htmlInput: { maxLength: 1000 } }}
           />
           <Button variant="outlined" size="small" onClick={review} disabled={busy}>
-            Перевірено
+            {tr("Attention.perevireno")}
           </Button>
         </Box>
       )}
@@ -90,7 +91,7 @@ export const AttentionPanel = ({ subjectType, subjectId }) => {
   const { data } = useFlags();
   const flags = (data ?? []).filter((f) => f.subjectType === subjectType && f.subjectId === subjectId);
 
-  if (flags.length === 0) return <Typography variant="body2">Позначок немає.</Typography>;
+  if (flags.length === 0) return <Typography variant="body2">{tr("Attention.poznachok_nemaie")}</Typography>;
 
   return (
     <Box>
@@ -119,17 +120,17 @@ export const AttentionField = ({ subjectType }) => {
       ))}
       {pending.length === 0 && (
         <Button size="small" onClick={() => setOpen(true)}>
-          Перевірено
+          {tr("Attention.perevireno")}
         </Button>
       )}
       {open && (
         <Dialog open onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
-          <DialogTitle>Позначки</DialogTitle>
+          <DialogTitle>{tr("Attention.poznachky")}</DialogTitle>
           <DialogContent>
             <AttentionPanel subjectType={subjectType} subjectId={record.id} />
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setOpen(false)}>Закрити</Button>
+            <Button onClick={() => setOpen(false)}>{tr("Attention.zakryty")}</Button>
           </DialogActions>
         </Dialog>
       )}

@@ -33,20 +33,21 @@ import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import { AuthImage } from "../../components/AuthImage";
 import { defaultPeriod } from "../statistics/period";
 import { formatMoment } from "../../utils/datetime";
+import { dateLocale, tr } from "../../i18n";
 
-const money = (value) => `${Number(value ?? 0).toLocaleString("uk-UA", { maximumFractionDigits: 2 })} грн`;
+const money = (value) => tr("RentalsPage.hrn", { v1: Number(value ?? 0).toLocaleString(dateLocale(), { maximumFractionDigits: 2 }) });
 
 const STATUS = {
-  open: { label: "Триває", color: "info" },
-  closed: { label: "Закрита", color: "success" },
-  cancelled: { label: "Скасована", color: "default" },
+  open: { label: tr("RentalsPage.tryvaie"), color: "info" },
+  closed: { label: tr("RentalsPage.zakryta"), color: "success" },
+  cancelled: { label: tr("RentalsPage.skasovana"), color: "default" },
 };
 
 const PAYMENT_KIND = {
-  prepayment: "Передоплата",
-  final: "Оплата",
-  deposit_in: "Застава внесена",
-  deposit_out: "Застава повернута",
+  prepayment: tr("RentalsPage.peredoplata"),
+  final: tr("RentalsPage.oplata"),
+  deposit_in: tr("RentalsPage.zastava_vnesena"),
+  deposit_out: tr("RentalsPage.zastava_povernuta"),
 };
 
 const errorText = (result, fallback) =>
@@ -64,7 +65,7 @@ const useSend = (onDone) => {
     const result = await dataProvider.sendJson(method, path, body);
     setBusy(false);
     if (!result.ok) {
-      notify(errorText(result, "Не вдалося виконати дію"), { type: "error" });
+      notify(errorText(result, tr("RentalsPage.ne_vdalosia_vykonaty_diiu")), { type: "error" });
       return null;
     }
     if (success) notify(success, { type: "info" });
@@ -89,7 +90,7 @@ const CreateDialog = ({ onClose, onCreated }) => {
   const { send, busy } = useSend();
 
   const chosen = new Set(items.map((i) => i.tool.id));
-  const toolLabel = (t) => `${t.serialNumber || "без номера"}`;
+  const toolLabel = (t) => `${t.serialNumber || tr("RentalsPage.bez_nomera")}`;
 
   const submit = async () => {
     let renterId = renter?.id;
@@ -109,14 +110,14 @@ const CreateDialog = ({ onClose, onCreated }) => {
         note: note || null,
         items: items.map((i) => ({ toolId: i.tool.id, dailyPrice: Number(i.dailyPrice) || 0 })),
       },
-      "Оренду оформлено",
+      tr("RentalsPage.orendu_oformleno"),
     );
     if (rental) onCreated();
   };
 
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle>Нова оренда</DialogTitle>
+      <DialogTitle>{tr("RentalsPage.nova_orenda")}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
           <Autocomplete
@@ -124,15 +125,15 @@ const CreateDialog = ({ onClose, onCreated }) => {
             getOptionLabel={(r) => (r.phone ? `${r.name} · ${r.phone}` : r.name)}
             value={renter}
             onChange={(_, v) => setRenter(v)}
-            renderInput={(params) => <TextField {...params} label="Клієнт" helperText="Або заповніть нового клієнта нижче" />}
+            renderInput={(params) => <TextField {...params} label={tr("RentalsPage.kliient")} helperText={tr("RentalsPage.abo_zapovnit_novoho_kliienta")} />}
           />
           {!renter && (
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <TextField label="Новий клієнт" value={newRenter.name} sx={{ flex: 2 }}
+              <TextField label={tr("RentalsPage.novyi_kliient")} value={newRenter.name} sx={{ flex: 2 }}
                 onChange={(e) => setNewRenter((r) => ({ ...r, name: e.target.value }))} />
-              <TextField label="Телефон" value={newRenter.phone} sx={{ flex: 1 }}
+              <TextField label={tr("RentalsPage.telefon")} value={newRenter.phone} sx={{ flex: 1 }}
                 onChange={(e) => setNewRenter((r) => ({ ...r, phone: e.target.value }))} />
-              <TextField label="Документ" value={newRenter.documentNote} sx={{ flex: 1 }}
+              <TextField label={tr("RentalsPage.dokument")} value={newRenter.documentNote} sx={{ flex: 1 }}
                 onChange={(e) => setNewRenter((r) => ({ ...r, documentNote: e.target.value }))} />
             </Stack>
           )}
@@ -143,37 +144,37 @@ const CreateDialog = ({ onClose, onCreated }) => {
             value={null}
             onChange={(_, t) => t && setItems((list) => [...list, { tool: t, dailyPrice: "" }])}
             renderInput={(params) => (
-              <TextField {...params} label="Додати інструмент" helperText="Інструмент на руках у працівника чи в іншій оренді сервер не прийме" />
+              <TextField {...params} label={tr("RentalsPage.dodaty_instrument")} helperText={tr("RentalsPage.instrument_na_rukakh_u")} />
             )}
           />
           {items.map((item, index) => (
             <Stack key={item.tool.id} direction="row" spacing={1} alignItems="center">
               <Typography sx={{ flex: 1 }}>{toolLabel(item.tool)}</Typography>
-              <TextField size="small" type="number" label="Ціна за добу, грн" value={item.dailyPrice} sx={{ width: 180 }}
+              <TextField size="small" type="number" label={tr("RentalsPage.tsina_za_dobu_hrn")} value={item.dailyPrice} sx={{ width: 180 }}
                 onChange={(e) => setItems((list) => list.map((x, i) => (i === index ? { ...x, dailyPrice: e.target.value } : x)))} />
-              <IconButton aria-label="Прибрати" onClick={() => setItems((list) => list.filter((_, i) => i !== index))}>
+              <IconButton aria-label={tr("RentalsPage.prybraty")} onClick={() => setItems((list) => list.filter((_, i) => i !== index))}>
                 <DeleteOutlineRoundedIcon />
               </IconButton>
             </Stack>
           ))}
 
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-            <TextField label="Повернути до" type="datetime-local" value={dueAt} InputLabelProps={{ shrink: true }}
+            <TextField label={tr("RentalsPage.povernuty_do")} type="datetime-local" value={dueAt} InputLabelProps={{ shrink: true }}
               onChange={(e) => setDueAt(e.target.value)} sx={{ flex: 1 }} />
-            <TextField label="Застава, грн" type="number" value={deposit} onChange={(e) => setDeposit(e.target.value)} sx={{ flex: 1 }} />
-            <TextField label="Передоплата, грн" type="number" value={prepayment} onChange={(e) => setPrepayment(e.target.value)} sx={{ flex: 1 }} />
+            <TextField label={tr("RentalsPage.zastava_hrn")} type="number" value={deposit} onChange={(e) => setDeposit(e.target.value)} sx={{ flex: 1 }} />
+            <TextField label={tr("RentalsPage.peredoplata_hrn")} type="number" value={prepayment} onChange={(e) => setPrepayment(e.target.value)} sx={{ flex: 1 }} />
           </Stack>
-          <TextField label="Примітка" value={note} onChange={(e) => setNote(e.target.value)} multiline />
+          <TextField label={tr("RentalsPage.prymitka")} value={note} onChange={(e) => setNote(e.target.value)} multiline />
           <Typography variant="body2" color="text.secondary">
-            Початок — зараз. Нарахування — за фактичні доби від початку до повернення (неповна доба — як повна).
+            {tr("RentalsPage.pochatok_zaraz_narakhuvannia_za")}
           </Typography>
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Скасувати</Button>
+        <Button onClick={onClose}>{tr("RentalsPage.skasuvaty")}</Button>
         <Button variant="contained" onClick={submit}
           disabled={busy || items.length === 0 || (!renter && !newRenter.name.trim()) || items.some((i) => i.dailyPrice === "")}>
-          Оформити
+          {tr("RentalsPage.oformyty")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -185,17 +186,17 @@ const ReturnDialog = ({ item, onClose, onSubmit }) => {
   const [note, setNote] = useState("");
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Прийняти: {item.serialNumber}</DialogTitle>
+      <DialogTitle>{tr("RentalsPage.pryiniaty")}{" "}{item.serialNumber}</DialogTitle>
       <DialogContent>
-        <FormControlLabel control={<Checkbox checked={damaged} onChange={(e) => setDamaged(e.target.checked)} />} label="Пошкоджено" />
+        <FormControlLabel control={<Checkbox checked={damaged} onChange={(e) => setDamaged(e.target.checked)} />} label={tr("RentalsPage.poshkodzheno")} />
         {damaged && (
-          <TextField fullWidth multiline minRows={2} label="Що пошкоджено" value={note} onChange={(e) => setNote(e.target.value)} />
+          <TextField fullWidth multiline minRows={2} label={tr("RentalsPage.shcho_poshkodzheno")} value={note} onChange={(e) => setNote(e.target.value)} />
         )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Скасувати</Button>
+        <Button onClick={onClose}>{tr("RentalsPage.skasuvaty")}</Button>
         <Button variant="contained" disabled={damaged && !note.trim()} onClick={() => onSubmit({ damaged, damageNote: damaged ? note.trim() : null })}>
-          Прийняти
+          {tr("RentalsPage.pryiniaty_2")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -208,27 +209,27 @@ const CloseDialog = ({ rental, onClose, onSubmit }) => {
   const [note, setNote] = useState("");
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Розрахунок</DialogTitle>
+      <DialogTitle>{tr("RentalsPage.rozrakhunok")}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
           <Typography>
-            Нараховано: <b>{money(rental.charge)}</b> · сплачено: {money(rental.paid)} · до сплати: <b>{money(rental.balance)}</b>
+            {tr("RentalsPage.narakhovano")}{" "}<b>{money(rental.charge)}</b>{" "}{tr("RentalsPage.splacheno")}{" "}{money(rental.paid)}{" "}{tr("RentalsPage.do_splaty")}{" "}<b>{money(rental.balance)}</b>
           </Typography>
-          <TextField label="Отримано зараз, грн" type="number" value={finalPayment} onChange={(e) => setFinalPayment(e.target.value)} />
-          <TextField label="Повернути заставу, грн" type="number" value={depositReturned}
+          <TextField label={tr("RentalsPage.otrymano_zaraz_hrn")} type="number" value={finalPayment} onChange={(e) => setFinalPayment(e.target.value)} />
+          <TextField label={tr("RentalsPage.povernuty_zastavu_hrn")} type="number" value={depositReturned}
             onChange={(e) => setDepositReturned(e.target.value)}
-            helperText={`Внесено ${money(rental.depositHeld)}; менша сума — решту утримано (напр., за пошкодження)`} />
-          <TextField label="Примітка" value={note} onChange={(e) => setNote(e.target.value)} multiline />
+            helperText={tr("RentalsPage.vneseno_mensha_suma_reshtu", { v1: money(rental.depositHeld) })} />
+          <TextField label={tr("RentalsPage.prymitka")} value={note} onChange={(e) => setNote(e.target.value)} multiline />
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Скасувати</Button>
+        <Button onClick={onClose}>{tr("RentalsPage.skasuvaty")}</Button>
         <Button variant="contained" onClick={() => onSubmit({
           finalPayment: Number(finalPayment) || 0,
           depositReturned: Number(depositReturned) || 0,
           note: note || null,
         })}>
-          Закрити оренду
+          {tr("RentalsPage.zakryty_orendu")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -254,12 +255,12 @@ const RentalCard = ({ rental, onChanged }) => {
               <Typography component="span" color="text.secondary"> · {rental.renterPhone}</Typography>
             )}
           </Typography>
-          {rental.isOverdue && <Chip size="small" color="error" label="прострочено" />}
+          {rental.isOverdue && <Chip size="small" color="error" label={tr("RentalsPage.prostrocheno")} />}
           <Chip size="small" color={status.color} label={status.label} />
         </Stack>
         <Typography variant="body2" color="text.secondary">
           {formatMoment(rental.startsAt)} — {formatMoment(rental.dueAt)}
-          {rental.closedAt && ` · закрито ${formatMoment(rental.closedAt)}`}
+          {rental.closedAt && tr("RentalsPage.zakryto", { v1: formatMoment(rental.closedAt) })}
           {rental.note && ` · ${rental.note}`}
         </Typography>
 
@@ -267,11 +268,11 @@ const RentalCard = ({ rental, onChanged }) => {
           <Table size="small" sx={{ mt: 1 }}>
             <TableHead>
               <TableRow>
-                <TableCell>Інструмент</TableCell>
-                <TableCell align="right">За добу</TableCell>
-                <TableCell align="right">Діб</TableCell>
-                <TableCell align="right">Сума</TableCell>
-                <TableCell>Стан</TableCell>
+                <TableCell>{tr("RentalsPage.instrument")}</TableCell>
+                <TableCell align="right">{tr("RentalsPage.za_dobu")}</TableCell>
+                <TableCell align="right">{tr("RentalsPage.dib")}</TableCell>
+                <TableCell align="right">{tr("RentalsPage.suma")}</TableCell>
+                <TableCell>{tr("RentalsPage.stan")}</TableCell>
                 <TableCell />
               </TableRow>
             </TableHead>
@@ -284,10 +285,10 @@ const RentalCard = ({ rental, onChanged }) => {
                   <TableCell align="right">{money(item.charge)}</TableCell>
                   <TableCell>
                     <Stack direction="row" spacing={0.5} flexWrap="wrap">
-                      {item.handedOverAt ? <Chip size="small" label="видано" onClick={item.hasHandoverPhoto ? () => setPhoto(`rentals/${rental.id}/items/${item.id}/photos/handover`) : undefined} /> : null}
+                      {item.handedOverAt ? <Chip size="small" label={tr("RentalsPage.vydano")} onClick={item.hasHandoverPhoto ? () => setPhoto(`rentals/${rental.id}/items/${item.id}/photos/handover`) : undefined} /> : null}
                       {item.returnedAt ? (
                         <Chip size="small" color={item.isDamaged ? "warning" : "success"}
-                          label={item.isDamaged ? `пошкоджено: ${item.damageNote}` : "повернуто"}
+                          label={item.isDamaged ? tr("RentalsPage.poshkodzheno_2", { damageNote: item.damageNote }) : tr("RentalsPage.povernuto")}
                           onClick={item.hasReturnPhoto ? () => setPhoto(`rentals/${rental.id}/items/${item.id}/photos/return`) : undefined} />
                       ) : null}
                     </Stack>
@@ -295,12 +296,12 @@ const RentalCard = ({ rental, onChanged }) => {
                   <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
                     {open && !item.handedOverAt && !item.returnedAt && (
                       <Button size="small" disabled={busy}
-                        onClick={() => send("POST", `rentals/${rental.id}/items/${item.id}/handover`, {}, "Позначено як видане")}>
-                        Видано
+                        onClick={() => send("POST", `rentals/${rental.id}/items/${item.id}/handover`, {}, tr("RentalsPage.poznacheno_iak_vydane"))}>
+                        {tr("RentalsPage.vydano_2")}
                       </Button>
                     )}
                     {open && !item.returnedAt && (
-                      <Button size="small" disabled={busy} onClick={() => setReturning(item)}>Прийняти</Button>
+                      <Button size="small" disabled={busy} onClick={() => setReturning(item)}>{tr("RentalsPage.pryiniaty_2")}</Button>
                     )}
                   </TableCell>
                 </TableRow>
@@ -311,16 +312,16 @@ const RentalCard = ({ rental, onChanged }) => {
 
         <Stack direction={{ xs: "column", md: "row" }} spacing={2} sx={{ mt: 1.5 }} alignItems={{ md: "center" }}>
           <Typography sx={{ flex: 1 }} variant="body2">
-            Нараховано <b>{money(rental.charge)}</b> · сплачено {money(rental.paid)} · до сплати <b>{money(rental.balance)}</b> · застава в компанії {money(rental.depositHeld)}
+            {tr("RentalsPage.narakhovano_2")}{" "}<b>{money(rental.charge)}</b>{" "}{tr("RentalsPage.splacheno_2")}{" "}{money(rental.paid)}{" "}{tr("RentalsPage.do_splaty_2")}{" "}<b>{money(rental.balance)}</b>{" "}{tr("RentalsPage.zastava_v_kompanii")}{" "}{money(rental.depositHeld)}
           </Typography>
           {open && (
             <>
               <Button color="inherit" disabled={busy || rental.items.some((i) => i.returnedAt)}
-                onClick={() => send("POST", `rentals/${rental.id}/cancel`, {}, "Оренду скасовано")}>
-                Скасувати
+                onClick={() => send("POST", `rentals/${rental.id}/cancel`, {}, tr("RentalsPage.orendu_skasovano"))}>
+                {tr("RentalsPage.skasuvaty")}
               </Button>
               <Button variant="contained" disabled={busy || !allReturned} onClick={() => setClosing(true)}>
-                Розрахувати й закрити
+                {tr("RentalsPage.rozrakhuvaty_i_zakryty")}
               </Button>
             </>
           )}
@@ -335,13 +336,13 @@ const RentalCard = ({ rental, onChanged }) => {
       {returning && (
         <ReturnDialog item={returning} onClose={() => setReturning(null)}
           onSubmit={async (body) => {
-            if (await send("POST", `rentals/${rental.id}/items/${returning.id}/return`, body, "Інструмент прийнято")) setReturning(null);
+            if (await send("POST", `rentals/${rental.id}/items/${returning.id}/return`, body, tr("RentalsPage.instrument_pryiniato"))) setReturning(null);
           }} />
       )}
       {closing && (
         <CloseDialog rental={rental} onClose={() => setClosing(false)}
           onSubmit={async (body) => {
-            if (await send("POST", `rentals/${rental.id}/close`, body, "Оренду закрито")) setClosing(false);
+            if (await send("POST", `rentals/${rental.id}/close`, body, tr("RentalsPage.orendu_zakryto"))) setClosing(false);
           }} />
       )}
       {photo && (
@@ -385,32 +386,32 @@ export const RentalsPage = () => {
 
   return (
     <Stack spacing={2} sx={{ p: 2, minWidth: 0 }}>
-      <Title title="Оренда" />
+      <Title title={tr("RentalsPage.orenda")} />
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ sm: "center" }}>
-        <Typography variant="h5" sx={{ flex: 1 }}>Оренда інструменту</Typography>
-        <TextField select size="small" label="Показати" value={status} onChange={(e) => setStatus(e.target.value)} sx={{ minWidth: 180 }}>
-          <MenuItem value="open">Тривають</MenuItem>
-          <MenuItem value="closed">Закриті</MenuItem>
-          <MenuItem value="cancelled">Скасовані</MenuItem>
-          <MenuItem value="">Усі</MenuItem>
+        <Typography variant="h5" sx={{ flex: 1 }}>{tr("RentalsPage.orenda_instrumentu")}</Typography>
+        <TextField select size="small" label={tr("RentalsPage.pokazaty")} value={status} onChange={(e) => setStatus(e.target.value)} sx={{ minWidth: 180 }}>
+          <MenuItem value="open">{tr("RentalsPage.tryvaiut")}</MenuItem>
+          <MenuItem value="closed">{tr("RentalsPage.zakryti")}</MenuItem>
+          <MenuItem value="cancelled">{tr("RentalsPage.skasovani")}</MenuItem>
+          <MenuItem value="">{tr("RentalsPage.usi")}</MenuItem>
         </TextField>
-        <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => setCreating(true)}>Нова оренда</Button>
+        <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => setCreating(true)}>{tr("RentalsPage.nova_orenda")}</Button>
       </Stack>
 
       {stats.data && (
         <Grid container spacing={2}>
-          <Grid size={{ xs: 6, md: 3 }}><Tile label="Тривають" value={stats.data.open} /></Grid>
+          <Grid size={{ xs: 6, md: 3 }}><Tile label={tr("RentalsPage.tryvaiut")} value={stats.data.open} /></Grid>
           <Grid size={{ xs: 6, md: 3 }}>
-            <Tile label="Прострочено" value={stats.data.overdue} tone={stats.data.overdue > 0 ? "error.main" : undefined} />
+            <Tile label={tr("RentalsPage.prostrocheno_2")} value={stats.data.overdue} tone={stats.data.overdue > 0 ? "error.main" : undefined} />
           </Grid>
-          <Grid size={{ xs: 6, md: 3 }}><Tile label="Нараховано за 30 днів" value={money(stats.data.income)} /></Grid>
-          <Grid size={{ xs: 6, md: 3 }}><Tile label="Отримано за 30 днів" value={money(stats.data.received)} hint="без застав" /></Grid>
+          <Grid size={{ xs: 6, md: 3 }}><Tile label={tr("RentalsPage.narakhovano_za_30_dniv")} value={money(stats.data.income)} /></Grid>
+          <Grid size={{ xs: 6, md: 3 }}><Tile label={tr("RentalsPage.otrymano_za_30_dniv")} value={money(stats.data.received)} hint={tr("RentalsPage.bez_zastav")} /></Grid>
         </Grid>
       )}
 
       {rentals.isPending && <CircularProgress size={28} />}
       {rentals.error && <Alert severity="error">{rentals.error.message}</Alert>}
-      {rentals.data?.length === 0 && <Typography color="text.secondary">Оренд немає.</Typography>}
+      {rentals.data?.length === 0 && <Typography color="text.secondary">{tr("RentalsPage.orend_nemaie")}</Typography>}
       {rentals.data?.map((rental) => <RentalCard key={rental.id} rental={rental} onChanged={refresh} />)}
 
       {creating && (

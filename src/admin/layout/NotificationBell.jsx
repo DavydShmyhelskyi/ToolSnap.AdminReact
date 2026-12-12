@@ -7,6 +7,7 @@ import { Badge, IconButton, ListItemText, Menu, MenuItem, Tooltip } from "@mui/m
 import NotificationsRoundedIcon from "@mui/icons-material/NotificationsRounded";
 import { hasAccess } from "../../utils/roles";
 import { VALUATIONS_RESOURCE } from "../../features/toolValuations/liabilityApi";
+import { tr } from "../../i18n";
 
 // Раз на дві хвилини й лише поки вкладка відкрита; при поверненні на вкладку
 // дані оновлюються одразу.
@@ -24,7 +25,7 @@ const loadNotifications = async (dataProvider) => {
     id: l.id,
     kind: "liability",
     at: l.hasPendingClaim ? l.claim.submittedAt : (l.assignedAt ?? l.createdAt),
-    title: l.hasPendingClaim ? "Заявка про відшкодування" : "Пошкодження очікує підтвердження",
+    title: l.hasPendingClaim ? tr("NotificationBell.zaiavka_pro_vidshkoduvannia") : tr("NotificationBell.poshkodzhennia_ochikuie_pidtverdzhennia"),
     text: [userName ?? "—", l.hasPendingClaim ? `${l.compensationAmount} ₴` : l.damageNote]
       .filter(Boolean)
       .join(" · "),
@@ -35,8 +36,8 @@ const loadNotifications = async (dataProvider) => {
       id: "sync-problems",
       kind: "problems",
       at: problems[0].receivedAt,
-      title: "Дії з телефонів не пройшли",
-      text: `Потребують перегляду: ${problems.length}`,
+      title: tr("NotificationBell.dii_z_telefoniv_ne"),
+      text: tr("NotificationBell.potrebuiut_perehliadu", { length: problems.length }),
     });
   }
 
@@ -97,7 +98,7 @@ export const NotificationBell = () => {
         onClose={() => setAnchor(null)}
         slotProps={{ paper: { sx: { maxWidth: 360, maxHeight: 420 } } }}
       >
-        {data.length === 0 && <MenuItem disabled>Нових сповіщень немає</MenuItem>}
+        {data.length === 0 && <MenuItem disabled>{tr("NotificationBell.novykh_spovishchen_nemaie")}</MenuItem>}
         {data.map((item) => (
           <MenuItem key={item.id} onClick={() => open(item)} sx={{ whiteSpace: "normal" }}>
             <ListItemText primary={item.title} secondary={item.text} />

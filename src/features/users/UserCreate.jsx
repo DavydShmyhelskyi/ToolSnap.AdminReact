@@ -10,6 +10,7 @@ import {
 import { RoleSelect } from "./RoleSelect";
 import { TemporaryPasswordDialog } from "./TemporaryPasswordDialog";
 import { emailRules, phoneRules, requiredUsernameRules } from "./userFields";
+import { tr } from "../../i18n";
 
 export const UserCreate = () => {
   const redirect = useRedirect();
@@ -17,22 +18,22 @@ export const UserCreate = () => {
 
   return (
     <>
-      <Create title="Новий працівник" mutationOptions={{ onSuccess: setCreated }}>
+      <Create title={tr("UserCreate.novyi_pratsivnyk")} mutationOptions={{ onSuccess: setCreated }}>
         <SimpleForm>
-          <TextInput source="fullName" label="ПІБ" validate={[required()]} fullWidth />
+          <TextInput source="fullName" label={tr("UserCreate.pib")} validate={[required()]} fullWidth />
           <TextInput
             source="username"
-            label="Ім'я користувача (логін)"
+            label={tr("UserCreate.im_ia_korystuvacha_lohin")}
             validate={requiredUsernameRules}
             autoComplete="off"
             fullWidth
           />
-          <TextInput source="phone" label="Телефон (необов'язково)" validate={phoneRules} fullWidth />
-          <TextInput source="email" label="Пошта (необов'язково)" validate={emailRules} fullWidth />
+          <TextInput source="phone" label={tr("UserCreate.telefon_neobov_iazkovo")} validate={phoneRules} fullWidth />
+          <TextInput source="email" label={tr("UserCreate.poshta_neobov_iazkovo")} validate={emailRules} fullWidth />
 
           <RoleSelect />
 
-          <BooleanInput source="isActive" label="Активний" defaultValue={true} />
+          <BooleanInput source="isActive" label={tr("UserCreate.aktyvnyi")} defaultValue={true} />
         </SimpleForm>
       </Create>
 

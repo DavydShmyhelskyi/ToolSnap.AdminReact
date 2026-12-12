@@ -1,5 +1,6 @@
 import { useGetList } from "react-admin";
 import { useNow } from "../utils/useNow";
+import { tr } from "../i18n";
 
 // Аналітика для карток і деталей: усе рахується з тих самих списків, які вже
 // тягне таблиця (react-admin кешує однакові запити, тому додаткових звернень
@@ -14,8 +15,8 @@ const daysBetween = (from, to) => Math.max(0, Math.round((to - from) / DAY));
 
 export const formatDays = (days) => {
   if (days === null || days === undefined) return "—";
-  if (days === 0) return "менше дня";
-  return `${days} дн.`;
+  if (days === 0) return tr("useAssetAnalytics.menshe_dnia");
+  return tr("useAssetAnalytics.dn", { days });
 };
 
 /**

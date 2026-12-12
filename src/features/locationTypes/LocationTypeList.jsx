@@ -12,10 +12,11 @@ import { CompanyEntryButtons } from "../../components/CompanyEntryButtons";
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const LocationTypeListActions = () => (
   <TopToolbar>
-    <CreateButton label="Додати тип" />
+    <CreateButton label={tr("LocationTypeList.dodaty_typ")} />
     <ExportButton filename="typy-lokaciy" />
   </TopToolbar>
 );
@@ -29,13 +30,13 @@ const RowNumberField = () => {
 };
 RowNumberField.defaultProps = { label: "#" };
 
-const filters = [<SearchInput source="q" alwaysOn placeholder="Пошук" key="q" />];
+const filters = [<SearchInput source="q" alwaysOn placeholder={tr("LocationTypeList.poshuk")} key="q" />];
 
 export const LocationTypeList = () => (
-  <List pagination={<ListPagination />} actions={<LocationTypeListActions />} filters={filters} title="Типи локацій">
+  <List pagination={<ListPagination />} actions={<LocationTypeListActions />} filters={filters} title={tr("LocationTypeList.typy_lokatsii")}>
     <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="title" label="Тип локації" />
+      <TextField source="title" label={tr("LocationTypeList.typ_lokatsii")} />
       <CompanyEntryButtons />
     </Datagrid>
   </List>

@@ -25,10 +25,11 @@ import { useViewMode, VIEW_CARDS } from "../../hooks/useViewMode";
 import { ListPagination } from "../../components/ListPagination";
 import { COL } from "../../components/tableTokens";
 import { TruncatedTextField } from "../../components/TableColumns";
+import { tr } from "../../i18n";
 
 const VehicleListActions = ({ view, onViewChange }) => (
   <TopToolbar>
-    <CreateButton label="Додати техніку" />
+    <CreateButton label={tr("VehicleList.dodaty_tekhniku")} />
     <ExportButton filename="tehnika" />
     <ViewModeToggle value={view} onChange={onViewChange} />
   </TopToolbar>
@@ -44,33 +45,33 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 const filters = [
-  <SearchInput source="q" alwaysOn placeholder="Номер або VIN" key="q" />,
-  <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories" label="Категорія" key="cat" alwaysOn>
-    <SelectInput optionText="title" label="Категорія" emptyText="Усі категорії" />
+  <SearchInput source="q" alwaysOn placeholder={tr("VehicleList.nomer_abo_vin")} key="q" />,
+  <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleList.katehoriia")} key="cat" alwaysOn>
+    <SelectInput optionText="title" label={tr("VehicleList.katehoriia")} emptyText={tr("VehicleList.usi_katehorii")} />
   </ReferenceInput>,
-  <ReferenceInput source="vehicleStatusId" reference="vehicle-statuses" label="Статус" key="status" alwaysOn>
-    <SelectInput optionText="title" label="Статус" emptyText="Усі статуси" />
+  <ReferenceInput source="vehicleStatusId" reference="vehicle-statuses" label={tr("VehicleList.status")} key="status" alwaysOn>
+    <SelectInput optionText="title" label={tr("VehicleList.status")} emptyText={tr("VehicleList.usi_statusy")} />
   </ReferenceInput>,
 ];
 
 const VehicleDatagrid = () => (
   <Datagrid rowClick="show" bulkActionButtons={false} size="small">
     <RowNumberField {...COL.fit} />
-    <TextField source="plateNumber" label="Держномер" emptyText="—" {...COL.fit} />
+    <TextField source="plateNumber" label={tr("VehicleList.derzhnomer")} emptyText="—" {...COL.fit} />
 
-    <ReferenceField source="vehicleModelId" reference="vehicle-models" label="Модель" link={false} {...COL.growLg}>
+    <ReferenceField source="vehicleModelId" reference="vehicle-models" label={tr("VehicleList.model")} link={false} {...COL.growLg}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 
-    <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" label="Категорія" link={false} {...COL.grow}>
+    <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleList.katehoriia")} link={false} {...COL.grow}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 
-    <VehicleStatusChipField source="vehicleStatusId" label="Статус" {...COL.fit} />
-    <VehicleAvailabilityField label="Закріплення" {...COL.fit} />
-    <VehicleDriverField label="Водій" {...COL.grow} />
+    <VehicleStatusChipField source="vehicleStatusId" label={tr("VehicleList.status")} {...COL.fit} />
+    <VehicleAvailabilityField label={tr("VehicleList.zakriplennia")} {...COL.fit} />
+    <VehicleDriverField label={tr("VehicleList.vodii")} {...COL.grow} />
 
-    <NumberField source="price" label="Вартість, ₴" options={{ maximumFractionDigits: 0 }} {...COL.num} />
+    <NumberField source="price" label={tr("VehicleList.vartist")} options={{ maximumFractionDigits: 0 }} {...COL.num} />
 
     <EditButton label="" {...COL.fit} />
   </Datagrid>
@@ -84,7 +85,7 @@ export const VehicleList = () => {
       actions={<VehicleListActions view={view} onViewChange={setView} />}
       filters={filters}
       sort={{ field: "createdAt", order: "DESC" }}
-      title="Техніка"
+      title={tr("VehicleList.tekhnika")}
     >
       <Fade in key={view} timeout={220}>
         <div>{view === VIEW_CARDS ? <CardGrid><VehicleCard /></CardGrid> : <VehicleDatagrid />}</div>

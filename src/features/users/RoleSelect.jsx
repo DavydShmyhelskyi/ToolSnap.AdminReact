@@ -7,6 +7,7 @@ import {
   required,
 } from "react-admin";
 import { isOwner, roleLabel } from "../../utils/roles";
+import { tr } from "../../i18n";
 
 // Замовник призначає адміністраторів і працівників, адміністратор — лише
 // працівників; власну роль не змінює ніхто. Те саме перевіряє сервер.
@@ -27,7 +28,7 @@ export const RoleSelect = () => {
   return (
     <SelectInput
       source="roleId"
-      label="Роль"
+      label={tr("RoleSelect.rol")}
       optionText={(role) => roleLabel(role.title)}
       choices={data.filter((role) => assignable.includes(role.title) || role.id === current?.id)}
       isPending={isPending}

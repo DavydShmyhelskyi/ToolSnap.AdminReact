@@ -19,10 +19,11 @@ import { useNow } from "../../utils/useNow";
 
 import { ListPagination } from "../../components/ListPagination";
 import { AttentionField } from "../../components/Attention";
+import { tr } from "../../i18n";
 
 const ToolAssignmentListActions = () => (
   <TopToolbar>
-    <CreateButton label="Видати інструмент" />
+    <CreateButton label={tr("ToolAssignmentList.vydaty_instrument")} />
     <ExportButton filename="vydachi" />
   </TopToolbar>
 );
@@ -50,7 +51,7 @@ const OverdueForField = () => {
   }
 
   const days = Math.floor((now - new Date(record.dueAt).getTime()) / 86_400_000);
-  const label = days >= 1 ? `${days} дн.` : "менше доби";
+  const label = days >= 1 ? tr("ToolAssignmentList.dn", { days }) : tr("ToolAssignmentList.menshe_doby");
 
   return (
     <Typography variant="body2" color="error.main" fontWeight={600}>
@@ -58,34 +59,34 @@ const OverdueForField = () => {
     </Typography>
   );
 };
-OverdueForField.defaultProps = { label: "Прострочено на" };
+OverdueForField.defaultProps = { label: tr("ToolAssignmentList.prostrocheno_na") };
 
 const assignmentFilters = [
   <SelectInput
     source="attention"
-    label="Потребує уваги"
-    choices={[{ id: "yes", name: "Лише з позначками" }]}
-    emptyText="Усі"
+    label={tr("ToolAssignmentList.potrebuie_uvahy")}
+    choices={[{ id: "yes", name: tr("ToolAssignmentList.lyshe_z_poznachkamy") }]}
+    emptyText={tr("ToolAssignmentList.usi")}
     key="attention"
     alwaysOn
   />,
   <SelectInput
     source="state"
-    label="Стан"
-    emptyText="Усі"
+    label={tr("ToolAssignmentList.stan")}
+    emptyText={tr("ToolAssignmentList.usi")}
     choices={[
-      { id: "issued", name: "На руках" },
-      { id: "overdue", name: "Прострочені" },
-      { id: "returned", name: "Повернуті" },
+      { id: "issued", name: tr("ToolAssignmentList.na_rukakh") },
+      { id: "overdue", name: tr("ToolAssignmentList.prostrocheni") },
+      { id: "returned", name: tr("ToolAssignmentList.povernuti") },
     ]}
     key="state"
     alwaysOn
   />,
-  <ReferenceInput source="userId" reference="users" label="Працівник" key="user" alwaysOn>
-    <SelectInput optionText="fullName" label="Працівник" emptyText="Усі працівники" />
+  <ReferenceInput source="userId" reference="users" label={tr("ToolAssignmentList.pratsivnyk")} key="user" alwaysOn>
+    <SelectInput optionText="fullName" label={tr("ToolAssignmentList.pratsivnyk")} emptyText={tr("ToolAssignmentList.usi_pratsivnyky")} />
   </ReferenceInput>,
-  <ReferenceInput source="toolId" reference="tools" label="Інструмент" key="tool">
-    <SelectInput optionText="serialNumber" label="Інструмент" emptyText="Будь-який" />
+  <ReferenceInput source="toolId" reference="tools" label={tr("ToolAssignmentList.instrument")} key="tool">
+    <SelectInput optionText="serialNumber" label={tr("ToolAssignmentList.instrument")} emptyText={tr("ToolAssignmentList.bud_iakyi")} />
   </ReferenceInput>,
 ];
 
@@ -94,27 +95,27 @@ export const ToolAssignmentList = () => (
     actions={<ToolAssignmentListActions />}
     filters={assignmentFilters}
     sort={{ field: "takenAt", order: "DESC" }}
-    title="Видачі та повернення"
+    title={tr("ToolAssignmentList.vydachi_ta_povernennia")}
   >
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
 
-      <ReferenceField source="toolId" reference="tools" label="Інструмент" link="edit">
+      <ReferenceField source="toolId" reference="tools" label={tr("ToolAssignmentList.instrument")} link="edit">
         <TextField source="serialNumber" />
       </ReferenceField>
 
-      <ReferenceField source="userId" reference="users" label="Працівник" link={false}>
+      <ReferenceField source="userId" reference="users" label={tr("ToolAssignmentList.pratsivnyk")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
-      <AssignmentStateField label="Стан" />
-      <DateField source="takenAt" label="Видано" showTime />
-      <DateField source="dueAt" label="Повернути до" showTime emptyText="—" />
-      <OverdueForField label="Прострочено на" />
-      <DateField source="returnedAt" label="Повернуто" showTime emptyText="—" />
+      <AssignmentStateField label={tr("ToolAssignmentList.stan")} />
+      <DateField source="takenAt" label={tr("ToolAssignmentList.vydano")} showTime />
+      <DateField source="dueAt" label={tr("ToolAssignmentList.povernuty_do")} showTime emptyText="—" />
+      <OverdueForField label={tr("ToolAssignmentList.prostrocheno_na")} />
+      <DateField source="returnedAt" label={tr("ToolAssignmentList.povernuto")} showTime emptyText="—" />
 
       <EditButton label="" />
-      <AttentionField subjectType="tool_assignment" label="Позначки" />
+      <AttentionField subjectType="tool_assignment" label={tr("ToolAssignmentList.poznachky")} />
     </Datagrid>
   </List>
 );

@@ -1,6 +1,7 @@
 import { tokenManager } from "../utils/tokenManager";
 import { isAllowedInAdmin, normalizeRole } from "../utils/roles";
 import { API_URL } from "../config";
+import { tr } from "../i18n";
 
 // Auto-refresh interval
 let autoRefreshInterval = null;
@@ -41,7 +42,7 @@ const authProvider = {
 
       // Код ще не підтвердили: це не помилка, сторінка спитає знову.
       if (response.status === 202) {
-        throw Object.assign(new Error("Очікуємо підтвердження"), { pending: true });
+        throw Object.assign(new Error(tr("authProvider.ochikuiemo_pidtverdzhennia")), { pending: true });
       }
 
       if (!response.ok) {
@@ -54,7 +55,7 @@ const authProvider = {
       // З тимчасовим паролем панель не відкривається: спершу сторінка входу
       // попросить новий. Токен лишається тільки в памʼяті на цей крок.
       if (data.mustChangePassword) {
-        throw Object.assign(new Error("Задайте новий пароль"), {
+        throw Object.assign(new Error(tr("authProvider.zadaite_novyi_parol")), {
           mustChangePassword: { userId: data.id, accessToken: data.accessToken },
         });
       }
@@ -81,7 +82,7 @@ const authProvider = {
       // вирішують utils/roles.js + Menu.
       if (!isAllowedInAdmin(profile.role)) {
         tokenManager.clearTokens();
-        throw new Error("Немає доступу до панелі");
+        throw new Error(tr("authProvider.nemaie_dostupu_do_paneli"));
       }
 
       // Store user info
@@ -106,7 +107,7 @@ const authProvider = {
       if (error.pending) return Promise.reject(error);
       tokenManager.clearTokens();
       if (error.mustChangePassword) return Promise.reject(error);
-      return Promise.reject(new Error(error.message || "Невірний логін або пароль"));
+      return Promise.reject(new Error(error.message || tr("authProvider.nevirnyi_lohin_abo_parol")));
     }
   },
 
@@ -171,7 +172,7 @@ const authProvider = {
           const retryProfile = await retryResponse.json();
 
           if (!isAllowedInAdmin(retryProfile.role)) {
-            throw new Error("Немає доступу до панелі");
+            throw new Error(tr("authProvider.nemaie_dostupu_do_paneli"));
           }
 
           return Promise.resolve();
@@ -183,7 +184,7 @@ const authProvider = {
       const profile = await response.json();
 
       if (!isAllowedInAdmin(profile.role)) {
-        throw new Error("Немає доступу до панелі");
+        throw new Error(tr("authProvider.nemaie_dostupu_do_paneli"));
       }
 
       // Сесію відновлено після перезаходу — знову вмикаємо автооновлення

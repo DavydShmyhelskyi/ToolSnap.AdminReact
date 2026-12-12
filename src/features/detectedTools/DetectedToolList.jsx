@@ -17,10 +17,11 @@ import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const DetectedToolListActions = () => (
   <TopToolbar>
-    <CreateButton label="Додати розпізнане" />
+    <CreateButton label={tr("DetectedToolList.dodaty_rozpiznane")} />
     <ExportButton filename="rozpiznane" />
   </TopToolbar>
 );
@@ -41,7 +42,7 @@ const DetectedModelField = () => {
   if (!record) return null;
 
   if (record.isGenericModel) {
-    return <StatusChip label="Модель не розпізнано" color="warning" variant="outlined" />;
+    return <StatusChip label={tr("DetectedToolList.model_ne_rozpiznano")} color="warning" variant="outlined" />;
   }
 
   if (!record.modelId) {
@@ -58,7 +59,7 @@ const DetectedModelField = () => {
     </ReferenceField>
   );
 };
-DetectedModelField.defaultProps = { label: "Модель" };
+DetectedModelField.defaultProps = { label: tr("DetectedToolList.model") };
 
 // Сира відповідь Gemini до резолву — корисна, коли модель не зматчилась.
 const RawDetectionField = () => {
@@ -73,7 +74,7 @@ const RawDetectionField = () => {
     </Typography>
   );
 };
-RawDetectionField.defaultProps = { label: "Розпізнано ШІ" };
+RawDetectionField.defaultProps = { label: tr("DetectedToolList.rozpiznano_shi") };
 
 const ConfidenceField = () => {
   const record = useRecordContext();
@@ -84,37 +85,37 @@ const ConfidenceField = () => {
 
   return <StatusChip label={`${percent}%`} color={color} variant="outlined" />;
 };
-ConfidenceField.defaultProps = { label: "Впевненість" };
+ConfidenceField.defaultProps = { label: tr("DetectedToolList.vpevnenist") };
 
 const RedFlagField = () => {
   const record = useRecordContext();
   if (!record?.redFlagged) return null;
-  return <StatusChip label="Пошкодження" color="error" />;
+  return <StatusChip label={tr("DetectedToolList.poshkodzhennia")} color="error" />;
 };
-RedFlagField.defaultProps = { label: "Позначка" };
+RedFlagField.defaultProps = { label: tr("DetectedToolList.poznachka") };
 
 const detectedFilters = [
-  <ReferenceInput source="photoSessionId" reference="photo-sessions" label="Сесія" key="session">
-    <SelectInput optionText="id" label="Сесія зйомки" emptyText="Усі сесії" />
+  <ReferenceInput source="photoSessionId" reference="photo-sessions" label={tr("DetectedToolList.sesiia")} key="session">
+    <SelectInput optionText="id" label={tr("DetectedToolList.sesiia_ziomky")} emptyText={tr("DetectedToolList.usi_sesii")} />
   </ReferenceInput>,
   <SelectInput
     source="isGenericModel"
-    label="Розпізнавання"
-    emptyText="Усі"
+    label={tr("DetectedToolList.rozpiznavannia")}
+    emptyText={tr("DetectedToolList.usi")}
     choices={[
-      { id: true, name: "Модель не розпізнано" },
-      { id: false, name: "Модель визначено" },
+      { id: true, name: tr("DetectedToolList.model_ne_rozpiznano") },
+      { id: false, name: tr("DetectedToolList.model_vyznacheno") },
     ]}
     key="generic"
     alwaysOn
   />,
   <SelectInput
     source="redFlagged"
-    label="Пошкодження"
-    emptyText="Усі"
+    label={tr("DetectedToolList.poshkodzhennia")}
+    emptyText={tr("DetectedToolList.usi")}
     choices={[
-      { id: true, name: "Є позначка" },
-      { id: false, name: "Без позначки" },
+      { id: true, name: tr("DetectedToolList.ie_poznachka") },
+      { id: false, name: tr("DetectedToolList.bez_poznachky") },
     ]}
     key="red"
     alwaysOn
@@ -122,19 +123,19 @@ const detectedFilters = [
 ];
 
 export const DetectedToolList = () => (
-  <List pagination={<ListPagination />} actions={<DetectedToolListActions />} filters={detectedFilters} title="Розпізнані інструменти">
+  <List pagination={<ListPagination />} actions={<DetectedToolListActions />} filters={detectedFilters} title={tr("DetectedToolList.rozpiznani_instrumenty")}>
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField />
 
-      <ReferenceField source="toolTypeId" reference="tool-types" label="Категорія" link={false} emptyText="—">
+      <ReferenceField source="toolTypeId" reference="tool-types" label={tr("DetectedToolList.katehoriia")} link={false} emptyText="—">
         <TextField source="title" />
       </ReferenceField>
 
-      <DetectedModelField label="Модель" />
-      <RawDetectionField label="Розпізнано ШІ" />
-      <TextField source="serialNumber" label="Серійний номер" emptyText="—" />
-      <ConfidenceField label="Впевненість" />
-      <RedFlagField label="Позначка" />
+      <DetectedModelField label={tr("DetectedToolList.model")} />
+      <RawDetectionField label={tr("DetectedToolList.rozpiznano_shi")} />
+      <TextField source="serialNumber" label={tr("DetectedToolList.seriinyi_nomer")} emptyText="—" />
+      <ConfidenceField label={tr("DetectedToolList.vpevnenist")} />
+      <RedFlagField label={tr("DetectedToolList.poznachka")} />
 
       <DeleteButton label="" />
     </Datagrid>

@@ -16,10 +16,11 @@ import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const VehicleModelListActions = () => (
   <TopToolbar>
-    <CreateButton label="Додати модель" />
+    <CreateButton label={tr("VehicleModelList.dodaty_model")} />
     <ExportButton filename="modeli-tehniky" />
   </TopToolbar>
 );
@@ -36,31 +37,31 @@ RowNumberField.defaultProps = { label: "#" };
 const GenericFlagField = () => {
   const record = useRecordContext();
   if (!record?.isGeneric) return null;
-  return <StatusChip label="Службова" color="default" variant="outlined" />;
+  return <StatusChip label={tr("VehicleModelList.sluzhbova")} color="default" variant="outlined" />;
 };
 GenericFlagField.defaultProps = { label: "" };
 
 const filters = [
-  <SearchInput source="q" alwaysOn placeholder="Пошук моделі" key="q" />,
-  <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories" label="Категорія" key="cat" alwaysOn>
-    <SelectInput optionText="title" label="Категорія" emptyText="Усі категорії" />
+  <SearchInput source="q" alwaysOn placeholder={tr("VehicleModelList.poshuk_modeli")} key="q" />,
+  <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleModelList.katehoriia")} key="cat" alwaysOn>
+    <SelectInput optionText="title" label={tr("VehicleModelList.katehoriia")} emptyText={tr("VehicleModelList.usi_katehorii")} />
   </ReferenceInput>,
-  <ReferenceInput source="vehicleBrandId" reference="vehicle-brands" label="Бренд" key="brand" alwaysOn>
-    <SelectInput optionText="title" label="Бренд" emptyText="Усі бренди" />
+  <ReferenceInput source="vehicleBrandId" reference="vehicle-brands" label={tr("VehicleModelList.brend")} key="brand" alwaysOn>
+    <SelectInput optionText="title" label={tr("VehicleModelList.brend")} emptyText={tr("VehicleModelList.usi_brendy")} />
   </ReferenceInput>,
 ];
 
 export const VehicleModelList = () => (
-  <List pagination={<ListPagination />} actions={<VehicleModelListActions />} filters={filters} title="Моделі техніки">
+  <List pagination={<ListPagination />} actions={<VehicleModelListActions />} filters={filters} title={tr("VehicleModelList.modeli_tekhniky")}>
     <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="title" label="Модель" />
+      <TextField source="title" label={tr("VehicleModelList.model")} />
 
-      <ReferenceField source="vehicleBrandId" reference="vehicle-brands" label="Бренд" link={false}>
+      <ReferenceField source="vehicleBrandId" reference="vehicle-brands" label={tr("VehicleModelList.brend")} link={false}>
         <TextField source="title" />
       </ReferenceField>
 
-      <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" label="Категорія" link={false}>
+      <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleModelList.katehoriia")} link={false}>
         <TextField source="title" />
       </ReferenceField>
 

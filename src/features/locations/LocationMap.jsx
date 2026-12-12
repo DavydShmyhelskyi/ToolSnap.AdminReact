@@ -4,6 +4,7 @@ import { useListContext } from "react-admin";
 import L from "leaflet";
 import { Box, Typography } from "@mui/material";
 import "leaflet/dist/leaflet.css";
+import { tr } from "../../i18n";
 
 // Fix for default marker icons
 delete L.Icon.Default.prototype._getIconUrl;
@@ -56,7 +57,7 @@ export const LocationMapView = ({
   locations,
   height = 500,
   selectedId = null,
-  emptyText = "На карті немає локацій для відображення",
+  emptyText = tr("LocationMap.na_karti_nemaie_lokatsii"),
   mb = 3,
 }) => {
   const points = (locations ?? []).filter(

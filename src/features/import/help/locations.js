@@ -1,16 +1,17 @@
+import { tr } from "../../../i18n";
 // Інструкція вкладки «Локації» (кнопка «і»). Опис колонок береться з поточної схеми сервера.
 export const help = {
-  purpose: "Завантажити об'єкти й склади з адресою та координатами.",
+  purpose: tr("locations.zavantazhyty_ob_iekty_i"),
   notes: [
-    "Ключ — назва локації.",
-    "Координати необов'язкові, якщо вказано адресу: панель сама визначить їх (потрібен інтернет; не більше 100 різних адрес за файл, між запитами пауза). Для рядків, де адресу не знайдено, буде показано попередження.",
-    "Координати потрібні для карти й визначення найближчої локації при видачі інструмента.",
-    "Широта від -90 до 90, довгота від -180 до 180; десятковий роздільник — крапка або кома.",
-    "Тип локації має бути в довіднику (наприклад, «склад»)."
+    tr("locations.kliuch_nazva_lokatsii"),
+    tr("locations.koordynaty_neobov_iazkovi_iakshcho"),
+    tr("locations.koordynaty_potribni_dlia_karty"),
+    tr("locations.shyrota_vid_90_do"),
+    tr("locations.typ_lokatsii_maie_buty")
 ],
   mistakes: [
-    "Координати поміняно місцями (широта й довгота).",
-    "Тип локації не зі списку.",
-    "Порожня назва або назва, що починається з «-» чи «=»."
+    tr("locations.koordynaty_pominiano_mistsiamy_shyrota"),
+    tr("locations.typ_lokatsii_ne_zi"),
+    tr("locations.porozhnia_nazva_abo_nazva")
 ],
 };

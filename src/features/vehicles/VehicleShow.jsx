@@ -29,12 +29,13 @@ import { formatDays, useVehicleAnalytics } from "../../hooks/useAssetAnalytics";
 import { USAGE_UNIT_LABELS } from "../vehicleCategories/usageUnits";
 import { MAINTENANCE_KIND_LABELS } from "../vehicleMaintenance/maintenanceKinds";
 import { hasAccess } from "../../utils/roles";
+import { dateLocale, tr } from "../../i18n";
 
 const BIG_PAGE = { pagination: { page: 1, perPage: 1000 } };
 
 const VehicleShowActions = () => {
   const { permissions } = usePermissions();
-  return <TopToolbar>{hasAccess(permissions, "catalog") && <EditButton label="Редагувати" />}</TopToolbar>;
+  return <TopToolbar>{hasAccess(permissions, "catalog") && <EditButton label={tr("VehicleShow.redahuvaty")} />}</TopToolbar>;
 };
 
 /**
@@ -138,8 +139,8 @@ const useVehicleHistory = (vehicleId) => {
         at: row.performedAt,
         location: null,
         meta: [
-          row.usageAtEvent != null ? `${row.usageAtEvent.toLocaleString("uk-UA")}` : null,
-          row.cost ? `${Math.round(row.cost).toLocaleString("uk-UA")} ₴` : null,
+          row.usageAtEvent != null ? `${row.usageAtEvent.toLocaleString(dateLocale())}` : null,
+          row.cost ? `${Math.round(row.cost).toLocaleString(dateLocale())} ₴` : null,
           row.note,
         ]
           .filter(Boolean)
@@ -158,9 +159,9 @@ const useVehicleHistory = (vehicleId) => {
         receiptFileId: row.receiptFileId ?? null,
         sourceId: row.id,
         meta: [
-          row.liters ? `${Number(row.liters).toLocaleString("uk-UA")} л` : null,
-          row.amount ? `${Math.round(row.amount).toLocaleString("uk-UA")} ₴` : null,
-          row.usageAtEvent != null ? row.usageAtEvent.toLocaleString("uk-UA") : null,
+          row.liters ? tr("VehicleShow.l", { v1: Number(row.liters).toLocaleString(dateLocale()) }) : null,
+          row.amount ? `${Math.round(row.amount).toLocaleString(dateLocale())} ₴` : null,
+          row.usageAtEvent != null ? row.usageAtEvent.toLocaleString(dateLocale()) : null,
         ]
           .filter(Boolean)
           .join(" · "),
@@ -267,7 +268,7 @@ const VehicleTrace = () => {
           <Box sx={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
             <TraceMetric
               label={`${translate("toolsnap.metrics.usage")}${usageUnit ? `, ${usageUnit}` : ""}`}
-              value={analytics.usage != null ? analytics.usage.toLocaleString("uk-UA") : "—"}
+              value={analytics.usage != null ? analytics.usage.toLocaleString(dateLocale()) : "—"}
             />
             <TraceMetric
               label={translate("toolsnap.metrics.assignments")}
@@ -289,7 +290,7 @@ const VehicleTrace = () => {
               label={translate("toolsnap.metrics.fuel")}
               value={
                 analytics.fuelLiters
-                  ? `${Math.round(analytics.fuelLiters).toLocaleString("uk-UA")} л`
+                  ? tr("VehicleShow.l", { v1: Math.round(analytics.fuelLiters).toLocaleString(dateLocale()) })
                   : "—"
               }
             />
@@ -362,7 +363,7 @@ const VehicleTrace = () => {
 };
 
 export const VehicleShow = () => (
-  <Show actions={<VehicleShowActions />} title="Техніка" component={Box} emptyWhileLoading>
+  <Show actions={<VehicleShowActions />} title={tr("VehicleShow.tekhnika")} component={Box} emptyWhileLoading>
     <VehicleTrace />
   </Show>
 );

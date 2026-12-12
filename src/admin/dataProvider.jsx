@@ -1,6 +1,7 @@
 import { tokenManager } from "../utils/tokenManager";
 import { API_URL } from "../config";
 import { ATTENTION_SUBJECTS, needsAttention } from "../utils/attention";
+import { dictName, errorText, tr } from "../i18n";
 
 // Заголовки авторизації. Для FormData Content-Type не ставимо — браузер
 // додасть його сам разом із boundary.
@@ -19,7 +20,7 @@ const getAuthHeaders = (isFormData = false) => {
 };
 
 // Запит з одноразовим оновленням токена при 401.
-const fetchWithRetry = async (url, options = {}) => {
+export const fetchWithRetry = async (url, options = {}) => {
   const isFormData = options.body instanceof FormData;
 
   let response = await fetch(url, {
@@ -51,8 +52,23 @@ const fetchWithRetry = async (url, options = {}) => {
 
 // react-admin вимагає поле id у кожному записі. Частина звітних ендпоінтів
 // сервера повертає агреговані рядки без id — добудовуємо його тут.
+// Системні записи довідників показуємо мовою панелі (за ідентифікатором); записи компаній — як введені.
+const DICTIONARIES = new Set([
+  "tool-types",
+  "tool-subtypes",
+  "tool-statuses",
+  "location-types",
+  "vehicle-categories",
+  "vehicle-statuses",
+  "vehicle-document-types",
+]);
+
 const normalizeRecords = (resource, data) => {
   if (!Array.isArray(data)) return data;
+
+  if (DICTIONARIES.has(resource)) {
+    return data.map((row) => ({ ...row, canonicalTitle: row.title, title: dictName(row.id, row.title) }));
+  }
 
   if (resource === "overdue-report") {
     // Звіт згрупований по працівнику: ключ — userId.
@@ -164,8 +180,8 @@ const dataProvider = {
     });
 
     if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`API повернув ${response.status}: ${error}`);
+      const error = errorText(await response.text());
+      throw new Error(tr("dataProvider.api_povernuv", { status: response.status, error }));
     }
 
     let data = normalizeRecords(resource, await response.json());
@@ -176,7 +192,7 @@ const dataProvider = {
         method: "GET",
         credentials: "omit",
       });
-      if (!flags.ok) throw new Error(`API повернув ${flags.status}`);
+      if (!flags.ok) throw new Error(tr("dataProvider.api_povernuv_2", { status: flags.status }));
       const ids = needsAttention(await flags.json(), ATTENTION_SUBJECTS[resource]);
       data = data.filter((record) => ids.has(record.id));
     }
@@ -199,7 +215,7 @@ const dataProvider = {
       credentials: "omit",
     });
 
-    if (!response.ok) throw new Error("Не вдалося завантажити запис");
+    if (!response.ok) throw new Error(tr("dataProvider.ne_vdalosia_zavantazhyty_zapys"));
 
     return { data: await response.json() };
   },
@@ -212,7 +228,7 @@ const dataProvider = {
       credentials: "omit",
     });
 
-    if (!response.ok) throw new Error("Не вдалося завантажити записи");
+    if (!response.ok) throw new Error(tr("dataProvider.ne_vdalosia_zavantazhyty_zapysy"));
 
     const data = normalizeRecords(resource, await response.json());
 
@@ -244,8 +260,8 @@ const dataProvider = {
     const response = await fetchWithRetry(`${API_URL}/${resource}`, options);
 
     if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`Не вдалося створити запис: ${error}`);
+      const error = errorText(await response.text());
+      throw new Error(tr("dataProvider.ne_vdalosia_stvoryty_zapys", { error }));
     }
 
     return { data: await response.json() };
@@ -259,8 +275,8 @@ const dataProvider = {
     });
 
     if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`Не вдалося зберегти запис: ${error}`);
+      const error = errorText(await response.text());
+      throw new Error(tr("dataProvider.ne_vdalosia_zberehty_zapys", { error }));
     }
 
     return { data: await response.json() };
@@ -274,8 +290,8 @@ const dataProvider = {
 
     if (!response.ok) {
       // 403/409 несуть пояснення (системний запис, запис використовується).
-      const reason = response.status < 500 ? await response.text() : "";
-      throw new Error(reason || "Не вдалося видалити запис");
+      const reason = response.status < 500 ? errorText(await response.text()) : "";
+      throw new Error(reason || tr("dataProvider.ne_vdalosia_vydalyty_zapys"));
     }
 
     return { data: {} };
@@ -293,8 +309,8 @@ const dataProvider = {
 
     const failed = responses.find((r) => !r.ok);
     if (failed) {
-      const reason = failed.status < 500 ? await failed.text() : "";
-      throw new Error(reason || "Не вдалося видалити записи");
+      const reason = failed.status < 500 ? errorText(await failed.text()) : "";
+      throw new Error(reason || tr("dataProvider.ne_vdalosia_vydalyty_zapysy"));
     }
 
     return { data: params.ids };
@@ -307,7 +323,7 @@ const dataProvider = {
       credentials: "omit",
     });
 
-    if (!response.ok) throw new Error("Не вдалося завантажити дані");
+    if (!response.ok) throw new Error(tr("dataProvider.ne_vdalosia_zavantazhyty_dani"));
 
     return response.json();
   },
@@ -319,7 +335,7 @@ const dataProvider = {
       credentials: "omit",
     });
 
-    if (!response.ok) throw new Error("Не вдалося завантажити файл");
+    if (!response.ok) throw new Error(tr("dataProvider.ne_vdalosia_zavantazhyty_fail"));
 
     return response.blob();
   },
@@ -332,7 +348,7 @@ const dataProvider = {
     });
 
     if (!response.ok) {
-      throw new Error((await response.text()) || "Не вдалося виконати дію");
+      throw new Error(errorText(await response.text()) || tr("dataProvider.ne_vdalosia_vykonaty_diiu"));
     }
 
     return response.json();
@@ -355,7 +371,8 @@ const dataProvider = {
       data = null;
     }
 
-    return { ok: response.ok, status: response.status, data, message: response.ok ? "" : data?.message ?? text };
+    const message = response.ok ? "" : data?.code ? errorText(text) : (data?.message ?? text);
+    return { ok: response.ok, status: response.status, data, message };
   },
 
   // JSON-запит довільним методом (PUT/PATCH/POST) з розбором відповіді, як у postJson:
@@ -376,7 +393,11 @@ const dataProvider = {
       data = null;
     }
 
-    const message = response.ok ? "" : (data?.message ?? data?.title ?? (typeof data === "string" ? data : text));
+    const message = response.ok
+      ? ""
+      : data?.code
+        ? errorText(text)
+        : (data?.message ?? data?.title ?? (typeof data === "string" ? data : text));
     return { ok: response.ok, status: response.status, data, message };
   },
 
@@ -387,7 +408,7 @@ const dataProvider = {
     });
 
     if (!response.ok) {
-      throw new Error((await response.text()) || "Не вдалося виконати дію");
+      throw new Error(errorText(await response.text()) || tr("dataProvider.ne_vdalosia_vykonaty_diiu"));
     }
   },
 
@@ -401,8 +422,8 @@ const dataProvider = {
     });
 
     if (!response.ok) {
-      const error = await response.text();
-      throw new Error(error || "Не вдалося виконати дію");
+      const error = errorText(await response.text());
+      throw new Error(error || tr("dataProvider.ne_vdalosia_vykonaty_diiu"));
     }
 
     const text = await response.text();

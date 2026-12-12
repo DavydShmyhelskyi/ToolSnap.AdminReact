@@ -16,6 +16,7 @@ import { TransferStatusField, TRANSFER_STATUS_CHOICES } from "../../components/S
 
 import { ListPagination } from "../../components/ListPagination";
 import { AttentionField } from "../../components/Attention";
+import { tr } from "../../i18n";
 
 // Передачі ініціюють працівники з мобільного застосунку (POST /tool-transfers),
 // тому в панелі це журнал: хто → кому → коли → чим закінчилось.
@@ -52,30 +53,30 @@ const TransferToolField = () => {
     </ReferenceField>
   );
 };
-TransferToolField.defaultProps = { label: "Інструмент" };
+TransferToolField.defaultProps = { label: tr("ToolTransferList.instrument") };
 
 const transferFilters = [
   <SelectInput
     source="attention"
-    label="Потребує уваги"
-    choices={[{ id: "yes", name: "Лише з позначками" }]}
-    emptyText="Усі"
+    label={tr("ToolTransferList.potrebuie_uvahy")}
+    choices={[{ id: "yes", name: tr("ToolTransferList.lyshe_z_poznachkamy") }]}
+    emptyText={tr("ToolTransferList.usi")}
     key="attention"
     alwaysOn
   />,
   <SelectInput
     source="status"
-    label="Статус"
+    label={tr("ToolTransferList.status")}
     choices={TRANSFER_STATUS_CHOICES}
-    emptyText="Усі статуси"
+    emptyText={tr("ToolTransferList.usi_statusy")}
     key="status"
     alwaysOn
   />,
-  <ReferenceInput source="fromUserId" reference="users" label="Від кого" key="from">
-    <SelectInput optionText="fullName" label="Від кого" emptyText="Будь-хто" />
+  <ReferenceInput source="fromUserId" reference="users" label={tr("ToolTransferList.vid_koho")} key="from">
+    <SelectInput optionText="fullName" label={tr("ToolTransferList.vid_koho")} emptyText={tr("ToolTransferList.bud_khto")} />
   </ReferenceInput>,
-  <ReferenceInput source="toUserId" reference="users" label="Кому" key="to">
-    <SelectInput optionText="fullName" label="Кому" emptyText="Будь-хто" />
+  <ReferenceInput source="toUserId" reference="users" label={tr("ToolTransferList.komu")} key="to">
+    <SelectInput optionText="fullName" label={tr("ToolTransferList.komu")} emptyText={tr("ToolTransferList.bud_khto")} />
   </ReferenceInput>,
 ];
 
@@ -84,24 +85,24 @@ export const ToolTransferList = () => (
     actions={<ToolTransferListActions />}
     filters={transferFilters}
     sort={{ field: "initiatedAt", order: "DESC" }}
-    title="Передачі інструменту"
+    title={tr("ToolTransferList.peredachi_instrumentu")}
   >
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField />
-      <TransferToolField label="Інструмент" />
+      <TransferToolField label={tr("ToolTransferList.instrument")} />
 
-      <ReferenceField source="fromUserId" reference="users" label="Від кого" link={false}>
+      <ReferenceField source="fromUserId" reference="users" label={tr("ToolTransferList.vid_koho")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
-      <ReferenceField source="toUserId" reference="users" label="Кому" link={false}>
+      <ReferenceField source="toUserId" reference="users" label={tr("ToolTransferList.komu")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
-      <TransferStatusField source="status" label="Статус" />
-      <DateField source="initiatedAt" label="Ініційовано" showTime />
-      <DateField source="respondedAt" label="Відповідь" showTime emptyText="—" />
-      <AttentionField subjectType="tool_transfer" label="Позначки" />
+      <TransferStatusField source="status" label={tr("ToolTransferList.status")} />
+      <DateField source="initiatedAt" label={tr("ToolTransferList.initsiiovano")} showTime />
+      <DateField source="respondedAt" label={tr("ToolTransferList.vidpovid")} showTime emptyText="—" />
+      <AttentionField subjectType="tool_transfer" label={tr("ToolTransferList.poznachky")} />
     </Datagrid>
   </List>
 );

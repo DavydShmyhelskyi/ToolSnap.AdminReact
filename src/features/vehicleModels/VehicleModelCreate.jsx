@@ -7,23 +7,24 @@ import {
   required,
 } from "react-admin";
 import { Alert } from "@mui/material";
+import { tr } from "../../i18n";
 
 // Назва моделі унікальна в межах пари «бренд + категорія».
 export const VehicleModelCreate = () => (
-  <Create title="Нова модель техніки">
+  <Create title={tr("VehicleModelCreate.nova_model_tekhniky")}>
     <SimpleForm>
       <Alert severity="info" sx={{ mb: 2 }}>
-        «Sprinter» у категорії «бус» і в категорії «фургон» — різні моделі.
+        {tr("VehicleModelCreate.sprinter_u_katehorii_bus")}
       </Alert>
 
-      <TextInput source="title" label="Назва моделі" validate={[required()]} fullWidth />
+      <TextInput source="title" label={tr("VehicleModelCreate.nazva_modeli")} validate={[required()]} fullWidth />
 
       <ReferenceInput source="vehicleBrandId" reference="vehicle-brands">
-        <SelectInput optionText="title" label="Бренд" validate={[required()]} fullWidth />
+        <SelectInput optionText="title" label={tr("VehicleModelCreate.brend")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
       <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories">
-        <SelectInput optionText="title" label="Категорія" validate={[required()]} fullWidth />
+        <SelectInput optionText="title" label={tr("VehicleModelCreate.katehoriia")} validate={[required()]} fullWidth />
       </ReferenceInput>
     </SimpleForm>
   </Create>

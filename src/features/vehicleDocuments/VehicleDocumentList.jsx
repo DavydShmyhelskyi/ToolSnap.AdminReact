@@ -18,10 +18,11 @@ import { StatusChip } from "../../components/StatusChips";
 import { useNow } from "../../utils/useNow";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const Actions = () => (
   <TopToolbar>
-    <CreateButton label="Додати документ" />
+    <CreateButton label={tr("VehicleDocumentList.dodaty_dokument")} />
     <ExportButton filename="dokumenty-tehniky" />
   </TopToolbar>
 );
@@ -40,53 +41,53 @@ const ValidityField = () => {
   const record = useRecordContext();
   const now = useNow();
 
-  if (!record?.validTo) return <StatusChip label="без строку" color="default" variant="outlined" />;
+  if (!record?.validTo) return <StatusChip label={tr("VehicleDocumentList.bez_stroku")} color="default" variant="outlined" />;
 
   const days = Math.floor((new Date(record.validTo).getTime() - now) / 86_400_000);
 
-  if (days < 0) return <StatusChip label="прострочено" color="error" />;
-  if (days <= 30) return <StatusChip label={`спливає за ${days} дн.`} color="warning" />;
-  return <StatusChip label="чинний" color="success" />;
+  if (days < 0) return <StatusChip label={tr("VehicleDocumentList.prostrocheno")} color="error" />;
+  if (days <= 30) return <StatusChip label={tr("VehicleDocumentList.splyvaie_za_dn", { days })} color="warning" />;
+  return <StatusChip label={tr("VehicleDocumentList.chynnyi")} color="success" />;
 };
-ValidityField.defaultProps = { label: "Строк дії" };
+ValidityField.defaultProps = { label: tr("VehicleDocumentList.strok_dii") };
 
 const filters = [
-  <ReferenceInput source="vehicleId" reference="vehicles" label="Техніка" key="vehicle" alwaysOn>
-    <SelectInput optionText="plateNumber" label="Техніка" emptyText="Уся техніка" />
+  <ReferenceInput source="vehicleId" reference="vehicles" label={tr("VehicleDocumentList.tekhnika")} key="vehicle" alwaysOn>
+    <SelectInput optionText="plateNumber" label={tr("VehicleDocumentList.tekhnika")} emptyText={tr("VehicleDocumentList.usia_tekhnika")} />
   </ReferenceInput>,
   <ReferenceInput
     source="vehicleDocumentTypeId"
     reference="vehicle-document-types"
-    label="Тип документа"
+    label={tr("VehicleDocumentList.typ_dokumenta")}
     key="type"
     alwaysOn
   >
-    <SelectInput optionText="title" label="Тип документа" emptyText="Усі типи" />
+    <SelectInput optionText="title" label={tr("VehicleDocumentList.typ_dokumenta")} emptyText={tr("VehicleDocumentList.usi_typy")} />
   </ReferenceInput>,
 ];
 
 export const VehicleDocumentList = () => (
-  <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "validTo", order: "ASC" }} title="Документи техніки">
+  <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "validTo", order: "ASC" }} title={tr("VehicleDocumentList.dokumenty_tekhniky")}>
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
 
-      <ReferenceField source="vehicleId" reference="vehicles" label="Техніка" link="edit">
-        <TextField source="plateNumber" emptyText="без номера" />
+      <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleDocumentList.tekhnika")} link="edit">
+        <TextField source="plateNumber" emptyText={tr("VehicleDocumentList.bez_nomera")} />
       </ReferenceField>
 
       <ReferenceField
         source="vehicleDocumentTypeId"
         reference="vehicle-document-types"
-        label="Тип"
+        label={tr("VehicleDocumentList.typ")}
         link={false}
       >
         <TextField source="title" />
       </ReferenceField>
 
-      <TextField source="number" label="Номер" emptyText="—" />
-      <ValidityField label="Строк дії" />
-      <DateField source="validFrom" label="Діє з" emptyText="—" />
-      <DateField source="validTo" label="Діє до" emptyText="—" />
+      <TextField source="number" label={tr("VehicleDocumentList.nomer")} emptyText="—" />
+      <ValidityField label={tr("VehicleDocumentList.strok_dii")} />
+      <DateField source="validFrom" label={tr("VehicleDocumentList.diie_z")} emptyText="—" />
+      <DateField source="validTo" label={tr("VehicleDocumentList.diie_do")} emptyText="—" />
 
       <EditButton label="" />
       <DeleteButton label="" />

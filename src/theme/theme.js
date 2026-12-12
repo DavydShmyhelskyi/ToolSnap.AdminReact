@@ -1,4 +1,5 @@
 import { createTheme } from '@mui/material/styles';
+import { tr } from "../i18n";
 
 // Тема збирається з двох параметрів: режим (світлий/темний) і акцент.
 // Акцент задає одразу primary (кнопки, активне меню, посилання) і secondary
@@ -7,7 +8,7 @@ import { createTheme } from '@mui/material/styles';
 export const ACCENTS = [
   {
     key: 'indigo',
-    label: 'Класичний синій',
+    label: tr("theme.klasychnyi_synii"),
     main: '#1d4ed8',
     dark: '#0b1a4a',
     light: '#5b7cfa',
@@ -15,7 +16,7 @@ export const ACCENTS = [
   },
   {
     key: 'teal',
-    label: 'Смарагдовий',
+    label: tr("theme.smarahdovyi"),
     main: '#0f766e',
     dark: '#06312e',
     light: '#4db6ac',
@@ -23,7 +24,7 @@ export const ACCENTS = [
   },
   {
     key: 'violet',
-    label: 'Фіолетовий',
+    label: tr("theme.fioletovyi"),
     main: '#6d28d9',
     dark: '#2a1055',
     light: '#a78bfa',
@@ -31,7 +32,7 @@ export const ACCENTS = [
   },
   {
     key: 'amber',
-    label: 'Бурштиновий',
+    label: tr("theme.burshtynovyi"),
     main: '#a84d08',
     dark: '#3d1c02',
     light: '#f0a350',
@@ -39,7 +40,7 @@ export const ACCENTS = [
   },
   {
     key: 'crimson',
-    label: 'Малиновий',
+    label: tr("theme.malynovyi"),
     main: '#be123c',
     dark: '#4a0518',
     light: '#f16a8b',
@@ -47,7 +48,7 @@ export const ACCENTS = [
   },
   {
     key: 'forest',
-    label: 'Зелений',
+    label: tr("theme.zelenyi"),
     main: '#14763a',
     dark: '#052e16',
     light: '#5ec27f',
@@ -55,7 +56,7 @@ export const ACCENTS = [
   },
   {
     key: 'slate',
-    label: 'Графітовий',
+    label: tr("theme.hrafitovyi"),
     main: '#334155',
     dark: '#0f172a',
     light: '#7c8ba1',

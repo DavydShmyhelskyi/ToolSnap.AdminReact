@@ -1,6 +1,7 @@
 import { useDataProvider, usePermissions } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import { isAppDeveloper } from "../../utils/roles";
+import { tr } from "../../i18n";
 
 export const MODULES = {
   workTime: "work_time",
@@ -10,16 +11,16 @@ export const MODULES = {
 
 export const MODULE_INFO = {
   [MODULES.workTime]: {
-    title: "Робочий час",
-    description: "Працівники починають і закінчують зміну в застосунку; у панелі — табель і виправлення часу.",
+    title: tr("useModules.robochyi_chas"),
+    description: tr("useModules.pratsivnyky_pochynaiut_i_zakinchuiut"),
   },
   [MODULES.workReport]: {
-    title: "Фотозвіт про роботу",
-    description: "Працівники надсилають фото й опис виконаної роботи на об'єкті; адміністрація переглядає й приймає звіти.",
+    title: tr("useModules.fotozvit_pro_robotu"),
+    description: tr("useModules.pratsivnyky_nadsylaiut_foto_i"),
   },
   [MODULES.toolRental]: {
-    title: "Оренда інструменту",
-    description: "Компанія здає свій інструмент клієнтам: оренда, застава, нарахування за добу.",
+    title: tr("useModules.orenda_instrumentu"),
+    description: tr("useModules.kompaniia_zdaie_svii_instrument"),
   },
 };
 

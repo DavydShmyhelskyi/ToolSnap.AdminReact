@@ -16,18 +16,28 @@ import { Dashboard } from "./Dashboard";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import { ukrainianMessages } from "../i18n/ukrainianMessages";
 import { englishAdminMessages } from "../i18n/englishMessages";
+import { currentLanguage, LANGUAGES, setLanguage } from "../i18n";
+import { savePreferences } from "../i18n/preferences";
 
 // Дві локалі: українська (типова) та англійська. Каталог української
 // власний — офіційного ra-language-ukrainian немає. Вибір мови зберігає
 // сам react-admin (його store), тож він переживає перезаходи.
-const i18nProvider = polyglotI18nProvider(
+const polyglot = polyglotI18nProvider(
   (locale) => (locale === "en" ? englishAdminMessages : ukrainianMessages),
-  "uk",
-  [
-    { locale: "uk", name: "Українська" },
-    { locale: "en", name: "English" },
-  ]
+  currentLanguage(),
+  LANGUAGES.map(({ code, name }) => ({ locale: code, name }))
 );
+
+// Зміна мови зберігається в профілі на сервері; сторінка перезавантажується, щоб
+// перекладались і рядки, обчислені під час імпорту модулів.
+const i18nProvider = {
+  ...polyglot,
+  changeLocale: async (locale) => {
+    if (locale === currentLanguage()) return polyglot.changeLocale(locale);
+    await savePreferences({ languageCode: locale });
+    setLanguage(locale);
+  },
+};
 import { hasAccess, ROLE_OWNER } from "../utils/roles";
 import { useThemeSettings } from "../theme/themeSettingsContext";
 
@@ -135,6 +145,7 @@ import { PlateSearchPage } from "../pages/fleet/PlateSearchPage";
 import { ToolTransferList } from "../features/toolTransfers/ToolTransferList";
 import { ToolValuationList } from "../features/toolValuations/ToolValuationList";
 import { OverdueReportList } from "../features/overdueReport/OverdueReportList";
+import { tr } from "../i18n";
 
 // Набір ресурсів залежить від ролі (utils/roles.js). Робітник бачить лише
 // облікові операції, адміністратор — ще довідники та звіти, власник — усе.
@@ -182,7 +193,7 @@ export const AdminApp = () => {
           show={ToolShow}
           edit={hasAccess(permissions, "catalog") ? ToolEdit : undefined}
           create={hasAccess(permissions, "catalog") ? ToolCreate : undefined}
-          options={{ label: "Інструменти" }}
+          options={{ label: tr("AdminApp.instrumenty") }}
         />
 
         {/* PUT /tool-assignments/{id} сервер не підтримує: замість Edit —
@@ -192,17 +203,17 @@ export const AdminApp = () => {
           list={ToolAssignmentList}
           show={ToolAssignmentShow}
           create={hasAccess(permissions, "catalog") ? ToolAssignmentCreate : undefined}
-          options={{ label: "Видачі" }}
+          options={{ label: tr("AdminApp.vydachi") }}
         />
 
-        <Resource name="tool-transfers" list={ToolTransferList} options={{ label: "Передачі" }} />
+        <Resource name="tool-transfers" list={ToolTransferList} options={{ label: tr("AdminApp.peredachi") }} />
 
         {/* --- Звітність --- */}
         {hasAccess(permissions, "reports") && (
           <Resource
             name="overdue-report"
             list={OverdueReportList}
-            options={{ label: "Прострочення" }}
+            options={{ label: tr("AdminApp.prostrochennia") }}
           />
         )}
 
@@ -210,7 +221,7 @@ export const AdminApp = () => {
           <Resource
             name="tool-valuations"
             list={ToolValuationList}
-            options={{ label: "Матеріальна відповідальність" }}
+            options={{ label: tr("AdminApp.materialna_vidpovidalnist") }}
           />
         )}
 
@@ -221,7 +232,7 @@ export const AdminApp = () => {
           show={VehicleShow}
           edit={hasAccess(permissions, "catalog") ? VehicleEdit : undefined}
           create={hasAccess(permissions, "catalog") ? VehicleCreate : undefined}
-          options={{ label: "Техніка" }}
+          options={{ label: tr("AdminApp.tekhnika") }}
         />
 
         {/* Закріплення техніки: PUT сервер не має, повернення - окрема дія. */}
@@ -229,19 +240,19 @@ export const AdminApp = () => {
           name="vehicle-assignments"
           list={VehicleAssignmentList}
           create={hasAccess(permissions, "catalog") ? VehicleAssignmentCreate : undefined}
-          options={{ label: "Закріплення техніки" }}
+          options={{ label: tr("AdminApp.zakriplennia_tekhniky") }}
         />
 
         <Resource
           name="vehicle-transfers"
           list={VehicleTransferList}
-          options={{ label: "Передачі техніки" }}
+          options={{ label: tr("AdminApp.peredachi_tekhniky") }}
         />
 
         <Resource
           name="vehicle-couplings"
           list={VehicleCouplingList}
-          options={{ label: "Зчіпки" }}
+          options={{ label: tr("AdminApp.zchipky") }}
         />
 
         <Resource
@@ -249,7 +260,7 @@ export const AdminApp = () => {
           list={VehicleMaintenanceList}
           edit={hasAccess(permissions, "catalog") ? VehicleMaintenanceEdit : undefined}
           create={hasAccess(permissions, "catalog") ? VehicleMaintenanceCreate : undefined}
-          options={{ label: "ТО і ремонт" }}
+          options={{ label: tr("AdminApp.to_i_remont") }}
         />
 
         <Resource
@@ -257,10 +268,10 @@ export const AdminApp = () => {
           list={VehicleDocumentList}
           edit={hasAccess(permissions, "catalog") ? VehicleDocumentEdit : undefined}
           create={hasAccess(permissions, "catalog") ? VehicleDocumentCreate : undefined}
-          options={{ label: "Документи техніки" }}
+          options={{ label: tr("AdminApp.dokumenty_tekhniky") }}
         />
 
-        <Resource name="fuel-logs" list={FuelLogList} options={{ label: "Заправки" }} />
+        <Resource name="fuel-logs" list={FuelLogList} options={{ label: tr("AdminApp.zapravky") }} />
 
         {/* --- Довідники ---
             Статуси, типи дій і фото та ролі спільні для всіх компаній, тому тут
@@ -271,13 +282,13 @@ export const AdminApp = () => {
             list={ToolTypeList}
             edit={ToolTypeEdit}
             create={ToolTypeCreate}
-            options={{ label: "Категорії" }}
+            options={{ label: tr("AdminApp.katehorii") }}
           />
         )}
 
         {/* Підтипи — закритий довідник із сидера, лише для читання:
             потрібен, щоб ReferenceField/ReferenceInput могли його тягнути. */}
-        <Resource name="tool-subtypes" options={{ label: "Підтипи" }} />
+        <Resource name="tool-subtypes" options={{ label: tr("AdminApp.pidtypy") }} />
 
         {hasAccess(permissions, "catalog") && (
           <Resource
@@ -285,7 +296,7 @@ export const AdminApp = () => {
             list={BrandList}
             edit={BrandEdit}
             create={BrandCreate}
-            options={{ label: "Бренди" }}
+            options={{ label: tr("AdminApp.brendy") }}
           />
         )}
 
@@ -295,7 +306,7 @@ export const AdminApp = () => {
             list={ModelList}
             edit={ModelEdit}
             create={ModelCreate}
-            options={{ label: "Моделі" }}
+            options={{ label: tr("AdminApp.modeli") }}
           />
         )}
 
@@ -303,7 +314,7 @@ export const AdminApp = () => {
           <Resource
             name="tool-statuses"
             list={ToolStatusList}
-            options={{ label: "Статуси" }}
+            options={{ label: tr("AdminApp.statusy") }}
           />
         )}
 
@@ -313,7 +324,7 @@ export const AdminApp = () => {
             list={VehicleCategoryList}
             edit={VehicleCategoryEdit}
             create={VehicleCategoryCreate}
-            options={{ label: "Категорії техніки" }}
+            options={{ label: tr("AdminApp.katehorii_tekhniky") }}
           />
         )}
 
@@ -323,7 +334,7 @@ export const AdminApp = () => {
             list={VehicleBrandList}
             edit={VehicleBrandEdit}
             create={VehicleBrandCreate}
-            options={{ label: "Бренди техніки" }}
+            options={{ label: tr("AdminApp.brendy_tekhniky") }}
           />
         )}
 
@@ -333,7 +344,7 @@ export const AdminApp = () => {
             list={VehicleModelList}
             edit={VehicleModelEdit}
             create={VehicleModelCreate}
-            options={{ label: "Моделі техніки" }}
+            options={{ label: tr("AdminApp.modeli_tekhniky") }}
           />
         )}
 
@@ -341,7 +352,7 @@ export const AdminApp = () => {
           <Resource
             name="vehicle-statuses"
             list={VehicleStatusList}
-            options={{ label: "Статуси техніки" }}
+            options={{ label: tr("AdminApp.statusy_tekhniky") }}
           />
         )}
 
@@ -351,7 +362,7 @@ export const AdminApp = () => {
             list={VehicleDocumentTypeList}
             edit={VehicleDocumentTypeEdit}
             create={VehicleDocumentTypeCreate}
-            options={{ label: "Типи документів" }}
+            options={{ label: tr("AdminApp.typy_dokumentiv") }}
           />
         )}
 
@@ -359,7 +370,7 @@ export const AdminApp = () => {
           <Resource
             name="action-types"
             list={ActionTypeList}
-            options={{ label: "Типи дій" }}
+            options={{ label: tr("AdminApp.typy_dii") }}
           />
         )}
 
@@ -369,14 +380,14 @@ export const AdminApp = () => {
           name="tool-photos"
           list={ToolPhotoList}
           create={hasAccess(permissions, "catalog") ? ToolPhotoCreate : undefined}
-          options={{ label: "Фото інструменту" }}
+          options={{ label: tr("AdminApp.foto_instrumentu") }}
         />
 
         <Resource
           name="detected-tools"
           list={DetectedToolList}
           create={hasAccess(permissions, "catalog") ? DetectedToolCreate : undefined}
-          options={{ label: "Розпізнане" }}
+          options={{ label: tr("AdminApp.rozpiznane") }}
         />
 
         {hasAccess(permissions, "catalog") && (
@@ -384,7 +395,7 @@ export const AdminApp = () => {
             name="photo-sessions"
             list={PhotoSessionList}
             create={PhotoSessionCreate}
-            options={{ label: "Сесії зйомки" }}
+            options={{ label: tr("AdminApp.sesii_ziomky") }}
           />
         )}
 
@@ -393,7 +404,7 @@ export const AdminApp = () => {
             name="photos-for-detection"
             list={PhotoForDetectionList}
             create={PhotoForDetectionCreate}
-            options={{ label: "Фото для розпізнавання" }}
+            options={{ label: tr("AdminApp.foto_dlia_rozpiznavannia") }}
           />
         )}
 
@@ -401,7 +412,7 @@ export const AdminApp = () => {
           <Resource
             name="photo-types"
             list={PhotoTypeList}
-            options={{ label: "Типи фото" }}
+            options={{ label: tr("AdminApp.typy_foto") }}
           />
         )}
 
@@ -412,7 +423,7 @@ export const AdminApp = () => {
             list={LocationList}
             edit={LocationEdit}
             create={LocationCreate}
-            options={{ label: "Локації" }}
+            options={{ label: tr("AdminApp.lokatsii") }}
           />
         )}
 
@@ -422,7 +433,7 @@ export const AdminApp = () => {
             list={LocationTypeList}
             edit={LocationTypeEdit}
             create={LocationTypeCreate}
-            options={{ label: "Типи локацій" }}
+            options={{ label: tr("AdminApp.typy_lokatsii") }}
           />
         )}
 
@@ -433,7 +444,7 @@ export const AdminApp = () => {
             list={UserList}
             edit={UserEdit}
             create={UserCreate}
-            options={{ label: "Працівники" }}
+            options={{ label: tr("AdminApp.pratsivnyky") }}
           />
         )}
 
@@ -441,7 +452,7 @@ export const AdminApp = () => {
           <Resource
             name="roles"
             list={RoleList}
-            options={{ label: "Ролі" }}
+            options={{ label: tr("AdminApp.roli") }}
           />
         )}
       </>

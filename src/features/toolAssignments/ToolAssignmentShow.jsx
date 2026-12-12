@@ -29,6 +29,7 @@ import CancelRoundedIcon from "@mui/icons-material/CancelRounded";
 import { AssignmentStateField, LiabilityStatusField, StatusChip } from "../../components/StatusChips";
 import { hasAccess } from "../../utils/roles";
 import { AttentionPanel } from "../../components/Attention";
+import { dateLocale, tr } from "../../i18n";
 
 // Сервер не має PUT /tool-assignments/{id}: видача створюється й повертається
 // у застосунку працівника. Єдина дія адміністратора — термін повернення
@@ -48,11 +49,11 @@ const SetDueDialog = ({ record, onClose }) => {
       await dataProvider.patchAction(`tool-assignments/${record.id}/due`, {
         dueAt: value ? new Date(value).toISOString() : null,
       });
-      notify("Термін повернення оновлено", { type: "success" });
+      notify(tr("ToolAssignmentShow.termin_povernennia_onovleno"), { type: "success" });
       refresh();
       onClose();
     } catch (error) {
-      notify(error.message || "Не вдалося оновити термін", { type: "error" });
+      notify(error.message || tr("ToolAssignmentShow.ne_vdalosia_onovyty_termin"), { type: "error" });
     } finally {
       setBusy(false);
     }
@@ -60,7 +61,7 @@ const SetDueDialog = ({ record, onClose }) => {
 
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>Термін повернення</DialogTitle>
+      <DialogTitle>{tr("ToolAssignmentShow.termin_povernennia")}</DialogTitle>
       <DialogContent>
         <MuiTextField
           type="datetime-local"
@@ -69,16 +70,16 @@ const SetDueDialog = ({ record, onClose }) => {
           size="small"
           fullWidth
           sx={{ mt: 1 }}
-          helperText="Порожнє значення прибирає термін"
+          helperText={tr("ToolAssignmentShow.porozhnie_znachennia_prybyraie_termin")}
           slotProps={{ inputLabel: { shrink: true } }}
         />
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={busy}>
-          Скасувати
+          {tr("ToolAssignmentShow.skasuvaty")}
         </Button>
         <Button onClick={submit} variant="contained" disabled={busy}>
-          Зберегти
+          {tr("ToolAssignmentShow.zberehty")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -97,11 +98,11 @@ const CancelDialog = ({ record, onClose }) => {
     setBusy(true);
     try {
       await dataProvider.patchAction(`tool-assignments/${record.id}/cancel`, { reason: reason.trim() });
-      notify("Видачу скасовано", { type: "success" });
+      notify(tr("ToolAssignmentShow.vydachu_skasovano"), { type: "success" });
       refresh();
       onClose();
     } catch (error) {
-      notify(error.message || "Не вдалося скасувати видачу", { type: "error" });
+      notify(error.message || tr("ToolAssignmentShow.ne_vdalosia_skasuvaty_vydachu"), { type: "error" });
     } finally {
       setBusy(false);
     }
@@ -109,13 +110,13 @@ const CancelDialog = ({ record, onClose }) => {
 
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>Скасувати видачу</DialogTitle>
+      <DialogTitle>{tr("ToolAssignmentShow.skasuvaty_vydachu")}</DialogTitle>
       <DialogContent>
         <Typography variant="body2" sx={{ mb: 2 }}>
-          Інструмент стане вільним, відповідальність за цією видачею зніметься без суми.
+          {tr("ToolAssignmentShow.instrument_stane_vilnym_vidpovidalnist")}
         </Typography>
         <MuiTextField
-          label="Причина"
+          label={tr("ToolAssignmentShow.prychyna")}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           required
@@ -127,10 +128,10 @@ const CancelDialog = ({ record, onClose }) => {
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={busy}>
-          Не скасовувати
+          {tr("ToolAssignmentShow.ne_skasovuvaty")}
         </Button>
         <Button onClick={submit} variant="contained" color="error" disabled={busy || !reason.trim()}>
-          Скасувати видачу
+          {tr("ToolAssignmentShow.skasuvaty_vydachu")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -154,7 +155,7 @@ const AssignmentActions = () => {
         onClick={() => setOpen(true)}
         disabled={Boolean(record.returnedAt)}
       >
-        Термін повернення
+        {tr("ToolAssignmentShow.termin_povernennia")}
       </Button>
       {open && <SetDueDialog record={record} onClose={() => setOpen(false)} />}
       <Button
@@ -164,7 +165,7 @@ const AssignmentActions = () => {
         onClick={() => setCancelling(true)}
         disabled={Boolean(record.returnedAt)}
       >
-        Скасувати видачу
+        {tr("ToolAssignmentShow.skasuvaty_vydachu")}
       </Button>
       {cancelling && <CancelDialog record={record} onClose={() => setCancelling(false)} />}
     </TopToolbar>
@@ -182,12 +183,12 @@ const CancelledInfo = () => {
   return (
     <Box>
       <Typography variant="body2">
-        Скасовано {new Date(record.cancelledAt).toLocaleString("uk-UA")}
+        {tr("ToolAssignmentShow.skasovano")}{" "}{new Date(record.cancelledAt).toLocaleString(dateLocale())}
       </Typography>
       <ReferenceField source="cancelledByUserId" reference="users" link={false}>
         <TextField source="fullName" />
       </ReferenceField>
-      <Typography variant="body2">Причина: {record.cancelReason}</Typography>
+      <Typography variant="body2">{tr("ToolAssignmentShow.prychyna_2")}{" "}{record.cancelReason}</Typography>
     </Box>
   );
 };
@@ -203,12 +204,12 @@ const LiabilityPanel = () => {
   );
 
   if (!record) return null;
-  if (isLoading) return <Typography variant="body2">Завантаження…</Typography>;
+  if (isLoading) return <Typography variant="body2">{tr("ToolAssignmentShow.zavantazhennia")}</Typography>;
 
   const liabilities = (data ?? []).filter((l) => l.toolAssignmentId === record.id);
 
   if (liabilities.length === 0) {
-    return <Alert severity="info">Записів матеріальної відповідальності немає.</Alert>;
+    return <Alert severity="info">{tr("ToolAssignmentShow.zapysiv_materialnoi_vidpovidalnosti_nemaie")}</Alert>;
   }
 
   return (
@@ -220,22 +221,22 @@ const LiabilityPanel = () => {
         >
           <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
             <LiabilityStatusField source="status" record={liability} />
-            {liability.isDebt && <StatusChip label="Непогашений борг" color="error" />}
+            {liability.isDebt && <StatusChip label={tr("ToolAssignmentShow.nepohashenyi_borh")} color="error" />}
           </Box>
 
           <Typography variant="body2">
-            Вартість на момент видачі: <b>{liability.priceAtAssignment} ₴</b>
+            {tr("ToolAssignmentShow.vartist_na_moment_vydachi")}{" "}<b>{liability.priceAtAssignment} ₴</b>
           </Typography>
 
           {liability.compensationAmount != null && (
             <Typography variant="body2">
-              До відшкодування: <b>{liability.compensationAmount} ₴</b>
+              {tr("ToolAssignmentShow.do_vidshkoduvannia")}{" "}<b>{liability.compensationAmount} ₴</b>
             </Typography>
           )}
 
           {liability.note && (
             <Typography variant="body2" color="text.secondary">
-              Примітка: {liability.note}
+              {tr("ToolAssignmentShow.prymitka")}{" "}{liability.note}
             </Typography>
           )}
         </Box>
@@ -245,34 +246,34 @@ const LiabilityPanel = () => {
 };
 
 export const ToolAssignmentShow = () => (
-  <Show actions={<AssignmentActions />} title="Видача інструмента">
+  <Show actions={<AssignmentActions />} title={tr("ToolAssignmentShow.vydacha_instrumenta")}>
     <TabbedShowLayout>
-      <TabbedShowLayout.Tab label="Головне">
-        <AssignmentStateField label="Стан" />
+      <TabbedShowLayout.Tab label={tr("ToolAssignmentShow.holovne")}>
+        <AssignmentStateField label={tr("ToolAssignmentShow.stan")} />
 
-        <ReferenceField source="toolId" reference="tools" label="Інструмент" link="edit">
+        <ReferenceField source="toolId" reference="tools" label={tr("ToolAssignmentShow.instrument")} link="edit">
           <TextField source="serialNumber" />
         </ReferenceField>
 
-        <ReferenceField source="userId" reference="users" label="Працівник" link={false}>
+        <ReferenceField source="userId" reference="users" label={tr("ToolAssignmentShow.pratsivnyk")} link={false}>
           <TextField source="fullName" />
         </ReferenceField>
 
-        <DateField source="takenAt" label="Видано" showTime />
-        <DateField source="dueAt" label="Повернути до" showTime emptyText="без терміну" />
-        <DateField source="returnedAt" label="Повернуто" showTime emptyText="ще на руках" />
-        <CancelledInfo label="Скасування" />
+        <DateField source="takenAt" label={tr("ToolAssignmentShow.vydano")} showTime />
+        <DateField source="dueAt" label={tr("ToolAssignmentShow.povernuty_do")} showTime emptyText={tr("ToolAssignmentShow.bez_terminu")} />
+        <DateField source="returnedAt" label={tr("ToolAssignmentShow.povernuto")} showTime emptyText={tr("ToolAssignmentShow.shche_na_rukakh")} />
+        <CancelledInfo label={tr("ToolAssignmentShow.skasuvannia")} />
       </TabbedShowLayout.Tab>
 
-      <TabbedShowLayout.Tab label="Локації">
-        <ReferenceField source="takenLocationId" reference="locations" label="Локація видачі" link={false}>
+      <TabbedShowLayout.Tab label={tr("ToolAssignmentShow.lokatsii")}>
+        <ReferenceField source="takenLocationId" reference="locations" label={tr("ToolAssignmentShow.lokatsiia_vydachi")} link={false}>
           <TextField source="name" />
         </ReferenceField>
 
         <ReferenceField
           source="returnedLocationId"
           reference="locations"
-          label="Локація повернення"
+          label={tr("ToolAssignmentShow.lokatsiia_povernennia")}
           link={false}
           emptyText="—"
         >
@@ -280,17 +281,17 @@ export const ToolAssignmentShow = () => (
         </ReferenceField>
       </TabbedShowLayout.Tab>
 
-      <TabbedShowLayout.Tab label="Позначки">
+      <TabbedShowLayout.Tab label={tr("ToolAssignmentShow.poznachky")}>
         <AssignmentFlags />
       </TabbedShowLayout.Tab>
 
-      <TabbedShowLayout.Tab label="Відповідальність">
+      <TabbedShowLayout.Tab label={tr("ToolAssignmentShow.vidpovidalnist")}>
         <LiabilityPanel />
       </TabbedShowLayout.Tab>
 
-      <TabbedShowLayout.Tab label="Розпізнавання">
-        <TextField source="takenDetectedToolId" label="Детекція при видачі" />
-        <TextField source="returnedDetectedToolId" label="Детекція при поверненні" emptyText="—" />
+      <TabbedShowLayout.Tab label={tr("ToolAssignmentShow.rozpiznavannia")}>
+        <TextField source="takenDetectedToolId" label={tr("ToolAssignmentShow.detektsiia_pry_vydachi")} />
+        <TextField source="returnedDetectedToolId" label={tr("ToolAssignmentShow.detektsiia_pry_povernenni")} emptyText="—" />
       </TabbedShowLayout.Tab>
     </TabbedShowLayout>
   </Show>

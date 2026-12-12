@@ -32,6 +32,7 @@ import { ListPagination } from "../../components/ListPagination";
 import { ACTIONS, VALUATIONS_RESOURCE } from "./liabilityApi";
 import { ActionDialog, CreateLiabilityDialog } from "./liabilityDialogs";
 import { LiabilityDetails } from "./LiabilityDetails";
+import { tr } from "../../i18n";
 
 // Ресурс сервера: GET /tool-valuations/liabilities (+ PATCH-дії життєвого циклу).
 // Назва ресурсу react-admin («tool-valuations») лишається короткою для роуту,
@@ -62,14 +63,14 @@ const DepreciatedValueField = () => {
   if (!record) return null;
   return <Typography variant="body2">{depreciatedValue(record, now)} ₴</Typography>;
 };
-DepreciatedValueField.defaultProps = { label: "Оцінка (з урахуванням зносу)" };
+DepreciatedValueField.defaultProps = { label: tr("ToolValuationList.otsinka_z_urakhuvanniam_znosu") };
 
 // Червона крапка: запис чекає на дію адміністратора.
 const AttentionDot = () => {
   const record = useRecordContext();
   if (!record?.needsAttention) return null;
   return (
-    <Tooltip title={record.hasPendingClaim ? "Надіслано квитанцію" : "Пошкодження чекає на підтвердження"}>
+    <Tooltip title={record.hasPendingClaim ? tr("ToolValuationList.nadislano_kvytantsiiu") : tr("ToolValuationList.poshkodzhennia_chekaie_na_pidtverdzhennia")}>
       <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: "error.main" }} />
     </Tooltip>
   );
@@ -86,14 +87,14 @@ const ActionButton = ({ title, color, icon, onClick }) => (
 
 // Набір кнопок залежить від стану запису: показуємо лише те, що сервер дозволить.
 const actionsFor = (record, canFinance) => {
-  const approve = { key: "approve", title: "Підтвердити пошкодження", color: "success", icon: <CheckCircleRoundedIcon fontSize="small" /> };
-  const rejectDamage = { key: "reject-damage", title: "Відхилити пошкодження", color: "error", icon: <CancelRoundedIcon fontSize="small" /> };
-  const lost = { key: "lost", title: "Втрачено", color: "error", icon: <SearchOffRoundedIcon fontSize="small" /> };
-  const damaged = { key: "damaged", title: "Пошкоджено", color: "warning", icon: <ReportProblemRoundedIcon fontSize="small" /> };
-  const compensate = { key: "compensate", title: "Відшкодовано", color: "success", icon: <PaidRoundedIcon fontSize="small" /> };
-  const writeOff = { key: "write-off", title: "Списати", icon: <DeleteSweepRoundedIcon fontSize="small" /> };
-  const edit = { key: "edit", title: "Редагувати", icon: <EditRoundedIcon fontSize="small" /> };
-  const remove = { key: "delete", title: "Видалити", color: "error", icon: <DeleteRoundedIcon fontSize="small" /> };
+  const approve = { key: "approve", title: tr("ToolValuationList.pidtverdyty_poshkodzhennia"), color: "success", icon: <CheckCircleRoundedIcon fontSize="small" /> };
+  const rejectDamage = { key: "reject-damage", title: tr("ToolValuationList.vidkhylyty_poshkodzhennia"), color: "error", icon: <CancelRoundedIcon fontSize="small" /> };
+  const lost = { key: "lost", title: tr("ToolValuationList.vtracheno"), color: "error", icon: <SearchOffRoundedIcon fontSize="small" /> };
+  const damaged = { key: "damaged", title: tr("ToolValuationList.poshkodzheno"), color: "warning", icon: <ReportProblemRoundedIcon fontSize="small" /> };
+  const compensate = { key: "compensate", title: tr("ToolValuationList.vidshkodovano"), color: "success", icon: <PaidRoundedIcon fontSize="small" /> };
+  const writeOff = { key: "write-off", title: tr("ToolValuationList.spysaty"), icon: <DeleteSweepRoundedIcon fontSize="small" /> };
+  const edit = { key: "edit", title: tr("ToolValuationList.redahuvaty"), icon: <EditRoundedIcon fontSize="small" /> };
+  const remove = { key: "delete", title: tr("ToolValuationList.vydalyty"), color: "error", icon: <DeleteRoundedIcon fontSize="small" /> };
 
   switch (record.status) {
     case "DamageReported":
@@ -130,7 +131,7 @@ const LiabilityActions = () => {
     </>
   );
 };
-LiabilityActions.defaultProps = { label: "Дії" };
+LiabilityActions.defaultProps = { label: tr("ToolValuationList.dii") };
 
 const ValuationActions = () => {
   const [creating, setCreating] = useState(false);
@@ -138,7 +139,7 @@ const ValuationActions = () => {
   return (
     <TopToolbar>
       <Button size="small" startIcon={<AddRoundedIcon />} onClick={() => setCreating(true)}>
-        Додати борг
+        {tr("ToolValuationList.dodaty_borh")}
       </Button>
       <ExportButton filename="ocinka-vtrat" />
       {creating && <CreateLiabilityDialog onClose={() => setCreating(false)} />}
@@ -149,13 +150,13 @@ const ValuationActions = () => {
 const valuationFilters = [
   <SelectInput
     source="status"
-    label="Статус"
+    label={tr("ToolValuationList.status")}
     choices={LIABILITY_STATUS_CHOICES}
-    emptyText="Усі статуси"
+    emptyText={tr("ToolValuationList.usi_statusy")}
     key="status"
     alwaysOn
   />,
-  <NullableBooleanInput source="needsAttention" label="Потребує уваги" key="needsAttention" alwaysOn />,
+  <NullableBooleanInput source="needsAttention" label={tr("ToolValuationList.potrebuie_uvahy")} key="needsAttention" alwaysOn />,
 ];
 
 export const ToolValuationList = () => (
@@ -164,40 +165,40 @@ export const ToolValuationList = () => (
     actions={<ValuationActions />}
     filters={valuationFilters}
     sort={{ field: "createdAt", order: "DESC" }}
-    title="Матеріальна відповідальність"
+    title={tr("ToolValuationList.materialna_vidpovidalnist")}
     hasCreate={false}
   >
     <Datagrid bulkActionButtons={false} size="small" rowClick={false} expand={<LiabilityDetails />}>
       <AttentionDot label="" />
       <RowNumberField />
 
-      <ReferenceField source="toolId" reference="tools" label="Інструмент" link="edit" emptyText="—">
+      <ReferenceField source="toolId" reference="tools" label={tr("ToolValuationList.instrument")} link="edit" emptyText="—">
         <TextField source="serialNumber" />
       </ReferenceField>
 
-      <ReferenceField source="userId" reference="users" label="Відповідальний" link={false}>
+      <ReferenceField source="userId" reference="users" label={tr("ToolValuationList.vidpovidalnyi")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
-      <LiabilityStatusField source="status" label="Статус" />
+      <LiabilityStatusField source="status" label={tr("ToolValuationList.status")} />
 
       <NumberField
         source="priceAtAssignment"
-        label="Ціна при видачі, ₴"
+        label={tr("ToolValuationList.tsina_pry_vydachi")}
         options={{ maximumFractionDigits: 0 }}
       />
-      <DepreciatedValueField label="Оцінка з урахуванням зносу" />
+      <DepreciatedValueField label={tr("ToolValuationList.otsinka_z_urakhuvanniam_znosu_2")} />
       <NumberField
         source="compensationAmount"
-        label="До відшкодування, ₴"
+        label={tr("ToolValuationList.do_vidshkoduvannia")}
         emptyText="—"
         options={{ maximumFractionDigits: 0 }}
       />
 
-      <DateField source="createdAt" label="Відкрито" showTime />
-      <DateField source="closedAt" label="Закрито" showTime emptyText="—" />
+      <DateField source="createdAt" label={tr("ToolValuationList.vidkryto")} showTime />
+      <DateField source="closedAt" label={tr("ToolValuationList.zakryto")} showTime emptyText="—" />
 
-      <LiabilityActions label="Дії" />
+      <LiabilityActions label={tr("ToolValuationList.dii")} />
     </Datagrid>
   </List>
 );

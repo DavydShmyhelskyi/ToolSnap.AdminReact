@@ -11,6 +11,7 @@ import { AutoHideAlert } from "../../components/AutoHideAlert";
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const ToolStatusListActions = () => (
   <TopToolbar>
@@ -27,16 +28,16 @@ const RowNumberField = () => {
 };
 RowNumberField.defaultProps = { label: "#" };
 
-const filters = [<SearchInput source="q" alwaysOn placeholder="Пошук" key="q" />];
+const filters = [<SearchInput source="q" alwaysOn placeholder={tr("ToolStatusList.poshuk")} key="q" />];
 
 export const ToolStatusList = () => (
-  <List pagination={<ListPagination />} actions={<ToolStatusListActions />} filters={filters} title="Статуси інструменту">
+  <List pagination={<ListPagination />} actions={<ToolStatusListActions />} filters={filters} title={tr("ToolStatusList.statusy_instrumentu")}>
     <AutoHideAlert severity="info" sx={{ mb: 2 }}>
-      Напр.: доступний, використовується, на обслуговуванні, втрачений.
+      {tr("ToolStatusList.napr_dostupnyi_vykorystovuietsia_na")}
     </AutoHideAlert>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="title" label="Статус" />
+      <TextField source="title" label={tr("ToolStatusList.status")} />
     </Datagrid>
   </List>
 );

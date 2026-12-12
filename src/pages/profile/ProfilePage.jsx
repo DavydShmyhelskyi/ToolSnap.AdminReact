@@ -28,6 +28,7 @@ import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import { tokenManager } from '../../utils/tokenManager';
 import { API_URL } from "../../config";
+import { tr } from "../../i18n";
 
 export const ProfilePage = () => {
   const [profile, setProfile] = useState(null);
@@ -90,12 +91,12 @@ export const ProfilePage = () => {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      notify('Оберіть зображення', { type: 'warning' });
+      notify(tr("ProfilePage.oberit_zobrazhennia"), { type: 'warning' });
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      notify('Файл більший за 5 МБ', { type: 'warning' });
+      notify(tr("ProfilePage.fail_bilshyi_za_5"), { type: 'warning' });
       return;
     }
 
@@ -111,12 +112,12 @@ export const ProfilePage = () => {
         body,
       });
 
-      if (!response.ok) throw new Error('Не вдалося завантажити фото');
+      if (!response.ok) throw new Error(tr("ProfilePage.ne_vdalosia_zavantazhyty_foto"));
 
       await loadPhoto();
-      notify('Фото оновлено', { type: 'success' });
+      notify(tr("ProfilePage.foto_onovleno"), { type: 'success' });
     } catch (err) {
-      notify(err.message || 'Не вдалося завантажити фото', { type: 'error' });
+      notify(err.message || tr("ProfilePage.ne_vdalosia_zavantazhyty_foto"), { type: 'error' });
     } finally {
       setPhotoBusy(false);
     }
@@ -131,16 +132,16 @@ export const ProfilePage = () => {
         headers: { Authorization: `Bearer ${tokenManager.getAccessToken()}` },
       });
 
-      if (!response.ok) throw new Error('Не вдалося прибрати фото');
+      if (!response.ok) throw new Error(tr("ProfilePage.ne_vdalosia_prybraty_foto"));
 
       setPhotoUrl((previous) => {
         if (previous) URL.revokeObjectURL(previous);
         return null;
       });
 
-      notify('Фото прибрано', { type: 'info' });
+      notify(tr("ProfilePage.foto_prybrano"), { type: 'info' });
     } catch (err) {
-      notify(err.message || 'Не вдалося прибрати фото', { type: 'error' });
+      notify(err.message || tr("ProfilePage.ne_vdalosia_prybraty_foto"), { type: 'error' });
     } finally {
       setPhotoBusy(false);
     }
@@ -226,12 +227,12 @@ export const ProfilePage = () => {
       setPasswordError('');
 
       if (newPassword !== confirmPassword) {
-        setPasswordError('Новий пароль і підтвердження не збігаються');
+        setPasswordError(tr("ProfilePage.novyi_parol_i_pidtverdzhennia"));
         return;
       }
 
       if (newPassword.length < 6) {
-        setPasswordError('Пароль має містити щонайменше 6 символів');
+        setPasswordError(tr("ProfilePage.parol_maie_mistyty_shchonaimenshe"));
         return;
       }
 
@@ -252,10 +253,10 @@ export const ProfilePage = () => {
 
       if (!response.ok) {
         const errorData = await response.text();
-        throw new Error(errorData || 'Не вдалося змінити пароль');
+        throw new Error(errorData || tr("ProfilePage.ne_vdalosia_zminyty_parol"));
       }
 
-      notify('Пароль змінено', { type: 'success' });
+      notify(tr("ProfilePage.parol_zmineno"), { type: 'success' });
       setPasswordDialogOpen(false);
       setCurrentPassword('');
       setNewPassword('');
@@ -288,7 +289,7 @@ export const ProfilePage = () => {
             <PersonIcon fontSize="large" />
           </Avatar>
 
-          <Tooltip title={photoUrl ? 'Замінити фото' : 'Додати фото'}>
+          <Tooltip title={photoUrl ? tr("ProfilePage.zaminyty_foto") : tr("ProfilePage.dodaty_foto")}>
             <span>
               <IconButton
                 onClick={() => fileInputRef.current?.click()}
@@ -339,7 +340,7 @@ export const ProfilePage = () => {
               disabled={photoBusy}
               sx={{ mt: 0.5, px: 0 }}
             >
-              Прибрати фото
+              {tr("ProfilePage.prybraty_foto")}
             </Button>
           )}
         </Box>
@@ -440,7 +441,7 @@ export const ProfilePage = () => {
           <Divider sx={{ mb: 3 }} />
 
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Час від часу змінюйте пароль, щоб захистити обліковий запис.
+            {tr("ProfilePage.chas_vid_chasu_zminiuite")}
           </Typography>
 
           <Button
@@ -449,7 +450,7 @@ export const ProfilePage = () => {
             startIcon={<LockIcon />}
             onClick={() => setPasswordDialogOpen(true)}
           >
-            Змінити пароль
+            {tr("ProfilePage.zminyty_parol")}
           </Button>
         </CardContent>
       </Card>
@@ -461,7 +462,7 @@ export const ProfilePage = () => {
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle>Зміна пароля</DialogTitle>
+        <DialogTitle>{tr("ProfilePage.zmina_parolia")}</DialogTitle>
         <DialogContent>
           {passwordError && (
             <Alert severity="error" sx={{ mb: 2 }}>
@@ -471,7 +472,7 @@ export const ProfilePage = () => {
 
           <TextField
             fullWidth
-            label="Поточний пароль"
+            label={tr("ProfilePage.potochnyi_parol")}
             type="password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
@@ -480,7 +481,7 @@ export const ProfilePage = () => {
           />
           <TextField
             fullWidth
-            label="Новий пароль"
+            label={tr("ProfilePage.novyi_parol")}
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -489,7 +490,7 @@ export const ProfilePage = () => {
           />
           <TextField
             fullWidth
-            label="Повторіть новий пароль"
+            label={tr("ProfilePage.povtorit_novyi_parol")}
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -498,14 +499,14 @@ export const ProfilePage = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setPasswordDialogOpen(false)} disabled={saving}>
-            Скасувати
+            {tr("ProfilePage.skasuvaty")}
           </Button>
           <Button
             onClick={handleChangePassword}
             variant="contained"
             disabled={saving}
           >
-            {saving ? <CircularProgress size={24} /> : 'Змінити пароль'}
+            {saving ? <CircularProgress size={24} /> : tr("ProfilePage.zminyty_parol")}
           </Button>
         </DialogActions>
       </Dialog>

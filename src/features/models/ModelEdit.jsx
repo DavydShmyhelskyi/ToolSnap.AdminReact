@@ -7,23 +7,24 @@ import {
   required,
   AutocompleteInput,
 } from "react-admin";
+import { tr } from "../../i18n";
 
 export const ModelEdit = () => (
-  <Edit title="Модель" mutationMode="pessimistic">
+  <Edit title={tr("ModelEdit.model")} mutationMode="pessimistic">
     <SimpleForm>
-      <TextInput source="title" label="Назва моделі" validate={[required()]} fullWidth />
+      <TextInput source="title" label={tr("ModelEdit.nazva_modeli")} validate={[required()]} fullWidth />
 
       <ReferenceInput source="brandId" reference="brands">
-        <SelectInput optionText="title" label="Бренд" validate={[required()]} fullWidth />
+        <SelectInput optionText="title" label={tr("ModelEdit.brend")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
       {/* Тип — що це (дриль, молоток), підтип — чим працює. */}
       <ReferenceInput source="toolTypeId" reference="tool-types">
         <AutocompleteInput
           optionText="title"
-          label="Тип"
+          label={tr("ModelEdit.typ")}
           validate={[required()]}
-          noOptionsText="Нічого не знайдено"
+          noOptionsText={tr("ModelEdit.nichoho_ne_znaideno")}
           fullWidth
         />
       </ReferenceInput>
@@ -31,8 +32,8 @@ export const ModelEdit = () => (
       <ReferenceInput source="toolSubtypeId" reference="tool-subtypes">
         <SelectInput
           optionText="title"
-          label="Підтип"
-          helperText="Електричний, бензиновий або ручний"
+          label={tr("ModelEdit.pidtyp")}
+          helperText={tr("ModelEdit.elektrychnyi_benzynovyi_abo_ruchnyi")}
           fullWidth
         />
       </ReferenceInput>

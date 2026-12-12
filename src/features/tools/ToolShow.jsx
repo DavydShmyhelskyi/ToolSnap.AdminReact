@@ -23,12 +23,13 @@ import {
 import { formatMoment } from "../../utils/datetime";
 import { formatDays, useToolAnalytics } from "../../hooks/useAssetAnalytics";
 import { hasAccess } from "../../utils/roles";
+import { tr } from "../../i18n";
 
 const BIG_PAGE = { pagination: { page: 1, perPage: 1000 } };
 
 const ToolShowActions = () => {
   const { permissions } = usePermissions();
-  return <TopToolbar>{hasAccess(permissions, "catalog") && <EditButton label="Редагувати" />}</TopToolbar>;
+  return <TopToolbar>{hasAccess(permissions, "catalog") && <EditButton label={tr("ToolShow.redahuvaty")} />}</TopToolbar>;
 };
 
 /**
@@ -269,7 +270,7 @@ const ToolTrace = () => {
 // component={Box} — щоб Show не обертав екран у власну картку: зони
 // (карта / історія / фото) вже мають свої.
 export const ToolShow = () => (
-  <Show actions={<ToolShowActions />} title="Інструмент" component={Box} emptyWhileLoading>
+  <Show actions={<ToolShowActions />} title={tr("ToolShow.instrument")} component={Box} emptyWhileLoading>
     <ToolTrace />
   </Show>
 );

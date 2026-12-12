@@ -10,6 +10,7 @@ import {
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const VehicleStatusListActions = () => (
   <TopToolbar>
@@ -26,13 +27,13 @@ const RowNumberField = () => {
 };
 RowNumberField.defaultProps = { label: "#" };
 
-const filters = [<SearchInput source="q" alwaysOn placeholder="Пошук" key="q" />];
+const filters = [<SearchInput source="q" alwaysOn placeholder={tr("VehicleStatusList.poshuk")} key="q" />];
 
 export const VehicleStatusList = () => (
-  <List pagination={<ListPagination />} actions={<VehicleStatusListActions />} filters={filters} title="Статуси техніки">
+  <List pagination={<ListPagination />} actions={<VehicleStatusListActions />} filters={filters} title={tr("VehicleStatusList.statusy_tekhniky")}>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="title" label="Статус" />
+      <TextField source="title" label={tr("VehicleStatusList.status")} />
     </Datagrid>
   </List>
 );

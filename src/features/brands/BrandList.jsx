@@ -12,10 +12,11 @@ import { CompanyEntryButtons } from "../../components/CompanyEntryButtons";
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
+import { tr } from "../../i18n";
 
 const BrandListActions = () => (
   <TopToolbar>
-    <CreateButton label="Додати бренд" />
+    <CreateButton label={tr("BrandList.dodaty_brend")} />
     <ExportButton filename="brendy" />
   </TopToolbar>
 );
@@ -29,13 +30,13 @@ const RowNumberField = () => {
 };
 RowNumberField.defaultProps = { label: "#" };
 
-const filters = [<SearchInput source="q" alwaysOn placeholder="Пошук" key="q" />];
+const filters = [<SearchInput source="q" alwaysOn placeholder={tr("BrandList.poshuk")} key="q" />];
 
 export const BrandList = () => (
-  <List pagination={<ListPagination />} actions={<BrandListActions />} filters={filters} title="Бренди">
+  <List pagination={<ListPagination />} actions={<BrandListActions />} filters={filters} title={tr("BrandList.brendy")}>
     <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="title" label="Бренд" />
+      <TextField source="title" label={tr("BrandList.brend")} />
       <CompanyEntryButtons />
     </Datagrid>
   </List>

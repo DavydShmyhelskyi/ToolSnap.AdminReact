@@ -29,6 +29,7 @@ import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
 import SettingsSuggestRoundedIcon from "@mui/icons-material/SettingsSuggestRounded";
 import { hasAccess, isAppDeveloper, ROLE_OWNER } from "../../utils/roles";
 import { MODULES, useModules } from "../../features/modules/useModules";
+import { tr } from "../../i18n";
 
 // Меню з двох рівнів: основні модулі видно завжди, підпункти відкриваються
 // КЛІКОМ по модулю (не наведенням) і закриваються кліком поза меню — так
@@ -164,115 +165,115 @@ export const CustomMenu = () => {
   // керує модулями тільки замовник.
   const moduleItems = canPeople
     ? [
-        ...(isEnabled(MODULES.workTime) ? [{ to: "/work-time", label: "Робочий час" }] : []),
-        ...(isEnabled(MODULES.workReport) ? [{ to: "/work-reports", label: "Фотозвіти" }] : []),
-        ...(isEnabled(MODULES.toolRental) ? [{ to: "/rentals", label: "Оренда" }] : []),
-        ...(permissions === ROLE_OWNER ? [{ to: "/modules", label: "Керування модулями" }] : []),
+        ...(isEnabled(MODULES.workTime) ? [{ to: "/work-time", label: tr("Menu.robochyi_chas") }] : []),
+        ...(isEnabled(MODULES.workReport) ? [{ to: "/work-reports", label: tr("Menu.fotozvity") }] : []),
+        ...(isEnabled(MODULES.toolRental) ? [{ to: "/rentals", label: tr("Menu.orenda") }] : []),
+        ...(permissions === ROLE_OWNER ? [{ to: "/modules", label: tr("Menu.keruvannia_moduliamy") }] : []),
       ]
     : [];
 
   // Розробнику застосунку — лише системні налаштування, без даних компаній.
   const systemGroup = {
     key: "system",
-    label: "Система",
+    label: tr("Menu.systema"),
     icon: <SettingsSuggestRoundedIcon />,
-    items: hasAccess(permissions, "system") ? [{ to: "/detection-limit", label: "Ліміт розпізнавань" }] : [],
+    items: hasAccess(permissions, "system") ? [{ to: "/detection-limit", label: tr("Menu.limit_rozpiznavan") }] : [],
   };
 
   const groups = isAppDeveloper(permissions) ? [systemGroup] : [
     {
       key: "tools",
-      label: "Інструмент",
+      label: tr("Menu.instrument"),
       icon: <BuildRoundedIcon />,
       items: [
-        { to: "/tools", label: "Каталог інструменту" },
-        { to: "/tool-assignments", label: "Видачі та повернення" },
-        { to: "/tool-transfers", label: "Передачі" },
-        { to: "/tool-photos", label: "Фото інструменту" },
-        { to: "/detected-tools", label: "Розпізнане" },
+        { to: "/tools", label: tr("Menu.kataloh_instrumentu") },
+        { to: "/tool-assignments", label: tr("Menu.vydachi_ta_povernennia") },
+        { to: "/tool-transfers", label: tr("Menu.peredachi") },
+        { to: "/tool-photos", label: tr("Menu.foto_instrumentu") },
+        { to: "/detected-tools", label: tr("Menu.rozpiznane") },
       ],
     },
     {
       key: "fleet",
-      label: "Техніка",
+      label: tr("Menu.tekhnika"),
       icon: <LocalShippingRoundedIcon />,
       items: [
-        { to: "/vehicles", label: "Автопарк" },
-        { to: "/fleet-search", label: "Пошук за номером" },
-        { to: "/vehicle-assignments", label: "Закріплення" },
-        { to: "/vehicle-transfers", label: "Передачі" },
-        { to: "/vehicle-couplings", label: "Зчіпки" },
-        { to: "/vehicle-maintenance", label: "ТО і ремонт" },
-        { to: "/vehicle-documents", label: "Документи" },
-        { to: "/fuel-logs", label: "Заправки" },
+        { to: "/vehicles", label: tr("Menu.avtopark") },
+        { to: "/fleet-search", label: tr("Menu.poshuk_za_nomerom") },
+        { to: "/vehicle-assignments", label: tr("Menu.zakriplennia") },
+        { to: "/vehicle-transfers", label: tr("Menu.peredachi") },
+        { to: "/vehicle-couplings", label: tr("Menu.zchipky") },
+        { to: "/vehicle-maintenance", label: tr("Menu.to_i_remont") },
+        { to: "/vehicle-documents", label: tr("Menu.dokumenty") },
+        { to: "/fuel-logs", label: tr("Menu.zapravky") },
       ],
     },
     {
       key: "reports",
-      label: "Звітність",
+      label: tr("Menu.zvitnist"),
       icon: <AssessmentRoundedIcon />,
       items: canReports
         ? [
-            { to: "/overdue-report", label: "Прострочення" },
-            { to: "/tool-valuations", label: "Матеріальна відповідальність" },
+            { to: "/overdue-report", label: tr("Menu.prostrochennia") },
+            { to: "/tool-valuations", label: tr("Menu.materialna_vidpovidalnist") },
           ]
         : [],
     },
     {
       key: "dictionaries",
-      label: "Довідники",
+      label: tr("Menu.dovidnyky"),
       icon: <CategoryRoundedIcon />,
       items: canCatalog
         ? [
-            { to: "/tool-types", label: "Категорії інструменту" },
-            { to: "/brands", label: "Бренди інструменту" },
-            { to: "/models", label: "Моделі інструменту" },
-            { to: "/tool-statuses", label: "Статуси інструменту" },
-            { to: "/vehicle-categories", label: "Категорії техніки" },
-            { to: "/vehicle-brands", label: "Бренди техніки" },
-            { to: "/vehicle-models", label: "Моделі техніки" },
-            { to: "/vehicle-statuses", label: "Статуси техніки" },
-            { to: "/vehicle-document-types", label: "Типи документів" },
-            { to: "/action-types", label: "Типи дій" },
-            { to: "/photo-types", label: "Типи фото" },
+            { to: "/tool-types", label: tr("Menu.katehorii_instrumentu") },
+            { to: "/brands", label: tr("Menu.brendy_instrumentu") },
+            { to: "/models", label: tr("Menu.modeli_instrumentu") },
+            { to: "/tool-statuses", label: tr("Menu.statusy_instrumentu") },
+            { to: "/vehicle-categories", label: tr("Menu.katehorii_tekhniky") },
+            { to: "/vehicle-brands", label: tr("Menu.brendy_tekhniky") },
+            { to: "/vehicle-models", label: tr("Menu.modeli_tekhniky") },
+            { to: "/vehicle-statuses", label: tr("Menu.statusy_tekhniky") },
+            { to: "/vehicle-document-types", label: tr("Menu.typy_dokumentiv") },
+            { to: "/action-types", label: tr("Menu.typy_dii") },
+            { to: "/photo-types", label: tr("Menu.typy_foto") },
           ]
         : [],
     },
     {
       key: "locations",
-      label: "Локації",
+      label: tr("Menu.lokatsii"),
       icon: <LocationOnRoundedIcon />,
       items: canLocations
         ? [
-            { to: "/locations", label: "Локації" },
-            { to: "/location-types", label: "Типи локацій" },
+            { to: "/locations", label: tr("Menu.lokatsii") },
+            { to: "/location-types", label: tr("Menu.typy_lokatsii") },
           ]
         : [],
     },
     {
       key: "people",
-      label: "Люди",
+      label: tr("Menu.liudy"),
       icon: <PeopleAltRoundedIcon />,
       items: canPeople
         ? [
-            { to: "/users", label: "Працівники" },
-            { to: "/sync-problems", label: "Дії з телефонів" },
-            { to: "/roles", label: "Ролі" },
+            { to: "/users", label: tr("Menu.pratsivnyky") },
+            { to: "/sync-problems", label: tr("Menu.dii_z_telefoniv") },
+            { to: "/roles", label: tr("Menu.roli") },
           ]
         : [],
     },
     {
       key: "modules",
-      label: "Модулі",
+      label: tr("Menu.moduli"),
       icon: <ExtensionRoundedIcon />,
       items: moduleItems,
     },
     {
       key: "import",
-      label: "Імпорт",
+      label: tr("Menu.import"),
       icon: <UploadFileRoundedIcon />,
       // Імпорт з Excel доступний власнику й адміністратору (сервер перевіряє роль і підписку).
-      items: canPeople ? [{ to: "/import", label: "Імпорт з Excel" }] : [],
+      items: canPeople ? [{ to: "/import", label: tr("Menu.import_z_excel") }] : [],
     },
   ];
 
@@ -306,7 +307,7 @@ export const CustomMenu = () => {
           <ListItemIcon sx={{ minWidth: 40, color: "inherit" }}>
             <DashboardRoundedIcon />
           </ListItemIcon>
-          {open && <ListItemText primary="Огляд" primaryTypographyProps={{ fontWeight: 500 }} />}
+          {open && <ListItemText primary={tr("Menu.ohliad")} primaryTypographyProps={{ fontWeight: 500 }} />}
         </ListItemButton>
 
         <Divider sx={{ my: 1 }} />

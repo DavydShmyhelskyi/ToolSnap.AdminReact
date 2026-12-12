@@ -1,5 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { Pagination, useListContext } from "react-admin";
+import { tr } from "../i18n";
 
 /**
  * Пагінація зі зведенням: скільки записів знайдено (уже після фільтрів)
@@ -10,9 +11,9 @@ const plural = (count) => {
   const mod10 = count % 10;
   const mod100 = count % 100;
 
-  if (mod10 === 1 && mod100 !== 11) return "запис";
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "записи";
-  return "записів";
+  if (mod10 === 1 && mod100 !== 11) return tr("ListPagination.zapys");
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return tr("ListPagination.zapysy");
+  return tr("ListPagination.zapysiv");
 };
 
 export const ListPagination = (props) => {
@@ -37,8 +38,8 @@ export const ListPagination = (props) => {
         {isPending || total == null
           ? "…"
           : total === 0
-            ? "Записів не знайдено"
-            : `Знайдено ${total} ${plural(total)}. Сторінка ${page} з ${pageCount}`}
+            ? tr("ListPagination.zapysiv_ne_znaideno")
+            : tr("ListPagination.znaideno_storinka_z", { total, v2: plural(total), page, pageCount })}
       </Typography>
 
       <Pagination {...props} />

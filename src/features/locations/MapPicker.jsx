@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import { formatAddress, reverseGeocode, searchAddress } from "../../utils/geocoder";
 import "leaflet/dist/leaflet.css";
+import { tr } from "../../i18n";
 
 // Fix for default marker icons in react-leaflet
 delete L.Icon.Default.prototype._getIconUrl;
@@ -78,7 +79,7 @@ export const MapPicker = ({
       setResults(await searchAddress(query.trim(), markerPosition));
     } catch (error) {
       console.error("Error searching address:", error);
-      setSearchError("Не вдалося виконати пошук. Перевірте інтернет і спробуйте ще раз.");
+      setSearchError(tr("MapPicker.ne_vdalosia_vykonaty_poshuk"));
     }
     setIsSearching(false);
   };
@@ -115,8 +116,8 @@ export const MapPicker = ({
         <TextField
           size="small"
           fullWidth
-          label="Пошук за адресою"
-          placeholder="Наприклад: Хрещатик 22, Київ"
+          label={tr("MapPicker.poshuk_za_adresoiu")}
+          placeholder={tr("MapPicker.napryklad_khreshchatyk_22_kyiv")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -128,7 +129,7 @@ export const MapPicker = ({
           }}
         />
         <Button type="button" variant="outlined" onClick={handleSearch} disabled={isSearching}>
-          {isSearching ? <CircularProgress size={20} /> : "Знайти"}
+          {isSearching ? <CircularProgress size={20} /> : tr("MapPicker.znaity")}
         </Button>
       </Box>
       {searchError && (
@@ -138,7 +139,7 @@ export const MapPicker = ({
       )}
       {results?.length === 0 && (
         <Typography variant="body2" sx={{ mb: 1 }}>
-          Нічого не знайдено. Уточніть місто або вулицю.
+          {tr("MapPicker.nichoho_ne_znaideno_utochnit")}
         </Typography>
       )}
       {results?.length > 0 && (
@@ -152,7 +153,7 @@ export const MapPicker = ({
       )}
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
         <Typography variant="caption">
-          Клікніть на карту, щоб обрати координати
+          {tr("MapPicker.kliknit_na_kartu_shchob")}
         </Typography>
         {isLoadingAddress && <CircularProgress size={20} />}
       </Box>

@@ -11,6 +11,7 @@ import {
 } from "react-admin";
 import { Alert } from "@mui/material";
 import { useWatch } from "react-hook-form";
+import { tr } from "../../i18n";
 
 // Модель фільтруємо категорією та брендом — сервер відхилить модель,
 // що належить іншому типу.
@@ -26,8 +27,8 @@ const ModelInput = () => {
     <ReferenceInput source="modelId" reference="models" filter={filter}>
       <SelectInput
         optionText="title"
-        label="Модель"
-        helperText="Порожньо — запишеться як «модель не розпізнано»"
+        label={tr("DetectedToolCreate.model")}
+        helperText={tr("DetectedToolCreate.porozhno_zapyshetsia_iak_model")}
         fullWidth
       />
     </ReferenceInput>
@@ -35,39 +36,38 @@ const ModelInput = () => {
 };
 
 export const DetectedToolCreate = () => (
-  <Create title="Ручний запис розпізнавання">
+  <Create title={tr("DetectedToolCreate.ruchnyi_zapys_rozpiznavannia")}>
     <SimpleForm>
       <Alert severity="info" sx={{ mb: 2 }}>
-        Зазвичай ці записи створює сервер після обробки фото в Gemini.
-        Ручне додавання потрібне лише для виправлень.
+        {tr("DetectedToolCreate.zazvychai_tsi_zapysy_stvoriuie")}
       </Alert>
 
       <ReferenceInput source="photoSessionId" reference="photo-sessions">
-        <SelectInput optionText="id" label="Сесія зйомки" validate={[required()]} fullWidth />
+        <SelectInput optionText="id" label={tr("DetectedToolCreate.sesiia_ziomky")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
       <ReferenceInput source="toolTypeId" reference="tool-types">
         <AutocompleteInput
           optionText="title"
-          label="Тип"
+          label={tr("DetectedToolCreate.typ")}
           validate={[required()]}
-          noOptionsText="Нічого не знайдено"
+          noOptionsText={tr("DetectedToolCreate.nichoho_ne_znaideno")}
           fullWidth
         />
       </ReferenceInput>
 
       <ReferenceInput source="brandId" reference="brands">
-        <SelectInput optionText="title" label="Бренд" fullWidth />
+        <SelectInput optionText="title" label={tr("DetectedToolCreate.brend")} fullWidth />
       </ReferenceInput>
 
       <ModelInput />
 
-      <TextInput source="modelText" label="Що прочитав ШІ (текст моделі)" fullWidth />
-      <TextInput source="serialNumber" label="Серійний номер" fullWidth />
+      <TextInput source="modelText" label={tr("DetectedToolCreate.shcho_prochytav_shi_tekst")} fullWidth />
+      <TextInput source="serialNumber" label={tr("DetectedToolCreate.seriinyi_nomer")} fullWidth />
 
       <NumberInput
         source="confidence"
-        label="Впевненість (0–1)"
+        label={tr("DetectedToolCreate.vpevnenist_0_1")}
         min={0}
         max={1}
         step={0.05}
@@ -76,7 +76,7 @@ export const DetectedToolCreate = () => (
         fullWidth
       />
 
-      <BooleanInput source="redFlagged" label="Видимі пошкодження" />
+      <BooleanInput source="redFlagged" label={tr("DetectedToolCreate.vydymi_poshkodzhennia")} />
     </SimpleForm>
   </Create>
 );

@@ -6,6 +6,7 @@ import { ToolStatusChipField } from "../StatusChips";
 import { ToolAvailabilityField, CurrentHolderField } from "../ToolHoldingFields";
 import { CardMetric, CardMetrics } from "./CardGrid";
 import { formatDays, useToolAnalytics } from "../../hooks/useAssetAnalytics";
+import { dateLocale } from "../../i18n";
 
 const BIG_PAGE = { pagination: { page: 1, perPage: 1000 } };
 
@@ -108,7 +109,7 @@ export const ToolCard = () => {
 
           <Typography variant="body2" sx={{ mt: 1, fontWeight: 700, color: "secondary.main" }}>
             {record.price != null
-              ? `${Math.round(record.price).toLocaleString("uk-UA")} ₴`
+              ? `${Math.round(record.price).toLocaleString(dateLocale())} ₴`
               : "—"}
           </Typography>
         </CardContent>

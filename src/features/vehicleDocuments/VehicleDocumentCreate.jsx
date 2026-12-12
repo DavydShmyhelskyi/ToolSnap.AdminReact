@@ -7,21 +7,22 @@ import {
   SelectInput,
   required,
 } from "react-admin";
+import { tr } from "../../i18n";
 
 export const VehicleDocumentCreate = () => (
-  <Create title="Новий документ">
+  <Create title={tr("VehicleDocumentCreate.novyi_dokument")}>
     <SimpleForm>
       <ReferenceInput source="vehicleId" reference="vehicles">
-        <SelectInput optionText="plateNumber" label="Техніка" validate={[required()]} fullWidth />
+        <SelectInput optionText="plateNumber" label={tr("VehicleDocumentCreate.tekhnika")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
       <ReferenceInput source="vehicleDocumentTypeId" reference="vehicle-document-types">
-        <SelectInput optionText="title" label="Тип документа" validate={[required()]} fullWidth />
+        <SelectInput optionText="title" label={tr("VehicleDocumentCreate.typ_dokumenta")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
-      <TextInput source="number" label="Номер" fullWidth />
-      <DateInput source="validFrom" label="Діє з" fullWidth />
-      <DateInput source="validTo" label="Діє до" fullWidth />
+      <TextInput source="number" label={tr("VehicleDocumentCreate.nomer")} fullWidth />
+      <DateInput source="validFrom" label={tr("VehicleDocumentCreate.diie_z")} fullWidth />
+      <DateInput source="validTo" label={tr("VehicleDocumentCreate.diie_do")} fullWidth />
     </SimpleForm>
   </Create>
 );
