@@ -25,6 +25,7 @@ import { formatDays, useToolAnalytics } from "../../hooks/useAssetAnalytics";
 import { hasAccess } from "../../utils/roles";
 import { tr } from "../../i18n";
 import { LastHolder } from "../damage/LastHolder";
+import { NicknameButton } from "./NicknameButton";
 
 const BIG_PAGE = { pagination: { page: 1, perPage: 1000 } };
 
@@ -171,9 +172,14 @@ const ToolTrace = () => {
         />
 
         <Box sx={{ display: "grid", gap: 1 }}>
+          {/* Є кличка — показуємо її; серійний номер завжди видно дрібним шрифтом. */}
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
-            {record.serialNumber || translate("toolsnap.cards.noSerial")}
+            {record.nickname || record.serialNumber || translate("toolsnap.cards.noSerial")}
           </Typography>
+          {record.nickname && record.serialNumber && (
+            <Typography variant="caption" color="text.secondary">{record.serialNumber}</Typography>
+          )}
+          <NicknameButton record={record} />
 
           <Typography variant="body2" color="text.secondary">
             {[model?.title, type?.title].filter(Boolean).join(" · ") || "—"}

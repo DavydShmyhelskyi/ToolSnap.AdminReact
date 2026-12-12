@@ -70,6 +70,7 @@ const toolFilters = [
 const ToolDatagrid = () => (
   <Datagrid rowClick="show" bulkActionButtons={false} size="small">
     <RowNumberField {...COL.fit} />
+    <TextField source="nickname" label={tr("nickname.name")} emptyText="—" {...COL.fit} />
     <TextField source="serialNumber" label={tr("ToolList.seriinyi_nomer")} {...COL.fit} />
 
     {/* Модель і категорія — гнучкі текстові колонки: ділять залишок ширини. */}

@@ -13,6 +13,7 @@ export const ATTENTION_CODES = {
   unsure_model: tr("attention.model_pid_sumnivom"),
   not_verified: tr("attention.ne_perevireno"),
   verify_pending: tr("attention.zviriaietsia_z_foto"),
+  nickname_mismatch: tr("attention.inshyi_za_klychkoiu"),
 };
 
 export const ATTENTION_SEVERITIES = {
