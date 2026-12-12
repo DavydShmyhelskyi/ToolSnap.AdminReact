@@ -29,6 +29,7 @@ import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import { tokenManager } from '../../utils/tokenManager';
 import { API_URL } from "../../config";
 import { tr } from "../../i18n";
+import { LanguageCard } from "../../features/translations/LanguageCard";
 
 export const ProfilePage = () => {
   const [profile, setProfile] = useState(null);
@@ -359,6 +360,8 @@ export const ProfilePage = () => {
       )}
 
       {/* Profile Info Card */}
+      <LanguageCard />
+
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>

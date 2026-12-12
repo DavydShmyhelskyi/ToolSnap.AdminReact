@@ -177,7 +177,12 @@ export const CustomMenu = () => {
     key: "system",
     label: tr("Menu.systema"),
     icon: <SettingsSuggestRoundedIcon />,
-    items: hasAccess(permissions, "system") ? [{ to: "/detection-limit", label: tr("Menu.limit_rozpiznavan") }] : [],
+    items: hasAccess(permissions, "system")
+      ? [
+          { to: "/detection-limit", label: tr("Menu.limit_rozpiznavan") },
+          { to: "/translations", label: tr("Menu.translations") },
+        ]
+      : [],
   };
 
   const groups = isAppDeveloper(permissions) ? [systemGroup] : [

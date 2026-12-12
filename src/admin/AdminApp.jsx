@@ -13,6 +13,7 @@ import { WorkReportsPage } from "../features/workReports/WorkReportsPage";
 import { RentalsPage } from "../features/rentals/RentalsPage";
 import { DetectionLimitPage } from "../features/detectionLimit/DetectionLimitPage";
 import { Dashboard } from "./Dashboard";
+import { TranslationsPage } from "../features/translations/TranslationsPage";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import { ukrainianMessages } from "../i18n/ukrainianMessages";
 import { englishAdminMessages } from "../i18n/englishMessages";
@@ -172,6 +173,7 @@ export const AdminApp = () => {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/fleet-search" element={<PlateSearchPage />} />
           {hasAccess(permissions, "system") && <Route path="/detection-limit" element={<DetectionLimitPage />} />}
+          {hasAccess(permissions, "system") && <Route path="/translations" element={<TranslationsPage />} />}
           {hasAccess(permissions, "people") && (
             <Route path="/sync-problems" element={<SyncProblemsPage />} />
           )}
