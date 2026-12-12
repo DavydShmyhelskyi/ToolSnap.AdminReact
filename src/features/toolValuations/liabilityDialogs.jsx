@@ -15,7 +15,7 @@ import {
   Typography,
 } from "@mui/material";
 
-import { ACTIONS, VALUATIONS_RESOURCE, useBlobUrl } from "./liabilityApi";
+import { ACTIONS, VALUATIONS_RESOURCE, depreciatedValue, useBlobUrl } from "./liabilityApi";
 import { dateLocale, tr } from "../../i18n";
 
 /** Перегляд квитанції або фото поверх поточної сторінки. */
@@ -73,7 +73,9 @@ export const ActionDialog = ({ action, record, onClose }) => {
   const dataProvider = useDataProvider();
   const notify = useNotify();
   const refresh = useRefresh();
-  const [amount, setAmount] = useState(() => currentAmount(record));
+  const [amount, setAmount] = useState(() => (action.emptyAmount ? "" : currentAmount(record)));
+  // Момент відкриття вікна: від нього рахується знос.
+  const [openedAt] = useState(() => Date.now());
   const [note, setNote] = useState(() => (action.keepNote ? (record.note ?? "") : ""));
   const [busy, setBusy] = useState(false);
 
@@ -111,8 +113,18 @@ export const ActionDialog = ({ action, record, onClose }) => {
               onChange={(e) => setAmount(e.target.value)}
               helperText={tr("liabilityDialogs.tsina_na_moment_vydachi", { priceAtAssignment: record.priceAtAssignment })}
               size="small"
+              required={action.emptyAmount}
               fullWidth
             />
+          )}
+          {action.emptyAmount && (
+            <Button
+              onClick={() =>
+                setAmount(action === ACTIONS.lost ? depreciatedValue(record, openedAt) : record.priceAtAssignment)
+              }
+            >
+              {action === ACTIONS.lost ? tr("liabilityDialogs.povna_tsina_z_znosom") : tr("damage.full_price")}
+            </Button>
           )}
 
           {!action.noNote && (
@@ -155,6 +167,7 @@ export const CreateLiabilityDialog = ({ onClose }) => {
   const [assignment, setAssignment] = useState(null);
   const [lost, setLost] = useState(false);
   const [amount, setAmount] = useState("");
+  const [openedAt] = useState(() => Date.now());
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -183,6 +196,7 @@ export const CreateLiabilityDialog = ({ onClose }) => {
             .map((a) => ({
               id: a.id,
               price: toolById.get(a.toolId)?.price ?? 0,
+              takenAt: a.takenAt,
               label: [
                 toolById.get(a.toolId)?.serialNumber ?? tr("liabilityDialogs.bez_nomera"),
                 userById.get(a.userId)?.fullName ?? "—",
@@ -229,7 +243,7 @@ export const CreateLiabilityDialog = ({ onClose }) => {
             value={assignment}
             onChange={(_, value) => {
               setAssignment(value);
-              setAmount(value ? value.price : "");
+              setAmount("");
             }}
             getOptionKey={(option) => option.id}
             isOptionEqualToValue={(option, value) => option.id === value.id}
@@ -250,10 +264,25 @@ export const CreateLiabilityDialog = ({ onClose }) => {
           <TextField
             label={tr("liabilityDialogs.suma")}
             type="number"
+            required
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
+            helperText={assignment ? tr("liabilityDialogs.tsina_instrumenta", { price: assignment.price }) : ""}
             size="small"
           />
+          {assignment && (
+            <Button
+              onClick={() =>
+                setAmount(
+                  lost
+                    ? depreciatedValue({ priceAtAssignment: assignment.price, assignedAt: assignment.takenAt }, openedAt)
+                    : assignment.price
+                )
+              }
+            >
+              {lost ? tr("liabilityDialogs.povna_tsina_z_znosom") : tr("damage.full_price")}
+            </Button>
+          )}
           <TextField
             label={tr("liabilityDialogs.prymitka")}
             value={note}

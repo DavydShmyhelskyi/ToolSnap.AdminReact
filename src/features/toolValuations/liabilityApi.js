@@ -42,6 +42,8 @@ export const ACTIONS = {
     hint: tr("liabilityApi.pislia_pidtverdzhennia_pratsivnyk_pobachyt"),
     success: tr("liabilityApi.poshkodzhennia_pidtverdzheno_borh_narakhovano"),
     withAmount: true,
+    // Борг ще не визначений: сума порожня й обов'язкова, ціна лише підказка.
+    emptyAmount: true,
     run: (dp, r, { amount, note }) =>
       dp.patchAction(`${VALUATIONS_RESOURCE}/${r.id}/damaged`, { compensationAmount: amount, note }),
   },
@@ -55,6 +57,8 @@ export const ACTIONS = {
     title: tr("liabilityApi.poznachyty_poshkodzhenym"),
     success: tr("liabilityApi.instrument_poznacheno_iak_poshkodzhenyi"),
     withAmount: true,
+    // Борг ще не визначений: сума порожня й обов'язкова, ціна лише підказка.
+    emptyAmount: true,
     run: (dp, r, { amount, note }) =>
       dp.patchAction(`${VALUATIONS_RESOURCE}/${r.id}/damaged`, { compensationAmount: amount, note }),
   },
@@ -62,6 +66,8 @@ export const ACTIONS = {
     title: tr("liabilityApi.poznachyty_vtrachenym"),
     success: tr("liabilityApi.instrument_poznacheno_iak_vtrachenyi"),
     withAmount: true,
+    // Борг ще не визначений: сума порожня й обов'язкова, ціна лише підказка.
+    emptyAmount: true,
     run: (dp, r, { amount, note }) =>
       dp.patchAction(`${VALUATIONS_RESOURCE}/${r.id}/lost`, { compensationAmount: amount, note }),
   },
@@ -103,4 +109,14 @@ export const ACTIONS = {
     noNote: true,
     run: (dp, r) => dp.delete(VALUATIONS_RESOURCE, { id: r.id, previousData: r }),
   },
+};
+
+// Залишкова вартість = ціна на момент видачі мінус знос (10% за рік володіння,
+// але не більше 70%). Це орієнтир для поля «до відшкодування».
+export const depreciatedValue = (record, now) => {
+  if (!record?.priceAtAssignment) return 0;
+  const startedAt = record.assignedAt ?? record.createdAt;
+  const years = startedAt && now ? (now - new Date(startedAt).getTime()) / 31_536_000_000 : 0;
+  const wear = Math.min(0.7, Math.max(0, years) * 0.1);
+  return Math.round(record.priceAtAssignment * (1 - wear));
 };

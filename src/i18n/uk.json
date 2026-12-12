@@ -2048,5 +2048,7 @@
   "syncType.report.create": "Фотозвіт",
   "syncType.report.comment": "Коментар до фотозвіту",
   "syncType.rental.handover": "Видати в оренду",
-  "syncType.rental.return": "Прийняти з оренди"
+  "syncType.rental.return": "Прийняти з оренди",
+  "liabilityDialogs.povna_tsina_z_znosom": "Повна ціна з урахуванням зносу",
+  "liabilityDialogs.tsina_instrumenta": "Ціна інструмента: %{price} ₴"
 }

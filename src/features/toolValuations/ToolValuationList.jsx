@@ -29,7 +29,7 @@ import { hasAccess } from "../../utils/roles";
 import { useNow } from "../../utils/useNow";
 
 import { ListPagination } from "../../components/ListPagination";
-import { ACTIONS, VALUATIONS_RESOURCE } from "./liabilityApi";
+import { ACTIONS, VALUATIONS_RESOURCE, depreciatedValue } from "./liabilityApi";
 import { ActionDialog, CreateLiabilityDialog } from "./liabilityDialogs";
 import { LiabilityDetails } from "./LiabilityDetails";
 import { tr } from "../../i18n";
@@ -46,16 +46,6 @@ const RowNumberField = () => {
   return <span>{index + 1}</span>;
 };
 RowNumberField.defaultProps = { label: "#" };
-
-// Залишкова вартість = ціна на момент видачі мінус знос (10% за рік володіння,
-// але не більше 70%). Це орієнтир для поля «до відшкодування».
-const depreciatedValue = (record, now) => {
-  if (!record?.priceAtAssignment) return 0;
-  const startedAt = record.assignedAt ?? record.createdAt;
-  const years = startedAt && now ? (now - new Date(startedAt).getTime()) / 31_536_000_000 : 0;
-  const wear = Math.min(0.7, Math.max(0, years) * 0.1);
-  return Math.round(record.priceAtAssignment * (1 - wear));
-};
 
 const DepreciatedValueField = () => {
   const record = useRecordContext();

@@ -2048,5 +2048,7 @@
   "syncType.report.create": "Photo report",
   "syncType.report.comment": "Photo report comment",
   "syncType.rental.handover": "Hand over for rent",
-  "syncType.rental.return": "Take back from rent"
+  "syncType.rental.return": "Take back from rent",
+  "liabilityDialogs.povna_tsina_z_znosom": "Full price less wear",
+  "liabilityDialogs.tsina_instrumenta": "Tool price: %{price} ₴"
 }
