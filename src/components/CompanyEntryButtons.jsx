@@ -1,6 +1,7 @@
-import { EditButton, DeleteButton, useRecordContext } from "react-admin";
+import { useRecordContext } from "react-admin";
 import { Chip } from "@mui/material";
 import { tr } from "../i18n";
+import { RowEditButton, RowDeleteButton } from "./RowButtons";
 
 // Системні записи довідників спільні для всіх компаній: змінити їх може лише
 // розробник застосунку, тому замість кнопок — позначка.
@@ -12,8 +13,8 @@ export const CompanyEntryButtons = () => {
   }
   return (
     <>
-      <EditButton label="" />
-      <DeleteButton label="" />
+      <RowEditButton />
+      <RowDeleteButton />
     </>
   );
 };

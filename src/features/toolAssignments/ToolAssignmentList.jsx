@@ -6,7 +6,6 @@ import {
   ReferenceField,
   ReferenceInput,
   SelectInput,
-  EditButton,
   useRecordContext,
   useListContext,
   TopToolbar,
@@ -20,6 +19,7 @@ import { useNow } from "../../utils/useNow";
 import { ListPagination } from "../../components/ListPagination";
 import { AttentionField } from "../../components/Attention";
 import { tr } from "../../i18n";
+import { RowEditButton } from "../../components/RowButtons";
 
 const ToolAssignmentListActions = () => (
   <TopToolbar>
@@ -114,7 +114,7 @@ export const ToolAssignmentList = () => (
       <OverdueForField label={tr("ToolAssignmentList.prostrocheno_na")} />
       <DateField source="returnedAt" label={tr("ToolAssignmentList.povernuto")} showTime emptyText="—" />
 
-      <EditButton label="" />
+      <RowEditButton />
       <AttentionField subjectType="tool_assignment" label={tr("ToolAssignmentList.poznachky")} />
     </Datagrid>
   </List>

@@ -7,8 +7,6 @@ import {
   ReferenceField,
   ReferenceInput,
   SelectInput,
-  EditButton,
-  DeleteButton,
   TopToolbar,
   CreateButton,
   useRecordContext,
@@ -21,6 +19,7 @@ import { MAINTENANCE_KIND_CHOICES, MAINTENANCE_KIND_LABELS } from "./maintenance
 
 import { ListPagination } from "../../components/ListPagination";
 import { dateLocale, tr } from "../../i18n";
+import { RowEditButton, RowDeleteButton } from "../../components/RowButtons";
 
 const Actions = () => (
   <TopToolbar>
@@ -86,8 +85,8 @@ export const VehicleMaintenanceList = () => (
       <DateField source="nextDueAt" label={tr("VehicleMaintenanceList.nastupne_to")} emptyText="—" />
       <TextField source="note" label={tr("VehicleMaintenanceList.prymitka")} emptyText="—" />
 
-      <EditButton label="" />
-      <DeleteButton label="" />
+      <RowEditButton />
+      <RowDeleteButton />
     </Datagrid>
   </List>
 );

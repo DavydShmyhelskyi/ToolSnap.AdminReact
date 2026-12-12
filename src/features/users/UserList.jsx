@@ -10,7 +10,6 @@ import {
   SelectInput,
   SearchInput,
   DateField,
-  EditButton,
   useRecordContext,
   useListContext,
   TopToolbar,
@@ -23,6 +22,7 @@ import { StatusChip } from "../../components/StatusChips";
 import { ListPagination } from "../../components/ListPagination";
 import { roleLabel } from "../../utils/roles";
 import { tr } from "../../i18n";
+import { RowEditButton } from "../../components/RowButtons";
 
 const UserListActions = () => (
   <TopToolbar>
@@ -88,7 +88,7 @@ export const UserList = () => {
       <BooleanField source="confirmedEmail" label={tr("UserList.poshtu_pidtverdzheno")} />
       <DateField source="createdAt" label={tr("UserList.stvoreno")} showTime />
 
-      <EditButton label="" />
+      <RowEditButton />
     </Datagrid>
     )}
   </List>

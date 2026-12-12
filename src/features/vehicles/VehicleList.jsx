@@ -7,7 +7,6 @@ import {
   ReferenceInput,
   SelectInput,
   SearchInput,
-  EditButton,
   useRecordContext,
   useListContext,
   TopToolbar,
@@ -26,6 +25,7 @@ import { ListPagination } from "../../components/ListPagination";
 import { COL } from "../../components/tableTokens";
 import { TruncatedTextField } from "../../components/TableColumns";
 import { tr } from "../../i18n";
+import { RowEditButton } from "../../components/RowButtons";
 
 const VehicleListActions = ({ view, onViewChange }) => (
   <TopToolbar>
@@ -73,7 +73,7 @@ const VehicleDatagrid = () => (
 
     <NumberField source="price" label={tr("VehicleList.vartist")} options={{ maximumFractionDigits: 0 }} {...COL.num} />
 
-    <EditButton label="" {...COL.fit} />
+    <RowEditButton {...COL.fit} />
   </Datagrid>
 );
 

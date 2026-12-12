@@ -6,8 +6,6 @@ import {
   ReferenceField,
   ReferenceInput,
   SelectInput,
-  EditButton,
-  DeleteButton,
   TopToolbar,
   CreateButton,
   useRecordContext,
@@ -19,6 +17,7 @@ import { useNow } from "../../utils/useNow";
 
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
+import { RowEditButton, RowDeleteButton } from "../../components/RowButtons";
 
 const Actions = () => (
   <TopToolbar>
@@ -89,8 +88,8 @@ export const VehicleDocumentList = () => (
       <DateField source="validFrom" label={tr("VehicleDocumentList.diie_z")} emptyText="—" />
       <DateField source="validTo" label={tr("VehicleDocumentList.diie_do")} emptyText="—" />
 
-      <EditButton label="" />
-      <DeleteButton label="" />
+      <RowEditButton />
+      <RowDeleteButton />
     </Datagrid>
   </List>
 );

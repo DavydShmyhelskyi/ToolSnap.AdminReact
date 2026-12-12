@@ -6,7 +6,6 @@ import {
   ReferenceField,
   ReferenceInput,
   SelectInput,
-  DeleteButton,
   useRecordContext,
   useListContext,
   TopToolbar,
@@ -18,6 +17,7 @@ import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
+import { RowDeleteButton } from "../../components/RowButtons";
 
 const DetectedToolListActions = () => (
   <TopToolbar>
@@ -137,7 +137,7 @@ export const DetectedToolList = () => (
       <ConfidenceField label={tr("DetectedToolList.vpevnenist")} />
       <RedFlagField label={tr("DetectedToolList.poznachka")} />
 
-      <DeleteButton label="" />
+      <RowDeleteButton />
     </Datagrid>
   </List>
 );
