@@ -78,6 +78,7 @@ export const AssignmentStateField = (props) => {
   const record = useRecordContext(props);
   if (!record) return null;
 
+  if (record.cancelledAt) return <StatusChip label="Скасовано" tone="neutral" />;
   if (record.returnedAt) return <StatusChip label="Повернуто" tone="success" />;
   if (record.isOverdue) return <StatusChip label="Прострочено" tone="error" />;
   if (record.dueAt) return <StatusChip label="Видано (є термін)" tone="info" />;
@@ -112,6 +113,7 @@ const LIABILITY_STATUS = {
   Lost: { label: "Втрачено", tone: "error" },
   Compensated: { label: "Відшкодовано", tone: "success" },
   WrittenOff: { label: "Списано", tone: "neutral" },
+  Cancelled: { label: "Скасовано", tone: "neutral" },
 };
 
 export const LiabilityStatusField = (props) => {

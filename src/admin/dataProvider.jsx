@@ -86,7 +86,7 @@ const matchesFilter = (record, filter) =>
 
     // Віртуальний фільтр стану видачі: сервер такого поля не має.
     if (key === "state") {
-      if (value === "returned") return Boolean(record.returnedAt);
+      if (value === "returned") return Boolean(record.returnedAt) && !record.cancelledAt;
       if (value === "overdue") return !record.returnedAt && Boolean(record.isOverdue);
       if (value === "issued") return !record.returnedAt;
       return true;

@@ -25,6 +25,7 @@ import {
   Typography,
 } from "@mui/material";
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
+import CancelRoundedIcon from "@mui/icons-material/CancelRounded";
 import { AssignmentStateField, LiabilityStatusField, StatusChip } from "../../components/StatusChips";
 import { hasAccess } from "../../utils/roles";
 
@@ -83,10 +84,63 @@ const SetDueDialog = ({ record, onClose }) => {
   );
 };
 
+// Помилкову видачу не видаляють, а скасовують: причина обов'язкова, запис лишається в історії.
+const CancelDialog = ({ record, onClose }) => {
+  const dataProvider = useDataProvider();
+  const notify = useNotify();
+  const refresh = useRefresh();
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    setBusy(true);
+    try {
+      await dataProvider.patchAction(`tool-assignments/${record.id}/cancel`, { reason: reason.trim() });
+      notify("Видачу скасовано", { type: "success" });
+      refresh();
+      onClose();
+    } catch (error) {
+      notify(error.message || "Не вдалося скасувати видачу", { type: "error" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>Скасувати видачу</DialogTitle>
+      <DialogContent>
+        <Typography variant="body2" sx={{ mb: 2 }}>
+          Інструмент стане вільним, відповідальність за цією видачею зніметься без суми.
+        </Typography>
+        <MuiTextField
+          label="Причина"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          required
+          fullWidth
+          multiline
+          minRows={2}
+          slotProps={{ htmlInput: { maxLength: 1000 } }}
+        />
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={busy}>
+          Не скасовувати
+        </Button>
+        <Button onClick={submit} variant="contained" color="error" disabled={busy || !reason.trim()}>
+          Скасувати видачу
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
 const AssignmentActions = () => {
   const record = useRecordContext();
   const { permissions } = usePermissions();
   const [open, setOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   if (!record) return null;
   if (!hasAccess(permissions, "catalog")) return <TopToolbar />;
@@ -102,7 +156,33 @@ const AssignmentActions = () => {
         Термін повернення
       </Button>
       {open && <SetDueDialog record={record} onClose={() => setOpen(false)} />}
+      <Button
+        size="small"
+        color="error"
+        startIcon={<CancelRoundedIcon />}
+        onClick={() => setCancelling(true)}
+        disabled={Boolean(record.returnedAt)}
+      >
+        Скасувати видачу
+      </Button>
+      {cancelling && <CancelDialog record={record} onClose={() => setCancelling(false)} />}
     </TopToolbar>
+  );
+};
+
+const CancelledInfo = () => {
+  const record = useRecordContext();
+  if (!record?.cancelledAt) return <Typography variant="body2">—</Typography>;
+  return (
+    <Box>
+      <Typography variant="body2">
+        Скасовано {new Date(record.cancelledAt).toLocaleString("uk-UA")}
+      </Typography>
+      <ReferenceField source="cancelledByUserId" reference="users" link={false}>
+        <TextField source="fullName" />
+      </ReferenceField>
+      <Typography variant="body2">Причина: {record.cancelReason}</Typography>
+    </Box>
   );
 };
 
@@ -175,6 +255,7 @@ export const ToolAssignmentShow = () => (
         <DateField source="takenAt" label="Видано" showTime />
         <DateField source="dueAt" label="Повернути до" showTime emptyText="без терміну" />
         <DateField source="returnedAt" label="Повернуто" showTime emptyText="ще на руках" />
+        <CancelledInfo label="Скасування" />
       </TabbedShowLayout.Tab>
 
       <TabbedShowLayout.Tab label="Локації">

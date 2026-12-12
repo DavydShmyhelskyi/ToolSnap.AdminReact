@@ -31,7 +31,8 @@ export const useToolAnalytics = (toolId) => {
 
   const { data: transfers } = useGetList("tool-transfers", BIG_PAGE, { enabled: Boolean(toolId) });
 
-  const mine = (assignments ?? []).filter((a) => a.toolId === toolId);
+  // Скасована видача — не використання й не повернення.
+  const mine = (assignments ?? []).filter((a) => a.toolId === toolId && !a.cancelledAt);
   const active = mine.find((a) => !a.returnedAt) ?? null;
 
   // Час у роботі: закриті видачі + поточна (якщо триває).
