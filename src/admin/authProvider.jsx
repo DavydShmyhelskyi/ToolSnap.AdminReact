@@ -2,7 +2,7 @@ import { developerCompany } from "../features/developer/company";
 import { tokenManager } from "../utils/tokenManager";
 import { isAllowedInAdmin, isAppDeveloper, normalizeRole, ROLE_ADMIN } from "../utils/roles";
 import { API_URL } from "../config";
-import { tr } from "../i18n";
+import { errorText, tr } from "../i18n";
 
 // Auto-refresh interval
 let autoRefreshInterval = null;
@@ -13,6 +13,8 @@ const parseErrorMessage = async (response, fallback) => {
   const text = await response.text().catch(() => "");
   try {
     const data = JSON.parse(text);
+    // Відому відмову перекладаємо за кодом: сервер пише її не мовою користувача.
+    if (data?.code) return errorText(text);
     return (typeof data === "string" ? data : data?.message) || fallback;
   } catch {
     return text || fallback;
@@ -47,7 +49,7 @@ const authProvider = {
       }
 
       if (!response.ok) {
-        const message = await parseErrorMessage(response, "Login failed");
+        const message = await parseErrorMessage(response, tr("SignIn.ne_vdalosia_uviity"));
         throw new Error(message);
       }
 
@@ -74,7 +76,7 @@ const authProvider = {
 
       if (!profileResponse.ok) {
         tokenManager.clearTokens();
-        throw new Error("Access denied");
+        throw new Error(tr("authProvider.nemaie_dostupu_do_paneli"));
       }
 
       const profile = await profileResponse.json();
