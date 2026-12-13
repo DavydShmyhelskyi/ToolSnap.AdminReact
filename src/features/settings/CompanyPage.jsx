@@ -14,9 +14,10 @@ export const CompanyPage = () => {
   const until = subscription.data?.activeUntil;
 
   return (
-    <Box sx={{ p: 2, maxWidth: 700 }}>
+    <Box sx={{ p: 2, display: "grid", gap: 2, alignItems: "start",
+      gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))" }}>
       <Title title={tr("company.title")} />
-      <Card sx={{ mb: 3 }}>
+      <Card>
         <CardContent>
           <Typography>
             {until
@@ -28,7 +29,11 @@ export const CompanyPage = () => {
           </Typography>
         </CardContent>
       </Card>
-      <LanguageCard />
+      <Card>
+        <CardContent>
+          <LanguageCard />
+        </CardContent>
+      </Card>
     </Box>
   );
 };

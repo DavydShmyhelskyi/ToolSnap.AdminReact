@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Title, useDataProvider, useNotify } from "react-admin";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Box,
   Alert,
   Button,
   Card,
@@ -127,7 +128,7 @@ export const DetectionLimitPage = () => {
   const failed = system.error || companies.error;
 
   return (
-    <Stack spacing={2} sx={{ p: 2, maxWidth: 960 }}>
+    <Stack spacing={2} sx={{ p: 2 }}>
       <Title title={tr("DetectionLimitPage.limit_rozpiznavan")} />
       <Typography variant="h5" component="h1">
         {tr("DetectionLimitPage.limit_rozpiznavan")}
@@ -142,6 +143,7 @@ export const DetectionLimitPage = () => {
         </Alert>
       )}
 
+      <Box sx={{ display: "grid", gap: 2, alignItems: "start", gridTemplateColumns: { xs: "1fr", lg: "380px 1fr" } }}>
       <Card variant="outlined">
         <CardContent>
           <Typography variant="h6" component="h2" gutterBottom>
@@ -206,6 +208,7 @@ export const DetectionLimitPage = () => {
           )}
         </CardContent>
       </Card>
+      </Box>
     </Stack>
   );
 };

@@ -3,6 +3,7 @@ import { Title, useDataProvider, useNotify } from "react-admin";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
+  Box,
   Card,
   CardContent,
   CircularProgress,
@@ -38,7 +39,7 @@ export const ModulesPage = () => {
   };
 
   return (
-    <Stack spacing={2} sx={{ p: 2, maxWidth: 820 }}>
+    <Stack spacing={2} sx={{ p: 2 }}>
       <Title title={tr("ModulesPage.moduli")} />
       <Typography variant="h5">{tr("ModulesPage.moduli")}</Typography>
       <Typography color="text.secondary">
@@ -46,6 +47,7 @@ export const ModulesPage = () => {
       </Typography>
       {query.isPending && <CircularProgress size={28} />}
       {query.error && <Alert severity="error">{query.error.message}</Alert>}
+      <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 380px), 1fr))" }}>
       {list.map((item) => {
         const info = MODULE_INFO[item.module] ?? { title: item.module, description: "" };
         return (
@@ -74,6 +76,7 @@ export const ModulesPage = () => {
           </Card>
         );
       })}
+      </Box>
     </Stack>
   );
 };

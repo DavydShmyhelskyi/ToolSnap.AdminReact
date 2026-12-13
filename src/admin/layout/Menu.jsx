@@ -79,7 +79,7 @@ const Count = ({ count, children }) => (
 
 // Окрема колонка праворуч у кожному рядку: назва переноситься й під лічильник не заходить.
 const Pill = ({ count }) => (
-  <Box sx={{ width: 26, flexShrink: 0, display: "flex", justifyContent: "flex-end" }}>
+  <Box sx={{ width: 24, flexShrink: 0, display: "flex", justifyContent: "flex-end" }}>
     {count > 0 && (
       <Box component="span" role="img" aria-label={tr("attention.count", { count })}
         sx={{ minWidth: 20, height: 20, px: 0.5, borderRadius: 10, bgcolor: "error.main",
@@ -99,6 +99,7 @@ const textSx = { minWidth: 0, "& .MuiListItemText-primary": { whiteSpace: "norma
 
 const rowSx = (highlighted) => ({
   borderRadius: 1,
+  pr: 0.5,
   mx: 0.5,
   my: 0.25,
   // Смужка активного пункту — світлий відтінок акценту: видима в обох темах.
@@ -170,7 +171,7 @@ const MenuGroup = ({ icon, label, items, sidebarOpen, expanded, highlighted, cou
         sx={rowSx(highlighted)}
       >
         {/* Колір успадковується: в активному пункті він білий (тема, MuiDrawer). */}
-        <ListItemIcon sx={{ minWidth: 40, color: "inherit" }}>
+        <ListItemIcon sx={{ minWidth: 34, color: "inherit" }}>
           {sidebarOpen ? icon : <Count count={total}>{icon}</Count>}
         </ListItemIcon>
         {sidebarOpen && (
@@ -380,7 +381,7 @@ export const CustomMenu = () => {
         onClick={() => setFlyout(null)}
         sx={rowSx(selected)}
       >
-        <ListItemIcon sx={{ minWidth: 40, color: "inherit" }}>
+        <ListItemIcon sx={{ minWidth: 34, color: "inherit" }}>
           {sidebarOpen ? entry.icon : <Count count={counts[entry.to]}>{entry.icon}</Count>}
         </ListItemIcon>
         {sidebarOpen && (

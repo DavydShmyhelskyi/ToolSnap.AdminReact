@@ -30,18 +30,19 @@ export const EditPolicyPage = () => {
   };
 
   return (
-    <Box sx={{ p: 2, maxWidth: 560 }}>
+    <Box sx={{ p: 2, maxWidth: 1100 }}>
       <Title title={tr("editpolicy.title")} />
       {values && (
         <Card>
-          <CardContent component="form" onSubmit={save} sx={{ display: "grid", gap: 2 }}>
-            <Typography variant="body2">{tr("editpolicy.hint")}</Typography>
+          <CardContent component="form" onSubmit={save} sx={{ display: "grid", gap: 2,
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))" }}>
+            <Typography variant="body2" sx={{ gridColumn: "1 / -1" }}>{tr("editpolicy.hint")}</Typography>
             {FIELDS.map(([name, min, max]) => (
               <TextField key={name} size="small" type="number" name={name} label={tr(`editpolicy.${name}`)}
                 value={values[name]} slotProps={{ htmlInput: { min, max } }}
                 onChange={(e) => setValues({ ...values, [name]: e.target.value })} />
             ))}
-            <Button type="submit" variant="contained" sx={{ justifySelf: "start" }}>{tr("common.save")}</Button>
+            <Button type="submit" variant="contained" sx={{ justifySelf: "start", gridColumn: "1 / -1" }}>{tr("common.save")}</Button>
           </CardContent>
         </Card>
       )}
