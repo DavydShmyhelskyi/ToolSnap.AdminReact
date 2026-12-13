@@ -18,6 +18,7 @@ import {
   ListItemText,
 } from "@mui/material";
 import { CustomMenu } from "./Menu";
+import { MenuSidebar } from "./MenuSidebar";
 import PersonIcon from "@mui/icons-material/Person";
 import SwitchAccountRoundedIcon from "@mui/icons-material/SwitchAccountRounded";
 import { useNavigate } from "react-router-dom";
@@ -133,14 +134,24 @@ const VisitingChip = () => {
 
 const CustomAppBar = () => (
   // alwaysOn: інакше react-admin ховає шапку при скролі.
-  <AppBar alwaysOn>
+  <AppBar alwaysOn sx={(theme) => ({
+    // Ім'я в кнопці користувача — в один рядок; у вузькому вікні лишається тільки значок.
+    "& .RaUserMenu-userButton": { whiteSpace: "nowrap", flexShrink: 0 },
+    [theme.breakpoints.down("lg")]: {
+      "& .RaUserMenu-userButton": { fontSize: 0, minWidth: 0, px: 1, "& .MuiButton-startIcon": { m: 0 } },
+    },
+  })}>
     <Box
       sx={{
         display: "flex",
         alignItems: "center",
         gap: 2,
         px: 1,
-        width: "100%",
+        // Займає лише вільне місце: з шириною 100% кнопки праворуч (мова, профіль із
+        // «Вийти») виштовхувались за край вузького вікна.
+        flex: "1 1 0",
+        minWidth: 0,
+        overflow: "hidden",
       }}
     >
       {/* Логотип: силует іконки застосунку, залитий акцентним кольором. */}
@@ -156,7 +167,7 @@ const CustomAppBar = () => (
       />
       <ThemeSync />
       <VisitingChip />
-      <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: 0.4 }}>
+      <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: 0.4, display: { xs: "none", md: "block" } }}>
         ToolSnap
       </Typography>
 
@@ -192,6 +203,7 @@ export const MyLayout = ({ children, ...props }) => (
   <Layout
     {...props}
     menu={CustomMenu}
+    sidebar={MenuSidebar}
     appBar={CustomAppBar}
     userMenu={
       <UserMenu>

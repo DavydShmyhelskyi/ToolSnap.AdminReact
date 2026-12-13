@@ -311,6 +311,9 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
           root: {
             height: '100vh',
             minHeight: 0,
+            // react-admin задає min-width: fit-content: широка таблиця тоді розпирала
+            // всю сторінку за край вікна, а не прокручувалась у своїй картці.
+            minWidth: 0,
             overflow: 'hidden',
 
             '& .RaLayout-appFrame': {
@@ -319,10 +322,14 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
             },
             '& .RaLayout-contentWithSidebar': {
               minHeight: 0,
+              // Без min-width: 0 широка таблиця розпирала сторінку за край вікна (тим
+              // більше з широким меню): вона має прокручуватись у своїй картці.
+              minWidth: 0,
               overflow: 'hidden',
             },
             '& .RaLayout-content': {
               minHeight: 0,
+              minWidth: 0,
               overflowY: 'auto',
               overflowX: 'hidden',
             },
@@ -332,6 +339,7 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
       RaList: {
         styleOverrides: {
           root: {
+            '& .RaList-main': { minWidth: 0 },
             '& .RaList-content': { overflowX: 'auto' },
           },
         },
