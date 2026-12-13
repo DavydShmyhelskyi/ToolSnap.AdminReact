@@ -12,6 +12,7 @@ import { CustomMenu } from "../admin/layout/Menu";
 import { MenuSidebar } from "../admin/layout/MenuSidebar";
 import { ContoursPage } from "../features/contours/ContoursPage";
 import { DamageReportsPage } from "../features/damage/DamageReportsPage";
+import { RequestsPage } from "../features/developer/RequestsPage";
 import { ModulesPage } from "../features/modules/ModulesPage";
 import { OverdueReportList } from "../features/overdueReport/OverdueReportList";
 import { CompanyPage } from "../features/settings/CompanyPage";
@@ -38,6 +39,7 @@ const SERVER = {
   "auth/admin-login/methods": { password: true },
   "auth/profile": { userId: "u1", fullName: "Олена Ковальчук", email: "owner@example.test", role: "owner" },
   "users/u1/email-change": { pendingEmail: "new@example.test", expiresAt: day },
+  "developer-requests": [{ id: "r1", type: "urgent", status: "new", text: "Не відкривається камера", authorName: "Олена Ковальчук", createdAt: day, hasFile: true }],
   "languages": [{ code: "uk", name: "Українська" }],
   "modules": [{ module: "work_time", enabled: true }, { module: "tool_rental", enabled: false }],
   "subscription": { state: "active", isOwner: true },
@@ -93,6 +95,7 @@ const PAGES = [
   ["контури камери", () => <ContoursPage />, () => screen.findByText("перфоратор")],
   ["компанія", () => <CompanyPage />, () => screen.findByRole("heading", { level: 1 })],
   ["модулі", () => <ModulesPage />, () => screen.findByText("Робочий час")],
+  ["запити розробнику", () => <RequestsPage />, () => screen.findByText("Не відкривається камера")],
   ["термін редагування", () => <EditPolicyPage />, () => screen.findAllByRole("spinbutton")],
   ["меню з бейджами", () => <MenuSidebar><CustomMenu /></MenuSidebar>, () => screen.findAllByLabelText(/Потребує уваги/), { title: "Меню" }],
   ["«Збитки»: борги працівників", () => <ToolValuationList />, () => screen.findAllByText("SN-1"), { resource: "tool-valuations" }],

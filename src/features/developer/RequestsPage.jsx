@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Title, useDataProvider, useNotify, usePermissions } from "react-admin";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Box, Button, Card, CardContent, Chip, MenuItem, TextField, Typography } from "@mui/material";
@@ -22,6 +22,7 @@ export const RequestsPage = () => {
   const [type, setType] = useState("idea");
   const [text, setText] = useState("");
   const [file, setFile] = useState(null);
+  const picker = useRef(null);
 
   const send = async (event) => {
     event.preventDefault();
@@ -61,10 +62,11 @@ export const RequestsPage = () => {
             <TextField multiline minRows={3} required label={tr("requests.text")} value={text}
               onChange={(e) => setText(e.target.value)} slotProps={{ htmlInput: { maxLength: 4000 } }} />
             <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-              <Button component="label" variant="outlined">
+              {/* Справжня кнопка, а не <label>: вона відкриває вибір файлу й із клавіатури. */}
+              <Button type="button" variant="outlined" onClick={() => picker.current.click()}>
                 {tr("requests.photo")}
-                <input hidden type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
               </Button>
+              <input ref={picker} hidden type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
               <Typography variant="body2">{file?.name}</Typography>
               <Box sx={{ flexGrow: 1 }} />
               <Button type="submit" variant="contained" disabled={!text.trim()}>{tr("requests.send")}</Button>
