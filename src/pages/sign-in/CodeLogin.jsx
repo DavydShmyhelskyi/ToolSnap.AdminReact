@@ -8,7 +8,7 @@ const POLL_MS = 2000;
 
 // Вхід за кодом: панель показує код, замовник вводить його в мобільному застосунку
 // й підтверджує вхід. Токен панель отримує сама, за секретом, якого немає на екрані.
-export default function CodeLogin() {
+export default function CodeLogin({ secondary = false }) {
   const login = useLogin();
   const [request, setRequest] = useState(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -85,12 +85,14 @@ export default function CodeLogin() {
 
   if (!request) {
     return (
-      <Stack spacing={1.5} sx={{ width: "100%" }}>
+      <Stack spacing={1} sx={{ width: "100%" }} alignItems={secondary ? "center" : "stretch"}>
         {error && <Alert severity="error">{error}</Alert>}
-        <Button fullWidth variant="contained" onClick={start} disabled={busy}>
+        {/* Поряд із формою пароля це другорядна дія: менша й без заливки. */}
+        <Button fullWidth={!secondary} size={secondary ? "small" : "large"}
+          variant={secondary ? "outlined" : "contained"} onClick={start} disabled={busy}>
           {busy ? <CircularProgress size={22} /> : tr("CodeLogin.uviity_cherez_zastosunok")}
         </Button>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant={secondary ? "caption" : "body2"} color="text.secondary" textAlign="center">
           {tr("CodeLogin.zamovnyk_chy_administrator_pidtverdzhuie")}
         </Typography>
       </Stack>

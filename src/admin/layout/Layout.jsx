@@ -43,6 +43,13 @@ const ProfileButton = () => {
   const navigate = useNavigate();
   const [photoUrl, setPhotoUrl] = useState(null);
 
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    const changed = () => setVersion((v) => v + 1);
+    window.addEventListener("toolsnap:photo", changed);
+    return () => window.removeEventListener("toolsnap:photo", changed);
+  }, []);
+
   useEffect(() => {
     let objectUrl = null;
     let cancelled = false;
@@ -57,7 +64,7 @@ const ProfileButton = () => {
         });
 
         // 404 — фото просто немає, лишаємо піктограму.
-        if (!response.ok) return;
+        if (!response.ok) return setPhotoUrl(null);
 
         const blob = await response.blob();
         objectUrl = URL.createObjectURL(blob);
@@ -82,7 +89,7 @@ const ProfileButton = () => {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, []);
+  }, [version]);
 
   return (
     <Tooltip title={tr("Layout.mii_profil")}>
