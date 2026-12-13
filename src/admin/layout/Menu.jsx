@@ -398,7 +398,8 @@ export const CustomMenu = () => {
   return (
     // Клік поза меню закриває спливне меню згорнутої панелі.
     <ClickAwayListener onClickAway={() => setFlyout(null)}>
-      <List sx={{ pt: 1 }}>
+      {/* nav, а не ul: серед пунктів є посилання, кнопки й роздільник, а не лише li. */}
+      <List component="nav" sx={{ pt: 1 }}>
         {single(item("/", "Menu.ohliad", DashboardRoundedIcon))}
         <Divider sx={{ my: 1 }} />
         {isAppDeveloper(permissions) ? (
