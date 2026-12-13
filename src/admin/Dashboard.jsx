@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { usePermissions, useDataProvider, Link } from "react-admin";
+import { usePermissions, useDataProvider, Link, Title } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import { Box, Card, CardContent, Grow, Skeleton, Tab, Tabs, Typography } from "@mui/material";
 import BuildRoundedIcon from "@mui/icons-material/BuildRounded";
@@ -58,7 +58,7 @@ const KpiCard = ({ icon, label, value, hint, to, color = "primary.main", loading
         {loading ? (
           <Skeleton width={90} height={44} />
         ) : (
-          <Typography variant="h4" sx={{ fontWeight: 800 }}>
+          <Typography component="p" variant="h4" sx={{ fontWeight: 800 }}>
             {value}
           </Typography>
         )}
@@ -110,7 +110,8 @@ const money = (value) => `${Math.round(value ?? 0).toLocaleString(dateLocale())}
 // Розробнику застосунку даних компаній не показуємо: лише посилання на його розділ.
 const AppDeveloperHome = () => (
   <Box sx={{ p: 2 }}>
-    <Typography variant="h5" component="h1" gutterBottom>
+    <Title title={tr("Menu.ohliad")} />
+    <Typography variant="h5" component="h2" gutterBottom>
       {tr("Dashboard.rozrobnyk_zastosunku")}
     </Typography>
     <Typography color="text.secondary" paragraph>
@@ -208,6 +209,7 @@ const CompanyDashboard = () => {
 
   return (
     <Box sx={{ display: "grid", gap: 2, mt: 2 }}>
+      <Title title={tr("Menu.ohliad")} />
       <AttentionRow />
       <Tabs value={tab} onChange={(_, value) => selectTab(value)} variant="scrollable" scrollButtons="auto">
         {names.map(([key, label]) => (

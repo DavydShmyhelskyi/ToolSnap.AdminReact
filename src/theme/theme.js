@@ -127,6 +127,18 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
         light: tone.secondary.light,
         contrastText: isDark ? '#0b1020' : '#ffffff',
       },
+      // Типові відтінки MUI на мітках і плитках не дотягували до 4,5:1 (WCAG AA).
+      ...(isDark
+        ? {
+            error: { main: '#f44336', light: '#ef9a9a', dark: '#d32f2f', contrastText: '#0b1020' },
+            success: { main: '#66bb6a', light: '#a5d6a7', dark: '#388e3c' },
+            info: { main: '#29b6f6', light: '#81d4fa', dark: '#0288d1' },
+          }
+        : {
+            warning: { main: '#b45309', light: '#f59e0b', dark: '#8a3d06', contrastText: '#ffffff' },
+            error: { main: '#d32f2f', light: '#ef5350', dark: '#b71c1c', contrastText: '#ffffff' },
+            info: { main: '#0277bd', light: '#03a9f4', dark: '#01579b', contrastText: '#ffffff' },
+          }),
       background: { default: pageBg, paper: paperBg },
       text: { primary: textMain, secondary: textSecondary },
       divider: borderColor,
@@ -144,6 +156,12 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
     },
     shape: { borderRadius: 14 },
     components: {
+      // Єдиний h1 — заголовок сторінки в шапці; заголовки в самій сторінці йдуть одразу за ним.
+      MuiTypography: {
+        defaultProps: {
+          variantMapping: { h4: 'h2', h5: 'h2', h6: 'h2', subtitle1: 'p', subtitle2: 'p' },
+        },
+      },
       MuiCssBaseline: {
         styleOverrides: {
           // Сторінка як застосунок: документ не прокручується взагалі,
@@ -238,23 +256,30 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
             '& .RaDatagrid-headerCell': {
               fontSize: '0.72rem',
               fontWeight: 700,
-              letterSpacing: '0.06em',
+              letterSpacing: '0.02em',
               textTransform: 'uppercase',
               color: textSecondary,
               backgroundColor: 'transparent',
               borderBottom: `1px solid ${borderColor}`,
-              whiteSpace: 'nowrap',
-              paddingTop: 10,
-              paddingBottom: 10,
+              // Довгий підпис переноситься: інакше він, а не дані, задає ширину колонки.
+              whiteSpace: 'normal',
+              lineHeight: 1.25,
+              verticalAlign: 'bottom',
+              padding: '10px 8px',
             },
+
+            // Колонка розкривання — лише кнопка: відступи підписів зсували б її.
+            '& .RaDatagrid-expandHeader': { padding: 0, width: 48, verticalAlign: 'middle' },
 
             // Тонкі роздільники замість жирних.
             '& .RaDatagrid-rowCell': {
               borderBottom: `1px solid ${alpha(tone.dark, isDark ? 0.5 : 0.06)}`,
               whiteSpace: 'nowrap',
-              maxWidth: '32ch',
+              maxWidth: '26ch',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
+              paddingLeft: 8,
+              paddingRight: 8,
             },
 
             // Легка зебра + підсвітка рядка під курсором.
@@ -300,6 +325,22 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
             // адаптивною при зміні ширини вікна.
             '& .col-grow': { width: '18%' },
             '& .col-grow-lg': { width: '28%' },
+
+            // Ключова колонка лишається на місці під час прокручування вбік. Фон непрозорий,
+            // а зебра й підсвітка накладаються поверх нього.
+            '& .col-key': { position: 'sticky', left: 0, zIndex: 1, backgroundColor: paperBg },
+            // Заголовки таблиці самі липкі (z-index 2), тож ключовий має бути вище за них.
+            '& .RaDatagrid-headerCell.col-key': { backgroundColor: paperBg, zIndex: 3 },
+            '& .RaDatagrid-rowOdd .col-key': {
+              backgroundImage: `linear-gradient(${alpha(tone.dark, isDark ? 0.16 : 0.02)}, ${alpha(tone.dark, isDark ? 0.16 : 0.02)})`,
+            },
+            '& .RaDatagrid-row:hover .col-key': {
+              backgroundImage: `linear-gradient(${alpha(tone.main, isDark ? 0.14 : 0.07)}, ${alpha(tone.main, isDark ? 0.14 : 0.07)})`,
+            },
+            // Другорядні колонки ховаються за шириною самої таблиці, а не вікна: меню
+            // буває від 200 до 360 пікселів. В експорт вони все одно потрапляють.
+            '@container (max-width: 1399.95px)': { '& .col-minor': { display: 'none' } },
+            '@container (max-width: 1099.95px)': { '& .col-minor2': { display: 'none' } },
           },
         },
       },
@@ -311,6 +352,9 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
           root: {
             height: '100vh',
             minHeight: 0,
+            // react-admin задає min-width: fit-content: широка таблиця тоді розпирала
+            // всю сторінку за край вікна, а не прокручувалась у своїй картці.
+            minWidth: 0,
             overflow: 'hidden',
 
             '& .RaLayout-appFrame': {
@@ -319,10 +363,14 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
             },
             '& .RaLayout-contentWithSidebar': {
               minHeight: 0,
+              // Без min-width: 0 широка таблиця розпирала сторінку за край вікна (тим
+              // більше з широким меню): вона має прокручуватись у своїй картці.
+              minWidth: 0,
               overflow: 'hidden',
             },
             '& .RaLayout-content': {
               minHeight: 0,
+              minWidth: 0,
               overflowY: 'auto',
               overflowX: 'hidden',
             },
@@ -332,7 +380,8 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
       RaList: {
         styleOverrides: {
           root: {
-            '& .RaList-content': { overflowX: 'auto' },
+            '& .RaList-main': { minWidth: 0 },
+            '& .RaList-content': { overflowX: 'auto', containerType: 'inline-size' },
           },
         },
       },

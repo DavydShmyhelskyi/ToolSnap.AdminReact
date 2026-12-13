@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Title, useDataProvider, useNotify } from "react-admin";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Box,
   Alert,
   Button,
   Card,
@@ -21,9 +22,11 @@ import { tr } from "../../i18n";
 
 const SYSTEM_KEY = ["detection-limit", "system"];
 const COMPANIES_KEY = ["detection-limit", "companies"];
-const LimitInput = ({ label, value, onChange, error }) => (
+// hideLabel: у таблиці підпис уже є в заголовку стовпця, а довгий обрізався б.
+const LimitInput = ({ label, value, onChange, error, hideLabel }) => (
   <TextField
-    label={label}
+    label={hideLabel ? undefined : label}
+    slotProps={hideLabel ? { htmlInput: { "aria-label": label } } : undefined}
     value={value}
     onChange={(event) => onChange(event.target.value)}
     size="small"
@@ -43,7 +46,7 @@ const CompanyRow = ({ row, onSave, onReset, busy }) => {
     <TableRow>
       <TableCell>{row.name}</TableCell>
       <TableCell>
-        <LimitInput label={tr("DetectionLimitPage.okremyi_limit", { name: row.name })} value={text} onChange={setText} error={invalid} />
+        <LimitInput hideLabel label={tr("DetectionLimitPage.okremyi_limit", { name: row.name })} value={text} onChange={setText} error={invalid} />
       </TableCell>
       <TableCell>{row.effectiveLimit}</TableCell>
       <TableCell>
@@ -127,9 +130,9 @@ export const DetectionLimitPage = () => {
   const failed = system.error || companies.error;
 
   return (
-    <Stack spacing={2} sx={{ p: 2, maxWidth: 960 }}>
+    <Stack spacing={2} sx={{ p: 2 }}>
       <Title title={tr("DetectionLimitPage.limit_rozpiznavan")} />
-      <Typography variant="h5" component="h1">
+      <Typography variant="h5" component="h2">
         {tr("DetectionLimitPage.limit_rozpiznavan")}
       </Typography>
       <Typography color="text.secondary">
@@ -142,6 +145,7 @@ export const DetectionLimitPage = () => {
         </Alert>
       )}
 
+      <Box sx={{ display: "grid", gap: 2, alignItems: "start", gridTemplateColumns: { xs: "1fr", xl: "380px 1fr" } }}>
       <Card variant="outlined">
         <CardContent>
           <Typography variant="h6" component="h2" gutterBottom>
@@ -206,6 +210,7 @@ export const DetectionLimitPage = () => {
           )}
         </CardContent>
       </Card>
+      </Box>
     </Stack>
   );
 };

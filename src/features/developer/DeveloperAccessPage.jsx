@@ -6,6 +6,7 @@ import {
   TableCell, TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
 import { dateLocale, tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const HOURS = [1, 8, 24, 72, 168, 720];
 const moment = (value) => (value ? new Date(value).toLocaleString(dateLocale()) : "—");
@@ -55,6 +56,9 @@ export const DeveloperAccessPage = () => {
       <Title title={tr("devaccess.title")} />
       <Card>
         <CardContent sx={{ display: "grid", gap: 1 }}>
+          {/* Папки меню стовпчиками, щоб широкий екран не був порожнім. */}
+          <Box sx={{ display: "grid", gap: 2, alignItems: "start",
+            gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 440px), 1fr))" }}>
           {groups.map((group) => {
             const items = sections.filter((s) => s.group === group);
             const count = items.filter((s) => chosen[s.key]).length;
@@ -74,7 +78,7 @@ export const DeveloperAccessPage = () => {
                   {items.map((s) => (
                     <Box key={s.key} sx={{ display: "flex", gap: 2, alignItems: "center" }}>
                       <FormControlLabel
-                        sx={{ minWidth: 320 }}
+                        sx={{ flex: 1, minWidth: 0 }}
                         label={tr(`devaccess.item.${s.key}`)}
                         control={
                           <Checkbox checked={Boolean(chosen[s.key])} onChange={(e) => toggle([s], e.target.checked)} />
@@ -99,6 +103,7 @@ export const DeveloperAccessPage = () => {
               </Box>
             );
           })}
+          </Box>
           <Box sx={{ display: "flex", gap: 2, alignItems: "center", mt: 1 }}>
             <TextField select size="small" label={tr("devaccess.duration")} value={hours} sx={{ minWidth: 180 }}
               onChange={(e) => setHours(Number(e.target.value))}>
@@ -126,7 +131,9 @@ export const DeveloperAccessPage = () => {
             <TableCell>{tr("devaccess.developer")}</TableCell>
             <TableCell>{tr("devaccess.items")}</TableCell>
             <TableCell>{tr("devaccess.until")}</TableCell>
-            <TableCell />
+            <TableCell>
+              <HiddenLabel id="actions" />
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>

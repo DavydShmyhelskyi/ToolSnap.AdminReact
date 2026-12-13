@@ -25,6 +25,8 @@ import { defaultPeriod } from "../statistics/period";
 import { formatMoment } from "../../utils/datetime";
 import { REPORT_STATUS } from "./reportStatus";
 import { downloadReportsPdf } from "./reportPdf";
+import { LoadMore } from "../../components/LoadMore";
+import { useChunked } from "../../components/useChunked";
 import { tr } from "../../i18n";
 
 const errorText = (result, fallback) =>
@@ -207,10 +209,8 @@ export const WorkReportsPage = () => {
   if (locationId) params.set("locationId", locationId);
   if (userId) params.set("userId", userId);
 
-  const reports = useQuery({
-    queryKey: ["work-reports", params.toString()],
-    queryFn: () => dataProvider.getResource(`work-reports?${params}`),
-  });
+  const reports = useChunked("work-reports", "work-reports",
+    { ...Object.fromEntries(params), _sort: "occurredAt", _order: "DESC" });
   const locations = useQuery({ queryKey: ["locations-all"], queryFn: () => dataProvider.getResource("locations") });
   const users = useQuery({ queryKey: ["users-all"], queryFn: () => dataProvider.getResource("users") });
   const tools = useQuery({ queryKey: ["tools-all"], queryFn: () => dataProvider.getResource("tools") });
@@ -225,7 +225,8 @@ export const WorkReportsPage = () => {
     try {
       const place = locations.data?.find((l) => l.id === locationId)?.name;
       await downloadReportsPdf({
-        reports: reports.data,
+        // У файл ідуть усі звіти за фільтрами, а не лише вже показані.
+        reports: await dataProvider.getResource(`work-reports?${params}`),
         getBlob: dataProvider.getBlob,
         title: place ? tr("WorkReportsPage.fotozvity", { place }) : tr("WorkReportsPage.fotozvity_2"),
         filename: `fotozvity-${period.from}-${period.to}.pdf`,
@@ -241,13 +242,13 @@ export const WorkReportsPage = () => {
     <Stack spacing={2} sx={{ p: 2, minWidth: 0 }}>
       <Title title={tr("WorkReportsPage.fotozvity_2")} />
       <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ md: "center" }}>
-        <Typography variant="h5" sx={{ flex: 1 }}>
+        <Typography component="h2" variant="h5" sx={{ flex: 1 }}>
           {tr("WorkReportsPage.fotozvity_2")}
         </Typography>
         <Button
           variant="outlined"
           startIcon={exporting ? <CircularProgress size={16} /> : <PictureAsPdfRoundedIcon />}
-          disabled={exporting || !reports.data?.length}
+          disabled={exporting || !reports.total}
           onClick={exportPdf}
         >
           {tr("WorkReportsPage.pdf_dlia_zamovnyka")}
@@ -282,10 +283,10 @@ export const WorkReportsPage = () => {
         </TextField>
       </Stack>
 
-      {reports.isPending && <CircularProgress size={28} />}
+      {reports.loading && reports.total == null && <CircularProgress size={28} />}
       {reports.error && <Alert severity="error">{reports.error.message}</Alert>}
-      {reports.data?.length === 0 && <Typography color="text.secondary">{tr("WorkReportsPage.zvitiv_za_tsymy_umovamy")}</Typography>}
-      {reports.data?.map((report) => (
+      {reports.total === 0 && <Typography color="text.secondary">{tr("WorkReportsPage.zvitiv_za_tsymy_umovamy")}</Typography>}
+      {reports.rows.map((report) => (
         <ReportCard
           key={report.id}
           report={report}
@@ -293,6 +294,7 @@ export const WorkReportsPage = () => {
           onChanged={() => queryClient.invalidateQueries({ queryKey: ["work-reports"] })}
         />
       ))}
+      {reports.total > 0 && <LoadMore {...reports} />}
     </Stack>
   );
 };

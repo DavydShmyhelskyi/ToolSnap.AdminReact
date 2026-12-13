@@ -8,6 +8,8 @@ import { ProfilePage } from "../pages/profile/ProfilePage";
 import { SyncProblemsPage } from "../pages/sync/SyncProblemsPage";
 import { ImportPage } from "../features/import/ImportPage";
 import { ModulesPage } from "../features/modules/ModulesPage";
+import { ModuleGate } from "../features/modules/ModuleGate";
+import { MODULES } from "../features/modules/useModules";
 import { WorkTimePage } from "../features/workTime/WorkTimePage";
 import { WorkReportsPage } from "../features/workReports/WorkReportsPage";
 import { RentalsPage } from "../features/rentals/RentalsPage";
@@ -187,7 +189,8 @@ export const AdminApp = () => {
           )}
           {hasAccess(permissions, "people") && <Route path="/import" element={<ImportPage />} />}
           {/* Додаткові модулі: сторінки є завжди, але без увімкненого модуля сервер відповідає 404. */}
-          {permissions === ROLE_OWNER && <Route path="/modules" element={<ModulesPage />} />}
+          {/* Адміністратор бачить модулі лише для читання: вмикає їх замовник. */}
+          {hasAccess(permissions, "people") && <Route path="/modules" element={<ModulesPage />} />}
           {permissions === ROLE_OWNER && <Route path="/company" element={<CompanyPage />} />}
           <Route path="/dictionaries" element={<DictionariesPage />} />
           <Route path="/requests" element={<RequestsPage />} />
@@ -196,9 +199,9 @@ export const AdminApp = () => {
           <Route path="/contours" element={<ContoursPage />} />
           {permissions === ROLE_OWNER && <Route path="/developer-access" element={<DeveloperAccessPage />} />}
           {hasAccess(permissions, "system") && <Route path="/developer-companies" element={<DeveloperCompaniesPage />} />}
-          {hasAccess(permissions, "people") && <Route path="/work-time" element={<WorkTimePage />} />}
-          {hasAccess(permissions, "people") && <Route path="/work-reports" element={<WorkReportsPage />} />}
-          {hasAccess(permissions, "people") && <Route path="/rentals" element={<RentalsPage />} />}
+          {hasAccess(permissions, "people") && <Route path="/work-time" element={<ModuleGate module={MODULES.workTime}><WorkTimePage /></ModuleGate>} />}
+          {hasAccess(permissions, "people") && <Route path="/work-reports" element={<ModuleGate module={MODULES.workReport}><WorkReportsPage /></ModuleGate>} />}
+          {hasAccess(permissions, "people") && <Route path="/rentals" element={<ModuleGate module={MODULES.toolRental}><RentalsPage /></ModuleGate>} />}
           {/* Статистика переїхала в «Огляд». */}
           <Route path="/statistics" element={<Navigate to="/" replace />} />
         </CustomRoutes>

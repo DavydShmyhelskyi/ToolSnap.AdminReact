@@ -8,6 +8,7 @@ const getResource = vi.fn();
 
 vi.mock("react-admin", () => ({
   useGetList: () => ({ data: [], isLoading: false }),
+  Title: () => null,
   usePermissions: () => ({ permissions: permissions.value }),
   useDataProvider: () => ({ getResource }),
   Link: forwardRef(({ children }, ref) => <a ref={ref}>{children}</a>),

@@ -18,6 +18,7 @@ import {
   ListItemText,
 } from "@mui/material";
 import { CustomMenu } from "./Menu";
+import { MenuSidebar } from "./MenuSidebar";
 import PersonIcon from "@mui/icons-material/Person";
 import SwitchAccountRoundedIcon from "@mui/icons-material/SwitchAccountRounded";
 import { useNavigate } from "react-router-dom";
@@ -42,6 +43,13 @@ const ProfileButton = () => {
   const navigate = useNavigate();
   const [photoUrl, setPhotoUrl] = useState(null);
 
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    const changed = () => setVersion((v) => v + 1);
+    window.addEventListener("toolsnap:photo", changed);
+    return () => window.removeEventListener("toolsnap:photo", changed);
+  }, []);
+
   useEffect(() => {
     let objectUrl = null;
     let cancelled = false;
@@ -56,7 +64,7 @@ const ProfileButton = () => {
         });
 
         // 404 — фото просто немає, лишаємо піктограму.
-        if (!response.ok) return;
+        if (!response.ok) return setPhotoUrl(null);
 
         const blob = await response.blob();
         objectUrl = URL.createObjectURL(blob);
@@ -81,7 +89,7 @@ const ProfileButton = () => {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, []);
+  }, [version]);
 
   return (
     <Tooltip title={tr("Layout.mii_profil")}>
@@ -131,16 +139,32 @@ const VisitingChip = () => {
   ) : null;
 };
 
-const CustomAppBar = () => (
+export const CustomAppBar = () => (
   // alwaysOn: інакше react-admin ховає шапку при скролі.
-  <AppBar alwaysOn>
+  // userMenu задається саме тут: Layout такого параметра в шапку не передає.
+  <AppBar alwaysOn userMenu={
+    <UserMenu>
+      <SwitchUserMenuItem />
+      <Logout />
+    </UserMenu>
+  } sx={(theme) => ({
+    // Ім'я в кнопці користувача — в один рядок; у вузькому вікні лишається тільки значок.
+    "& .RaUserMenu-userButton": { whiteSpace: "nowrap", flexShrink: 0 },
+    [theme.breakpoints.down("lg")]: {
+      "& .RaUserMenu-userButton": { fontSize: 0, minWidth: 0, px: 1, "& .MuiButton-startIcon": { m: 0 } },
+    },
+  })}>
     <Box
       sx={{
         display: "flex",
         alignItems: "center",
         gap: 2,
         px: 1,
-        width: "100%",
+        // Займає лише вільне місце: з шириною 100% кнопки праворуч (мова, профіль із
+        // «Вийти») виштовхувались за край вузького вікна.
+        flex: "1 1 0",
+        minWidth: 0,
+        overflow: "hidden",
       }}
     >
       {/* Логотип: силует іконки застосунку, залитий акцентним кольором. */}
@@ -156,7 +180,7 @@ const CustomAppBar = () => (
       />
       <ThemeSync />
       <VisitingChip />
-      <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: 0.4 }}>
+      <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: 0.4, display: { xs: "none", md: "block" } }}>
         ToolSnap
       </Typography>
 
@@ -173,7 +197,7 @@ const CustomAppBar = () => (
           "& .RaTitle-title, & h6": { fontWeight: 700 },
         }}
       >
-        <TitlePortal variant="h6" noWrap />
+        <TitlePortal variant="h6" component="h1" noWrap />
       </Box>
 
       <Box sx={{ flexGrow: 1 }} />
@@ -192,13 +216,8 @@ export const MyLayout = ({ children, ...props }) => (
   <Layout
     {...props}
     menu={CustomMenu}
+    sidebar={MenuSidebar}
     appBar={CustomAppBar}
-    userMenu={
-      <UserMenu>
-        <SwitchUserMenuItem />
-        <Logout />
-      </UserMenu>
-    }
   >
     <SubscriptionBanner />
     {children}

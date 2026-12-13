@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDataProvider, useNotify, usePermissions } from "react-admin";
-import { Card, CardContent, MenuItem, Stack, TextField } from "@mui/material";
+import { MenuItem, Stack, TextField } from "@mui/material";
 import { currentLanguage, LANGUAGES, setLanguage, tr } from "../../i18n";
 import { loadPreferences, savePreferences } from "../../i18n/preferences";
 import { ROLE_OWNER } from "../../utils/roles";
@@ -32,9 +32,7 @@ export const LanguageCard = () => {
   ));
 
   return (
-    <Card sx={{ mb: 3 }}>
-      <CardContent>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+        <Stack direction="row" flexWrap="wrap" useFlexGap spacing={2}>
           <TextField select size="small" sx={{ minWidth: 220 }} label={tr("profile.language")}
             value={currentLanguage()} onChange={(e) => change(e.target.value)}>
             {options}
@@ -46,7 +44,5 @@ export const LanguageCard = () => {
             </TextField>
           )}
         </Stack>
-      </CardContent>
-    </Card>
   );
 };

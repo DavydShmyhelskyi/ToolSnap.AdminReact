@@ -173,7 +173,7 @@ const ToolTrace = () => {
 
         <Box sx={{ display: "grid", gap: 1 }}>
           {/* Є кличка — показуємо її; серійний номер завжди видно дрібним шрифтом. */}
-          <Typography variant="h5" sx={{ fontWeight: 800 }}>
+          <Typography component="h2" variant="h5" sx={{ fontWeight: 800 }}>
             {record.nickname || record.serialNumber || translate("toolsnap.cards.noSerial")}
           </Typography>
           {record.nickname && record.serialNumber && (

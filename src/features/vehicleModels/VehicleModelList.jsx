@@ -17,6 +17,7 @@ import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const VehicleModelListActions = () => (
   <TopToolbar>
@@ -54,7 +55,7 @@ const filters = [
 export const VehicleModelList = () => (
   <List pagination={<ListPagination />} actions={<VehicleModelListActions />} filters={filters} title={tr("VehicleModelList.modeli_tekhniky")}>
     <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("VehicleModelList.model")} />
 
       <ReferenceField source="vehicleBrandId" reference="vehicle-brands" label={tr("VehicleModelList.brend")} link={false}>

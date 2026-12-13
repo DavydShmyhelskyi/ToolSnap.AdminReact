@@ -69,8 +69,23 @@ const DICTIONARIES = new Set([
   "vehicle-models",
 ]);
 
+// Службові довідники сервера: їхні назви — ключі (take, front), а не текст для людини.
+const SERVICE_TITLES = {
+  "action-types": { take: "actionType.take", return: "actionType.return" },
+  "photo-types": { front: "photoSide.front", back: "photoSide.back" },
+};
+
 const normalizeRecords = (resource, data) => {
   if (!Array.isArray(data)) return data;
+
+  const service = SERVICE_TITLES[resource];
+  if (service) {
+    return data.map((row) => ({
+      ...row,
+      canonicalTitle: row.title,
+      title: service[row.title] ? tr(service[row.title]) : row.title,
+    }));
+  }
 
   if (DICTIONARIES.has(resource)) {
     return data.map((row) => ({ ...row, canonicalTitle: row.title, title: dictName(row.id, row.title) }));
@@ -156,16 +171,53 @@ const applyClientSide = (data, params) => {
   return { rows, total };
 };
 
+// Списки, які панель підкачує порціями: пошук, фільтри, сортування й порцію рахує сервер.
+const CHUNKED = new Set(["tools", "tool-assignments", "vehicles", "users", "photo-sessions"]);
+
+// Списки, де сервер віддає лише названі записи (?ids=…): для підписів цілий список не читаємо.
+const BY_IDS = new Set(["photo-sessions"]);
+
+const rangeTotal = (response) => {
+  const match = response.headers.get("Content-Range")?.match(/\/(\d+)/);
+  return match ? parseInt(match[1], 10) : null;
+};
+
 const dataProvider = {
+  // Порція довільного списку: { rows, total }.
+  getChunk: async (path, params, from, take) => {
+    const url = new URL(`${API_URL}/${path}`, window.location.origin);
+    Object.entries(params ?? {}).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") url.searchParams.append(key, value);
+    });
+    url.searchParams.append("_from", from);
+    url.searchParams.append("_take", take);
+    const response = await fetchWithRetry(url.toString(), { method: "GET", credentials: "omit" });
+    if (!response.ok) throw new Error(tr("dataProvider.ne_vdalosia_zavantazhyty_dani"));
+    const rows = await response.json();
+    return { rows, total: rangeTotal(response) ?? from + rows.length };
+  },
+
   getList: async (resource, params) => {
     // API_URL може бути відносним (/api) — тоді адреса будується від сторінки.
     const url = new URL(`${API_URL}/${resource}`, window.location.origin);
     // Історію видач за інструментом, працівником і станом фільтрує сервер.
     const serverFiltered =
       resource === "tool-assignments" &&
+      (params.sort?.field ?? "takenAt") === "takenAt" &&
+      (params.sort?.order ?? "DESC") === "DESC" &&
       Object.keys(params.filter ?? {}).length > 0 &&
       Object.keys(params.filter).every((key) => ["toolId", "userId", "state"].includes(key));
     const hasFilter = !serverFiltered && params.filter && Object.keys(params.filter).length > 0;
+
+    // Позначки «потребує уваги» приєднуються тут, тож такий список береться повністю.
+    if (CHUNKED.has(resource) && params.pagination && !serverFiltered && !params.filter?.attention) {
+      const { page, perPage } = params.pagination;
+      const { rows, total } = await dataProvider.getChunk(resource, {
+        ...params.filter,
+        ...(params.sort?.field ? { _sort: params.sort.field, _order: params.sort.order } : {}),
+      }, (page - 1) * perPage, perPage);
+      return { data: normalizeRecords(resource, rows), total };
+    }
 
     // З активним фільтром пагінацію серверу не надсилаємо — інакше він
     // віддасть сторінку ДО фільтрації.
@@ -234,7 +286,10 @@ const dataProvider = {
   // Сервер не має batch-ендпоінта за списком id, тому тягнемо весь ресурс і
   // фільтруємо на клієнті (так само працює кожен ReferenceField).
   getMany: async (resource, params) => {
-    const response = await fetchWithRetry(`${API_URL}/${resource}`, {
+    const query = BY_IDS.has(resource)
+      ? `?${new URLSearchParams(params.ids.map((id) => ["ids", id]))}`
+      : "";
+    const response = await fetchWithRetry(`${API_URL}/${resource}${query}`, {
       method: "GET",
       credentials: "omit",
     });

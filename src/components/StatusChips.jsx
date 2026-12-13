@@ -41,7 +41,7 @@ export const StatusChip = ({ label, tone, color, size = "small" }) => {
             fontWeight: 600,
             borderRadius: 1,
             backgroundColor: alpha(theme.palette.text.primary, isDark ? 0.16 : 0.08),
-            color: theme.palette.text.secondary,
+            color: isDark ? "#c3cce3" : theme.palette.text.secondary,
             border: `1px solid ${alpha(theme.palette.text.primary, 0.16)}`,
           };
         }

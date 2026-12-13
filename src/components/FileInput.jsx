@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -15,6 +15,7 @@ import { tr } from "../i18n";
 
 export const FileInput = ({ value, onChange, accept = "image/*", label = tr("FileInput.fail") }) => {
   const [preview, setPreview] = useState(null);
+  const input = useRef(null);
   const [file, setFile] = useState(value || null);
 
   const handleFileChange = (event) => {
@@ -50,29 +51,32 @@ export const FileInput = ({ value, onChange, accept = "image/*", label = tr("Fil
       </Typography>
 
       {!file ? (
-        <Button
-          component="label"
-          variant="outlined"
-          startIcon={<CloudUploadIcon />}
-          fullWidth
-          sx={{
-            py: 2,
-            borderStyle: 'dashed',
-            borderWidth: 2,
-            '&:hover': {
+        <>
+          <Button
+            onClick={() => input.current.click()}
+            variant="outlined"
+            startIcon={<CloudUploadIcon />}
+            fullWidth
+            sx={{
+              py: 2,
               borderStyle: 'dashed',
               borderWidth: 2,
-            },
-          }}
-        >
-          {tr("FileInput.obraty_fail")}
+              '&:hover': {
+                borderStyle: 'dashed',
+                borderWidth: 2,
+              },
+            }}
+          >
+            {tr("FileInput.obraty_fail")}
+          </Button>
           <input
+            ref={input}
             type="file"
             hidden
             accept={accept}
             onChange={handleFileChange}
           />
-        </Button>
+        </>
       ) : (
         <Card variant="outlined" sx={{ p: 2 }}>
           <Stack direction="row" alignItems="center" spacing={2}>

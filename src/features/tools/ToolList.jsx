@@ -1,5 +1,5 @@
 import {
-  List,
+  InfiniteList,
   Datagrid,
   TextField,
   NumberField,
@@ -22,11 +22,12 @@ import { CardGrid } from "../../components/cards/CardGrid";
 import { ToolCard } from "../../components/cards/ToolCard";
 import { useViewMode, VIEW_CARDS } from "../../hooks/useViewMode";
 
-import { ListPagination } from "../../components/ListPagination";
-import { COL } from "../../components/tableTokens";
+import { InfiniteListFooter } from "../../components/LoadMore";
+import { COL, col } from "../../components/tableTokens";
 import { TruncatedTextField } from "../../components/TableColumns";
 import { dateLocale, tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const ToolListActions = ({ view, onViewChange }) => (
   <TopToolbar>
@@ -66,12 +67,24 @@ const toolFilters = [
   </ReferenceInput>,
 ];
 
+// Чотири фільтри й три кнопки мають стати в один рядок на ширині 1280.
+const narrowFilters = {
+  "@media (max-width: 1439.95px)": {
+    "& .RaFilterForm-root, & .filter-field .RaFilterFormInput-body": { columnGap: 0 },
+    "& .filter-field": { marginRight: 0.75 },
+    "& .filter-field .MuiFormControl-root": { minWidth: 0, width: 126 },
+    // «Усі типи» з кнопками очищення й списку не має обрізатися.
+    "& .filter-field[data-source='toolTypeId'] .MuiFormControl-root": { width: 152 },
+    "& .filter-field[data-source='q'] .MuiFormControl-root": { width: 184 },
+  },
+};
+
 // Обидва вигляди ведуть на один екран деталей (історія + мапа + фото детекції).
 const ToolDatagrid = () => (
   <Datagrid rowClick="show" bulkActionButtons={false} size="small">
-    <RowNumberField {...COL.fit} />
+    <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
     <TextField source="nickname" label={tr("nickname.name")} emptyText="—" {...COL.fit} />
-    <TextField source="serialNumber" label={tr("ToolList.seriinyi_nomer")} {...COL.fit} />
+    <TextField source="serialNumber" label={tr("ToolList.seriinyi_nomer")} {...col("fit", "key")} />
 
     {/* Модель і категорія — гнучкі текстові колонки: ділять залишок ширини. */}
     <ReferenceField source="modelId" reference="models" label={tr("ToolList.model")} link={false} {...COL.growLg}>
@@ -79,7 +92,7 @@ const ToolDatagrid = () => (
     </ReferenceField>
 
     {/* Категорія інструмента = довідник tool-types */}
-    <ReferenceField source="toolTypeId" reference="tool-types" label={tr("ToolList.typ")} link={false} {...COL.grow}>
+    <ReferenceField source="toolTypeId" reference="tool-types" label={tr("ToolList.typ")} link={false} {...col("grow", "minor")}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 
@@ -92,10 +105,10 @@ const ToolDatagrid = () => (
       label={tr("ToolList.tsina")}
       locales={dateLocale()}
       options={{ style: "currency", currency: "UAH", maximumFractionDigits: 0 }}
-      {...COL.num}
+      {...col("num", "minor")}
     />
 
-    <RowEditButton {...COL.fit} />
+    <RowEditButton label={<HiddenLabel id="actions" />} {...COL.fit} />
   </Datagrid>
 );
 
@@ -103,9 +116,10 @@ export const ToolList = () => {
   const [view, setView] = useViewMode("tools");
 
   return (
-    <List pagination={<ListPagination />}
+    <InfiniteList perPage={50} pagination={<InfiniteListFooter />}
       actions={<ToolListActions view={view} onViewChange={setView} />}
       filters={toolFilters}
+      sx={narrowFilters}
       sort={{ field: "createdAt", order: "DESC" }}
       title={tr("ToolList.kataloh_instrumentu")}
     >
@@ -113,6 +127,6 @@ export const ToolList = () => {
       <Fade in key={view} timeout={220}>
         <div>{view === VIEW_CARDS ? <CardGrid><ToolCard /></CardGrid> : <ToolDatagrid />}</div>
       </Fade>
-    </List>
+    </InfiniteList>
   );
 };

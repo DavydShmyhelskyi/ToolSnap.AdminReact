@@ -1,5 +1,5 @@
 import {
-  List,
+  InfiniteList,
   Datagrid,
   TextField,
   NumberField,
@@ -21,11 +21,12 @@ import { CardGrid } from "../../components/cards/CardGrid";
 import { VehicleCard } from "../../components/cards/VehicleCard";
 import { useViewMode, VIEW_CARDS } from "../../hooks/useViewMode";
 
-import { ListPagination } from "../../components/ListPagination";
-import { COL } from "../../components/tableTokens";
+import { InfiniteListFooter } from "../../components/LoadMore";
+import { COL, col } from "../../components/tableTokens";
 import { TruncatedTextField } from "../../components/TableColumns";
 import { tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const VehicleListActions = ({ view, onViewChange }) => (
   <TopToolbar>
@@ -56,14 +57,14 @@ const filters = [
 
 const VehicleDatagrid = () => (
   <Datagrid rowClick="show" bulkActionButtons={false} size="small">
-    <RowNumberField {...COL.fit} />
-    <TextField source="plateNumber" label={tr("VehicleList.derzhnomer")} emptyText="—" {...COL.fit} />
+    <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
+    <TextField source="plateNumber" label={tr("VehicleList.derzhnomer")} emptyText="—" {...col("fit", "key")} />
 
     <ReferenceField source="vehicleModelId" reference="vehicle-models" label={tr("VehicleList.model")} link={false} {...COL.growLg}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 
-    <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleList.katehoriia")} link={false} {...COL.grow}>
+    <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleList.katehoriia")} link={false} {...col("grow", "minor")}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 
@@ -71,9 +72,9 @@ const VehicleDatagrid = () => (
     <VehicleAvailabilityField label={tr("VehicleList.zakriplennia")} {...COL.fit} />
     <VehicleDriverField label={tr("VehicleList.vodii")} {...COL.grow} />
 
-    <NumberField source="price" label={tr("VehicleList.vartist")} options={{ maximumFractionDigits: 0 }} {...COL.num} />
+    <NumberField source="price" label={tr("VehicleList.vartist")} options={{ maximumFractionDigits: 0 }} {...col("num", "minor")} />
 
-    <RowEditButton {...COL.fit} />
+    <RowEditButton label={<HiddenLabel id="actions" />} {...COL.fit} />
   </Datagrid>
 );
 
@@ -81,7 +82,7 @@ export const VehicleList = () => {
   const [view, setView] = useViewMode("vehicles");
 
   return (
-    <List pagination={<ListPagination />}
+    <InfiniteList perPage={50} pagination={<InfiniteListFooter />}
       actions={<VehicleListActions view={view} onViewChange={setView} />}
       filters={filters}
       sort={{ field: "createdAt", order: "DESC" }}
@@ -90,6 +91,6 @@ export const VehicleList = () => {
       <Fade in key={view} timeout={220}>
         <div>{view === VIEW_CARDS ? <CardGrid><VehicleCard /></CardGrid> : <VehicleDatagrid />}</div>
       </Fade>
-    </List>
+    </InfiniteList>
   );
 };

@@ -17,8 +17,10 @@ import { ExportButton } from "../../components/ExportButton";
 import { LocationMap } from "./LocationMap";
 
 import { ListPagination } from "../../components/ListPagination";
-import { tr } from "../../i18n";
+import { col, dateTime } from "../../components/tableTokens";
+import { dateLocale, tr } from "../../i18n";
 import { RowEditButton, RowDeleteButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const LocationListActions = () => (
   <TopToolbar>
@@ -53,18 +55,18 @@ export const LocationList = () => {
     <LocationMap />
     {narrow ? <LocationSimpleList /> : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
-      <RowNumberField />
-      <TextField source="name" label={tr("LocationList.nazva")} />
+      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
+      <TextField source="name" label={tr("LocationList.nazva")} {...col("key")} />
       <ReferenceField source="locationTypeId" reference="location-types" label={tr("LocationList.typ")} link={false}>
         <TextField source="title" />
       </ReferenceField>
       <TextField source="address" label={tr("LocationList.adresa")} emptyText="—" />
-      <NumberField source="latitude" label={tr("LocationList.shyrota")} />
-      <NumberField source="longitude" label={tr("LocationList.dovhota")} />
+      <NumberField source="latitude" label={tr("LocationList.shyrota")} {...col("num", "minor")} />
+      <NumberField source="longitude" label={tr("LocationList.dovhota")} {...col("num", "minor")} />
       <BooleanField source="isActive" label={tr("LocationList.aktyvna")} />
-      <DateField source="createdAt" label={tr("LocationList.stvoreno")} showTime />
-      <RowEditButton />
-      <RowDeleteButton />
+      <DateField source="createdAt" label={tr("LocationList.stvoreno")} {...dateTime(dateLocale())} {...col("fit", "minor")} />
+      <RowEditButton label={<HiddenLabel id="actions" />} />
+      <RowDeleteButton label={<HiddenLabel id="actions" />} />
     </Datagrid>
     )}
   </List>

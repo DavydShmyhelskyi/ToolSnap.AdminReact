@@ -12,6 +12,7 @@ import {
 import { Alert } from "@mui/material";
 import { useWatch } from "react-hook-form";
 import { tr } from "../../i18n";
+import { SessionSummary } from "../photoSessions/SessionFields";
 
 // Модель фільтруємо категорією та брендом — сервер відхилить модель,
 // що належить іншому типу.
@@ -43,7 +44,7 @@ export const DetectedToolCreate = () => (
       </Alert>
 
       <ReferenceInput source="photoSessionId" reference="photo-sessions">
-        <SelectInput optionText="id" label={tr("DetectedToolCreate.sesiia_ziomky")} validate={[required()]} fullWidth />
+        <SelectInput optionText={<SessionSummary />} label={tr("DetectedToolCreate.sesiia_ziomky")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
       <ReferenceInput source="toolTypeId" reference="tool-types">

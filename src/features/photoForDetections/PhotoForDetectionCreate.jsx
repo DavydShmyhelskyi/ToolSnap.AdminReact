@@ -11,6 +11,7 @@ import {
 import { Box } from "@mui/material";
 import { FileInput } from "../../components/FileInput";
 import { tr } from "../../i18n";
+import { SessionSummary } from "../photoSessions/SessionFields";
 
 export const PhotoForDetectionCreate = () => {
   const [file, setFile] = useState(null);
@@ -41,7 +42,7 @@ export const PhotoForDetectionCreate = () => {
     <Create transform={transform} mutationOptions={{ onSuccess }} title={tr("PhotoForDetectionCreate.foto_dlia_rozpiznavannia")}>
       <SimpleForm>
         <ReferenceInput source="photoSessionId" reference="photo-sessions">
-          <SelectInput optionText="id" label={tr("PhotoForDetectionCreate.sesiia_ziomky")} validate={[required()]} fullWidth />
+          <SelectInput optionText={<SessionSummary />} label={tr("PhotoForDetectionCreate.sesiia_ziomky")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
         <Box sx={{ width: "100%", mt: 2 }}>

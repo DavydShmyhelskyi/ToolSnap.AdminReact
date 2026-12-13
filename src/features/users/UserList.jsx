@@ -1,5 +1,5 @@
 import {
-  List,
+  InfiniteList,
   SimpleList,
   Datagrid,
   TextField,
@@ -19,10 +19,12 @@ import { useNarrowScreen } from "../../hooks/useNarrowScreen";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
-import { ListPagination } from "../../components/ListPagination";
+import { InfiniteListFooter } from "../../components/LoadMore";
 import { roleLabel } from "../../utils/roles";
-import { tr } from "../../i18n";
+import { col, dateTime } from "../../components/tableTokens";
+import { dateLocale, tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const UserListActions = () => (
   <TopToolbar>
@@ -71,12 +73,12 @@ const UserSimpleList = () => (
 export const UserList = () => {
   const narrow = useNarrowScreen();
   return (
-  <List pagination={<ListPagination />} actions={<UserListActions />} filters={userFilters} title={tr("UserList.pratsivnyky")}>
+  <InfiniteList perPage={50} pagination={<InfiniteListFooter />} actions={<UserListActions />} filters={userFilters} title={tr("UserList.pratsivnyky")}>
     {narrow ? <UserSimpleList /> : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
-      <RowNumberField />
-      <TextField source="fullName" label={tr("UserList.pib")} />
-      <TextField source="username" label={tr("UserList.lohin_2")} emptyText="—" />
+      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
+      <TextField source="fullName" label={tr("UserList.pib")} {...col("key")} />
+      <TextField source="username" label={tr("UserList.lohin_2")} emptyText="—" {...col("minor2")} />
       <TextField source="phone" label={tr("UserList.telefon")} emptyText="—" />
       <TextField source="email" label={tr("UserList.poshta")} emptyText="—" />
 
@@ -85,12 +87,12 @@ export const UserList = () => {
       </ReferenceField>
 
       <ActiveField label={tr("UserList.stan")} />
-      <BooleanField source="confirmedEmail" label={tr("UserList.poshtu_pidtverdzheno")} />
-      <DateField source="createdAt" label={tr("UserList.stvoreno")} showTime />
+      <BooleanField source="confirmedEmail" label={tr("UserList.poshtu_pidtverdzheno")} {...col("fit", "minor")} />
+      <DateField source="createdAt" label={tr("UserList.stvoreno")} {...dateTime(dateLocale())} {...col("fit", "minor")} />
 
-      <RowEditButton />
+      <RowEditButton label={<HiddenLabel id="actions" />} />
     </Datagrid>
     )}
-  </List>
+  </InfiniteList>
   );
 };

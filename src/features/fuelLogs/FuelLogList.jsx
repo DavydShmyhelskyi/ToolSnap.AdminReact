@@ -36,7 +36,9 @@ import { AuthImage } from "../../components/AuthImage";
 import { hasAccess } from "../../utils/roles";
 
 import { ListPagination } from "../../components/ListPagination";
-import { tr } from "../../i18n";
+import { col, dateTime } from "../../components/tableTokens";
+import { dateLocale, tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const Actions = () => (
   <TopToolbar>
@@ -146,7 +148,8 @@ const FuelLogActions = () => {
   return (
     <>
       <Box sx={{ display: "flex", gap: 0.5 }}>
-        <Button size="small" onClick={() => setDialog("receipt")}>
+        <Button size="small" onClick={() => setDialog("receipt")} aria-label={tr("FuelLogList.chek_zapravky")}
+          title={tr("FuelLogList.chek_zapravky")}>
           <ReceiptLongRoundedIcon fontSize="small" />
         </Button>
 
@@ -154,7 +157,8 @@ const FuelLogActions = () => {
           size="small"
           color="success"
           disabled={!pending || !canReview}
-          onClick={() => setDialog("approve")}
+          onClick={() => setDialog("approve")} aria-label={tr("FuelLogList.pidtverdyty_zapravku")}
+          title={tr("FuelLogList.pidtverdyty_zapravku")}
         >
           <CheckRoundedIcon fontSize="small" />
         </Button>
@@ -163,7 +167,8 @@ const FuelLogActions = () => {
           size="small"
           color="error"
           disabled={!pending || !canReview}
-          onClick={() => setDialog("reject")}
+          onClick={() => setDialog("reject")} aria-label={tr("FuelLogList.vidkhylyty_zapravku")}
+          title={tr("FuelLogList.vidkhylyty_zapravku")}
         >
           <CloseRoundedIcon fontSize="small" />
         </Button>
@@ -195,9 +200,9 @@ const filters = [
 export const FuelLogList = () => (
   <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "fueledAt", order: "DESC" }} title={tr("FuelLogList.zapravky")}>
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
-      <ReferenceField source="vehicleId" reference="vehicles" label={tr("FuelLogList.tekhnika")} link="edit">
+      <ReferenceField source="vehicleId" reference="vehicles" label={tr("FuelLogList.tekhnika")} link="edit" {...col("fit", "key")}>
         <TextField source="plateNumber" emptyText={tr("FuelLogList.bez_nomera")} />
       </ReferenceField>
 
@@ -206,10 +211,10 @@ export const FuelLogList = () => (
       </ReferenceField>
 
       <FuelStatusField label={tr("FuelLogList.status")} />
-      <TextField source="fuelKind" label={tr("FuelLogList.palne")} />
+      <TextField source="fuelKind" label={tr("FuelLogList.palne")} {...col("fit", "minor")} />
       <NumberField source="liters" label={tr("FuelLogList.litry")} options={{ maximumFractionDigits: 1 }} />
       <NumberField source="amount" label={tr("FuelLogList.suma")} options={{ maximumFractionDigits: 0 }} />
-      <DateField source="fueledAt" label={tr("FuelLogList.zapravleno")} showTime />
+      <DateField source="fueledAt" label={tr("FuelLogList.zapravleno")} {...dateTime(dateLocale())} />
 
       <FuelLogActions label={tr("FuelLogList.dii")} />
     </Datagrid>

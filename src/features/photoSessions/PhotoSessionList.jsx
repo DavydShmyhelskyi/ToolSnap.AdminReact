@@ -1,9 +1,8 @@
 import {
   List,
   Datagrid,
-  TextField,
+  FunctionField,
   NumberField,
-  ReferenceField,
   DateField,
   useRecordContext,
   useListContext,
@@ -13,8 +12,11 @@ import {
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
-import { tr } from "../../i18n";
+import { dateLocale, tr } from "../../i18n";
+import { dateTime } from "../../components/tableTokens";
+import { ActionName, SmallId, SubjectName, WorkerName } from "./SessionFields";
 import { RowDeleteButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const PhotoSessionListActions = () => (
   <TopToolbar>
@@ -35,14 +37,22 @@ RowNumberField.defaultProps = { label: "#" };
 export const PhotoSessionList = () => (
   <List pagination={<ListPagination />} actions={<PhotoSessionListActions />} title={tr("PhotoSessionList.sesii_ziomky")}>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
+      <FunctionField
+        label={tr("sessions.action")}
+        render={() => (
+          <>
+            <ActionName />
+            <SmallId />
+          </>
+        )}
+      />
+      <WorkerName label={tr("sessions.worker")} />
+      <SubjectName label={tr("sessions.subject")} />
       <NumberField source="latitude" label={tr("PhotoSessionList.shyrota")} />
       <NumberField source="longitude" label={tr("PhotoSessionList.dovhota")} />
-      <ReferenceField source="actionTypeId" reference="action-types" label={tr("PhotoSessionList.typ_dii")} link={false}>
-        <TextField source="title" />
-      </ReferenceField>
-      <DateField source="createdAt" label={tr("PhotoSessionList.stvoreno")} showTime />
-      <RowDeleteButton />
+      <DateField source="createdAt" label={tr("PhotoSessionList.stvoreno")} {...dateTime(dateLocale())} />
+      <RowDeleteButton label={<HiddenLabel id="actions" />} />
     </Datagrid>
   </List>
 );

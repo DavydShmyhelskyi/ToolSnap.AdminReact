@@ -13,6 +13,7 @@ import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const LocationTypeListActions = () => (
   <TopToolbar>
@@ -35,7 +36,7 @@ const filters = [<SearchInput source="q" alwaysOn placeholder={tr("LocationTypeL
 export const LocationTypeList = () => (
   <List pagination={<ListPagination />} actions={<LocationTypeListActions />} filters={filters} title={tr("LocationTypeList.typy_lokatsii")}>
     <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("LocationTypeList.typ_lokatsii")} />
       <CompanyEntryButtons />
     </Datagrid>

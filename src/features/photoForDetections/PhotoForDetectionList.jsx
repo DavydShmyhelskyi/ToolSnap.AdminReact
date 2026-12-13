@@ -12,8 +12,11 @@ import {
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
-import { tr } from "../../i18n";
+import { dateLocale, tr } from "../../i18n";
+import { COL, dateTime } from "../../components/tableTokens";
+import { SessionSummary, SubjectName, WorkerName } from "../photoSessions/SessionFields";
 import { RowDeleteButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const PhotoForDetectionListActions = () => (
   <TopToolbar>
@@ -34,13 +37,19 @@ RowNumberField.defaultProps = { label: "#" };
 export const PhotoForDetectionList = () => (
   <List pagination={<ListPagination />} actions={<PhotoForDetectionListActions />} title={tr("PhotoForDetectionList.foto_dlia_rozpiznavannia")}>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
-      <RowNumberField />
-      <ReferenceField source="photoSessionId" reference="photo-sessions" label={tr("PhotoForDetectionList.sesiia_ziomky")} link={false}>
-        <TextField source="id" />
+      <RowNumberField label={<HiddenLabel id="number" />} />
+      <ReferenceField source="photoSessionId" reference="photo-sessions" label={tr("PhotoForDetectionList.sesiia_ziomky")} link={false} {...COL.fit}>
+        <SessionSummary />
+      </ReferenceField>
+      <ReferenceField source="photoSessionId" reference="photo-sessions" label={tr("sessions.worker")} link={false}>
+        <WorkerName />
+      </ReferenceField>
+      <ReferenceField source="photoSessionId" reference="photo-sessions" label={tr("sessions.subject")} link={false}>
+        <SubjectName />
       </ReferenceField>
       <TextField source="originalName" label={tr("PhotoForDetectionList.fail")} />
-      <DateField source="uploadDate" label={tr("PhotoForDetectionList.zavantazheno")} showTime />
-      <RowDeleteButton />
+      <DateField source="uploadDate" label={tr("PhotoForDetectionList.zavantazheno")} {...dateTime(dateLocale())} />
+      <RowDeleteButton label={<HiddenLabel id="actions" />} />
     </Datagrid>
   </List>
 );

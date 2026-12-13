@@ -4,7 +4,6 @@ import { Link, useLocation } from "react-router-dom";
 import {
   Badge,
   Box,
-  Chip,
   ClickAwayListener,
   Collapse,
   Divider,
@@ -70,14 +69,37 @@ const readOpen = () => {
   }
 };
 
+// Лічильник на куті іконки — лише в згорнутому меню.
 const Count = ({ count, children }) => (
-  <Badge badgeContent={count} color="error" max={99} invisible={!count}>
+  <Badge badgeContent={count} color="error" max={99} invisible={!count}
+    slotProps={{ badge: count ? { role: "img", "aria-label": tr("attention.count", { count }) } : {} }}>
     {children}
   </Badge>
 );
 
+// Окрема колонка праворуч у кожному рядку: назва переноситься й під лічильник не заходить.
+const Pill = ({ count }) => (
+  <Box sx={{ width: 24, flexShrink: 0, display: "flex", justifyContent: "flex-end" }}>
+    {count > 0 && (
+      <Box component="span" role="img" aria-label={tr("attention.count", { count })}
+        sx={{ minWidth: 20, height: 20, px: 0.5, borderRadius: 10, bgcolor: "error.main",
+          color: "error.contrastText", fontSize: 11, fontWeight: 700, lineHeight: "20px", textAlign: "center" }}>
+        {count > 99 ? "99+" : count}
+      </Box>
+    )}
+  </Box>
+);
+
+// Місце під стрілку групи, щоб лічильники всіх рядків стояли в одну колонку.
+const Chevron = ({ children }) => (
+  <Box sx={{ width: 16, flexShrink: 0, display: "flex", justifyContent: "center" }}>{children}</Box>
+);
+
+const textSx = { minWidth: 0, "& .MuiListItemText-primary": { whiteSpace: "normal", overflowWrap: "break-word" } };
+
 const rowSx = (highlighted) => ({
   borderRadius: 1,
+  pr: 0.5,
   mx: 0.5,
   my: 0.25,
   // Смужка активного пункту — світлий відтінок акценту: видима в обох темах.
@@ -96,13 +118,12 @@ const SubItem = ({ item, count, onClick }) => {
       to={item.to}
       selected={selected}
       onClick={onClick}
-      sx={{ ...rowSx(selected), pl: 4, py: 0.25 }}
+      sx={{ ...rowSx(selected), pl: 3, py: 0.25 }}
     >
       <ListItemIcon sx={{ minWidth: 28, color: "inherit", "& svg": { fontSize: 18 } }}>{item.icon}</ListItemIcon>
-      <ListItemText primary={item.label} slotProps={{ primary: { variant: "body2" } }} />
-      {count > 0 && (
-        <Chip size="small" color="error" label={count} aria-label={tr("attention.count", { count })} />
-      )}
+      <ListItemText primary={item.label} sx={textSx} slotProps={{ primary: { variant: "body2" } }} />
+      <Pill count={count} />
+      <Chevron />
     </ListItemButton>
   );
 };
@@ -150,23 +171,28 @@ const MenuGroup = ({ icon, label, items, sidebarOpen, expanded, highlighted, cou
         sx={rowSx(highlighted)}
       >
         {/* Колір успадковується: в активному пункті він білий (тема, MuiDrawer). */}
-        <ListItemIcon sx={{ minWidth: 40, color: "inherit" }}>
-          <Count count={expanded && sidebarOpen ? 0 : total}>{icon}</Count>
+        <ListItemIcon sx={{ minWidth: 34, color: "inherit" }}>
+          {sidebarOpen ? icon : <Count count={total}>{icon}</Count>}
         </ListItemIcon>
         {sidebarOpen && (
           <>
             <ListItemText
               primary={label}
+              sx={textSx}
               slotProps={{ primary: { sx: { fontWeight: highlighted ? 700 : 500 } } }}
             />
-            <ChevronRightRoundedIcon
-              fontSize="small"
-              sx={{
-                color: "text.disabled",
-                transform: expanded ? "rotate(90deg)" : "none",
-                transition: "transform 180ms ease",
-              }}
-            />
+            {/* Сума підпунктів видна й тоді, коли група розгорнута. */}
+            <Pill count={total} />
+            <Chevron>
+              <ChevronRightRoundedIcon
+                fontSize="small"
+                sx={{
+                  color: "text.disabled",
+                  transform: expanded ? "rotate(90deg)" : "none",
+                  transition: "transform 180ms ease",
+                }}
+              />
+            </Chevron>
           </>
         )}
       </ListItemButton>
@@ -327,18 +353,19 @@ export const CustomMenu = () => {
   ];
 
   const renderGroup = (source) => {
-    const entry = { ...source, items: source.items.filter(granted) };
+    // key передається окремо: React не дозволяє розгортати його разом з іншими властивостями.
+    const { key, ...entry } = { ...source, items: source.items.filter(granted) };
     const active = entry.items.some((i) => location.pathname.startsWith(i.to));
     return (
       <MenuGroup
-        key={entry.key}
+        key={key}
         {...entry}
         sidebarOpen={sidebarOpen}
-        expanded={sidebarOpen ? openGroups.has(entry.key) : flyout === entry.key}
+        expanded={sidebarOpen ? openGroups.has(key) : flyout === key}
         highlighted={active}
         counts={counts}
-        onToggle={() => toggle(entry.key)}
-        onClose={() => close(entry.key)}
+        onToggle={() => toggle(key)}
+        onClose={() => close(key)}
       />
     );
   };
@@ -355,10 +382,16 @@ export const CustomMenu = () => {
         onClick={() => setFlyout(null)}
         sx={rowSx(selected)}
       >
-        <ListItemIcon sx={{ minWidth: 40, color: "inherit" }}>
-          <Count count={counts[entry.to]}>{entry.icon}</Count>
+        <ListItemIcon sx={{ minWidth: 34, color: "inherit" }}>
+          {sidebarOpen ? entry.icon : <Count count={counts[entry.to]}>{entry.icon}</Count>}
         </ListItemIcon>
-        {sidebarOpen && <ListItemText primary={entry.label} slotProps={{ primary: { sx: { fontWeight: 500 } } }} />}
+        {sidebarOpen && (
+          <>
+            <ListItemText primary={entry.label} sx={textSx} slotProps={{ primary: { sx: { fontWeight: 500 } } }} />
+            <Pill count={counts[entry.to]} />
+            <Chevron />
+          </>
+        )}
       </ListItemButton>
     );
   };
@@ -366,7 +399,8 @@ export const CustomMenu = () => {
   return (
     // Клік поза меню закриває спливне меню згорнутої панелі.
     <ClickAwayListener onClickAway={() => setFlyout(null)}>
-      <List sx={{ pt: 1 }}>
+      {/* nav, а не ul: серед пунктів є посилання, кнопки й роздільник, а не лише li. */}
+      <List component="nav" sx={{ pt: 1 }}>
         {single(item("/", "Menu.ohliad", DashboardRoundedIcon))}
         <Divider sx={{ my: 1 }} />
         {isAppDeveloper(permissions) ? (

@@ -17,7 +17,9 @@ import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
+import { SessionSummary } from "../photoSessions/SessionFields";
 import { RowDeleteButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const DetectedToolListActions = () => (
   <TopToolbar>
@@ -96,7 +98,7 @@ RedFlagField.defaultProps = { label: tr("DetectedToolList.poznachka") };
 
 const detectedFilters = [
   <ReferenceInput source="photoSessionId" reference="photo-sessions" label={tr("DetectedToolList.sesiia")} key="session">
-    <SelectInput optionText="id" label={tr("DetectedToolList.sesiia_ziomky")} emptyText={tr("DetectedToolList.usi_sesii")} />
+    <SelectInput optionText={<SessionSummary />} label={tr("DetectedToolList.sesiia_ziomky")} emptyText={tr("DetectedToolList.usi_sesii")} />
   </ReferenceInput>,
   <SelectInput
     source="isGenericModel"
@@ -125,7 +127,7 @@ const detectedFilters = [
 export const DetectedToolList = () => (
   <List pagination={<ListPagination />} actions={<DetectedToolListActions />} filters={detectedFilters} title={tr("DetectedToolList.rozpiznani_instrumenty")}>
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
 
       <ReferenceField source="toolTypeId" reference="tool-types" label={tr("DetectedToolList.katehoriia")} link={false} emptyText="—">
         <TextField source="title" />
@@ -137,7 +139,7 @@ export const DetectedToolList = () => (
       <ConfidenceField label={tr("DetectedToolList.vpevnenist")} />
       <RedFlagField label={tr("DetectedToolList.poznachka")} />
 
-      <RowDeleteButton />
+      <RowDeleteButton label={<HiddenLabel id="actions" />} />
     </Datagrid>
   </List>
 );

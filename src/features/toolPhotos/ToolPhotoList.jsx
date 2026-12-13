@@ -3,17 +3,18 @@ import {
   Datagrid,
   TextField,
   ReferenceField,
-  DateField,
   useRecordContext,
   useListContext,
   TopToolbar,
   CreateButton,
 } from "react-admin";
 import { ExportButton } from "../../components/ExportButton";
+import { TableDateField } from "../../components/TableDateField";
 
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
 import { RowDeleteButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const ToolPhotoListActions = () => (
   <TopToolbar>
@@ -34,16 +35,16 @@ RowNumberField.defaultProps = { label: "#" };
 export const ToolPhotoList = () => (
   <List pagination={<ListPagination />} actions={<ToolPhotoListActions />} title={tr("ToolPhotoList.foto_instrumentu")}>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="originalName" label={tr("ToolPhotoList.fail")} />
       <ReferenceField source="toolId" reference="tools" label={tr("ToolPhotoList.instrument")} link="edit">
         <TextField source="serialNumber" />
       </ReferenceField>
-      <DateField source="uploadDate" label={tr("ToolPhotoList.zavantazheno")} showTime />
+      <TableDateField source="uploadDate" label={tr("ToolPhotoList.zavantazheno")} />
       <ReferenceField source="photoTypeId" reference="photo-types" label={tr("ToolPhotoList.typ_foto")} link={false}>
         <TextField source="title" />
       </ReferenceField>
-      <RowDeleteButton />
+      <RowDeleteButton label={<HiddenLabel id="actions" />} />
     </Datagrid>
   </List>
 );

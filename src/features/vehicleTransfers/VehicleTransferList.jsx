@@ -2,7 +2,6 @@ import {
   List,
   Datagrid,
   TextField,
-  DateField,
   ReferenceField,
   ReferenceInput,
   SelectInput,
@@ -11,11 +10,13 @@ import {
   useListContext,
 } from "react-admin";
 import { ExportButton } from "../../components/ExportButton";
+import { TableDateField } from "../../components/TableDateField";
 import { TransferStatusField, TRANSFER_STATUS_CHOICES } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
 import { AttentionField } from "../../components/Attention";
 import { tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 // Журнал передач техніки між водіями: ініціює водій у застосунку.
 const VehicleTransferListActions = () => (
@@ -63,7 +64,7 @@ export const VehicleTransferList = () => (
     title={tr("VehicleTransferList.peredachi_tekhniky")}
   >
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
 
       <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleTransferList.tekhnika")} link="edit" emptyText="—">
         <TextField source="plateNumber" emptyText={tr("VehicleTransferList.bez_nomera")} />
@@ -78,8 +79,8 @@ export const VehicleTransferList = () => (
       </ReferenceField>
 
       <TransferStatusField source="status" label={tr("VehicleTransferList.status")} />
-      <DateField source="initiatedAt" label={tr("VehicleTransferList.initsiiovano")} showTime />
-      <DateField source="respondedAt" label={tr("VehicleTransferList.vidpovid")} showTime emptyText="—" />
+      <TableDateField source="initiatedAt" label={tr("VehicleTransferList.initsiiovano")} />
+      <TableDateField source="respondedAt" label={tr("VehicleTransferList.vidpovid")} emptyText="—" />
       <AttentionField subjectType="vehicle_transfer" label={tr("VehicleTransferList.poznachky")} />
     </Datagrid>
   </List>

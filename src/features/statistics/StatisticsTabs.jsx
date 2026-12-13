@@ -52,7 +52,7 @@ const Tile = ({ label, value, hint }) => (
       <Typography variant="body2" color="text.secondary">
         {label}
       </Typography>
-      <Typography variant="h4">{value}</Typography>
+      <Typography component="p" variant="h4">{value}</Typography>
       {hint && (
         <Typography variant="caption" color="text.secondary">
           {hint}

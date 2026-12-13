@@ -29,9 +29,10 @@ export const DeveloperCompaniesPage = () => {
   };
 
   return (
-    <Box sx={{ p: 2, display: "grid", gap: 2, maxWidth: 700 }}>
+    <Box sx={{ p: 2, display: "grid", gap: 2, alignItems: "start",
+      gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))" }}>
       <Title title={tr("devaccess.companies")} />
-      <Box component="form" onSubmit={redeem} sx={{ display: "flex", gap: 2 }}>
+      <Box component="form" onSubmit={redeem} sx={{ display: "flex", gap: 2, gridColumn: "1 / -1" }}>
         <TextField size="small" name="code" autoComplete="off" label={tr("devaccess.code")} value={code}
           onChange={(e) => setCode(e.target.value)} />
         <Button type="submit" variant="contained" disabled={!code.trim()}>{tr("devaccess.redeem")}</Button>

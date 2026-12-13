@@ -1,5 +1,5 @@
 // Автоматична перевірка доступності (axe-core) ключових компонентів панелі.
-// Запуск: `npm run test:a11y`. У CI цей крок лише попереджає (docs/ui-ux.md, крок U0).
+// Запуск: `npm run test:a11y`. У CI порушення ламає збірку.
 // Контраст у jsdom не рахується (немає справжнього рендерингу) — його перевіряє
 // src/theme/theme.test.js за кольорами теми.
 import { forwardRef, useEffect } from "react";
@@ -9,6 +9,7 @@ import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("react-admin", () => ({
+  Title: () => null,
   usePermissions: () => ({ permissions: "admin" }),
   useDataProvider: () => ({
     getResource: (path) => {

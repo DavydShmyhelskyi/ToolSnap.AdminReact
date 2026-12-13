@@ -41,7 +41,11 @@ export const readVisibleTable = (root = document) => {
   const headers = [];
 
   headerCells.forEach((cell, index) => {
-    const label = (cell.innerText ?? "").trim();
+    // textContent, а не innerText: прихована на вузькому екрані колонка інакше мала б
+    // підпис в іншому регістрі, ніж видимі (вони великими літерами лише візуально).
+    const copy = cell.cloneNode(true);
+    copy.querySelectorAll('[data-export="skip"]').forEach((hidden) => hidden.remove());
+    const label = (copy.textContent ?? "").trim();
     if (!label) return;
 
     keptIndexes.push(index);
@@ -52,7 +56,11 @@ export const readVisibleTable = (root = document) => {
 
   const rows = Array.from(table.querySelectorAll("tbody tr")).map((row) => {
     const cells = Array.from(row.querySelectorAll("td"));
-    return keptIndexes.map((index) => (cells[index]?.innerText ?? "").trim().replace(/\s+/g, " "));
+    return keptIndexes.map((index) => {
+      // Коли на екрані значення скорочене (дати без секунд), в експорт іде повне.
+      const full = cells[index]?.querySelector("[data-export-value]")?.getAttribute("data-export-value");
+      return (full ?? cells[index]?.innerText ?? "").trim().replace(/\s+/g, " ");
+    });
   });
 
   return { headers, rows };

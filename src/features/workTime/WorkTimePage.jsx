@@ -29,7 +29,10 @@ import {
 import { defaultPeriod } from "../statistics/period";
 import { formatMoment } from "../../utils/datetime";
 import { duration } from "./duration";
+import { LoadMore } from "../../components/LoadMore";
+import { useChunked } from "../../components/useChunked";
 import { dateLocale, tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 // Значення для <input type="datetime-local"> у місцевому часі.
 const toLocalInput = (value) => {
@@ -53,7 +56,7 @@ const Tile = ({ label, value, hint, tone }) => (
       <Typography variant="body2" color="text.secondary">
         {label}
       </Typography>
-      <Typography variant="h4" color={tone}>
+      <Typography component="p" variant="h4" color={tone}>
         {value}
       </Typography>
       {hint && (
@@ -254,11 +257,13 @@ const Shifts = ({ shifts, onEdit }) =>
             <TableCell>{tr("WorkTimePage.kinets")}</TableCell>
             <TableCell align="right">{tr("WorkTimePage.perervy")}</TableCell>
             <TableCell align="right">{tr("WorkTimePage.vidpratsovano")}</TableCell>
-            <TableCell />
+            <TableCell>
+              <HiddenLabel id="actions" />
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
-          {[...shifts].reverse().map((shift) => (
+          {shifts.map((shift) => (
             <TableRow key={shift.id} hover>
               <TableCell>{shift.userName}</TableCell>
               <TableCell>{shift.locationName}</TableCell>
@@ -303,10 +308,9 @@ export const WorkTimePage = () => {
     queryKey: ["work-time", "stats", period.from, period.to],
     queryFn: () => dataProvider.getResource(`statistics/work-time?${range}`),
   });
-  const shifts = useQuery({
-    queryKey: ["work-time", "shifts", period.from, period.to],
-    queryFn: () => dataProvider.getResource(`work-shifts?${range}`),
-  });
+  // Зміни — порціями, найновіші зверху.
+  const shifts = useChunked("work-time", "work-shifts",
+    { from: period.from, to: period.to, _sort: "startedAt", _order: "DESC" });
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["work-time"] });
 
@@ -314,7 +318,7 @@ export const WorkTimePage = () => {
     <Stack spacing={2} sx={{ p: 2 }}>
       <Title title={tr("WorkTimePage.robochyi_chas")} />
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ sm: "center" }}>
-        <Typography variant="h5" sx={{ flex: 1 }}>
+        <Typography component="h2" variant="h5" sx={{ flex: 1 }}>
           {tr("WorkTimePage.robochyi_chas")}
         </Typography>
         <TextField
@@ -366,7 +370,12 @@ export const WorkTimePage = () => {
       {tab === 0 &&
         (stats.data ? <Timesheet stats={stats.data} period={period} /> : <Loading query={stats} />)}
       {tab === 1 &&
-        (shifts.data ? <Shifts shifts={shifts.data} onEdit={setEditing} /> : <Loading query={shifts} />)}
+        (shifts.total == null ? <Loading query={{ isPending: !shifts.error, error: shifts.error }} /> : (
+          <>
+            <Shifts shifts={shifts.rows} onEdit={setEditing} />
+            {shifts.total > 0 && <LoadMore {...shifts} />}
+          </>
+        ))}
 
       {editing && (
         <CorrectDialog

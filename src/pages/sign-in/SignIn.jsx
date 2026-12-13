@@ -1,290 +1,141 @@
-import * as React from 'react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Checkbox from '@mui/material/Checkbox';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Divider from '@mui/material/Divider';
-import FormLabel from '@mui/material/FormLabel';
-import FormControl from '@mui/material/FormControl';
-import Link from '@mui/material/Link';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
-import Stack from '@mui/material/Stack';
-import MuiCard from '@mui/material/Card';
-import Alert from '@mui/material/Alert';
-import CircularProgress from '@mui/material/CircularProgress';
-import IconButton from '@mui/material/IconButton';
-import InputAdornment from '@mui/material/InputAdornment';
-import Tooltip from '@mui/material/Tooltip';
+import { useEffect, useState } from 'react';
+import {
+  Alert, Box, Button, Card, Divider, IconButton, InputAdornment, Link, Stack, TextField, Tooltip, Typography,
+} from '@mui/material';
 import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
-import { styled } from '@mui/material/styles';
-import { useLogin, useNotify } from 'react-admin';
+import { useLogin } from 'react-admin';
 import ForgotPassword from './components/ForgotPassword';
 import { ChangeTemporaryPassword } from './ChangeTemporaryPassword';
 import CodeLogin from './CodeLogin';
+import { API_URL } from '../../config';
 import { tr } from "../../i18n";
 
-const Card = styled(MuiCard)(({ theme }) => ({
-  display: 'flex',
-  flexDirection: 'column',
-  alignSelf: 'center',
-  width: '100%',
-  padding: theme.spacing(4),
-  gap: theme.spacing(2),
-  margin: '0 auto',
-  [theme.breakpoints.up('sm')]: {
-    maxWidth: '450px',
-  },
-  boxShadow:
-    'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
-  ...theme.applyStyles('dark', {
-    boxShadow:
-      'hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px',
-  }),
-}));
+// Чи приймає сервер пароль у панель. Типово так; форму ховаємо, лише коли сервер каже «ні».
+const usePasswordLogin = () => {
+  const [allowed, setAllowed] = useState(true);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve(fetch(`${API_URL}/auth/admin-login/methods`))
+      .then((response) => (response?.ok ? response.json() : null))
+      .then((methods) => !cancelled && methods && setAllowed(Boolean(methods.password)))
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+  return allowed;
+};
 
-const SignInContainer = styled(Stack)(({ theme }) => ({
-  height: 'calc((1 - var(--template-frame-height, 0)) * 100dvh)',
-  minHeight: '100%',
-  width: '100%',
-  justifyContent: 'center',
-  alignItems: 'center',
-  padding: theme.spacing(2),
-  [theme.breakpoints.up('sm')]: {
-    padding: theme.spacing(4),
-  },
-  '&::before': {
-    content: '""',
-    display: 'block',
-    position: 'absolute',
-    zIndex: -1,
-    inset: 0,
-    backgroundImage:
-      'radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))',
-    backgroundRepeat: 'no-repeat',
-    ...theme.applyStyles('dark', {
-      backgroundImage:
-        'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
-    }),
-  },
-}));
+const Brand = () => (
+  <Stack direction="row" spacing={1.5} alignItems="center">
+    <Box aria-hidden sx={{ width: 44, height: 44, flexShrink: 0, bgcolor: 'primary.main',
+      mask: 'url(/logo.png) center / contain no-repeat', WebkitMask: 'url(/logo.png) center / contain no-repeat' }} />
+    <Box>
+      <Typography sx={{ fontSize: '1.25rem', fontWeight: 800, lineHeight: 1.2 }}>ToolSnap</Typography>
+      <Typography variant="body2" color="text.secondary">{tr('SignIn.oblik_instrumentu')}</Typography>
+    </Box>
+  </Stack>
+);
 
-export default function SignIn() {
-  const [emailError, setEmailError] = React.useState(false);
-  const [emailErrorMessage, setEmailErrorMessage] = React.useState('');
-  const [showPassword, setShowPassword] = React.useState(false);
-  const [passwordError, setPasswordError] = React.useState(false);
-  const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
-  const [open, setOpen] = React.useState(false);
-  const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState('');
-  const [temporary, setTemporary] = React.useState(null);
+const PasswordForm = ({ onTemporary }) => {
   const login = useLogin();
-  const notify = useNotify();
+  const [visible, setVisible] = useState(false);
+  const [forgot, setForgot] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [missing, setMissing] = useState({});
 
-  const handleClickOpen = () => {
-    setOpen(true);
-  };
-
-  const handleClose = () => {
-    setOpen(false);
-  };
-
-  const validateInputs = () => {
-    const loginField = document.getElementById('login');
-    const password = document.getElementById('password');
-
-    let isValid = true;
-
-    if (!loginField.value.trim()) {
-      setEmailError(true);
-      setEmailErrorMessage(tr("SignIn.vvedit_poshtu_telefon_abo"));
-      isValid = false;
-    } else {
-      setEmailError(false);
-      setEmailErrorMessage('');
-    }
-
-    if (!password.value || password.value.length < 6) {
-      setPasswordError(true);
-      setPasswordErrorMessage(tr("SignIn.parol_maie_mistyty_shchonaimenshe"));
-      isValid = false;
-    } else {
-      setPasswordError(false);
-      setPasswordErrorMessage('');
-    }
-
-    return isValid;
-  };
-
-  const handleSubmit = async (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    
-    if (!validateInputs()) {
-      return;
-    }
+    const data = new FormData(event.currentTarget);
+    const name = data.get('username').trim();
+    const password = data.get('password');
+    const errors = {
+      username: name ? '' : tr('SignIn.vvedit_poshtu_telefon_abo'),
+      password: password.length >= 6 ? '' : tr('SignIn.parol_maie_mistyty_shchonaimenshe'),
+    };
+    setMissing(errors);
+    if (errors.username || errors.password) return;
 
     setLoading(true);
     setError('');
-
-    const data = new FormData(event.currentTarget);
-    const loginName = data.get('username').trim();
-    const password = data.get('password');
-
     try {
-      await login({ login: loginName, password });
+      await login({ login: name, password });
     } catch (err) {
-      if (err.mustChangePassword) {
-        setTemporary({ ...err.mustChangePassword, login: loginName, password });
-        setLoading(false);
-        return;
-      }
-      setError(err.message || tr("SignIn.ne_vdalosia_uviity"));
       setLoading(false);
-      notify(tr("SignIn.ne_vdalosia_uviity"), { type: 'warning' });
+      if (err.mustChangePassword) return onTemporary({ ...err.mustChangePassword, login: name, password });
+      setError(err.message || tr('SignIn.ne_vdalosia_uviity'));
     }
   };
 
+  const eye = visible ? tr('SignIn.skhovaty_parol') : tr('SignIn.pokazaty_parol');
+
   return (
-    <SignInContainer direction="column">
-      <Card variant="outlined">
-          <Typography
-            component="h1"
-            variant="h4"
-            sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
-          >
-            {tr("SignIn.vkhid")}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ width: '100%' }}>
-            {tr("SignIn.toolsnap_oblik_instrumentu")}
-          </Typography>
-          
-          {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {error}
-            </Alert>
-          )}
+    <Box component="form" onSubmit={submit} noValidate sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      {error && <Alert severity="error">{error}</Alert>}
+      {/* name і autocomplete — те, за чим менеджер паролів знаходить поля. */}
+      <TextField id="login" name="username" autoComplete="username" type="text" autoFocus required fullWidth
+        label={tr('SignIn.poshta_telefon_abo_im')} disabled={loading}
+        error={Boolean(missing.username)} helperText={missing.username} />
+      <TextField id="password" name="password" autoComplete="current-password" required fullWidth
+        type={visible ? 'text' : 'password'} label={tr('SignIn.parol')} disabled={loading}
+        error={Boolean(missing.password)} helperText={missing.password}
+        slotProps={{
+          input: {
+            endAdornment: (
+              <InputAdornment position="end">
+                <Tooltip title={eye}>
+                  {/* type="button": інакше кнопка в формі надсилає її. */}
+                  <IconButton type="button" edge="end" size="small" aria-label={eye} aria-pressed={visible}
+                    onClick={() => setVisible((v) => !v)}>
+                    {visible ? <VisibilityOffRoundedIcon fontSize="small" /> : <VisibilityRoundedIcon fontSize="small" />}
+                  </IconButton>
+                </Tooltip>
+              </InputAdornment>
+            ),
+          },
+        }} />
+      <Link component="button" type="button" variant="body2" sx={{ alignSelf: 'flex-end', mt: -1 }}
+        onClick={() => setForgot(true)}>
+        {tr('SignIn.zabuly_parol')}
+      </Link>
+      <Button type="submit" fullWidth variant="contained" size="large" loading={loading}>
+        {tr('SignIn.uviity')}
+      </Button>
+      <ForgotPassword open={forgot} handleClose={() => setForgot(false)} />
+    </Box>
+  );
+};
 
-          {temporary && (
-            <ChangeTemporaryPassword
-              session={temporary}
-              currentPassword={temporary.password}
-              onChanged={(newPassword) => login({ login: temporary.login, password: newPassword })}
-            />
-          )}
+export default function SignIn() {
+  const login = useLogin();
+  const passwordLogin = usePasswordLogin();
+  const [temporary, setTemporary] = useState(null);
 
-          {!temporary && <CodeLogin />}
+  return (
+    <Box component="main" sx={(theme) => ({
+      minHeight: '100dvh', width: '100%', display: 'grid', placeItems: 'center', p: 2,
+      background: `radial-gradient(ellipse at 50% 0%, ${theme.palette.primary.main}22, transparent 60%), ${theme.palette.background.default}`,
+    })}>
+      <Card sx={{ width: '100%', maxWidth: 420, p: { xs: 3, sm: 4 }, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+        <Brand />
+        <Typography component="h1" variant="h5" sx={{ fontWeight: 800 }}>{tr('SignIn.vkhid')}</Typography>
 
-          {/* Пароль — лише для розробки; на хостингу сервер його не приймає. */}
-          {!temporary && import.meta.env.DEV && <Divider>{tr("SignIn.abo_parolem_rozrobka")}</Divider>}
-
-          <Box
-            component="form"
-            hidden={Boolean(temporary)}
-            onSubmit={handleSubmit}
-            noValidate
-            sx={{
-              display: temporary || !import.meta.env.DEV ? 'none' : 'flex',
-              flexDirection: 'column',
-              width: '100%',
-              gap: 2,
-            }}
-          >
-            <FormControl>
-              <FormLabel htmlFor="login">{tr("SignIn.poshta_telefon_abo_im")}</FormLabel>
-              <TextField
-                error={emailError}
-                helperText={emailErrorMessage}
-                id="login"
-                type="text"
-                name="username"
-                autoComplete="username"
-                autoFocus
-                required
-                fullWidth
-                variant="outlined"
-                color={emailError ? 'error' : 'primary'}
-                disabled={loading}
-              />
-            </FormControl>
-            <FormControl>
-              <FormLabel htmlFor="password">{tr("SignIn.parol")}</FormLabel>
-              <TextField
-                error={passwordError}
-                helperText={passwordErrorMessage}
-                name="password"
-                placeholder="••••••"
-                type={showPassword ? 'text' : 'password'}
-                id="password"
-                autoComplete="current-password"
-                autoFocus
-                required
-                fullWidth
-                variant="outlined"
-                color={passwordError ? 'error' : 'primary'}
-                disabled={loading}
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <Tooltip title={showPassword ? tr("SignIn.skhovaty_parol") : tr("SignIn.pokazaty_parol")}>
-                          <span>
-                            <IconButton
-                              // type="button" обов'язково: кнопка всередині
-                              // <form> інакше вважається submit і надсилає форму.
-                              type="button"
-                              onClick={() => setShowPassword((visible) => !visible)}
-                              aria-label={showPassword ? tr("SignIn.skhovaty_parol") : tr("SignIn.pokazaty_parol")}
-                              aria-pressed={showPassword}
-                              edge="end"
-                              size="small"
-                              disabled={loading}
-                            >
-                              {showPassword ? (
-                                <VisibilityOffRoundedIcon fontSize="small" />
-                              ) : (
-                                <VisibilityRoundedIcon fontSize="small" />
-                              )}
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
-            </FormControl>
-            <FormControlLabel
-              control={<Checkbox value="remember" color="primary" disabled={loading} />}
-              label={tr("SignIn.zapam_iataty_mene")}
-            />
-            <ForgotPassword open={open} handleClose={handleClose} />
-            <Button
-              type="submit"
-              fullWidth
-              variant="contained"
-              onClick={validateInputs}
-              disabled={loading}
-              sx={{
-                position: 'relative',
-              }}
-            >
-              {loading ? <CircularProgress size={24} sx={{ position: 'absolute' }} /> : tr("SignIn.uviity")}
-              {loading && <span style={{ visibility: 'hidden' }}>{tr("SignIn.uviity")}</span>}
-            </Button>
-            <Link
-              component="button"
-              type="button"
-              onClick={handleClickOpen}
-              variant="body2"
-              sx={{ alignSelf: 'center' }}
-              disabled={loading}
-            >
-              {tr("SignIn.zabuly_parol")}
-            </Link>
-          </Box>
-        </Card>
-    </SignInContainer>
+        {temporary ? (
+          <ChangeTemporaryPassword
+            session={temporary}
+            currentPassword={temporary.password}
+            onChanged={(newPassword) => login({ login: temporary.login, password: newPassword })}
+          />
+        ) : passwordLogin ? (
+          <>
+            <PasswordForm onTemporary={setTemporary} />
+            <Divider><Typography variant="body2" color="text.secondary">{tr('SignIn.abo')}</Typography></Divider>
+            <CodeLogin secondary />
+          </>
+        ) : (
+          <CodeLogin />
+        )}
+      </Card>
+    </Box>
   );
 }

@@ -19,6 +19,7 @@ import {
 import { formatMoment } from "../../utils/datetime";
 import { serverText, tr } from "../../i18n";
 import { actionLabel } from "./actionLabel";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const PROBLEMS_KEY = ["sync-problems"];
 
@@ -59,7 +60,7 @@ export const SyncProblemsPage = () => {
   return (
     <Box sx={{ p: 2 }}>
       <Title title={tr("SyncProblemsPage.dii_z_telefoniv")} />
-      <Typography variant="h5" gutterBottom>
+      <Typography component="h2" variant="h5" gutterBottom>
         {tr("SyncProblemsPage.dii_shcho_ne_proishly")}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -79,7 +80,9 @@ export const SyncProblemsPage = () => {
                 <TableCell>{tr("SyncProblemsPage.chomu_ne_proishla")}</TableCell>
                 <TableCell>{tr("SyncProblemsPage.zrobleno_na_telefoni")}</TableCell>
                 <TableCell>{tr("SyncProblemsPage.otrymano_serverom")}</TableCell>
-                <TableCell />
+                <TableCell>
+              <HiddenLabel id="actions" />
+            </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

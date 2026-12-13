@@ -18,6 +18,7 @@ import { useNow } from "../../utils/useNow";
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
 import { RowEditButton, RowDeleteButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const Actions = () => (
   <TopToolbar>
@@ -68,7 +69,7 @@ const filters = [
 export const VehicleDocumentList = () => (
   <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "validTo", order: "ASC" }} title={tr("VehicleDocumentList.dokumenty_tekhniky")}>
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
 
       <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleDocumentList.tekhnika")} link="edit">
         <TextField source="plateNumber" emptyText={tr("VehicleDocumentList.bez_nomera")} />
@@ -88,8 +89,8 @@ export const VehicleDocumentList = () => (
       <DateField source="validFrom" label={tr("VehicleDocumentList.diie_z")} emptyText="—" />
       <DateField source="validTo" label={tr("VehicleDocumentList.diie_do")} emptyText="—" />
 
-      <RowEditButton />
-      <RowDeleteButton />
+      <RowEditButton label={<HiddenLabel id="actions" />} />
+      <RowDeleteButton label={<HiddenLabel id="actions" />} />
     </Datagrid>
   </List>
 );

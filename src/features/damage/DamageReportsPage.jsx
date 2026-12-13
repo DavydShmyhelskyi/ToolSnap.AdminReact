@@ -6,7 +6,10 @@ import {
   TableCell, TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
 import { AuthImage } from "../../components/AuthImage";
+import { LoadMore } from "../../components/LoadMore";
+import { useChunked } from "../../components/useChunked";
 import { dateLocale, tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const STATUSES = ["new", "checking", "repair", "closed", "rejected"];
 const PAYERS = ["worker", "company", "insurance"];
@@ -144,21 +147,25 @@ export const DamageReportsPage = () => {
     const data = await dataProvider.getResource(path);
     return Array.isArray(data) ? data : [];
   };
-  const reports = useQuery({ queryKey: ["damage"], queryFn: list("damage-reports") });
   const tools = useQuery({ queryKey: ["tools-all"], queryFn: list("tools") });
   const vehicles = useQuery({ queryKey: ["vehicles-all"], queryFn: list("vehicles") });
   const maintenance = useQuery({ queryKey: ["maintenance-all"], queryFn: list("vehicle-maintenance") });
   const [status, setStatus] = useState("");
   const [kind, setKind] = useState("");
   const [opened, setOpened] = useState(null);
+  // Фільтри застосовує сервер до всього списку, а приходить порція.
+  const reports = useChunked("damage", "damage-reports", {
+    status,
+    [kind === "tool" ? "hasTool" : "hasVehicle"]: kind ? "true" : "",
+    _sort: "occurredAt",
+    _order: "DESC",
+  });
 
   const names = (r) =>
     r.toolId
       ? (tools.data?.find((t) => t.id === r.toolId)?.serialNumber ?? tr("damage.tool"))
       : (vehicles.data?.find((v) => v.id === r.vehicleId)?.plateNumber ?? tr("damage.vehicle"));
-  const rows = (reports.data ?? []).filter(
-    (r) => (!status || r.status === status) && (!kind || (kind === "tool" ? r.toolId : r.vehicleId))
-  );
+  const rows = reports.rows;
 
   return (
     <Box sx={{ p: 2, display: "grid", gap: 2 }}>
@@ -184,7 +191,9 @@ export const DamageReportsPage = () => {
             <TableCell>{tr("damage.severity")}</TableCell>
             <TableCell>{tr("damage.description")}</TableCell>
             <TableCell>{tr("damage.status")}</TableCell>
-            <TableCell />
+            <TableCell>
+              <HiddenLabel id="actions" />
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -204,7 +213,8 @@ export const DamageReportsPage = () => {
           ))}
         </TableBody>
       </Table>
-      {rows.length === 0 && <Typography>{tr("damage.none")}</Typography>}
+      {!reports.loading && rows.length === 0 && <Typography>{tr("damage.none")}</Typography>}
+      {reports.total > 0 && <LoadMore {...reports} />}
       {opened && (
         <DecideDialog
           id={opened}

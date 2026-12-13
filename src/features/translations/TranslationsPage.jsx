@@ -53,7 +53,7 @@ export const TranslationsPage = () => {
     <Box sx={{ p: 2, display: "grid", gap: 2 }}>
       <Title title={tr("translations.title")} />
       <Box sx={{ display: "flex", gap: 2 }}>
-        <TextField select size="small" label={tr("profile.language")} value={language}
+        <TextField select size="small" sx={{ minWidth: 180 }} label={tr("profile.language")} value={language}
           onChange={(e) => setLanguage(e.target.value)}>
           {LANGUAGES.map((l) => (
             <MenuItem key={l.code} value={l.code}>{l.name}</MenuItem>

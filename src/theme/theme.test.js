@@ -17,6 +17,15 @@ const contrast = (a, b) => {
 
 const AA = 4.5;
 
+// Напівпрозора підкладка мітки поверх непрозорого фону.
+const blend = (color, over, opacity) =>
+  "#" + [0, 2, 4]
+    .map((i) => {
+      const channel = (hex) => parseInt(hex.replace("#", "").slice(i, i + 2), 16);
+      return Math.round(channel(color) * opacity + channel(over) * (1 - opacity)).toString(16).padStart(2, "0");
+    })
+    .join("");
+
 describe("Контраст теми (WCAG AA, 4,5:1)", () => {
   for (const accent of ACCENTS) {
     for (const mode of ["light", "dark"]) {
@@ -36,4 +45,24 @@ describe("Контраст теми (WCAG AA, 4,5:1)", () => {
       });
     }
   }
+
+  it.each(["light", "dark"])("мітки станів, залиті мітки й підписи: режим %s", (mode) => {
+    const { palette } = buildTheme({ mode });
+    const dark = mode === "dark";
+    const paper = palette.background.paper;
+    // Найсвітліший і найтемніший фон рядка: сам папір і зебра з підсвіткою.
+    const rows = [paper, blend(palette.primary.main, paper, dark ? 0.14 : 0.07)];
+    for (const tone of ["success", "warning", "error", "info"]) {
+      for (const row of rows) {
+        const background = blend(palette[tone].main, row, dark ? 0.24 : 0.14);
+        expect([tone, contrast(palette[tone][dark ? "light" : "dark"], background) >= AA]).toEqual([tone, true]);
+      }
+      expect([tone, "на папері", contrast(palette[tone][dark ? "light" : "main"], paper) >= AA])
+        .toEqual([tone, "на папері", true]);
+    }
+    if (!dark) {
+      for (const tone of ["warning", "error", "info"])
+        expect([tone, contrast(palette[tone].contrastText, palette[tone].main) >= AA]).toEqual([tone, true]);
+    }
+  });
 });
