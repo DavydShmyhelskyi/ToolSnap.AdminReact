@@ -4,7 +4,6 @@ import {
   TextField,
   ReferenceField,
   DateField,
-  DeleteButton,
   useRecordContext,
   useListContext,
   TopToolbar,
@@ -14,6 +13,7 @@ import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
+import { RowDeleteButton } from "../../components/RowButtons";
 
 const ToolPhotoListActions = () => (
   <TopToolbar>
@@ -43,7 +43,7 @@ export const ToolPhotoList = () => (
       <ReferenceField source="photoTypeId" reference="photo-types" label={tr("ToolPhotoList.typ_foto")} link={false}>
         <TextField source="title" />
       </ReferenceField>
-      <DeleteButton label="" />
+      <RowDeleteButton />
     </Datagrid>
   </List>
 );

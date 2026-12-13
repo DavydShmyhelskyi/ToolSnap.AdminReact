@@ -7,8 +7,6 @@ import {
   BooleanField,
   ReferenceField,
   DateField,
-  EditButton,
-  DeleteButton,
   useRecordContext,
   useListContext,
   TopToolbar,
@@ -20,6 +18,7 @@ import { LocationMap } from "./LocationMap";
 
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
+import { RowEditButton, RowDeleteButton } from "../../components/RowButtons";
 
 const LocationListActions = () => (
   <TopToolbar>
@@ -64,8 +63,8 @@ export const LocationList = () => {
       <NumberField source="longitude" label={tr("LocationList.dovhota")} />
       <BooleanField source="isActive" label={tr("LocationList.aktyvna")} />
       <DateField source="createdAt" label={tr("LocationList.stvoreno")} showTime />
-      <EditButton label="" />
-      <DeleteButton label="" />
+      <RowEditButton />
+      <RowDeleteButton />
     </Datagrid>
     )}
   </List>

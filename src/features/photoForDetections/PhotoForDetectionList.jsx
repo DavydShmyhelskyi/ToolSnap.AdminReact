@@ -4,7 +4,6 @@ import {
   TextField,
   ReferenceField,
   DateField,
-  DeleteButton,
   useRecordContext,
   useListContext,
   TopToolbar,
@@ -14,6 +13,7 @@ import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
+import { RowDeleteButton } from "../../components/RowButtons";
 
 const PhotoForDetectionListActions = () => (
   <TopToolbar>
@@ -40,7 +40,7 @@ export const PhotoForDetectionList = () => (
       </ReferenceField>
       <TextField source="originalName" label={tr("PhotoForDetectionList.fail")} />
       <DateField source="uploadDate" label={tr("PhotoForDetectionList.zavantazheno")} showTime />
-      <DeleteButton label="" />
+      <RowDeleteButton />
     </Datagrid>
   </List>
 );

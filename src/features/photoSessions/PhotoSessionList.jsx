@@ -5,7 +5,6 @@ import {
   NumberField,
   ReferenceField,
   DateField,
-  DeleteButton,
   useRecordContext,
   useListContext,
   TopToolbar,
@@ -15,6 +14,7 @@ import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
+import { RowDeleteButton } from "../../components/RowButtons";
 
 const PhotoSessionListActions = () => (
   <TopToolbar>
@@ -42,7 +42,7 @@ export const PhotoSessionList = () => (
         <TextField source="title" />
       </ReferenceField>
       <DateField source="createdAt" label={tr("PhotoSessionList.stvoreno")} showTime />
-      <DeleteButton label="" />
+      <RowDeleteButton />
     </Datagrid>
   </List>
 );

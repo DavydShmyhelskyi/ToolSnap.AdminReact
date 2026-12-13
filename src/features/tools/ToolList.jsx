@@ -7,7 +7,6 @@ import {
   ReferenceInput,
   SelectInput,
   SearchInput,
-  EditButton,
   useRecordContext,
   useListContext,
   TopToolbar,
@@ -27,6 +26,7 @@ import { ListPagination } from "../../components/ListPagination";
 import { COL } from "../../components/tableTokens";
 import { TruncatedTextField } from "../../components/TableColumns";
 import { dateLocale, tr } from "../../i18n";
+import { RowEditButton } from "../../components/RowButtons";
 
 const ToolListActions = ({ view, onViewChange }) => (
   <TopToolbar>
@@ -95,7 +95,7 @@ const ToolDatagrid = () => (
       {...COL.num}
     />
 
-    <EditButton label="" {...COL.fit} />
+    <RowEditButton {...COL.fit} />
   </Datagrid>
 );
 
