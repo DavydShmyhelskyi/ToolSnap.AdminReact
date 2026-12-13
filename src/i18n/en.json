@@ -2084,5 +2084,10 @@
   "sessions.worker": "Employee",
   "sessions.subject": "Tool / vehicle",
   "sessions.no_plate": "no plate",
-  "sessions.session": "Photo session"
+  "sessions.session": "Photo session",
+  "ModuleGate.title": "Module is turned off",
+  "ModuleGate.explain": "The “%{module}” module is turned off for your company, so this page shows no data. Nothing is deleted: the data returns once the module is turned on.",
+  "ModuleGate.ask_owner": "Only the customer can turn modules on.",
+  "ModuleGate.open": "Module settings",
+  "ModuleGate.loading": "Loading"
 }

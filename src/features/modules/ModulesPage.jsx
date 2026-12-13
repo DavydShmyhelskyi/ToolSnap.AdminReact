@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Title, useDataProvider, useNotify } from "react-admin";
+import { Title, useDataProvider, useNotify, usePermissions } from "react-admin";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
@@ -14,11 +14,13 @@ import {
 import { MODULE_INFO, MODULES_QUERY_KEY, useModules } from "./useModules";
 import { formatMoment } from "../../utils/datetime";
 import { tr } from "../../i18n";
+import { isOwner } from "../../utils/roles";
 
 // Розділ «Модулі»: замовник вмикає додаткові модулі компанії. Вимкнення
 // нічого не видаляє — дані повертаються, коли модуль увімкнуть знову.
 export const ModulesPage = () => {
   const dataProvider = useDataProvider();
+  const { permissions } = usePermissions();
   const notify = useNotify();
   const queryClient = useQueryClient();
   const { list, query } = useModules();
@@ -45,6 +47,7 @@ export const ModulesPage = () => {
       <Typography color="text.secondary">
         {tr("ModulesPage.oblik_instrumentu_i_tekhniky")}
       </Typography>
+      {!isOwner(permissions) && <Alert severity="info">{tr("ModuleGate.ask_owner")}</Alert>}
       {query.isPending && <CircularProgress size={28} />}
       {query.error && <Alert severity="error">{query.error.message}</Alert>}
       <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 380px), 1fr))" }}>
@@ -67,9 +70,9 @@ export const ModulesPage = () => {
                 </Stack>
                 <Switch
                   checked={item.enabled}
-                  disabled={saving === item.module}
+                  disabled={!isOwner(permissions) || saving === item.module}
                   onChange={(event) => toggle(item.module, event.target.checked)}
-                  inputProps={{ "aria-label": info.title }}
+                  slotProps={{ input: { "aria-label": info.title } }}
                 />
               </Stack>
             </CardContent>

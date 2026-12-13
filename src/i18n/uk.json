@@ -2084,5 +2084,10 @@
   "sessions.worker": "Працівник",
   "sessions.subject": "Інструмент / техніка",
   "sessions.no_plate": "без номера",
-  "sessions.session": "Сесія зйомки"
+  "sessions.session": "Сесія зйомки",
+  "ModuleGate.title": "Модуль вимкнено",
+  "ModuleGate.explain": "Модуль «%{module}» вимкнено для вашої компанії, тому ця сторінка не показує даних. Нічого не видалено: дані повернуться, щойно модуль увімкнуть.",
+  "ModuleGate.ask_owner": "Модулі вмикає лише замовник.",
+  "ModuleGate.open": "Налаштування модулів",
+  "ModuleGate.loading": "Завантаження"
 }
