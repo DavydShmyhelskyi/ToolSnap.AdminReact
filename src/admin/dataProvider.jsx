@@ -172,7 +172,10 @@ const applyClientSide = (data, params) => {
 };
 
 // Списки, які панель підкачує порціями: пошук, фільтри, сортування й порцію рахує сервер.
-const CHUNKED = new Set(["tools", "tool-assignments", "vehicles", "users"]);
+const CHUNKED = new Set(["tools", "tool-assignments", "vehicles", "users", "photo-sessions"]);
+
+// Списки, де сервер віддає лише названі записи (?ids=…): для підписів цілий список не читаємо.
+const BY_IDS = new Set(["photo-sessions"]);
 
 const rangeTotal = (response) => {
   const match = response.headers.get("Content-Range")?.match(/\/(\d+)/);
@@ -283,7 +286,10 @@ const dataProvider = {
   // Сервер не має batch-ендпоінта за списком id, тому тягнемо весь ресурс і
   // фільтруємо на клієнті (так само працює кожен ReferenceField).
   getMany: async (resource, params) => {
-    const response = await fetchWithRetry(`${API_URL}/${resource}`, {
+    const query = BY_IDS.has(resource)
+      ? `?${new URLSearchParams(params.ids.map((id) => ["ids", id]))}`
+      : "";
+    const response = await fetchWithRetry(`${API_URL}/${resource}${query}`, {
       method: "GET",
       credentials: "omit",
     });
