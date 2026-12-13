@@ -43,7 +43,7 @@ export const ModulesPage = () => {
   return (
     <Stack spacing={2} sx={{ p: 2 }}>
       <Title title={tr("ModulesPage.moduli")} />
-      <Typography variant="h5">{tr("ModulesPage.moduli")}</Typography>
+      <Typography component="h2" variant="h5">{tr("ModulesPage.moduli")}</Typography>
       <Typography color="text.secondary">
         {tr("ModulesPage.oblik_instrumentu_i_tekhniky")}
       </Typography>

@@ -16,6 +16,7 @@ import { dateLocale, tr } from "../../i18n";
 import { dateTime } from "../../components/tableTokens";
 import { ActionName, SmallId, SubjectName, WorkerName } from "./SessionFields";
 import { RowDeleteButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const PhotoSessionListActions = () => (
   <TopToolbar>
@@ -36,7 +37,7 @@ RowNumberField.defaultProps = { label: "#" };
 export const PhotoSessionList = () => (
   <List pagination={<ListPagination />} actions={<PhotoSessionListActions />} title={tr("PhotoSessionList.sesii_ziomky")}>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
       <FunctionField
         label={tr("sessions.action")}
         render={() => (
@@ -51,7 +52,7 @@ export const PhotoSessionList = () => (
       <NumberField source="latitude" label={tr("PhotoSessionList.shyrota")} />
       <NumberField source="longitude" label={tr("PhotoSessionList.dovhota")} />
       <DateField source="createdAt" label={tr("PhotoSessionList.stvoreno")} {...dateTime(dateLocale())} />
-      <RowDeleteButton />
+      <RowDeleteButton label={<HiddenLabel id="actions" />} />
     </Datagrid>
   </List>
 );

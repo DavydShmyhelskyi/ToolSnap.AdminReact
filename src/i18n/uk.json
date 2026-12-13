@@ -2089,5 +2089,9 @@
   "ModuleGate.explain": "Модуль «%{module}» вимкнено для вашої компанії, тому ця сторінка не показує даних. Нічого не видалено: дані повернуться, щойно модуль увімкнуть.",
   "ModuleGate.ask_owner": "Модулі вмикає лише замовник.",
   "ModuleGate.open": "Налаштування модулів",
-  "ModuleGate.loading": "Завантаження"
+  "ModuleGate.loading": "Завантаження",
+  "columns.number": "Номер",
+  "columns.actions": "Дії",
+  "columns.marks": "Позначка «потребує уваги»",
+  "columns.details": "Подробиці"
 }

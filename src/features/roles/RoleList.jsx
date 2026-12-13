@@ -13,6 +13,7 @@ import { ExportButton } from "../../components/ExportButton";
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
 import { roleLabel } from "../../utils/roles";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const RoleListActions = () => (
   <TopToolbar>
@@ -37,7 +38,7 @@ export const RoleList = () => (
       {tr("RoleList.panel_rozrizniaie_vlasnyka_administratora")}
     </AutoHideAlert>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
       <FunctionField label={tr("RoleList.rol")} sortBy="title" render={(role) => roleLabel(role.title)} />
     </Datagrid>
   </List>

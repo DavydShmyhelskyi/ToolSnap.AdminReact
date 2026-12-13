@@ -247,7 +247,7 @@ const VehicleTrace = () => {
         />
 
         <Box sx={{ display: "grid", gap: 1 }}>
-          <Typography variant="h5" sx={{ fontWeight: 800, letterSpacing: 0.6 }}>
+          <Typography component="h2" variant="h5" sx={{ fontWeight: 800, letterSpacing: 0.6 }}>
             {record.plateNumber || translate("toolsnap.cards.noPlate")}
           </Typography>
 

@@ -43,7 +43,9 @@ export const readVisibleTable = (root = document) => {
   headerCells.forEach((cell, index) => {
     // textContent, а не innerText: прихована на вузькому екрані колонка інакше мала б
     // підпис в іншому регістрі, ніж видимі (вони великими літерами лише візуально).
-    const label = (cell.textContent ?? "").trim();
+    const copy = cell.cloneNode(true);
+    copy.querySelectorAll('[data-export="skip"]').forEach((hidden) => hidden.remove());
+    const label = (copy.textContent ?? "").trim();
     if (!label) return;
 
     keptIndexes.push(index);

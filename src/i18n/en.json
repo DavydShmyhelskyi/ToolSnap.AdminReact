@@ -2089,5 +2089,9 @@
   "ModuleGate.explain": "The “%{module}” module is turned off for your company, so this page shows no data. Nothing is deleted: the data returns once the module is turned on.",
   "ModuleGate.ask_owner": "Only the customer can turn modules on.",
   "ModuleGate.open": "Module settings",
-  "ModuleGate.loading": "Loading"
+  "ModuleGate.loading": "Loading",
+  "columns.number": "Number",
+  "columns.actions": "Actions",
+  "columns.marks": "Attention mark",
+  "columns.details": "Details"
 }

@@ -34,6 +34,7 @@ import { AuthImage } from "../../components/AuthImage";
 import { defaultPeriod } from "../statistics/period";
 import { formatMoment } from "../../utils/datetime";
 import { dateLocale, tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const money = (value) => tr("RentalsPage.hrn", { v1: Number(value ?? 0).toLocaleString(dateLocale(), { maximumFractionDigits: 2 }) });
 
@@ -273,7 +274,9 @@ const RentalCard = ({ rental, onChanged }) => {
                 <TableCell align="right">{tr("RentalsPage.dib")}</TableCell>
                 <TableCell align="right">{tr("RentalsPage.suma")}</TableCell>
                 <TableCell>{tr("RentalsPage.stan")}</TableCell>
-                <TableCell />
+                <TableCell>
+              <HiddenLabel id="actions" />
+            </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -360,7 +363,7 @@ const Tile = ({ label, value, hint, tone }) => (
   <Card variant="outlined" sx={{ height: "100%" }}>
     <CardContent>
       <Typography variant="body2" color="text.secondary">{label}</Typography>
-      <Typography variant="h5" color={tone}>{value}</Typography>
+      <Typography component="p" variant="h5" color={tone}>{value}</Typography>
       {hint && <Typography variant="caption" color="text.secondary">{hint}</Typography>}
     </CardContent>
   </Card>
@@ -388,7 +391,7 @@ export const RentalsPage = () => {
     <Stack spacing={2} sx={{ p: 2, minWidth: 0 }}>
       <Title title={tr("RentalsPage.orenda")} />
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ sm: "center" }}>
-        <Typography variant="h5" sx={{ flex: 1 }}>{tr("RentalsPage.orenda_instrumentu")}</Typography>
+        <Typography component="h2" variant="h5" sx={{ flex: 1 }}>{tr("RentalsPage.orenda_instrumentu")}</Typography>
         <TextField select size="small" label={tr("RentalsPage.pokazaty")} value={status} onChange={(e) => setStatus(e.target.value)} sx={{ minWidth: 180 }}>
           <MenuItem value="open">{tr("RentalsPage.tryvaiut")}</MenuItem>
           <MenuItem value="closed">{tr("RentalsPage.zakryti")}</MenuItem>

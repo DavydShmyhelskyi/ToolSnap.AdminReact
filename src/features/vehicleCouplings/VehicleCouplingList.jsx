@@ -23,6 +23,7 @@ import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const RowNumberField = () => {
   const record = useRecordContext();
@@ -126,7 +127,7 @@ UncoupleButton.defaultProps = { label: tr("VehicleCouplingList.diia") };
 export const VehicleCouplingList = () => (
   <List pagination={<ListPagination />} actions={<CouplingActions />} sort={{ field: "coupledAt", order: "DESC" }} title={tr("VehicleCouplingList.zchipky")}>
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
 
       <ReferenceField source="tractorVehicleId" reference="vehicles" label={tr("VehicleCouplingList.tiahach")} link="edit">
         <TextField source="plateNumber" emptyText={tr("VehicleCouplingList.bez_nomera")} />

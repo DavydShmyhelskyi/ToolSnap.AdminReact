@@ -34,6 +34,8 @@ import { ActionDialog, CreateLiabilityDialog } from "./liabilityDialogs";
 import { LiabilityDetails } from "./LiabilityDetails";
 import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
+import { NamedExpandColumn } from "../../components/NamedExpandColumn";
 
 // Ресурс сервера: GET /tool-valuations/liabilities (+ PATCH-дії життєвого циклу).
 // Назва ресурсу react-admin («tool-valuations») лишається короткою для роуту,
@@ -159,9 +161,10 @@ export const ToolValuationList = () => (
     title={tr("ToolValuationList.materialna_vidpovidalnist")}
     hasCreate={false}
   >
+    <NamedExpandColumn>
     <Datagrid bulkActionButtons={false} size="small" rowClick={false} expand={<LiabilityDetails />}>
-      <AttentionDot label="" />
-      <RowNumberField {...col("fit", "minor")} />
+      <AttentionDot label={<HiddenLabel id="marks" />} />
+      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
       <ReferenceField source="toolId" reference="tools" label={tr("ToolValuationList.instrument")} link="edit" emptyText="—" {...col("fit", "key")}>
         <TextField source="serialNumber" />
@@ -192,5 +195,6 @@ export const ToolValuationList = () => (
 
       <LiabilityActions label={tr("ToolValuationList.dii")} />
     </Datagrid>
+    </NamedExpandColumn>
   </List>
 );

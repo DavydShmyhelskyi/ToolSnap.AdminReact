@@ -27,6 +27,7 @@ import { COL, col } from "../../components/tableTokens";
 import { TruncatedTextField } from "../../components/TableColumns";
 import { dateLocale, tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const ToolListActions = ({ view, onViewChange }) => (
   <TopToolbar>
@@ -69,7 +70,7 @@ const toolFilters = [
 // Обидва вигляди ведуть на один екран деталей (історія + мапа + фото детекції).
 const ToolDatagrid = () => (
   <Datagrid rowClick="show" bulkActionButtons={false} size="small">
-    <RowNumberField {...col("fit", "minor")} />
+    <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
     <TextField source="nickname" label={tr("nickname.name")} emptyText="—" {...COL.fit} />
     <TextField source="serialNumber" label={tr("ToolList.seriinyi_nomer")} {...col("fit", "key")} />
 
@@ -95,7 +96,7 @@ const ToolDatagrid = () => (
       {...col("num", "minor")}
     />
 
-    <RowEditButton {...COL.fit} />
+    <RowEditButton label={<HiddenLabel id="actions" />} {...COL.fit} />
   </Datagrid>
 );
 

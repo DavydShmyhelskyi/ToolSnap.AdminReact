@@ -148,7 +148,7 @@ const Counter = ({ label, value, color }) => (
     <Typography variant="body2" color="text.secondary">
       {label}
     </Typography>
-    <Typography variant="h5" color={color}>
+    <Typography component="p" variant="h5" color={color}>
       {value}
     </Typography>
   </Paper>
@@ -543,7 +543,7 @@ export const ImportPage = () => {
     <Box sx={{ p: 2 }}>
       <Title title={tr("ImportPage.import")} />
       <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
-        <Typography variant="h5">{tr("ImportPage.import")}</Typography>
+        <Typography component="h2" variant="h5">{tr("ImportPage.import")}</Typography>
         <Tooltip title={tr("ImportPage.iak_pratsiuie_import")}>
           <IconButton aria-label={tr("ImportPage.zahalna_instruktsiia_z_importu")} onClick={() => setHelpOpen(true)}>
             <InfoOutlinedIcon />

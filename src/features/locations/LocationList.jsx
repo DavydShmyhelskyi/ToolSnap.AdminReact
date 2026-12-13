@@ -20,6 +20,7 @@ import { ListPagination } from "../../components/ListPagination";
 import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
 import { RowEditButton, RowDeleteButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const LocationListActions = () => (
   <TopToolbar>
@@ -54,7 +55,7 @@ export const LocationList = () => {
     <LocationMap />
     {narrow ? <LocationSimpleList /> : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
-      <RowNumberField {...col("fit", "minor")} />
+      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
       <TextField source="name" label={tr("LocationList.nazva")} {...col("key")} />
       <ReferenceField source="locationTypeId" reference="location-types" label={tr("LocationList.typ")} link={false}>
         <TextField source="title" />
@@ -64,8 +65,8 @@ export const LocationList = () => {
       <NumberField source="longitude" label={tr("LocationList.dovhota")} {...col("num", "minor")} />
       <BooleanField source="isActive" label={tr("LocationList.aktyvna")} />
       <DateField source="createdAt" label={tr("LocationList.stvoreno")} {...dateTime(dateLocale())} {...col("fit", "minor")} />
-      <RowEditButton />
-      <RowDeleteButton />
+      <RowEditButton label={<HiddenLabel id="actions" />} />
+      <RowDeleteButton label={<HiddenLabel id="actions" />} />
     </Datagrid>
     )}
   </List>

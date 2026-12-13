@@ -19,6 +19,7 @@ import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
 import { SessionSummary } from "../photoSessions/SessionFields";
 import { RowDeleteButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const DetectedToolListActions = () => (
   <TopToolbar>
@@ -126,7 +127,7 @@ const detectedFilters = [
 export const DetectedToolList = () => (
   <List pagination={<ListPagination />} actions={<DetectedToolListActions />} filters={detectedFilters} title={tr("DetectedToolList.rozpiznani_instrumenty")}>
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
 
       <ReferenceField source="toolTypeId" reference="tool-types" label={tr("DetectedToolList.katehoriia")} link={false} emptyText="—">
         <TextField source="title" />
@@ -138,7 +139,7 @@ export const DetectedToolList = () => (
       <ConfidenceField label={tr("DetectedToolList.vpevnenist")} />
       <RedFlagField label={tr("DetectedToolList.poznachka")} />
 
-      <RowDeleteButton />
+      <RowDeleteButton label={<HiddenLabel id="actions" />} />
     </Datagrid>
   </List>
 );

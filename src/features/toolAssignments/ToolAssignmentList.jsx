@@ -21,6 +21,7 @@ import { AttentionField } from "../../components/Attention";
 import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const ToolAssignmentListActions = () => (
   <TopToolbar>
@@ -99,7 +100,7 @@ export const ToolAssignmentList = () => (
     title={tr("ToolAssignmentList.vydachi_ta_povernennia")}
   >
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
-      <RowNumberField {...col("fit", "minor")} />
+      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
       <ReferenceField source="toolId" reference="tools" label={tr("ToolAssignmentList.instrument")} link="edit" {...col("fit", "key")}>
         <TextField source="serialNumber" />
@@ -115,7 +116,7 @@ export const ToolAssignmentList = () => (
       <OverdueForField label={tr("ToolAssignmentList.prostrocheno_na")} {...col("fit", "minor")} />
       <DateField source="returnedAt" label={tr("ToolAssignmentList.povernuto")} {...dateTime(dateLocale())} emptyText="—" {...col("fit", "minor")} />
 
-      <RowEditButton />
+      <RowEditButton label={<HiddenLabel id="actions" />} />
       <AttentionField subjectType="tool_assignment" label={tr("ToolAssignmentList.poznachky")} />
     </Datagrid>
   </InfiniteList>

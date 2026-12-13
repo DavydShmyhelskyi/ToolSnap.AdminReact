@@ -132,7 +132,7 @@ export const DetectionLimitPage = () => {
   return (
     <Stack spacing={2} sx={{ p: 2 }}>
       <Title title={tr("DetectionLimitPage.limit_rozpiznavan")} />
-      <Typography variant="h5" component="h1">
+      <Typography variant="h5" component="h2">
         {tr("DetectionLimitPage.limit_rozpiznavan")}
       </Typography>
       <Typography color="text.secondary">

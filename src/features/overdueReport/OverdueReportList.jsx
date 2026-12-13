@@ -16,6 +16,8 @@ import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
 import { dateLocale, tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
+import { NamedExpandColumn } from "../../components/NamedExpandColumn";
 
 // Сервер віддає звіт, згрупований по працівнику:
 // { userId, overdueCount, totalValueAtRisk, assignments: [...] }.
@@ -101,8 +103,9 @@ export const OverdueReportList = () => (
     hasCreate={false}
     empty={false}
   >
+    <NamedExpandColumn>
     <Datagrid bulkActionButtons={false} size="small" rowClick="expand" expand={<OverdueDetails />}>
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
 
       <ReferenceField source="userId" reference="users" label={tr("OverdueReportList.pratsivnyk")} link={false}>
         <TextField source="fullName" />
@@ -116,5 +119,6 @@ export const OverdueReportList = () => (
         options={{ maximumFractionDigits: 0 }}
       />
     </Datagrid>
+    </NamedExpandColumn>
   </List>
 );

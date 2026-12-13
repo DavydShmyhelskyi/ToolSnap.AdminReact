@@ -17,6 +17,7 @@ import { TransferStatusField, TRANSFER_STATUS_CHOICES } from "../../components/S
 import { ListPagination } from "../../components/ListPagination";
 import { AttentionField } from "../../components/Attention";
 import { tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 // Передачі ініціюють працівники з мобільного застосунку (POST /tool-transfers),
 // тому в панелі це журнал: хто → кому → коли → чим закінчилось.
@@ -88,7 +89,7 @@ export const ToolTransferList = () => (
     title={tr("ToolTransferList.peredachi_instrumentu")}
   >
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
       <TransferToolField label={tr("ToolTransferList.instrument")} />
 
       <ReferenceField source="fromUserId" reference="users" label={tr("ToolTransferList.vid_koho")} link={false}>

@@ -242,7 +242,7 @@ export const WorkReportsPage = () => {
     <Stack spacing={2} sx={{ p: 2, minWidth: 0 }}>
       <Title title={tr("WorkReportsPage.fotozvity_2")} />
       <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ md: "center" }}>
-        <Typography variant="h5" sx={{ flex: 1 }}>
+        <Typography component="h2" variant="h5" sx={{ flex: 1 }}>
           {tr("WorkReportsPage.fotozvity_2")}
         </Typography>
         <Button

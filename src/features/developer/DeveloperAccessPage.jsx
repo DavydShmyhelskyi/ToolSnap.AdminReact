@@ -6,6 +6,7 @@ import {
   TableCell, TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
 import { dateLocale, tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const HOURS = [1, 8, 24, 72, 168, 720];
 const moment = (value) => (value ? new Date(value).toLocaleString(dateLocale()) : "—");
@@ -130,7 +131,9 @@ export const DeveloperAccessPage = () => {
             <TableCell>{tr("devaccess.developer")}</TableCell>
             <TableCell>{tr("devaccess.items")}</TableCell>
             <TableCell>{tr("devaccess.until")}</TableCell>
-            <TableCell />
+            <TableCell>
+              <HiddenLabel id="actions" />
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>

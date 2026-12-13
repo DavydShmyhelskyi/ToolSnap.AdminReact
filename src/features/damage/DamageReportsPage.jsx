@@ -9,6 +9,7 @@ import { AuthImage } from "../../components/AuthImage";
 import { LoadMore } from "../../components/LoadMore";
 import { useChunked } from "../../components/useChunked";
 import { dateLocale, tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const STATUSES = ["new", "checking", "repair", "closed", "rejected"];
 const PAYERS = ["worker", "company", "insurance"];
@@ -190,7 +191,9 @@ export const DamageReportsPage = () => {
             <TableCell>{tr("damage.severity")}</TableCell>
             <TableCell>{tr("damage.description")}</TableCell>
             <TableCell>{tr("damage.status")}</TableCell>
-            <TableCell />
+            <TableCell>
+              <HiddenLabel id="actions" />
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>

@@ -2,6 +2,7 @@ import { useRecordContext } from "react-admin";
 import { Chip } from "@mui/material";
 import { tr } from "../i18n";
 import { RowEditButton, RowDeleteButton } from "./RowButtons";
+import { HiddenLabel } from "./ColumnLabel";
 
 // Системні записи довідників спільні для всіх компаній: змінити їх може лише
 // розробник застосунку, тому замість кнопок — позначка.
@@ -13,8 +14,8 @@ export const CompanyEntryButtons = () => {
   }
   return (
     <>
-      <RowEditButton />
-      <RowDeleteButton />
+      <RowEditButton label={<HiddenLabel id="actions" />} />
+      <RowDeleteButton label={<HiddenLabel id="actions" />} />
     </>
   );
 };

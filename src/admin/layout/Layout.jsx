@@ -197,7 +197,7 @@ export const CustomAppBar = () => (
           "& .RaTitle-title, & h6": { fontWeight: 700 },
         }}
       >
-        <TitlePortal variant="h6" noWrap />
+        <TitlePortal variant="h6" component="h1" noWrap />
       </Box>
 
       <Box sx={{ flexGrow: 1 }} />

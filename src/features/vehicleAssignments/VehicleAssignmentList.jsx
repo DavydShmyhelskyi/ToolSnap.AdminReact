@@ -32,6 +32,7 @@ import { ListPagination } from "../../components/ListPagination";
 import { AttentionField } from "../../components/Attention";
 import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const VehicleAssignmentListActions = () => (
   <TopToolbar>
@@ -178,7 +179,7 @@ export const VehicleAssignmentList = () => (
     title={tr("VehicleAssignmentList.zakriplennia_tekhniky")}
   >
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
-      <RowNumberField {...col("fit", "minor")} />
+      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
       <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleAssignmentList.tekhnika")} link="edit" {...col("fit", "key")}>
         <TextField source="plateNumber" emptyText={tr("VehicleAssignmentList.bez_nomera")} />

@@ -21,6 +21,7 @@ import { ListPagination } from "../../components/ListPagination";
 import { col } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
 import { RowEditButton, RowDeleteButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const Actions = () => (
   <TopToolbar>
@@ -73,7 +74,7 @@ const filters = [
 export const VehicleMaintenanceList = () => (
   <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "performedAt", order: "DESC" }} title={tr("VehicleMaintenanceList.to_i_remont")}>
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
-      <RowNumberField {...col("fit", "minor")} />
+      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
       <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleMaintenanceList.tekhnika")} link="edit" {...col("fit", "key")}>
         <TextField source="plateNumber" emptyText={tr("VehicleMaintenanceList.bez_nomera")} />
@@ -86,8 +87,8 @@ export const VehicleMaintenanceList = () => (
       <DateField source="nextDueAt" label={tr("VehicleMaintenanceList.nastupne_to")} emptyText="—" />
       <TextField source="note" label={tr("VehicleMaintenanceList.prymitka")} emptyText="—" {...col("minor")} />
 
-      <RowEditButton />
-      <RowDeleteButton />
+      <RowEditButton label={<HiddenLabel id="actions" />} />
+      <RowDeleteButton label={<HiddenLabel id="actions" />} />
     </Datagrid>
   </List>
 );

@@ -16,6 +16,7 @@ import { TransferStatusField, TRANSFER_STATUS_CHOICES } from "../../components/S
 import { ListPagination } from "../../components/ListPagination";
 import { AttentionField } from "../../components/Attention";
 import { tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 // Журнал передач техніки між водіями: ініціює водій у застосунку.
 const VehicleTransferListActions = () => (
@@ -63,7 +64,7 @@ export const VehicleTransferList = () => (
     title={tr("VehicleTransferList.peredachi_tekhniky")}
   >
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
-      <RowNumberField />
+      <RowNumberField label={<HiddenLabel id="number" />} />
 
       <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleTransferList.tekhnika")} link="edit" emptyText="—">
         <TextField source="plateNumber" emptyText={tr("VehicleTransferList.bez_nomera")} />

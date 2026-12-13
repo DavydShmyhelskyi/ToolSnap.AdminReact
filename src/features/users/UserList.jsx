@@ -24,6 +24,7 @@ import { roleLabel } from "../../utils/roles";
 import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const UserListActions = () => (
   <TopToolbar>
@@ -75,7 +76,7 @@ export const UserList = () => {
   <InfiniteList perPage={50} pagination={<InfiniteListFooter />} actions={<UserListActions />} filters={userFilters} title={tr("UserList.pratsivnyky")}>
     {narrow ? <UserSimpleList /> : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
-      <RowNumberField {...col("fit", "minor")} />
+      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
       <TextField source="fullName" label={tr("UserList.pib")} {...col("key")} />
       <TextField source="username" label={tr("UserList.lohin_2")} emptyText="—" {...col("minor2")} />
       <TextField source="phone" label={tr("UserList.telefon")} emptyText="—" />
@@ -89,7 +90,7 @@ export const UserList = () => {
       <BooleanField source="confirmedEmail" label={tr("UserList.poshtu_pidtverdzheno")} {...col("fit", "minor")} />
       <DateField source="createdAt" label={tr("UserList.stvoreno")} {...dateTime(dateLocale())} {...col("fit", "minor")} />
 
-      <RowEditButton />
+      <RowEditButton label={<HiddenLabel id="actions" />} />
     </Datagrid>
     )}
   </InfiniteList>

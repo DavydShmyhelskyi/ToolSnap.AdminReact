@@ -127,6 +127,18 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
         light: tone.secondary.light,
         contrastText: isDark ? '#0b1020' : '#ffffff',
       },
+      // Типові відтінки MUI на мітках і плитках не дотягували до 4,5:1 (WCAG AA).
+      ...(isDark
+        ? {
+            error: { main: '#f44336', light: '#ef9a9a', dark: '#d32f2f', contrastText: '#0b1020' },
+            success: { main: '#66bb6a', light: '#a5d6a7', dark: '#388e3c' },
+            info: { main: '#29b6f6', light: '#81d4fa', dark: '#0288d1' },
+          }
+        : {
+            warning: { main: '#b45309', light: '#f59e0b', dark: '#8a3d06', contrastText: '#ffffff' },
+            error: { main: '#d32f2f', light: '#ef5350', dark: '#b71c1c', contrastText: '#ffffff' },
+            info: { main: '#0277bd', light: '#03a9f4', dark: '#01579b', contrastText: '#ffffff' },
+          }),
       background: { default: pageBg, paper: paperBg },
       text: { primary: textMain, secondary: textSecondary },
       divider: borderColor,
@@ -144,6 +156,12 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
     },
     shape: { borderRadius: 14 },
     components: {
+      // Єдиний h1 — заголовок сторінки в шапці; заголовки в самій сторінці йдуть одразу за ним.
+      MuiTypography: {
+        defaultProps: {
+          variantMapping: { h4: 'h2', h5: 'h2', h6: 'h2', subtitle1: 'p', subtitle2: 'p' },
+        },
+      },
       MuiCssBaseline: {
         styleOverrides: {
           // Сторінка як застосунок: документ не прокручується взагалі,

@@ -38,6 +38,7 @@ import { hasAccess } from "../../utils/roles";
 import { ListPagination } from "../../components/ListPagination";
 import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
+import { HiddenLabel } from "../../components/ColumnLabel";
 
 const Actions = () => (
   <TopToolbar>
@@ -147,7 +148,8 @@ const FuelLogActions = () => {
   return (
     <>
       <Box sx={{ display: "flex", gap: 0.5 }}>
-        <Button size="small" onClick={() => setDialog("receipt")}>
+        <Button size="small" onClick={() => setDialog("receipt")} aria-label={tr("FuelLogList.chek_zapravky")}
+          title={tr("FuelLogList.chek_zapravky")}>
           <ReceiptLongRoundedIcon fontSize="small" />
         </Button>
 
@@ -155,7 +157,8 @@ const FuelLogActions = () => {
           size="small"
           color="success"
           disabled={!pending || !canReview}
-          onClick={() => setDialog("approve")}
+          onClick={() => setDialog("approve")} aria-label={tr("FuelLogList.pidtverdyty_zapravku")}
+          title={tr("FuelLogList.pidtverdyty_zapravku")}
         >
           <CheckRoundedIcon fontSize="small" />
         </Button>
@@ -164,7 +167,8 @@ const FuelLogActions = () => {
           size="small"
           color="error"
           disabled={!pending || !canReview}
-          onClick={() => setDialog("reject")}
+          onClick={() => setDialog("reject")} aria-label={tr("FuelLogList.vidkhylyty_zapravku")}
+          title={tr("FuelLogList.vidkhylyty_zapravku")}
         >
           <CloseRoundedIcon fontSize="small" />
         </Button>
@@ -196,7 +200,7 @@ const filters = [
 export const FuelLogList = () => (
   <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "fueledAt", order: "DESC" }} title={tr("FuelLogList.zapravky")}>
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
-      <RowNumberField {...col("fit", "minor")} />
+      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
       <ReferenceField source="vehicleId" reference="vehicles" label={tr("FuelLogList.tekhnika")} link="edit" {...col("fit", "key")}>
         <TextField source="plateNumber" emptyText={tr("FuelLogList.bez_nomera")} />
