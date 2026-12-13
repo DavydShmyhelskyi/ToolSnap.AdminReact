@@ -10,4 +10,11 @@ describe("Експорт таблиці", () => {
 
     expect(readVisibleTable().headers).toEqual(["Номер", "Тип"]);
   });
+
+  it("дата, показана без секунд, в експорт іде повною", () => {
+    document.body.innerHTML = `<table><thead><tr><th>Коли</th></tr></thead><tbody><tr>
+      <td><span data-export-value="12.12.2026, 18:37:04">12.12.2026, 18:37</span></td></tr></tbody></table>`;
+
+    expect(readVisibleTable().rows).toEqual([["12.12.2026, 18:37:04"]]);
+  });
 });

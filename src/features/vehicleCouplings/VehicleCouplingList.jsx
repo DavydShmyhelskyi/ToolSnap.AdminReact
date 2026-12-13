@@ -3,7 +3,6 @@ import {
   List,
   Datagrid,
   TextField,
-  DateField,
   ReferenceField,
   ReferenceInput,
   SelectInput,
@@ -19,6 +18,7 @@ import { Button, Dialog, DialogContent, DialogTitle } from "@mui/material";
 import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
 import AddLinkRoundedIcon from "@mui/icons-material/AddLinkRounded";
 import { ExportButton } from "../../components/ExportButton";
+import { TableDateField } from "../../components/TableDateField";
 import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
@@ -138,8 +138,8 @@ export const VehicleCouplingList = () => (
       </ReferenceField>
 
       <CouplingStateField label={tr("VehicleCouplingList.stan")} />
-      <DateField source="coupledAt" label={tr("VehicleCouplingList.zchepleno")} showTime />
-      <DateField source="uncoupledAt" label={tr("VehicleCouplingList.rozchepleno")} showTime emptyText="—" />
+      <TableDateField source="coupledAt" label={tr("VehicleCouplingList.zchepleno")} />
+      <TableDateField source="uncoupledAt" label={tr("VehicleCouplingList.rozchepleno")} emptyText="—" />
 
       <UncoupleButton label={tr("VehicleCouplingList.diia")} />
     </Datagrid>

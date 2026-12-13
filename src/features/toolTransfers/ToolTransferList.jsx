@@ -2,7 +2,6 @@ import {
   List,
   Datagrid,
   TextField,
-  DateField,
   ReferenceField,
   ReferenceInput,
   SelectInput,
@@ -12,6 +11,7 @@ import {
 } from "react-admin";
 import { Typography } from "@mui/material";
 import { ExportButton } from "../../components/ExportButton";
+import { TableDateField } from "../../components/TableDateField";
 import { TransferStatusField, TRANSFER_STATUS_CHOICES } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
@@ -101,8 +101,8 @@ export const ToolTransferList = () => (
       </ReferenceField>
 
       <TransferStatusField source="status" label={tr("ToolTransferList.status")} />
-      <DateField source="initiatedAt" label={tr("ToolTransferList.initsiiovano")} showTime />
-      <DateField source="respondedAt" label={tr("ToolTransferList.vidpovid")} showTime emptyText="—" />
+      <TableDateField source="initiatedAt" label={tr("ToolTransferList.initsiiovano")} />
+      <TableDateField source="respondedAt" label={tr("ToolTransferList.vidpovid")} emptyText="—" />
       <AttentionField subjectType="tool_transfer" label={tr("ToolTransferList.poznachky")} />
     </Datagrid>
   </List>

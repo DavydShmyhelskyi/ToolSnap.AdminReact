@@ -56,7 +56,11 @@ export const readVisibleTable = (root = document) => {
 
   const rows = Array.from(table.querySelectorAll("tbody tr")).map((row) => {
     const cells = Array.from(row.querySelectorAll("td"));
-    return keptIndexes.map((index) => (cells[index]?.innerText ?? "").trim().replace(/\s+/g, " "));
+    return keptIndexes.map((index) => {
+      // Коли на екрані значення скорочене (дати без секунд), в експорт іде повне.
+      const full = cells[index]?.querySelector("[data-export-value]")?.getAttribute("data-export-value");
+      return (full ?? cells[index]?.innerText ?? "").trim().replace(/\s+/g, " ");
+    });
   });
 
   return { headers, rows };

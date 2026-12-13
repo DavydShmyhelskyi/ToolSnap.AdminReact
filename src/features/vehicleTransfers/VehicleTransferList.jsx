@@ -2,7 +2,6 @@ import {
   List,
   Datagrid,
   TextField,
-  DateField,
   ReferenceField,
   ReferenceInput,
   SelectInput,
@@ -11,6 +10,7 @@ import {
   useListContext,
 } from "react-admin";
 import { ExportButton } from "../../components/ExportButton";
+import { TableDateField } from "../../components/TableDateField";
 import { TransferStatusField, TRANSFER_STATUS_CHOICES } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
@@ -79,8 +79,8 @@ export const VehicleTransferList = () => (
       </ReferenceField>
 
       <TransferStatusField source="status" label={tr("VehicleTransferList.status")} />
-      <DateField source="initiatedAt" label={tr("VehicleTransferList.initsiiovano")} showTime />
-      <DateField source="respondedAt" label={tr("VehicleTransferList.vidpovid")} showTime emptyText="—" />
+      <TableDateField source="initiatedAt" label={tr("VehicleTransferList.initsiiovano")} />
+      <TableDateField source="respondedAt" label={tr("VehicleTransferList.vidpovid")} emptyText="—" />
       <AttentionField subjectType="vehicle_transfer" label={tr("VehicleTransferList.poznachky")} />
     </Datagrid>
   </List>
