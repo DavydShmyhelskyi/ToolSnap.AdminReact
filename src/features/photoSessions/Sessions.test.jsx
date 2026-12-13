@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { configure, render, screen, within } from "@testing-library/react";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import { AdminContext, ResourceContextProvider } from "react-admin";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -30,6 +30,9 @@ const show = (resource, page) =>
       <ResourceContextProvider value={resource}>{page}</ResourceContextProvider>
     </AdminContext>
   );
+
+// Список, а за ним підписи за посиланнями: у повному наборі під навантаженням секунди бракує.
+configure({ asyncUtilTimeout: 5000 });
 
 describe("Сесії зйомки та фото", () => {
   beforeAll(() => {
