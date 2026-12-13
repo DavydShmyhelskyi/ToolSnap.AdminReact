@@ -2093,5 +2093,7 @@
   "columns.number": "Номер",
   "columns.actions": "Дії",
   "columns.marks": "Позначка «потребує уваги»",
-  "columns.details": "Подробиці"
+  "columns.details": "Подробиці",
+  "ProfilePage.lysty_v_zhurnali": "Листи не надсилаються: сервер у режимі журналу. Лист із посиланням є лише в журналі сервера — зверніться до того, хто його налаштовує.",
+  "ProfilePage.lyst_ne_nadislano": "Лист не надіслано: сервер у режимі журналу"
 }

@@ -132,6 +132,7 @@ const EmailSection = ({ profile }) => {
   const notify = useNotify();
   const path = `users/${profile.userId}/email-change`;
   const [pending, setPending] = useState(null);
+  const [notDelivered, setNotDelivered] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -139,7 +140,10 @@ const EmailSection = ({ profile }) => {
 
   const load = useCallback(() => {
     dataProvider.getResource(path)
-      .then((data) => setPending(data?.pendingEmail ? data : null))
+      .then((data) => {
+        setPending(data?.pendingEmail ? data : null);
+        setNotDelivered(Boolean(data?.notDelivered));
+      })
       .catch(() => {});
   }, [dataProvider, path]);
 
@@ -164,7 +168,9 @@ const EmailSection = ({ profile }) => {
 
   const sent = (result) => {
     setPending(result.data);
-    notify(tr('ProfilePage.lyst_nadislano', { email: result.data.pendingEmail }), { type: 'success' });
+    setNotDelivered(Boolean(result.data.notDelivered));
+    if (result.data.notDelivered) notify(tr('ProfilePage.lyst_ne_nadislano'), { type: 'warning' });
+    else notify(tr('ProfilePage.lyst_nadislano', { email: result.data.pendingEmail }), { type: 'success' });
   };
 
   const submit = async (event) => {
@@ -182,6 +188,8 @@ const EmailSection = ({ profile }) => {
         <Typography variant="body2" color="text.secondary">{tr('ProfilePage.chynna_poshta')}</Typography>
         <Typography sx={{ overflowWrap: 'anywhere' }}>{profile.email || tr('ProfilePage.poshty_nemaie')}</Typography>
       </Box>
+
+      {notDelivered && <Alert severity="warning">{tr('ProfilePage.lysty_v_zhurnali')}</Alert>}
 
       {pending && (
         <Alert severity="info">

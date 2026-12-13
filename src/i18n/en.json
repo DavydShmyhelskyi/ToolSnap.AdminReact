@@ -2093,5 +2093,7 @@
   "columns.number": "Number",
   "columns.actions": "Actions",
   "columns.marks": "Attention mark",
-  "columns.details": "Details"
+  "columns.details": "Details",
+  "ProfilePage.lysty_v_zhurnali": "Letters are not being sent: the server is in log mode. The letter with the link is only in the server log — contact whoever maintains the server.",
+  "ProfilePage.lyst_ne_nadislano": "The letter was not sent: the server is in log mode"
 }

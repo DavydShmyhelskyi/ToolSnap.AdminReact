@@ -55,6 +55,20 @@ describe("профіль", () => {
     expect(sendJson).toHaveBeenLastCalledWith("DELETE", "users/u1/email-change", undefined);
   });
 
+  it("у режимі журналу каже, що лист не надіслано", async () => {
+    pending = { pendingEmail: null, expiresAt: null, notDelivered: true };
+    render(<ProfilePage />);
+
+    expect(await (await section("Пошта")).findByText(/Листи не надсилаються: сервер у режимі журналу/)).toBeTruthy();
+  });
+
+  it("без режиму журналу попередження немає", async () => {
+    render(<ProfilePage />);
+    const email = await section("Пошта");
+
+    expect(email.queryByText(/режимі журналу/)).toBeNull();
+  });
+
   it("відмова сервера показується в розділі пошти", async () => {
     sendJson.mockResolvedValue({ ok: false, message: "Неправильний чинний пароль." });
     render(<ProfilePage />);
