@@ -18,7 +18,8 @@ import { useNow } from "../../utils/useNow";
 
 import { InfiniteListFooter } from "../../components/LoadMore";
 import { AttentionField } from "../../components/Attention";
-import { tr } from "../../i18n";
+import { col, dateTime } from "../../components/tableTokens";
+import { dateLocale, tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
 
 const ToolAssignmentListActions = () => (
@@ -98,9 +99,9 @@ export const ToolAssignmentList = () => (
     title={tr("ToolAssignmentList.vydachi_ta_povernennia")}
   >
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
-      <RowNumberField />
+      <RowNumberField {...col("fit", "minor")} />
 
-      <ReferenceField source="toolId" reference="tools" label={tr("ToolAssignmentList.instrument")} link="edit">
+      <ReferenceField source="toolId" reference="tools" label={tr("ToolAssignmentList.instrument")} link="edit" {...col("fit", "key")}>
         <TextField source="serialNumber" />
       </ReferenceField>
 
@@ -109,10 +110,10 @@ export const ToolAssignmentList = () => (
       </ReferenceField>
 
       <AssignmentStateField label={tr("ToolAssignmentList.stan")} />
-      <DateField source="takenAt" label={tr("ToolAssignmentList.vydano")} showTime />
-      <DateField source="dueAt" label={tr("ToolAssignmentList.povernuty_do")} showTime emptyText="—" />
-      <OverdueForField label={tr("ToolAssignmentList.prostrocheno_na")} />
-      <DateField source="returnedAt" label={tr("ToolAssignmentList.povernuto")} showTime emptyText="—" />
+      <DateField source="takenAt" label={tr("ToolAssignmentList.vydano")} {...dateTime(dateLocale())} />
+      <DateField source="dueAt" label={tr("ToolAssignmentList.povernuty_do")} {...dateTime(dateLocale())} emptyText="—" />
+      <OverdueForField label={tr("ToolAssignmentList.prostrocheno_na")} {...col("fit", "minor")} />
+      <DateField source="returnedAt" label={tr("ToolAssignmentList.povernuto")} {...dateTime(dateLocale())} emptyText="—" {...col("fit", "minor")} />
 
       <RowEditButton />
       <AttentionField subjectType="tool_assignment" label={tr("ToolAssignmentList.poznachky")} />

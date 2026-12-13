@@ -1,0 +1,13 @@
+import { describe, expect, it } from "vitest";
+import { readVisibleTable } from "./exportUtils";
+
+// Другорядні колонки на вузькому екрані приховані стилями, але експорт має їх містити.
+describe("Експорт таблиці", () => {
+  it("бере й приховану колонку, з тим самим написанням підпису; службові пропускає", () => {
+    document.body.innerHTML = `<table><thead><tr>
+      <th style="text-transform: uppercase">Номер</th><th style="display: none">Тип</th><th></th>
+    </tr></thead><tbody><tr><td>1</td><td>дриль</td><td><button></button></td></tr></tbody></table>`;
+
+    expect(readVisibleTable().headers).toEqual(["Номер", "Тип"]);
+  });
+});

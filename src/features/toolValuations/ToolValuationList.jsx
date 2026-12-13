@@ -32,7 +32,8 @@ import { ListPagination } from "../../components/ListPagination";
 import { ACTIONS, VALUATIONS_RESOURCE, depreciatedValue } from "./liabilityApi";
 import { ActionDialog, CreateLiabilityDialog } from "./liabilityDialogs";
 import { LiabilityDetails } from "./LiabilityDetails";
-import { tr } from "../../i18n";
+import { col, dateTime } from "../../components/tableTokens";
+import { dateLocale, tr } from "../../i18n";
 
 // Ресурс сервера: GET /tool-valuations/liabilities (+ PATCH-дії життєвого циклу).
 // Назва ресурсу react-admin («tool-valuations») лишається короткою для роуту,
@@ -160,9 +161,9 @@ export const ToolValuationList = () => (
   >
     <Datagrid bulkActionButtons={false} size="small" rowClick={false} expand={<LiabilityDetails />}>
       <AttentionDot label="" />
-      <RowNumberField />
+      <RowNumberField {...col("fit", "minor")} />
 
-      <ReferenceField source="toolId" reference="tools" label={tr("ToolValuationList.instrument")} link="edit" emptyText="—">
+      <ReferenceField source="toolId" reference="tools" label={tr("ToolValuationList.instrument")} link="edit" emptyText="—" {...col("fit", "key")}>
         <TextField source="serialNumber" />
       </ReferenceField>
 
@@ -176,8 +177,9 @@ export const ToolValuationList = () => (
         source="priceAtAssignment"
         label={tr("ToolValuationList.tsina_pry_vydachi")}
         options={{ maximumFractionDigits: 0 }}
+        {...col("num", "minor")}
       />
-      <DepreciatedValueField label={tr("ToolValuationList.otsinka_z_urakhuvanniam_znosu_2")} />
+      <DepreciatedValueField label={tr("ToolValuationList.otsinka_z_urakhuvanniam_znosu_2")} {...col("fit", "minor")} />
       <NumberField
         source="compensationAmount"
         label={tr("ToolValuationList.do_vidshkoduvannia")}
@@ -185,8 +187,8 @@ export const ToolValuationList = () => (
         options={{ maximumFractionDigits: 0 }}
       />
 
-      <DateField source="createdAt" label={tr("ToolValuationList.vidkryto")} showTime />
-      <DateField source="closedAt" label={tr("ToolValuationList.zakryto")} showTime emptyText="—" />
+      <DateField source="createdAt" label={tr("ToolValuationList.vidkryto")} {...dateTime(dateLocale())} {...col("fit", "minor")} />
+      <DateField source="closedAt" label={tr("ToolValuationList.zakryto")} {...dateTime(dateLocale())} emptyText="—" {...col("fit", "minor")} />
 
       <LiabilityActions label={tr("ToolValuationList.dii")} />
     </Datagrid>

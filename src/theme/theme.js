@@ -238,23 +238,27 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
             '& .RaDatagrid-headerCell': {
               fontSize: '0.72rem',
               fontWeight: 700,
-              letterSpacing: '0.06em',
+              letterSpacing: '0.02em',
               textTransform: 'uppercase',
               color: textSecondary,
               backgroundColor: 'transparent',
               borderBottom: `1px solid ${borderColor}`,
-              whiteSpace: 'nowrap',
-              paddingTop: 10,
-              paddingBottom: 10,
+              // Довгий підпис переноситься: інакше він, а не дані, задає ширину колонки.
+              whiteSpace: 'normal',
+              lineHeight: 1.25,
+              verticalAlign: 'bottom',
+              padding: '10px 8px',
             },
 
             // Тонкі роздільники замість жирних.
             '& .RaDatagrid-rowCell': {
               borderBottom: `1px solid ${alpha(tone.dark, isDark ? 0.5 : 0.06)}`,
               whiteSpace: 'nowrap',
-              maxWidth: '32ch',
+              maxWidth: '26ch',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
+              paddingLeft: 8,
+              paddingRight: 8,
             },
 
             // Легка зебра + підсвітка рядка під курсором.
@@ -300,6 +304,22 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
             // адаптивною при зміні ширини вікна.
             '& .col-grow': { width: '18%' },
             '& .col-grow-lg': { width: '28%' },
+
+            // Ключова колонка лишається на місці під час прокручування вбік. Фон непрозорий,
+            // а зебра й підсвітка накладаються поверх нього.
+            '& .col-key': { position: 'sticky', left: 0, zIndex: 1, backgroundColor: paperBg },
+            // Заголовки таблиці самі липкі (z-index 2), тож ключовий має бути вище за них.
+            '& .RaDatagrid-headerCell.col-key': { backgroundColor: paperBg, zIndex: 3 },
+            '& .RaDatagrid-rowOdd .col-key': {
+              backgroundImage: `linear-gradient(${alpha(tone.dark, isDark ? 0.16 : 0.02)}, ${alpha(tone.dark, isDark ? 0.16 : 0.02)})`,
+            },
+            '& .RaDatagrid-row:hover .col-key': {
+              backgroundImage: `linear-gradient(${alpha(tone.main, isDark ? 0.14 : 0.07)}, ${alpha(tone.main, isDark ? 0.14 : 0.07)})`,
+            },
+            // Другорядні колонки ховаються за шириною самої таблиці, а не вікна: меню
+            // буває від 200 до 360 пікселів. В експорт вони все одно потрапляють.
+            '@container (max-width: 1399.95px)': { '& .col-minor': { display: 'none' } },
+            '@container (max-width: 1099.95px)': { '& .col-minor2': { display: 'none' } },
           },
         },
       },
@@ -340,7 +360,7 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
         styleOverrides: {
           root: {
             '& .RaList-main': { minWidth: 0 },
-            '& .RaList-content': { overflowX: 'auto' },
+            '& .RaList-content': { overflowX: 'auto', containerType: 'inline-size' },
           },
         },
       },

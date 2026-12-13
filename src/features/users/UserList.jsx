@@ -21,7 +21,8 @@ import { StatusChip } from "../../components/StatusChips";
 
 import { InfiniteListFooter } from "../../components/LoadMore";
 import { roleLabel } from "../../utils/roles";
-import { tr } from "../../i18n";
+import { col, dateTime } from "../../components/tableTokens";
+import { dateLocale, tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
 
 const UserListActions = () => (
@@ -74,9 +75,9 @@ export const UserList = () => {
   <InfiniteList perPage={50} pagination={<InfiniteListFooter />} actions={<UserListActions />} filters={userFilters} title={tr("UserList.pratsivnyky")}>
     {narrow ? <UserSimpleList /> : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
-      <RowNumberField />
-      <TextField source="fullName" label={tr("UserList.pib")} />
-      <TextField source="username" label={tr("UserList.lohin_2")} emptyText="—" />
+      <RowNumberField {...col("fit", "minor")} />
+      <TextField source="fullName" label={tr("UserList.pib")} {...col("key")} />
+      <TextField source="username" label={tr("UserList.lohin_2")} emptyText="—" {...col("minor2")} />
       <TextField source="phone" label={tr("UserList.telefon")} emptyText="—" />
       <TextField source="email" label={tr("UserList.poshta")} emptyText="—" />
 
@@ -85,8 +86,8 @@ export const UserList = () => {
       </ReferenceField>
 
       <ActiveField label={tr("UserList.stan")} />
-      <BooleanField source="confirmedEmail" label={tr("UserList.poshtu_pidtverdzheno")} />
-      <DateField source="createdAt" label={tr("UserList.stvoreno")} showTime />
+      <BooleanField source="confirmedEmail" label={tr("UserList.poshtu_pidtverdzheno")} {...col("fit", "minor")} />
+      <DateField source="createdAt" label={tr("UserList.stvoreno")} {...dateTime(dateLocale())} {...col("fit", "minor")} />
 
       <RowEditButton />
     </Datagrid>

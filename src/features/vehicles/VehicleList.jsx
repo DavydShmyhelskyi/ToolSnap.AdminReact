@@ -22,7 +22,7 @@ import { VehicleCard } from "../../components/cards/VehicleCard";
 import { useViewMode, VIEW_CARDS } from "../../hooks/useViewMode";
 
 import { InfiniteListFooter } from "../../components/LoadMore";
-import { COL } from "../../components/tableTokens";
+import { COL, col } from "../../components/tableTokens";
 import { TruncatedTextField } from "../../components/TableColumns";
 import { tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
@@ -56,14 +56,14 @@ const filters = [
 
 const VehicleDatagrid = () => (
   <Datagrid rowClick="show" bulkActionButtons={false} size="small">
-    <RowNumberField {...COL.fit} />
-    <TextField source="plateNumber" label={tr("VehicleList.derzhnomer")} emptyText="—" {...COL.fit} />
+    <RowNumberField {...col("fit", "minor")} />
+    <TextField source="plateNumber" label={tr("VehicleList.derzhnomer")} emptyText="—" {...col("fit", "key")} />
 
     <ReferenceField source="vehicleModelId" reference="vehicle-models" label={tr("VehicleList.model")} link={false} {...COL.growLg}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 
-    <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleList.katehoriia")} link={false} {...COL.grow}>
+    <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleList.katehoriia")} link={false} {...col("grow", "minor")}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 
@@ -71,7 +71,7 @@ const VehicleDatagrid = () => (
     <VehicleAvailabilityField label={tr("VehicleList.zakriplennia")} {...COL.fit} />
     <VehicleDriverField label={tr("VehicleList.vodii")} {...COL.grow} />
 
-    <NumberField source="price" label={tr("VehicleList.vartist")} options={{ maximumFractionDigits: 0 }} {...COL.num} />
+    <NumberField source="price" label={tr("VehicleList.vartist")} options={{ maximumFractionDigits: 0 }} {...col("num", "minor")} />
 
     <RowEditButton {...COL.fit} />
   </Datagrid>

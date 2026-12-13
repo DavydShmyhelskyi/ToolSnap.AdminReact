@@ -30,7 +30,8 @@ import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
 import { AttentionField } from "../../components/Attention";
-import { tr } from "../../i18n";
+import { col, dateTime } from "../../components/tableTokens";
+import { dateLocale, tr } from "../../i18n";
 
 const VehicleAssignmentListActions = () => (
   <TopToolbar>
@@ -177,9 +178,9 @@ export const VehicleAssignmentList = () => (
     title={tr("VehicleAssignmentList.zakriplennia_tekhniky")}
   >
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
-      <RowNumberField />
+      <RowNumberField {...col("fit", "minor")} />
 
-      <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleAssignmentList.tekhnika")} link="edit">
+      <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleAssignmentList.tekhnika")} link="edit" {...col("fit", "key")}>
         <TextField source="plateNumber" emptyText={tr("VehicleAssignmentList.bez_nomera")} />
       </ReferenceField>
 
@@ -188,9 +189,9 @@ export const VehicleAssignmentList = () => (
       </ReferenceField>
 
       <AssignmentStateField label={tr("VehicleAssignmentList.stan")} />
-      <DateField source="takenAt" label={tr("VehicleAssignmentList.zakripleno")} showTime />
-      <DateField source="dueAt" label={tr("VehicleAssignmentList.povernuty_do")} showTime emptyText="—" />
-      <DateField source="returnedAt" label={tr("VehicleAssignmentList.povernuto")} showTime emptyText="—" />
+      <DateField source="takenAt" label={tr("VehicleAssignmentList.zakripleno")} {...dateTime(dateLocale())} />
+      <DateField source="dueAt" label={tr("VehicleAssignmentList.povernuty_do")} {...dateTime(dateLocale())} emptyText="—" />
+      <DateField source="returnedAt" label={tr("VehicleAssignmentList.povernuto")} {...dateTime(dateLocale())} emptyText="—" {...col("fit", "minor")} />
 
       <ReturnButton label={tr("VehicleAssignmentList.diia")} />
       <AttentionField subjectType="vehicle_assignment" label={tr("VehicleAssignmentList.poznachky")} />

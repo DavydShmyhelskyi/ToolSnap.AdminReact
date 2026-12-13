@@ -42,3 +42,19 @@ export const COL = {
   grow: { cellClassName: "col-grow", headerClassName: "col-grow" },
   growLg: { cellClassName: "col-grow-lg", headerClassName: "col-grow-lg" },
 };
+
+// Кілька ролей колонки разом: col("fit", "key"). Стилі — у темі (theme.js → RaDatagrid):
+//   key    — ключова колонка, лишається на місці під час горизонтального прокручування
+//   minor  — другорядна: ховається, коли таблиці тісно (на 1280)
+//   minor2 — ховається лише в зовсім вузькій таблиці
+export const col = (...names) => {
+  const className = names.map((name) => `col-${name}`).join(" ");
+  return { cellClassName: className, headerClassName: className, ...(names.includes("num") && { textAlign: "right" }) };
+};
+
+// Дата з часом без секунд: колонки з датами забирали найбільше ширини.
+export const dateTime = (locales) => ({
+  showTime: true,
+  locales,
+  options: { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" },
+});
