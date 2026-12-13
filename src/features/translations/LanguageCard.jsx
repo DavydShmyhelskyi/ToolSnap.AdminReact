@@ -1,35 +1,11 @@
-import { useEffect, useState } from "react";
-import { useDataProvider, useNotify, usePermissions } from "react-admin";
-import { MenuItem, Stack, TextField } from "@mui/material";
-import { currentLanguage, LANGUAGES, setLanguage, tr } from "../../i18n";
-import { loadPreferences, savePreferences } from "../../i18n/preferences";
-import { ROLE_OWNER } from "../../utils/roles";
+import { Stack, TextField } from "@mui/material";
+import { currentLanguage, tr } from "../../i18n";
+import { languageOptions, useLanguageSettings } from "./languageSettings";
 
-// Мова інтерфейсу в профілі; замовник задає ще й мову компанії за замовчуванням.
+// Мова інтерфейсу; замовник задає ще й мову компанії за замовчуванням.
 export const LanguageCard = () => {
-  const { permissions } = usePermissions();
-  const dataProvider = useDataProvider();
-  const notify = useNotify();
-  const [company, setCompany] = useState("uk");
-
-  useEffect(() => {
-    loadPreferences().then((p) => p?.companyLanguageCode && setCompany(p.companyLanguageCode));
-  }, []);
-
-  const change = async (language) => {
-    await savePreferences({ languageCode: language });
-    setLanguage(language);
-  };
-
-  const changeCompany = async (language) => {
-    const result = await dataProvider.sendJson("PUT", "auth/company-language", { languageCode: language });
-    if (result.ok) setCompany(language);
-    else notify(result.message, { type: "error" });
-  };
-
-  const options = LANGUAGES.map((l) => (
-    <MenuItem key={l.code} value={l.code}>{l.name}</MenuItem>
-  ));
+  const { company, change, changeCompany, isOwner } = useLanguageSettings();
+  const options = languageOptions();
 
   return (
         <Stack direction="row" flexWrap="wrap" useFlexGap spacing={2}>
@@ -37,7 +13,7 @@ export const LanguageCard = () => {
             value={currentLanguage()} onChange={(e) => change(e.target.value)}>
             {options}
           </TextField>
-          {permissions === ROLE_OWNER && (
+          {isOwner && (
             <TextField select size="small" sx={{ minWidth: 220 }} label={tr("profile.company_language")}
               value={company} onChange={(e) => changeCompany(e.target.value)}>
               {options}
