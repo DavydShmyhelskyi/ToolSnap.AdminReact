@@ -139,9 +139,15 @@ const VisitingChip = () => {
   ) : null;
 };
 
-const CustomAppBar = () => (
+export const CustomAppBar = () => (
   // alwaysOn: інакше react-admin ховає шапку при скролі.
-  <AppBar alwaysOn sx={(theme) => ({
+  // userMenu задається саме тут: Layout такого параметра в шапку не передає.
+  <AppBar alwaysOn userMenu={
+    <UserMenu>
+      <SwitchUserMenuItem />
+      <Logout />
+    </UserMenu>
+  } sx={(theme) => ({
     // Ім'я в кнопці користувача — в один рядок; у вузькому вікні лишається тільки значок.
     "& .RaUserMenu-userButton": { whiteSpace: "nowrap", flexShrink: 0 },
     [theme.breakpoints.down("lg")]: {
@@ -212,12 +218,6 @@ export const MyLayout = ({ children, ...props }) => (
     menu={CustomMenu}
     sidebar={MenuSidebar}
     appBar={CustomAppBar}
-    userMenu={
-      <UserMenu>
-        <SwitchUserMenuItem />
-        <Logout />
-      </UserMenu>
-    }
   >
     <SubscriptionBanner />
     {children}
