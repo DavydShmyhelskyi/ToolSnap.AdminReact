@@ -1,0 +1,76 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+
+const drill = "M 20 20 L 40 20";
+const set = {
+  contours: [
+    { id: "c-drill", kind: "tool", title: "Дриль", side: "any", path: drill },
+    { id: "c-car", kind: "vehicle", title: "Легковик", side: "front", path: "M 1 1 L 2 2" },
+  ],
+  choices: [],
+  rules: [],
+};
+const sendJson = vi.fn(async () => ({ ok: true }));
+const dataProvider = {
+  sendJson,
+  getResource: async (path) => {
+    if (path === "contours") return set;
+    if (path === "tool-types") return [{ id: "t1", title: "перфоратор" }];
+    return [{ id: "v1", title: "Легкові", usageUnit: "Km" }];
+  },
+};
+
+vi.mock("react-admin", () => ({
+  Title: () => null,
+  useDataProvider: () => dataProvider,
+  useNotify: () => vi.fn(),
+  usePermissions: () => ({ permissions: "owner" }),
+}));
+
+import { ContoursPage } from "./ContoursPage";
+
+const open = async () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <ContoursPage />
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+  await screen.findByText("перфоратор");
+  await screen.findByRole("article", { name: "Легкові" });
+};
+
+describe("Контури камери", () => {
+  it("без вибору видно назву типу, «за замовчуванням: загальний» і мініатюру загальної рамки", async () => {
+    await open();
+
+    expect(screen.getByRole("combobox", { name: "перфоратор" }).textContent).toBe("за замовчуванням: загальний");
+    const preview = screen.getByRole("img", { name: "перфоратор: за замовчуванням: загальний" });
+    expect(preview.querySelector("path").getAttribute("d")).toContain("M 10 12");
+  });
+
+  it("вибір зі списку зберігається для типу інструмента й для сторони техніки", async () => {
+    await open();
+
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "перфоратор" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Дриль" }));
+    await waitFor(() =>
+      expect(sendJson).toHaveBeenCalledWith("PUT", "contours/tool-types/t1", { contourId: "c-drill" }));
+
+    const vehicle = screen.getByRole("article", { name: "Легкові" });
+    fireEvent.mouseDown(within(vehicle).getByRole("combobox", { name: "Спереду" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Легковик" }));
+    await waitFor(() =>
+      expect(sendJson).toHaveBeenCalledWith("PUT", "contours/vehicle-categories/v1", { contours: { front: "c-car" } }));
+  });
+
+  it("у бібліотеці видно всі контури", async () => {
+    await open();
+
+    expect(screen.getByRole("heading", { name: "Бібліотека контурів: 2" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Дриль" }).querySelector("path").getAttribute("d")).toBe(drill);
+  });
+});

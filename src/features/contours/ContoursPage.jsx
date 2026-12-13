@@ -2,28 +2,68 @@ import { useState } from "react";
 import { Title, useDataProvider, useNotify, usePermissions } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Box, Button, Card, CardContent, Checkbox, FormControlLabel, MenuItem, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Card, CardContent, Checkbox, FormControlLabel, MenuItem, TextField, Typography } from "@mui/material";
 import { isAppDeveloper } from "../../utils/roles";
 import { dictName, tr } from "../../i18n";
 
 const SIDES = ["front", "back", "left", "right"];
 const RULE_SIDES = [...SIDES, "dashboard"];
+const GRID = { display: "grid", gap: 1.5, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))" };
 
-const Preview = ({ path }) => (
-  <Box component="svg" viewBox="0 0 100 60" role="img" aria-label={tr("contours.preview")}
-    sx={{ width: 120, height: 72, color: "primary.main", border: 1, borderColor: "divider", borderRadius: 1 }}>
-    {path && <path d={path} fill="none" stroke="currentColor" strokeWidth="1.2" />}
+// Те, що телефон малює, доки компанія нічого не вибрала (genericToolOutline і
+// genericVehicleOutline у застосунку, «Загальний» і «Загальна рамка» в бібліотеці).
+const GENERIC = {
+  tool: "M 10 12 L 10 6 L 20 6 M 80 6 L 90 6 L 90 12 M 90 48 L 90 54 L 80 54 M 20 54 L 10 54 L 10 48",
+  vehicle: "M 6 16 L 6 6 L 16 6 M 84 6 L 94 6 L 94 16 M 94 44 L 94 54 L 84 54 M 16 54 L 6 54 L 6 44",
+};
+
+const Preview = ({ path, label, muted }) => (
+  <Box component="svg" viewBox="0 0 100 60" role="img" aria-label={label ?? tr("contours.preview")}
+    sx={{ width: 84, height: 50, flexShrink: 0, color: muted ? "text.secondary" : "primary.main",
+      border: 1, borderColor: "divider", borderRadius: 1, bgcolor: "background.paper" }}>
+    {path && <path d={path} fill="none" stroke="currentColor" strokeWidth="1.4" />}
   </Box>
 );
 
-const Picker = ({ label, value, options, onChange }) => (
-  <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
-    <TextField select size="small" sx={{ minWidth: 200 }} label={label} value={value ?? ""}
-      onChange={(e) => onChange(e.target.value || null)}>
-      <MenuItem value="">{tr("contours.none")}</MenuItem>
-      {options.map((c) => <MenuItem key={c.id} value={c.id}>{dictName(c.id, c.title)}</MenuItem>)}
-    </TextField>
-    <Preview path={options.find((c) => c.id === value)?.path} />
+// Рядок «назва — список контурів — мініатюра вибраного».
+const Picker = ({ label, kind, value, options, onChange }) => {
+  const chosen = options.find((c) => c.id === value);
+  return (
+    <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1.5, rowGap: 0.5 }}>
+      <Typography variant="body2" sx={{ flex: "1 1 96px", minWidth: 0, fontWeight: 600, overflowWrap: "anywhere" }}>
+        {label}
+      </Typography>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, flex: "0 1 auto" }}>
+        <TextField select size="small" sx={{ width: 244, "& .MuiSelect-select": { fontSize: 13 } }} value={chosen ? value : ""}
+          onChange={(e) => onChange(e.target.value || null)}
+          slotProps={{ select: { displayEmpty: true, SelectDisplayProps: { "aria-label": label } } }}>
+          <MenuItem value="">{tr("contours.default")}</MenuItem>
+          {options.map((c) => <MenuItem key={c.id} value={c.id}>{dictName(c.id, c.title)}</MenuItem>)}
+        </TextField>
+        <Preview path={chosen?.path ?? GENERIC[kind]} muted={!chosen}
+          label={`${label}: ${chosen ? dictName(chosen.id, chosen.title) : tr("contours.default")}`} />
+      </Box>
+    </Box>
+  );
+};
+
+const contourTitle = (c) =>
+  `${dictName(c.id, c.title)}${c.side !== "any" ? ` · ${tr(`contours.side.${c.side}`)}` : ""}`;
+
+// Усі контури бібліотеки; розробник тут же їх видаляє.
+const Gallery = ({ contours, onRemove }) => (
+  <Box sx={{ display: "grid", gap: 1, gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))" }}>
+    {contours.map((c) => (
+      <Card key={c.id}>
+        <CardContent sx={{ display: "grid", gap: 0.5, justifyItems: "center", textAlign: "center" }}>
+          <Preview path={c.path} label={contourTitle(c)} />
+          <Typography variant="body2">{contourTitle(c)}</Typography>
+          {onRemove && (
+            <Button size="small" color="error" onClick={() => onRemove(c.id)}>{tr("contours.remove")}</Button>
+          )}
+        </CardContent>
+      </Card>
+    ))}
   </Box>
 );
 
@@ -63,22 +103,8 @@ const Library = ({ set, reload }) => {
           {tr("contours.add")}
         </Button>
       </Box>
-      <Box sx={{ display: "grid", gap: 1, gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}>
-        {set.contours.map((c) => (
-          <Card key={c.id}>
-            <CardContent sx={{ display: "grid", gap: 0.5 }}>
-              <Preview path={c.path} />
-              <Typography variant="body2">
-                {dictName(c.id, c.title)}{c.side !== "any" ? ` · ${tr(`contours.side.${c.side}`)}` : ""}
-              </Typography>
-              <Button size="small" color="error"
-                onClick={async () => { await dataProvider.deleteAction(`contours/${c.id}`); reload(); }}>
-                {tr("contours.remove")}
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
-      </Box>
+      <Gallery contours={set.contours}
+        onRemove={async (id) => { await dataProvider.deleteAction(`contours/${id}`); reload(); }} />
     </Box>
   );
 };
@@ -93,7 +119,6 @@ const Company = ({ set, reload }) => {
   };
   const categories = useQuery({ queryKey: ["vehicle-categories-all"], queryFn: list("vehicle-categories") });
   const toolTypes = useQuery({ queryKey: ["tool-types-all"], queryFn: list("tool-types") });
-  const [category, setCategory] = useState("");
 
   const put = async (path, body) => {
     const result = await dataProvider.sendJson("PUT", path, body);
@@ -101,51 +126,75 @@ const Company = ({ set, reload }) => {
     reload();
   };
 
-  const selected = categories.data?.find((c) => c.id === category);
-  const rule = set.rules.find((r) => r.vehicleCategoryId === category)?.sides
-    ?? (selected?.usageUnit === "None" ? SIDES : RULE_SIDES);
+  const requiredSides = (category) =>
+    set.rules.find((r) => r.vehicleCategoryId === category.id)?.sides
+      ?? (category.usageUnit === "None" ? SIDES : RULE_SIDES);
 
   return (
-    <Box sx={{ display: "grid", gap: 3 }}>
-      <Box sx={{ display: "grid", gap: 1.5 }}>
-        <Typography variant="h6">{tr("damage.vehicle")}</Typography>
-        <TextField select size="small" sx={{ maxWidth: 320 }} label={tr("contours.category")} value={category}
-          onChange={(e) => setCategory(e.target.value)}>
-          {(categories.data ?? []).map((c) => <MenuItem key={c.id} value={c.id}>{dictName(c.id, c.title)}</MenuItem>)}
-        </TextField>
-        {category && (
-          <>
-            <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-              <Typography variant="body2" sx={{ alignSelf: "center" }}>{tr("contours.required")}</Typography>
-              {RULE_SIDES.map((side) => (
-                <FormControlLabel key={side} label={tr(`contours.side.${side}`)}
-                  control={
-                    <Checkbox checked={rule.includes(side)}
-                      onChange={(e) => put(`contours/vehicle-categories/${category}`, {
-                        sides: e.target.checked ? [...rule, side] : rule.filter((s) => s !== side),
-                      })} />
-                  } />
-              ))}
-            </Box>
-            {SIDES.map((side) => (
-              <Picker key={side} label={tr(`contours.side.${side}`)}
-                options={set.contours.filter((c) => c.kind === "vehicle" && c.side === side)}
-                value={set.choices.find((c) => c.vehicleCategoryId === category && c.side === side)?.contourId}
-                onChange={(contourId) => put(`contours/vehicle-categories/${category}`, { contours: { [side]: contourId } })} />
-            ))}
-          </>
-        )}
-      </Box>
-      <Box sx={{ display: "grid", gap: 1.5 }}>
+    <Box sx={{ display: "grid", gap: 4 }}>
+      <Alert severity="info"
+        action={<Button component={Link} to="/requests" color="inherit" size="small">{tr("requests.title")}</Button>}>
+        {tr("contours.hint")}
+      </Alert>
+
+      <Box component="section" sx={{ display: "grid", gap: 1.5 }}>
         <Typography variant="h6">{tr("damage.tool")}</Typography>
-        {(toolTypes.data ?? []).map((type) => (
-          <Picker key={type.id} label={dictName(type.id, type.title)}
-            options={set.contours.filter((c) => c.kind === "tool")}
-            value={set.choices.find((c) => c.toolTypeId === type.id)?.contourId}
-            onChange={(contourId) => put(`contours/tool-types/${type.id}`, { contourId })} />
-        ))}
+        <Box sx={GRID}>
+          {(toolTypes.data ?? []).map((type) => (
+            <Card key={type.id}>
+              <CardContent>
+                <Picker kind="tool" label={dictName(type.id, type.title)}
+                  options={set.contours.filter((c) => c.kind === "tool")}
+                  value={set.choices.find((c) => c.toolTypeId === type.id)?.contourId}
+                  onChange={(contourId) => put(`contours/tool-types/${type.id}`, { contourId })} />
+              </CardContent>
+            </Card>
+          ))}
+        </Box>
       </Box>
-      <Button component={Link} to="/requests" sx={{ justifySelf: "start" }}>{tr("contours.request_new")}</Button>
+
+      <Box component="section" sx={{ display: "grid", gap: 1.5 }}>
+        <Typography variant="h6">{tr("damage.vehicle")}</Typography>
+        <Box sx={GRID}>
+          {(categories.data ?? []).map((category) => {
+            const name = dictName(category.id, category.title);
+            const rule = requiredSides(category);
+            return (
+              <Card key={category.id} component="article" aria-label={name}>
+                <CardContent sx={{ display: "grid", gap: 1.5 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{name}</Typography>
+                  {SIDES.map((side) => (
+                    <Picker key={side} kind="vehicle" label={tr(`contours.side.${side}`)}
+                      options={set.contours.filter((c) => c.kind === "vehicle" && c.side === side)}
+                      value={set.choices.find((c) => c.vehicleCategoryId === category.id && c.side === side)?.contourId}
+                      onChange={(contourId) =>
+                        put(`contours/vehicle-categories/${category.id}`, { contours: { [side]: contourId } })} />
+                  ))}
+                  <Box>
+                    <Typography variant="body2" color="text.secondary">{tr("contours.required")}</Typography>
+                    <Box sx={{ display: "flex", flexWrap: "wrap" }}>
+                      {RULE_SIDES.map((side) => (
+                        <FormControlLabel key={side} label={tr(`contours.side.${side}`)}
+                          control={
+                            <Checkbox size="small" checked={rule.includes(side)}
+                              onChange={(e) => put(`contours/vehicle-categories/${category.id}`, {
+                                sides: e.target.checked ? [...rule, side] : rule.filter((x) => x !== side),
+                              })} />
+                          } />
+                      ))}
+                    </Box>
+                  </Box>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </Box>
+      </Box>
+
+      <Box component="section" sx={{ display: "grid", gap: 1.5 }}>
+        <Typography variant="h6">{tr("contours.library", { count: set.contours.length })}</Typography>
+        <Gallery contours={set.contours} />
+      </Box>
     </Box>
   );
 };
