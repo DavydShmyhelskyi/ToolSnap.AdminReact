@@ -35,7 +35,7 @@ export const EditPolicyPage = () => {
       {values && (
         <Card>
           <CardContent component="form" onSubmit={save} sx={{ display: "grid", gap: 2,
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))" }}>
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))" }}>
             <Typography variant="body2" sx={{ gridColumn: "1 / -1" }}>{tr("editpolicy.hint")}</Typography>
             {FIELDS.map(([name, min, max]) => (
               <TextField key={name} size="small" type="number" name={name} label={tr(`editpolicy.${name}`)}

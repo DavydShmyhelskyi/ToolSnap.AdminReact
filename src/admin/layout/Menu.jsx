@@ -353,18 +353,19 @@ export const CustomMenu = () => {
   ];
 
   const renderGroup = (source) => {
-    const entry = { ...source, items: source.items.filter(granted) };
+    // key передається окремо: React не дозволяє розгортати його разом з іншими властивостями.
+    const { key, ...entry } = { ...source, items: source.items.filter(granted) };
     const active = entry.items.some((i) => location.pathname.startsWith(i.to));
     return (
       <MenuGroup
-        key={entry.key}
+        key={key}
         {...entry}
         sidebarOpen={sidebarOpen}
-        expanded={sidebarOpen ? openGroups.has(entry.key) : flyout === entry.key}
+        expanded={sidebarOpen ? openGroups.has(key) : flyout === key}
         highlighted={active}
         counts={counts}
-        onToggle={() => toggle(entry.key)}
-        onClose={() => close(entry.key)}
+        onToggle={() => toggle(key)}
+        onClose={() => close(key)}
       />
     );
   };

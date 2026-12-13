@@ -133,7 +133,7 @@ const Company = ({ set, reload }) => {
   return (
     <Box sx={{ display: "grid", gap: 4 }}>
       <Alert severity="info"
-        action={<Button component={Link} to="/requests" color="inherit" size="small">{tr("requests.title")}</Button>}>
+        action={<Button component={Link} to="/requests" color="inherit" size="small" sx={{ whiteSpace: "nowrap" }}>{tr("requests.title")}</Button>}>
         {tr("contours.hint")}
       </Alert>
 

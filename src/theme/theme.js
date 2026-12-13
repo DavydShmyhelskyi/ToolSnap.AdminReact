@@ -268,6 +268,9 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
               padding: '10px 8px',
             },
 
+            // Колонка розкривання — лише кнопка: відступи підписів зсували б її.
+            '& .RaDatagrid-expandHeader': { padding: 0, width: 48, verticalAlign: 'middle' },
+
             // Тонкі роздільники замість жирних.
             '& .RaDatagrid-rowCell': {
               borderBottom: `1px solid ${alpha(tone.dark, isDark ? 0.5 : 0.06)}`,

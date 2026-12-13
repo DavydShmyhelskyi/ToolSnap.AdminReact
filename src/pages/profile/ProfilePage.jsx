@@ -269,7 +269,7 @@ const PasswordSection = ({ profile, onChanged }) => {
         <TextField size="small" type="password" name="new-password" autoComplete="new-password" required
           label={tr('ProfilePage.novyi_parol')} {...field('next')} sx={{ flex: '1 1 180px' }} />
         <TextField size="small" type="password" name="repeat-password" autoComplete="new-password" required
-          label={tr('ProfilePage.povtorit_novyi_parol')} {...field('repeat')} sx={{ flex: '1 1 180px' }} />
+          label={tr('ProfilePage.povtorit_novyi_parol')} {...field('repeat')} sx={{ flex: '1 1 240px' }} />
         <Button type="submit" variant="contained" loading={saving}
           disabled={!values.current || !values.next || !values.repeat}>
           {tr('ProfilePage.zminyty_parol')}
