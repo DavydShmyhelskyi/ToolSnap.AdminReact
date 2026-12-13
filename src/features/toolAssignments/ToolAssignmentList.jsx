@@ -1,5 +1,5 @@
 import {
-  List,
+  InfiniteList,
   Datagrid,
   TextField,
   DateField,
@@ -16,7 +16,7 @@ import { ExportButton } from "../../components/ExportButton";
 import { AssignmentStateField } from "../../components/StatusChips";
 import { useNow } from "../../utils/useNow";
 
-import { ListPagination } from "../../components/ListPagination";
+import { InfiniteListFooter } from "../../components/LoadMore";
 import { AttentionField } from "../../components/Attention";
 import { tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
@@ -91,7 +91,7 @@ const assignmentFilters = [
 ];
 
 export const ToolAssignmentList = () => (
-  <List pagination={<ListPagination />}
+  <InfiniteList perPage={50} pagination={<InfiniteListFooter />}
     actions={<ToolAssignmentListActions />}
     filters={assignmentFilters}
     sort={{ field: "takenAt", order: "DESC" }}
@@ -117,5 +117,5 @@ export const ToolAssignmentList = () => (
       <RowEditButton />
       <AttentionField subjectType="tool_assignment" label={tr("ToolAssignmentList.poznachky")} />
     </Datagrid>
-  </List>
+  </InfiniteList>
 );

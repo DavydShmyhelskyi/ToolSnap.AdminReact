@@ -156,16 +156,50 @@ const applyClientSide = (data, params) => {
   return { rows, total };
 };
 
+// Списки, які панель підкачує порціями: пошук, фільтри, сортування й порцію рахує сервер.
+const CHUNKED = new Set(["tools", "tool-assignments", "vehicles", "users"]);
+
+const rangeTotal = (response) => {
+  const match = response.headers.get("Content-Range")?.match(/\/(\d+)/);
+  return match ? parseInt(match[1], 10) : null;
+};
+
 const dataProvider = {
+  // Порція довільного списку: { rows, total }.
+  getChunk: async (path, params, from, take) => {
+    const url = new URL(`${API_URL}/${path}`, window.location.origin);
+    Object.entries(params ?? {}).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") url.searchParams.append(key, value);
+    });
+    url.searchParams.append("_from", from);
+    url.searchParams.append("_take", take);
+    const response = await fetchWithRetry(url.toString(), { method: "GET", credentials: "omit" });
+    if (!response.ok) throw new Error(tr("dataProvider.ne_vdalosia_zavantazhyty_dani"));
+    const rows = await response.json();
+    return { rows, total: rangeTotal(response) ?? from + rows.length };
+  },
+
   getList: async (resource, params) => {
     // API_URL може бути відносним (/api) — тоді адреса будується від сторінки.
     const url = new URL(`${API_URL}/${resource}`, window.location.origin);
     // Історію видач за інструментом, працівником і станом фільтрує сервер.
     const serverFiltered =
       resource === "tool-assignments" &&
+      (params.sort?.field ?? "takenAt") === "takenAt" &&
+      (params.sort?.order ?? "DESC") === "DESC" &&
       Object.keys(params.filter ?? {}).length > 0 &&
       Object.keys(params.filter).every((key) => ["toolId", "userId", "state"].includes(key));
     const hasFilter = !serverFiltered && params.filter && Object.keys(params.filter).length > 0;
+
+    // Позначки «потребує уваги» приєднуються тут, тож такий список береться повністю.
+    if (CHUNKED.has(resource) && params.pagination && !serverFiltered && !params.filter?.attention) {
+      const { page, perPage } = params.pagination;
+      const { rows, total } = await dataProvider.getChunk(resource, {
+        ...params.filter,
+        ...(params.sort?.field ? { _sort: params.sort.field, _order: params.sort.order } : {}),
+      }, (page - 1) * perPage, perPage);
+      return { data: normalizeRecords(resource, rows), total };
+    }
 
     // З активним фільтром пагінацію серверу не надсилаємо — інакше він
     // віддасть сторінку ДО фільтрації.

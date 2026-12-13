@@ -29,6 +29,8 @@ import {
 import { defaultPeriod } from "../statistics/period";
 import { formatMoment } from "../../utils/datetime";
 import { duration } from "./duration";
+import { LoadMore } from "../../components/LoadMore";
+import { useChunked } from "../../components/useChunked";
 import { dateLocale, tr } from "../../i18n";
 
 // Значення для <input type="datetime-local"> у місцевому часі.
@@ -258,7 +260,7 @@ const Shifts = ({ shifts, onEdit }) =>
           </TableRow>
         </TableHead>
         <TableBody>
-          {[...shifts].reverse().map((shift) => (
+          {shifts.map((shift) => (
             <TableRow key={shift.id} hover>
               <TableCell>{shift.userName}</TableCell>
               <TableCell>{shift.locationName}</TableCell>
@@ -303,10 +305,9 @@ export const WorkTimePage = () => {
     queryKey: ["work-time", "stats", period.from, period.to],
     queryFn: () => dataProvider.getResource(`statistics/work-time?${range}`),
   });
-  const shifts = useQuery({
-    queryKey: ["work-time", "shifts", period.from, period.to],
-    queryFn: () => dataProvider.getResource(`work-shifts?${range}`),
-  });
+  // Зміни — порціями, найновіші зверху.
+  const shifts = useChunked("work-time", "work-shifts",
+    { from: period.from, to: period.to, _sort: "startedAt", _order: "DESC" });
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["work-time"] });
 
@@ -366,7 +367,12 @@ export const WorkTimePage = () => {
       {tab === 0 &&
         (stats.data ? <Timesheet stats={stats.data} period={period} /> : <Loading query={stats} />)}
       {tab === 1 &&
-        (shifts.data ? <Shifts shifts={shifts.data} onEdit={setEditing} /> : <Loading query={shifts} />)}
+        (shifts.total == null ? <Loading query={{ isPending: !shifts.error, error: shifts.error }} /> : (
+          <>
+            <Shifts shifts={shifts.rows} onEdit={setEditing} />
+            {shifts.total > 0 && <LoadMore {...shifts} />}
+          </>
+        ))}
 
       {editing && (
         <CorrectDialog

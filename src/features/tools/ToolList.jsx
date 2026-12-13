@@ -1,5 +1,5 @@
 import {
-  List,
+  InfiniteList,
   Datagrid,
   TextField,
   NumberField,
@@ -22,7 +22,7 @@ import { CardGrid } from "../../components/cards/CardGrid";
 import { ToolCard } from "../../components/cards/ToolCard";
 import { useViewMode, VIEW_CARDS } from "../../hooks/useViewMode";
 
-import { ListPagination } from "../../components/ListPagination";
+import { InfiniteListFooter } from "../../components/LoadMore";
 import { COL } from "../../components/tableTokens";
 import { TruncatedTextField } from "../../components/TableColumns";
 import { dateLocale, tr } from "../../i18n";
@@ -103,7 +103,7 @@ export const ToolList = () => {
   const [view, setView] = useViewMode("tools");
 
   return (
-    <List pagination={<ListPagination />}
+    <InfiniteList perPage={50} pagination={<InfiniteListFooter />}
       actions={<ToolListActions view={view} onViewChange={setView} />}
       filters={toolFilters}
       sort={{ field: "createdAt", order: "DESC" }}
@@ -113,6 +113,6 @@ export const ToolList = () => {
       <Fade in key={view} timeout={220}>
         <div>{view === VIEW_CARDS ? <CardGrid><ToolCard /></CardGrid> : <ToolDatagrid />}</div>
       </Fade>
-    </List>
+    </InfiniteList>
   );
 };

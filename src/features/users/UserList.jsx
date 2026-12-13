@@ -1,5 +1,5 @@
 import {
-  List,
+  InfiniteList,
   SimpleList,
   Datagrid,
   TextField,
@@ -19,7 +19,7 @@ import { useNarrowScreen } from "../../hooks/useNarrowScreen";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
-import { ListPagination } from "../../components/ListPagination";
+import { InfiniteListFooter } from "../../components/LoadMore";
 import { roleLabel } from "../../utils/roles";
 import { tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
@@ -71,7 +71,7 @@ const UserSimpleList = () => (
 export const UserList = () => {
   const narrow = useNarrowScreen();
   return (
-  <List pagination={<ListPagination />} actions={<UserListActions />} filters={userFilters} title={tr("UserList.pratsivnyky")}>
+  <InfiniteList perPage={50} pagination={<InfiniteListFooter />} actions={<UserListActions />} filters={userFilters} title={tr("UserList.pratsivnyky")}>
     {narrow ? <UserSimpleList /> : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField />
@@ -91,6 +91,6 @@ export const UserList = () => {
       <RowEditButton />
     </Datagrid>
     )}
-  </List>
+  </InfiniteList>
   );
 };
