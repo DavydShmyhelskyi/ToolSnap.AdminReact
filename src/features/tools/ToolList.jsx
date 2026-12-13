@@ -67,6 +67,18 @@ const toolFilters = [
   </ReferenceInput>,
 ];
 
+// Чотири фільтри й три кнопки мають стати в один рядок на ширині 1280.
+const narrowFilters = {
+  "@media (max-width: 1439.95px)": {
+    "& .RaFilterForm-root, & .filter-field .RaFilterFormInput-body": { columnGap: 0 },
+    "& .filter-field": { marginRight: 0.75 },
+    "& .filter-field .MuiFormControl-root": { minWidth: 0, width: 126 },
+    // «Усі типи» з кнопками очищення й списку не має обрізатися.
+    "& .filter-field[data-source='toolTypeId'] .MuiFormControl-root": { width: 152 },
+    "& .filter-field[data-source='q'] .MuiFormControl-root": { width: 184 },
+  },
+};
+
 // Обидва вигляди ведуть на один екран деталей (історія + мапа + фото детекції).
 const ToolDatagrid = () => (
   <Datagrid rowClick="show" bulkActionButtons={false} size="small">
@@ -107,6 +119,7 @@ export const ToolList = () => {
     <InfiniteList perPage={50} pagination={<InfiniteListFooter />}
       actions={<ToolListActions view={view} onViewChange={setView} />}
       filters={toolFilters}
+      sx={narrowFilters}
       sort={{ field: "createdAt", order: "DESC" }}
       title={tr("ToolList.kataloh_instrumentu")}
     >
