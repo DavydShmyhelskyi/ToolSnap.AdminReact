@@ -12,7 +12,9 @@ import {
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
-import { tr } from "../../i18n";
+import { dateLocale, tr } from "../../i18n";
+import { dateTime } from "../../components/tableTokens";
+import { SessionSummary, SubjectName, WorkerName } from "../photoSessions/SessionFields";
 import { RowDeleteButton } from "../../components/RowButtons";
 
 const PhotoForDetectionListActions = () => (
@@ -36,10 +38,16 @@ export const PhotoForDetectionList = () => (
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
       <ReferenceField source="photoSessionId" reference="photo-sessions" label={tr("PhotoForDetectionList.sesiia_ziomky")} link={false}>
-        <TextField source="id" />
+        <SessionSummary />
+      </ReferenceField>
+      <ReferenceField source="photoSessionId" reference="photo-sessions" label={tr("sessions.worker")} link={false}>
+        <WorkerName />
+      </ReferenceField>
+      <ReferenceField source="photoSessionId" reference="photo-sessions" label={tr("sessions.subject")} link={false}>
+        <SubjectName />
       </ReferenceField>
       <TextField source="originalName" label={tr("PhotoForDetectionList.fail")} />
-      <DateField source="uploadDate" label={tr("PhotoForDetectionList.zavantazheno")} showTime />
+      <DateField source="uploadDate" label={tr("PhotoForDetectionList.zavantazheno")} {...dateTime(dateLocale())} />
       <RowDeleteButton />
     </Datagrid>
   </List>

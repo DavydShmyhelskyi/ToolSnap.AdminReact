@@ -435,7 +435,6 @@
   "PhotoSessionList.sesii_ziomky": "Сесії зйомки",
   "PhotoSessionList.shyrota": "Широта",
   "PhotoSessionList.stvoreno": "Створено",
-  "PhotoSessionList.typ_dii": "Тип дії",
   "PhotoTypeCreate.typ_foto": "Тип фото",
   "PhotoTypeCreate.typy_foto_novyi_zapys": "Типи фото: новий запис",
   "PhotoTypeEdit.typ_foto": "Тип фото",
@@ -2076,5 +2075,14 @@
   "syncType.rental.handover": "Видати в оренду",
   "syncType.rental.return": "Прийняти з оренди",
   "liabilityDialogs.povna_tsina_z_znosom": "Повна ціна з урахуванням зносу",
-  "liabilityDialogs.tsina_instrumenta": "Ціна інструмента: %{price} ₴"
+  "liabilityDialogs.tsina_instrumenta": "Ціна інструмента: %{price} ₴",
+  "actionType.take": "Взяття",
+  "actionType.return": "Повернення",
+  "photoSide.front": "Спереду",
+  "photoSide.back": "Ззаду",
+  "sessions.action": "Дія",
+  "sessions.worker": "Працівник",
+  "sessions.subject": "Інструмент / техніка",
+  "sessions.no_plate": "без номера",
+  "sessions.session": "Сесія зйомки"
 }

@@ -69,8 +69,23 @@ const DICTIONARIES = new Set([
   "vehicle-models",
 ]);
 
+// Службові довідники сервера: їхні назви — ключі (take, front), а не текст для людини.
+const SERVICE_TITLES = {
+  "action-types": { take: "actionType.take", return: "actionType.return" },
+  "photo-types": { front: "photoSide.front", back: "photoSide.back" },
+};
+
 const normalizeRecords = (resource, data) => {
   if (!Array.isArray(data)) return data;
+
+  const service = SERVICE_TITLES[resource];
+  if (service) {
+    return data.map((row) => ({
+      ...row,
+      canonicalTitle: row.title,
+      title: service[row.title] ? tr(service[row.title]) : row.title,
+    }));
+  }
 
   if (DICTIONARIES.has(resource)) {
     return data.map((row) => ({ ...row, canonicalTitle: row.title, title: dictName(row.id, row.title) }));

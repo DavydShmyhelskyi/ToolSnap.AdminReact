@@ -1,7 +1,7 @@
 import {
   List,
   Datagrid,
-  TextField,
+  FunctionField,
   SearchInput,
   useRecordContext,
   useListContext,
@@ -12,6 +12,7 @@ import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
+import { roleLabel } from "../../utils/roles";
 
 const RoleListActions = () => (
   <TopToolbar>
@@ -37,7 +38,7 @@ export const RoleList = () => (
     </AutoHideAlert>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField />
-      <TextField source="title" label={tr("RoleList.rol")} />
+      <FunctionField label={tr("RoleList.rol")} sortBy="title" render={(role) => roleLabel(role.title)} />
     </Datagrid>
   </List>
 );

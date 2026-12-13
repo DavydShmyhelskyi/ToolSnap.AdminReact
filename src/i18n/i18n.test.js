@@ -11,6 +11,14 @@ describe("словники панелі", () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(uk).sort());
   });
 
+  it("в обох словниках немає порожніх значень, а в англійському — кирилиці", () => {
+    const blank = Object.entries({ ...uk }).filter(([key, value]) => !value && en[key]).map(([key]) => key);
+    expect(blank).toEqual([]);
+    // Кирилиця лишається лише в лапках: це значення, які імпорт приймає саме такими.
+    const outsideQuotes = (value) => value.replace(/“[^”]*”|"[^"]*"/g, "");
+    expect(Object.entries(en).filter(([, value]) => /[а-яіїєґ]/i.test(outsideQuotes(value)))).toEqual([]);
+  });
+
   it("параметри в перекладах ті самі", () => {
     for (const key of Object.keys(uk)) expect([key, placeholders(en[key])]).toEqual([key, placeholders(uk[key])]);
   });
