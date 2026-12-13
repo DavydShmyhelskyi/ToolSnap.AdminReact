@@ -11,9 +11,9 @@ import CodeLogin from './CodeLogin';
 import { API_URL } from '../../config';
 import { tr } from "../../i18n";
 
-// Чи приймає сервер пароль у панель (на хостингу це вимкнено налаштуванням).
+// Чи приймає сервер пароль у панель. Типово так; форму ховаємо, лише коли сервер каже «ні».
 const usePasswordLogin = () => {
-  const [allowed, setAllowed] = useState(import.meta.env.DEV);
+  const [allowed, setAllowed] = useState(true);
   useEffect(() => {
     let cancelled = false;
     Promise.resolve(fetch(`${API_URL}/auth/admin-login/methods`))

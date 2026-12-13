@@ -21,7 +21,7 @@ const parseErrorMessage = async (response, fallback) => {
 
 const authProvider = {
   // Handle login
-  //   { login, password }       — вхід паролем (лише в Development);
+  //   { login, password }       — вхід паролем (сервер може його вимкнути);
   //   { requestId, secret }     — вхід за кодом, підтвердженим у застосунку.
   login: async ({ login, password, requestId, secret }) => {
     try {

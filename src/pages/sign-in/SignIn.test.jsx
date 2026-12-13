@@ -41,6 +41,14 @@ describe("сторінка входу", () => {
     expect(screen.getByRole("textbox", { name: /Пошта, телефон/ }).getAttribute("aria-invalid")).toBe("true");
   });
 
+  it("якщо сервер не відповів про способи входу, форма пароля лишається", async () => {
+    globalThis.fetch = vi.fn(async () => { throw new Error("offline"); });
+    render(<SignIn />);
+
+    await waitFor(() => expect(globalThis.fetch).toHaveBeenCalled());
+    expect(document.getElementById("password")).not.toBeNull();
+  });
+
   it("де сервер пароль не приймає, лишається тільки вхід через застосунок", async () => {
     methods(false);
     render(<SignIn />);
