@@ -1224,6 +1224,7 @@
   "company.title": "Company and subscription",
   "contours.add": "Add",
   "contours.default": "default: generic",
+  "contours.default_named": "default: %{name}",
   "contours.hint": "This is the outline the app camera shows while shooting, so photos are framed the same way. Missing one? Send a developer request.",
   "contours.library": "Outline library: %{count}",
   "contours.kind": "For",
