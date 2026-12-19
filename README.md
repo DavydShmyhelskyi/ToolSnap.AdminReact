@@ -6,11 +6,12 @@
 
 ## Скріншоти
 
-> Додайте знімки екрана в `docs/screenshots/` і підключіть їх тут.
+Демо-дані з вигаданими людьми. Панель — англійською, застосунок — на емуляторі Android.
 
-| Огляд | Імпорт з Excel | Карта локацій |
+| Overview | Excel import | Locations map |
 |---|---|---|
-| _скріншот_ | _скріншот_ | _скріншот_ |
+| <img src="docs/screenshots/admin-01-overview.png" width="260" alt="Overview"> | <img src="docs/screenshots/admin-08-import.png" width="260" alt="Excel import"> | <img src="docs/screenshots/admin-05-locations-map.png" width="260" alt="Locations map"> |
+
 
 ## Технології
 
