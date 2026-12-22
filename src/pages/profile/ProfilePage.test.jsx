@@ -132,19 +132,26 @@ describe("профіль", () => {
       .toEqual(["current-password", "new-password", "new-password"]);
 
     type(current, "secret1");
-    type(next, "secret2");
-    type(repeat, "secret3");
+    // Ті самі вимоги, що й при реєстрації: шести символів замало.
+    type(next, "qwerty");
+    type(repeat, "qwerty");
+    fireEvent.click(dialog.getByRole("button", { name: "Змінити пароль" }));
+    await dialog.findByText(/велику й малу латинські літери та цифру/);
+    expect(sendJson).not.toHaveBeenCalled();
+
+    type(next, "Secret2");
+    type(repeat, "Secret3");
     fireEvent.click(dialog.getByRole("button", { name: "Змінити пароль" }));
 
     await dialog.findByText("Новий пароль і підтвердження не збігаються");
     expect(repeat.getAttribute("aria-invalid")).toBe("true");
     expect(sendJson).not.toHaveBeenCalled();
 
-    type(repeat, "secret2");
+    type(repeat, "Secret2");
     fireEvent.click(dialog.getByRole("button", { name: "Змінити пароль" }));
     await closed();
     expect(sendJson).toHaveBeenCalledWith("PATCH", "users/u1/change-password",
-      { currentPassword: "secret1", newPassword: "secret2" });
+      { currentPassword: "secret1", newPassword: "Secret2" });
   });
 
   it("мову компанії бачить лише замовник", async () => {
