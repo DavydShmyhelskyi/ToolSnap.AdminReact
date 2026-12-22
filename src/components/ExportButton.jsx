@@ -21,7 +21,7 @@ export const ExportButton = ({ filename = "export", title = tr("ExportButton.eks
 
   const handleClose = () => setAnchorEl(null);
 
-  const runExport = (format) => {
+  const runExport = async (format) => {
     setIsExporting(true);
 
     try {
@@ -35,7 +35,7 @@ export const ExportButton = ({ filename = "export", title = tr("ExportButton.eks
 
       const timestamp = new Date().toISOString().split("T")[0];
 
-      if (format === "xlsx") downloadXLSX(table, `${filename}_${timestamp}.xlsx`, title);
+      if (format === "xlsx") await downloadXLSX(table, `${filename}_${timestamp}.xlsx`, title);
       else if (format === "csv") downloadCSV(table, `${filename}_${timestamp}.csv`);
       else downloadPDF(table, `${filename}_${timestamp}.pdf`, title);
     } catch (error) {
