@@ -224,7 +224,7 @@ const CompanyDashboard = () => {
               delay={0}
               label={tr("Dashboard.instrumentiv")}
               value={toolCount}
-              hint={tr("Dashboard.vilnykh", { v1: Math.max(0, toolCount - onHands) })}
+              hint={tr("Dashboard.vilnykh", { v1: summary.data?.states?.free ?? 0 })}
               to="/tools"
               loading={summary.isLoading}
               error={summary.isError}

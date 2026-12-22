@@ -2,8 +2,8 @@ import { Box, Card, CardActionArea, CardContent, Typography } from "@mui/materia
 import { useGetList, useRecordContext, useTranslate, useCreatePath } from "react-admin";
 import { Link } from "react-router-dom";
 import { AuthImage } from "../AuthImage";
-import { ToolStatusChipField } from "../StatusChips";
-import { ToolAvailabilityField, CurrentHolderField } from "../ToolHoldingFields";
+import { ToolStateField } from "../ToolState";
+import { CurrentHolderField } from "../ToolHoldingFields";
 import { CardMetric, CardMetrics } from "./CardGrid";
 import { formatDays, useToolAnalytics } from "../../hooks/useAssetAnalytics";
 import { dateLocale } from "../../i18n";
@@ -73,8 +73,7 @@ export const ToolCard = () => {
           </Typography>
 
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mt: 1 }}>
-            <ToolStatusChipField source="toolStatusId" />
-            <ToolAvailabilityField />
+            <ToolStateField />
           </Box>
 
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mt: 1 }}>

@@ -3,6 +3,7 @@ import { tokenManager } from "../utils/tokenManager";
 import { API_URL } from "../config";
 import { ATTENTION_SUBJECTS, needsAttention } from "../utils/attention";
 import { dictName, errorText, tr } from "../i18n";
+import { prettyModel, prettyTitle } from "../utils/names";
 
 // Заголовки авторизації. Для FormData Content-Type не ставимо — браузер
 // додасть його сам разом із boundary.
@@ -67,7 +68,12 @@ const DICTIONARIES = new Set([
   // Службові моделі «тип (generic)»; назви компаній сервер не перекладає.
   "models",
   "vehicle-models",
+  "brands",
+  "vehicle-brands",
 ]);
+
+// Бренди й моделі: «dewalt dcd778» показуємо як «DeWalt DCD778».
+const PRODUCT_NAMES = new Set(["models", "vehicle-models", "brands", "vehicle-brands"]);
 
 // Службові довідники сервера: їхні назви — ключі (take, front), а не текст для людини.
 const SERVICE_TITLES = {
@@ -88,7 +94,8 @@ const normalizeRecords = (resource, data) => {
   }
 
   if (DICTIONARIES.has(resource)) {
-    return data.map((row) => ({ ...row, canonicalTitle: row.title, title: dictName(row.id, row.title) }));
+    const pretty = PRODUCT_NAMES.has(resource) ? prettyModel : prettyTitle;
+    return data.map((row) => ({ ...row, canonicalTitle: row.title, title: pretty(dictName(row.id, row.title)) }));
   }
 
   if (resource === "overdue-report") {

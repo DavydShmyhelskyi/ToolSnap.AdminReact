@@ -39,7 +39,7 @@ const open = async () => {
       </MemoryRouter>
     </QueryClientProvider>
   );
-  await screen.findByText("перфоратор");
+  await screen.findByText("Перфоратор");
   await screen.findByRole("article", { name: "Легкові" });
 };
 
@@ -47,15 +47,15 @@ describe("Контури камери", () => {
   it("без вибору видно назву типу, «типовий: загальний» і мініатюру загальної рамки", async () => {
     await open();
 
-    expect(screen.getByRole("combobox", { name: "перфоратор" }).textContent).toBe("типовий: загальний");
-    const preview = screen.getByRole("img", { name: "перфоратор: типовий: загальний" });
+    expect(screen.getByRole("combobox", { name: "Перфоратор" }).textContent).toBe("типовий: загальний");
+    const preview = screen.getByRole("img", { name: "Перфоратор: типовий: загальний" });
     expect(preview.querySelector("path").getAttribute("d")).toContain("M 10 12");
   });
 
   it("вибір зі списку зберігається для типу інструмента й для сторони техніки", async () => {
     await open();
 
-    fireEvent.mouseDown(screen.getByRole("combobox", { name: "перфоратор" }));
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "Перфоратор" }));
     fireEvent.click(await screen.findByRole("option", { name: "Дриль" }));
     await waitFor(() =>
       expect(sendJson).toHaveBeenCalledWith("PUT", "contours/tool-types/t1", { contourId: "c-drill" }));
