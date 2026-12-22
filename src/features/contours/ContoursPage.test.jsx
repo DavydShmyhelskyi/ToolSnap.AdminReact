@@ -44,11 +44,11 @@ const open = async () => {
 };
 
 describe("Контури камери", () => {
-  it("без вибору видно назву типу, «за замовчуванням: загальний» і мініатюру загальної рамки", async () => {
+  it("без вибору видно назву типу, «типовий: загальний» і мініатюру загальної рамки", async () => {
     await open();
 
-    expect(screen.getByRole("combobox", { name: "перфоратор" }).textContent).toBe("за замовчуванням: загальний");
-    const preview = screen.getByRole("img", { name: "перфоратор: за замовчуванням: загальний" });
+    expect(screen.getByRole("combobox", { name: "перфоратор" }).textContent).toBe("типовий: загальний");
+    const preview = screen.getByRole("img", { name: "перфоратор: типовий: загальний" });
     expect(preview.querySelector("path").getAttribute("d")).toContain("M 10 12");
   });
 
