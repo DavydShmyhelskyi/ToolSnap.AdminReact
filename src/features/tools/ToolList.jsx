@@ -15,8 +15,8 @@ import {
 } from "react-admin";
 import { Fade } from "@mui/material";
 import { ExportButton } from "../../components/ExportButton";
-import { ToolStatusChipField } from "../../components/StatusChips";
-import { ToolAvailabilityField, CurrentHolderField } from "../../components/ToolHoldingFields";
+import { ToolMarkFilter, ToolStateField } from "../../components/ToolState";
+import { CurrentHolderField } from "../../components/ToolHoldingFields";
 import { ViewModeToggle } from "../../components/ViewModeToggle";
 import { CardGrid } from "../../components/cards/CardGrid";
 import { ToolCard } from "../../components/cards/ToolCard";
@@ -62,9 +62,7 @@ const toolFilters = [
   <ReferenceInput source="toolSubtypeId" reference="tool-subtypes" label={tr("ToolList.pidtyp")} key="subtype" alwaysOn>
     <SelectInput optionText="title" label={tr("ToolList.pidtyp")} emptyText={tr("ToolList.usi_pidtypy")} />
   </ReferenceInput>,
-  <ReferenceInput source="toolStatusId" reference="tool-statuses" label={tr("ToolList.status")} key="status" alwaysOn>
-    <SelectInput optionText="title" label={tr("ToolList.status")} emptyText={tr("ToolList.usi_statusy")} />
-  </ReferenceInput>,
+  <ToolMarkFilter source="toolStatusId" key="status" alwaysOn />,
 ];
 
 // Чотири фільтри й три кнопки мають стати в один рядок на ширині 1280.
@@ -96,8 +94,7 @@ const ToolDatagrid = () => (
       <TruncatedTextField source="title" />
     </ReferenceField>
 
-    <ToolStatusChipField source="toolStatusId" label={tr("ToolList.status")} {...COL.fit} />
-    <ToolAvailabilityField label={tr("ToolList.naiavnist")} {...COL.fit} />
+    <ToolStateField label={tr("StatusChips.stan")} {...COL.fit} />
     <CurrentHolderField label={tr("ToolList.khto_trymaie")} {...COL.grow} />
 
     <NumberField

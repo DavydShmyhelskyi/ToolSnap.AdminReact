@@ -92,7 +92,7 @@ const violations = async () => {
 const PAGES = [
   ["вхід", () => <SignIn />, () => screen.findByRole("button", { name: "Увійти" }), { own: true }],
   ["мій профіль", () => <ProfilePage />, () => screen.findByText(/new@example.test/)],
-  ["контури камери", () => <ContoursPage />, () => screen.findByText("перфоратор")],
+  ["контури камери", () => <ContoursPage />, () => screen.findByText("Перфоратор")],
   ["компанія", () => <CompanyPage />, () => screen.findByRole("heading", { level: 1 })],
   ["модулі", () => <ModulesPage />, () => screen.findByText("Робочий час")],
   ["запити розробнику", () => <RequestsPage />, () => screen.findByText("Не відкривається камера")],

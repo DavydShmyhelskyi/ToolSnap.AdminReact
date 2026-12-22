@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { Alert, Box, Button, Card, CardContent, Checkbox, FormControlLabel, MenuItem, TextField, Typography } from "@mui/material";
 import { isAppDeveloper } from "../../utils/roles";
 import { dictName, tr } from "../../i18n";
+import { prettyTitle } from "../../utils/names";
 
 const SIDES = ["front", "back", "left", "right"];
 const RULE_SIDES = [...SIDES, "dashboard"];
@@ -157,7 +158,7 @@ const Company = ({ set, reload }) => {
           {(toolTypes.data ?? []).map((type) => (
             <Card key={type.id}>
               <CardContent>
-                <Picker kind="tool" label={dictName(type.id, type.title)}
+                <Picker kind="tool" label={prettyTitle(dictName(type.id, type.title))}
                   options={set.contours.filter((c) => c.kind === "tool")}
                   {...pick((c) => c.toolTypeId === type.id)}
                   onChange={(contourId) => put(`contours/tool-types/${type.id}`, { contourId })} />
@@ -171,7 +172,7 @@ const Company = ({ set, reload }) => {
         <Typography variant="h6">{tr("damage.vehicle")}</Typography>
         <Box sx={GRID}>
           {(categories.data ?? []).map((category) => {
-            const name = dictName(category.id, category.title);
+            const name = prettyTitle(dictName(category.id, category.title));
             const rule = requiredSides(category);
             return (
               <Card key={category.id} component="article" aria-label={name}>

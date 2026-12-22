@@ -9,8 +9,8 @@ import {
   usePermissions,
 } from "react-admin";
 import { Box, Card, CardContent, Divider, Typography } from "@mui/material";
-import { ToolStatusChipField } from "../../components/StatusChips";
-import { ToolAvailabilityField, CurrentHolderField } from "../../components/ToolHoldingFields";
+import { ToolStateField } from "../../components/ToolState";
+import { CurrentHolderField } from "../../components/ToolHoldingFields";
 import { AuthImage } from "../../components/AuthImage";
 import { LocationMapView } from "../locations/LocationMap";
 import {
@@ -186,8 +186,7 @@ const ToolTrace = () => {
           </Typography>
 
           <Box sx={{ display: "flex", gap: 0.75, flexWrap: "wrap" }}>
-            <ToolStatusChipField source="toolStatusId" />
-            <ToolAvailabilityField />
+            <ToolStateField />
           </Box>
 
           {/* Вільний інструмент: хто брав останнім і коли. */}
@@ -210,17 +209,6 @@ const ToolTrace = () => {
             <TraceMetric
               label={translate("toolsnap.metrics.transfers")}
               value={analytics.transferCount}
-            />
-            <TraceMetric
-              label={translate("toolsnap.metrics.state")}
-              value={
-                analytics.isOverdue
-                  ? translate("toolsnap.metrics.overdue")
-                  : analytics.activeAssignment
-                    ? translate("toolsnap.metrics.onHands")
-                    : translate("toolsnap.metrics.inStock")
-              }
-              color={analytics.isOverdue ? "error.main" : "success.main"}
             />
           </Box>
 

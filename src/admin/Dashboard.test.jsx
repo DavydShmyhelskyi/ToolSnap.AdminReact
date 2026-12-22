@@ -28,6 +28,8 @@ import { Dashboard } from "./Dashboard";
 const company = {
   period: { from: "2026-11-10", to: "2026-12-10" },
   toolsTotal: 5,
+  // Один із п'яти втрачено: він не вільний, хоч і не на руках.
+  states: { free: 2, onHands: 2, rented: 0, service: 0, lost: 1, writtenOff: 0 },
   onHands: 2,
   overdue: 1,
   takes: 12,
@@ -117,7 +119,7 @@ describe("Огляд", () => {
   it("бере числа інструменту зі зведень сервера, а не зі списків", async () => {
     renderDashboard();
 
-    expect(await screen.findByText("Вільних: 3")).toBeInTheDocument();
+    expect(await screen.findByText("Вільних: 2")).toBeInTheDocument();
     expect(await screen.findByText(/^12\s345\s₴$/)).toBeInTheDocument();
     expect(getResource).toHaveBeenCalledWith("statistics/company");
     expect(getResource).toHaveBeenCalledWith("tool-valuations/inventory");

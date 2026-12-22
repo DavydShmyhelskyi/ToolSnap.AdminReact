@@ -11,6 +11,7 @@ import {
   AutocompleteInput,
   useGetOne,
 } from "react-admin";
+import { ToolMarkInput } from "../../components/ToolState";
 import { SearchSelect } from "../../components/SearchSelect";
 import { useEffect } from "react";
 import { useWatch, useFormContext } from "react-hook-form";
@@ -74,9 +75,7 @@ export const ToolEdit = () => (
 
         <ModelInput />
 
-        <ReferenceInput source="toolStatusId" reference="tool-statuses">
-          <SelectInput optionText="title" label={tr("ToolEdit.status")} validate={[required()]} fullWidth />
-        </ReferenceInput>
+        <ToolMarkInput />
       </FormTab>
 
       <FormTab label={tr("ToolEdit.vartist_ta_oblik")}>

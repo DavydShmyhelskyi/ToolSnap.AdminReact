@@ -8,6 +8,7 @@ import {
   required,
   AutocompleteInput,
 } from "react-admin";
+import { ToolMarkInput } from "../../components/ToolState";
 import { SearchSelect } from "../../components/SearchSelect";
 import { useWatch } from "react-hook-form";
 import { tr } from "../../i18n";
@@ -54,9 +55,7 @@ export const ToolCreate = () => (
 
       <ModelInput />
 
-      <ReferenceInput source="toolStatusId" reference="tool-statuses">
-        <SelectInput optionText="title" label={tr("ToolCreate.status")} validate={[required()]} fullWidth />
-      </ReferenceInput>
+      <ToolMarkInput />
 
       <NumberInput
         source="price"

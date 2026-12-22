@@ -1,8 +1,7 @@
 import { Chip } from "@mui/material";
 import { alpha } from "@mui/material/styles";
-import { useRecordContext, useGetOne } from "react-admin";
-import { statusTone } from "./tableTokens";
-import { dictName, tr } from "../i18n";
+import { useRecordContext } from "react-admin";
+import { tr } from "../i18n";
 
 // Єдина семантична система статусів для ВСІХ списків застосунку.
 // Тільки ці п'ять варіантів — нових кольорів не додаємо:
@@ -59,20 +58,6 @@ export const StatusChip = ({ label, tone, color, size = "small" }) => {
     />
   );
 };
-
-export const ToolStatusChipField = (props) => {
-  const { source = "toolStatusId" } = props;
-  const record = useRecordContext(props);
-  const statusId = record?.[source];
-  const { data, isLoading } = useGetOne("tool-statuses", { id: statusId }, { enabled: Boolean(statusId) });
-
-  if (!statusId) return <StatusChip label="—" />;
-  if (isLoading) return <StatusChip label="…" />;
-
-  const title = data?.title ?? tr("StatusChips.nevidomo");
-  return <StatusChip label={dictName(statusId, title)} tone={statusTone(title)} />;
-};
-ToolStatusChipField.defaultProps = { label: tr("StatusChips.status") };
 
 // Стан видачі: видано / повернуто / прострочено.
 export const AssignmentStateField = (props) => {
