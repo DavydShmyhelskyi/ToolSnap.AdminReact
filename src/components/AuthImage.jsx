@@ -109,7 +109,7 @@ export const AuthImage = ({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "text.disabled",
+          color: "text.secondary",
           fontSize: 12,
           textAlign: "center",
           px: 1,

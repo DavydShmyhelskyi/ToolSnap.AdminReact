@@ -42,7 +42,7 @@ const TransferToolField = () => {
   const record = useRecordContext();
   if (!record?.toolId) {
     return (
-      <Typography variant="body2" color="text.disabled">
+      <Typography variant="body2" color="text.secondary">
         —
       </Typography>
     );

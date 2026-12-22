@@ -108,7 +108,7 @@ const Timesheet = ({ stats, period }) => {
                   )}
                 </TableCell>
                 {days.map((day) => (
-                  <TableCell key={day} align="center" sx={{ px: 0.75, color: byDay[day] ? "text.primary" : "text.disabled" }}>
+                  <TableCell key={day} align="center" sx={{ px: 0.75, color: byDay[day] ? "text.primary" : "text.secondary" }}>
                     {byDay[day] ? (byDay[day] / 60).toFixed(1) : "·"}
                   </TableCell>
                 ))}

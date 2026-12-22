@@ -46,6 +46,15 @@ describe("Контраст теми (WCAG AA, 4,5:1)", () => {
     }
   }
 
+  it.each(["light", "dark"])("автозаповнене поле лишається кольору картки: режим %s", (mode) => {
+    const { palette, components } = buildTheme({ mode });
+    const [style] = Object.entries(components.MuiOutlinedInput.styleOverrides.input)
+      .filter(([selector]) => selector.includes(":-webkit-autofill"))
+      .map(([, value]) => value);
+    expect(style.WebkitBoxShadow).toContain(palette.background.paper);
+    expect(contrast(style.WebkitTextFillColor, palette.background.paper)).toBeGreaterThanOrEqual(AA);
+  });
+
   it.each(["light", "dark"])("мітки станів, залиті мітки й підписи: режим %s", (mode) => {
     const { palette } = buildTheme({ mode });
     const dark = mode === "dark";

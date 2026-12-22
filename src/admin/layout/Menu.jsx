@@ -187,7 +187,9 @@ const MenuGroup = ({ icon, label, items, sidebarOpen, expanded, highlighted, cou
               <ChevronRightRoundedIcon
                 fontSize="small"
                 sx={{
-                  color: "text.disabled",
+                  // Меню темне в обох темах: колір його тексту, а не теми сторінки.
+                  color: "inherit",
+                  opacity: 0.75,
                   transform: expanded ? "rotate(90deg)" : "none",
                   transition: "transform 180ms ease",
                 }}

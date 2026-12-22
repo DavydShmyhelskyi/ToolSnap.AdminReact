@@ -49,7 +49,7 @@ const DetectedModelField = () => {
 
   if (!record.modelId) {
     return (
-      <Typography variant="body2" color="text.disabled">
+      <Typography variant="body2" color="text.secondary">
         —
       </Typography>
     );

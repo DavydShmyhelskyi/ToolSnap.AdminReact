@@ -138,7 +138,7 @@ export const VehicleCard = () => {
           </Typography>
 
           {usageUnit && (
-            <Typography variant="caption" color="text.disabled" sx={{ display: "block" }}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
               {translate("toolsnap.metrics.usageUnit")}: {usageUnit}
             </Typography>
           )}

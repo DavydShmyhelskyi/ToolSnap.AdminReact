@@ -13,7 +13,7 @@ export const TruncatedTextField = (props) => {
 
   if (value === null || value === undefined || value === "") {
     return (
-      <Typography variant="body2" component="span" color="text.disabled">
+      <Typography variant="body2" component="span" color="text.secondary">
         {emptyText}
       </Typography>
     );

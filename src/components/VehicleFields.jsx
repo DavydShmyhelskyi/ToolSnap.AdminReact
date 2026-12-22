@@ -61,7 +61,7 @@ export const VehicleDriverField = (props) => {
   if (!record) return null;
   if (!assignment) {
     return (
-      <Typography variant="body2" color="text.disabled">
+      <Typography variant="body2" color="text.secondary">
         —
       </Typography>
     );
