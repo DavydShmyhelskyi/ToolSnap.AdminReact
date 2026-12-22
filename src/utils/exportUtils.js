@@ -1,6 +1,5 @@
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts.js";
-import * as XLSX from "xlsx";
 import { dateLocale, tr } from "../i18n";
 
 // Initialize vfs fonts with flexible structure detection
@@ -96,26 +95,36 @@ export const downloadCSV = (table, filename = "export.csv") => {
 };
 
 /**
- * Справжній .xlsx: колонки отримують ширину за найдовшим значенням,
- * шапка закріплюється.
+ * Справжній .xlsx: колонки отримують ширину за найдовшим значенням, шапка закріплюється.
+ * exceljs важкий, тож вантажиться лише тоді, коли натиснули «Excel».
  */
-export const downloadXLSX = ({ headers, rows }, filename = "export.xlsx", sheetName = tr("exportUtils.dani")) => {
-  const sheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+export const buildXLSX = async ({ headers, rows }, sheetName = tr("exportUtils.dani")) => {
+  const { default: ExcelJS } = await import("exceljs");
+  const book = new ExcelJS.Workbook();
+  // Назва аркуша в Excel: до 31 символу й без службових знаків.
+  const sheet = book.addWorksheet(sheetName.replace(/[*?:\\/[\]]/g, " ").slice(0, 31), {
+    views: [{ state: "frozen", ySplit: 1 }],
+  });
 
-  sheet["!cols"] = headers.map((header, index) => {
+  sheet.addRow(headers).font = { bold: true };
+  sheet.addRows(rows);
+  headers.forEach((header, index) => {
     const longest = rows.reduce(
       (max, row) => Math.max(max, String(row[index] ?? "").length),
       String(header).length
     );
-    return { wch: Math.min(60, longest + 2) };
+    sheet.getColumn(index + 1).width = Math.min(60, longest + 2);
   });
 
-  sheet["!freeze"] = { xSplit: "0", ySplit: "1" };
+  return book.xlsx.writeBuffer();
+};
 
-  const book = XLSX.utils.book_new();
-  // Excel не приймає назви аркушів довші за 31 символ.
-  XLSX.utils.book_append_sheet(book, sheet, sheetName.slice(0, 31));
-  XLSX.writeFile(book, filename);
+export const downloadXLSX = async (table, filename = "export.xlsx", sheetName) => {
+  const buffer = await buildXLSX(table, sheetName);
+  triggerDownload(
+    new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
+    filename
+  );
 };
 
 export const downloadPDF = ({ headers, rows }, filename = "export.pdf", title = tr("exportUtils.eksport_danykh")) => {

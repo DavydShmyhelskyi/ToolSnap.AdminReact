@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readVisibleTable } from "./exportUtils";
+import ExcelJS from "exceljs";
+import { buildXLSX, readVisibleTable } from "./exportUtils";
 
 // Другорядні колонки на вузькому екрані приховані стилями, але експорт має їх містити.
 describe("Експорт таблиці", () => {
@@ -16,5 +17,22 @@ describe("Експорт таблиці", () => {
       <td><span data-export-value="12.12.2026, 18:37:04">12.12.2026, 18:37</span></td></tr></tbody></table>`;
 
     expect(readVisibleTable().rows).toEqual([["12.12.2026, 18:37:04"]]);
+  });
+
+  it("файл Excel відкривається: ті самі значення, закріплена шапка, дозволена назва аркуша", async () => {
+    const buffer = await buildXLSX(
+      { headers: ["Номер", "Модель"], rows: [["BSH-1", "Bosch GBH 180"], ["=1+1", ""]] },
+      "Видачі: 12/2026 [усі] з дуже довгою назвою"
+    );
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(buffer);
+    const sheet = book.worksheets[0];
+
+    expect(sheet.getRow(1).values.slice(1)).toEqual(["Номер", "Модель"]);
+    expect(sheet.getRow(2).values.slice(1)).toEqual(["BSH-1", "Bosch GBH 180"]);
+    // Текст, схожий на формулу, лишається текстом.
+    expect(sheet.getCell("A3").value).toBe("=1+1");
+    expect(sheet.views[0]).toMatchObject({ state: "frozen", ySplit: 1 });
+    expect(sheet.name.length).toBeLessThanOrEqual(31);
   });
 });
