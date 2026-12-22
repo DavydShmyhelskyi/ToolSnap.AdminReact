@@ -1,4 +1,5 @@
 import { developerCompany } from "../features/developer/company";
+import { leaveIfEnded, showcaseHeaders } from "../features/showcase/showcase";
 import { tokenManager } from "../utils/tokenManager";
 import { API_URL } from "../config";
 import { ATTENTION_SUBJECTS, needsAttention } from "../utils/attention";
@@ -20,7 +21,7 @@ const getAuthHeaders = (isFormData = false) => {
   }
   const company = developerCompany();
   if (company) headers["X-Developer-Company"] = company.companyId;
-  return headers;
+  return { ...headers, ...showcaseHeaders() };
 };
 
 // Запит з одноразовим оновленням токена при 401.
@@ -51,6 +52,7 @@ export const fetchWithRetry = async (url, options = {}) => {
     }
   }
 
+  await leaveIfEnded(response);
   return response;
 };
 

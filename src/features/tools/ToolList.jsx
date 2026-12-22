@@ -79,7 +79,7 @@ const narrowFilters = {
     "& .filter-field .MuiFormControl-root": { minWidth: 0, width: 118 },
     // «Усі типи» з кнопками очищення й списку не має обрізатися.
     "& .filter-field[data-source='toolTypeId'] .MuiFormControl-root": { width: 146 },
-    "& .filter-field[data-source='q'] .MuiFormControl-root": { width: 170 },
+    "& .filter-field[data-source='q'] .MuiFormControl-root": { width: 179 },
   },
 };
 

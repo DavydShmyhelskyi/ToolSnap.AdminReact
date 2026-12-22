@@ -1,4 +1,5 @@
 import { API_URL } from "../config";
+import { SHOWCASE_KEY } from "../features/showcase/showcase";
 import { tr } from "../i18n";
 
 // Token storage keys
@@ -53,6 +54,8 @@ export const tokenManager = {
   clearTokens: () => {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(USER_INFO_KEY);
+    // Режим презентації діє лише в межах сесії того, хто його ввімкнув.
+    sessionStorage.removeItem(SHOWCASE_KEY);
     refreshPromise = null;
   },
 
