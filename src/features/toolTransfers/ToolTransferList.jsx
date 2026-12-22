@@ -9,6 +9,7 @@ import {
   useRecordContext,
   useListContext,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { Typography } from "@mui/material";
 import { ExportButton } from "../../components/ExportButton";
 import { TableDateField } from "../../components/TableDateField";
@@ -74,10 +75,10 @@ const transferFilters = [
     alwaysOn
   />,
   <ReferenceInput source="fromUserId" reference="users" label={tr("ToolTransferList.vid_koho")} key="from">
-    <SelectInput optionText="fullName" label={tr("ToolTransferList.vid_koho")} emptyText={tr("ToolTransferList.bud_khto")} />
+    <SearchSelect optionText="fullName" label={tr("ToolTransferList.vid_koho")} emptyText={tr("ToolTransferList.bud_khto")} />
   </ReferenceInput>,
   <ReferenceInput source="toUserId" reference="users" label={tr("ToolTransferList.komu")} key="to">
-    <SelectInput optionText="fullName" label={tr("ToolTransferList.komu")} emptyText={tr("ToolTransferList.bud_khto")} />
+    <SearchSelect optionText="fullName" label={tr("ToolTransferList.komu")} emptyText={tr("ToolTransferList.bud_khto")} />
   </ReferenceInput>,
 ];
 

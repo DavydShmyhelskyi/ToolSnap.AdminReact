@@ -8,6 +8,7 @@ import {
   useRedirect,
   required,
 } from "react-admin";
+import { ToolSelect } from "../../components/SearchSelect";
 import { Box } from "@mui/material";
 import { FileInput } from "../../components/FileInput";
 import { tr } from "../../i18n";
@@ -41,9 +42,7 @@ export const ToolPhotoCreate = () => {
   return (
     <Create transform={transform} mutationOptions={{ onSuccess }} title={tr("ToolPhotoCreate.nove_foto_instrumenta")}>
       <SimpleForm>
-        <ReferenceInput source="toolId" reference="tools">
-          <SelectInput optionText="serialNumber" label={tr("ToolPhotoCreate.instrument")} validate={[required()]} fullWidth />
-        </ReferenceInput>
+        <ToolSelect source="toolId" label={tr("ToolPhotoCreate.instrument")} validate={[required()]} fullWidth />
 
         <ReferenceInput source="photoTypeId" reference="photo-types">
           <SelectInput optionText="title" label={tr("ToolPhotoCreate.typ_foto")} validate={[required()]} fullWidth />

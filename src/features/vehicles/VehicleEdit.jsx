@@ -9,6 +9,7 @@ import {
   DateTimeInput,
   required,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { useWatch } from "react-hook-form";
 import { Alert } from "@mui/material";
 import { tr } from "../../i18n";
@@ -25,7 +26,7 @@ const VehicleModelInput = () => {
 
   return (
     <ReferenceInput source="vehicleModelId" reference="vehicle-models" filter={filter}>
-      <SelectInput
+      <SearchSelect
         optionText="title"
         label={tr("VehicleEdit.model")}
         helperText={tr("VehicleEdit.porozhno_zapyshetsia_uzahalnena_model")}
@@ -40,11 +41,11 @@ export const VehicleEdit = () => (
     <TabbedForm>
       <FormTab label={tr("VehicleEdit.osnovne")}>
         <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories">
-          <SelectInput optionText="title" label={tr("VehicleEdit.katehoriia")} validate={[required()]} fullWidth />
+          <SearchSelect optionText="title" label={tr("VehicleEdit.katehoriia")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
         <ReferenceInput source="vehicleBrandId" reference="vehicle-brands">
-          <SelectInput optionText="title" label={tr("VehicleEdit.brend")} fullWidth />
+          <SearchSelect optionText="title" label={tr("VehicleEdit.brend")} fullWidth />
         </ReferenceInput>
 
         <VehicleModelInput />

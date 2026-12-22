@@ -8,6 +8,7 @@ import {
   required,
   AutocompleteInput,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { useWatch } from "react-hook-form";
 import { tr } from "../../i18n";
 
@@ -22,7 +23,7 @@ const ModelInput = () => {
 
   return (
     <ReferenceInput source="modelId" reference="models" filter={filter}>
-      <SelectInput
+      <SearchSelect
         optionText="title"
         label={tr("ToolCreate.model")}
         helperText={tr("ToolCreate.iakshcho_modeli_nemaie_instrument")}
@@ -48,7 +49,7 @@ export const ToolCreate = () => (
       </ReferenceInput>
 
       <ReferenceInput source="brandId" reference="brands">
-        <SelectInput optionText="title" label={tr("ToolCreate.brend")} fullWidth />
+        <SearchSelect optionText="title" label={tr("ToolCreate.brend")} fullWidth />
       </ReferenceInput>
 
       <ModelInput />

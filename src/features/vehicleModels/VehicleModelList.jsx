@@ -4,13 +4,13 @@ import {
   TextField,
   ReferenceField,
   ReferenceInput,
-  SelectInput,
   SearchInput,
   useRecordContext,
   useListContext,
   TopToolbar,
   CreateButton,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { CompanyEntryButtons } from "../../components/CompanyEntryButtons";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
@@ -45,10 +45,10 @@ GenericFlagField.defaultProps = { label: "" };
 const filters = [
   <SearchInput source="q" alwaysOn placeholder={tr("VehicleModelList.poshuk_modeli")} key="q" />,
   <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleModelList.katehoriia")} key="cat" alwaysOn>
-    <SelectInput optionText="title" label={tr("VehicleModelList.katehoriia")} emptyText={tr("VehicleModelList.usi_katehorii")} />
+    <SearchSelect optionText="title" label={tr("VehicleModelList.katehoriia")} emptyText={tr("VehicleModelList.usi_katehorii")} />
   </ReferenceInput>,
   <ReferenceInput source="vehicleBrandId" reference="vehicle-brands" label={tr("VehicleModelList.brend")} key="brand" alwaysOn>
-    <SelectInput optionText="title" label={tr("VehicleModelList.brend")} emptyText={tr("VehicleModelList.usi_brendy")} />
+    <SearchSelect optionText="title" label={tr("VehicleModelList.brend")} emptyText={tr("VehicleModelList.usi_brendy")} />
   </ReferenceInput>,
 ];
 

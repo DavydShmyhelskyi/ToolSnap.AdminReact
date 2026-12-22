@@ -16,6 +16,7 @@ import {
   useNotify,
   useRefresh,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import {
   Button,
   Dialog,
@@ -167,7 +168,7 @@ const filters = [
     alwaysOn
   />,
   <ReferenceInput source="userId" reference="users" label={tr("VehicleAssignmentList.vodii")} key="user" alwaysOn>
-    <SelectInput optionText="fullName" label={tr("VehicleAssignmentList.vodii")} emptyText={tr("VehicleAssignmentList.usi_vodii")} />
+    <SearchSelect optionText="fullName" label={tr("VehicleAssignmentList.vodii")} emptyText={tr("VehicleAssignmentList.usi_vodii")} />
   </ReferenceInput>,
 ];
 

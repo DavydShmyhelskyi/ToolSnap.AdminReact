@@ -11,6 +11,7 @@ import {
   useRecordContext,
   useListContext,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 import { useNow } from "../../utils/useNow";
@@ -53,7 +54,7 @@ ValidityField.defaultProps = { label: tr("VehicleDocumentList.strok_dii") };
 
 const filters = [
   <ReferenceInput source="vehicleId" reference="vehicles" label={tr("VehicleDocumentList.tekhnika")} key="vehicle" alwaysOn>
-    <SelectInput optionText="plateNumber" label={tr("VehicleDocumentList.tekhnika")} emptyText={tr("VehicleDocumentList.usia_tekhnika")} />
+    <SearchSelect optionText="plateNumber" label={tr("VehicleDocumentList.tekhnika")} emptyText={tr("VehicleDocumentList.usia_tekhnika")} />
   </ReferenceInput>,
   <ReferenceInput
     source="vehicleDocumentTypeId"

@@ -5,7 +5,6 @@ import {
   TextField,
   ReferenceField,
   ReferenceInput,
-  SelectInput,
   SimpleForm,
   TopToolbar,
   useRecordContext,
@@ -14,6 +13,7 @@ import {
   useNotify,
   useRefresh,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { Button, Dialog, DialogContent, DialogTitle } from "@mui/material";
 import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
 import AddLinkRoundedIcon from "@mui/icons-material/AddLinkRounded";
@@ -68,11 +68,11 @@ const CoupleDialog = ({ onClose }) => {
       <DialogContent>
         <SimpleForm onSubmit={save} toolbar={false} sx={{ p: 0 }}>
           <ReferenceInput source="tractorVehicleId" reference="vehicles">
-            <SelectInput optionText="plateNumber" label={tr("VehicleCouplingList.tiahach")} fullWidth />
+            <SearchSelect optionText="plateNumber" label={tr("VehicleCouplingList.tiahach")} fullWidth />
           </ReferenceInput>
 
           <ReferenceInput source="trailerVehicleId" reference="vehicles">
-            <SelectInput optionText="plateNumber" label={tr("VehicleCouplingList.prychip_ahrehat")} fullWidth />
+            <SearchSelect optionText="plateNumber" label={tr("VehicleCouplingList.prychip_ahrehat")} fullWidth />
           </ReferenceInput>
 
           <Button type="submit" variant="contained" fullWidth>

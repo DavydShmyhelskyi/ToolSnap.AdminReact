@@ -12,6 +12,7 @@ import {
   CreateButton,
   AutocompleteInput,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { CompanyEntryButtons } from "../../components/CompanyEntryButtons";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
@@ -59,7 +60,7 @@ const modelFilters = [
     <SelectInput optionText="title" label={tr("ModelList.pidtyp")} emptyText={tr("ModelList.usi_pidtypy")} />
   </ReferenceInput>,
   <ReferenceInput source="brandId" reference="brands" label={tr("ModelList.brend")} key="brand" alwaysOn>
-    <SelectInput optionText="title" label={tr("ModelList.brend")} emptyText={tr("ModelList.usi_brendy")} />
+    <SearchSelect optionText="title" label={tr("ModelList.brend")} emptyText={tr("ModelList.usi_brendy")} />
   </ReferenceInput>,
 ];
 

@@ -12,6 +12,7 @@ import {
   TopToolbar,
   CreateButton,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { Fade } from "@mui/material";
 import { ExportButton } from "../../components/ExportButton";
 import { VehicleStatusChipField } from "../../components/VehicleFields";
@@ -48,7 +49,7 @@ RowNumberField.defaultProps = { label: "#" };
 const filters = [
   <SearchInput source="q" alwaysOn placeholder={tr("VehicleList.nomer_abo_vin")} key="q" />,
   <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleList.katehoriia")} key="cat" alwaysOn>
-    <SelectInput optionText="title" label={tr("VehicleList.katehoriia")} emptyText={tr("VehicleList.usi_katehorii")} />
+    <SearchSelect optionText="title" label={tr("VehicleList.katehoriia")} emptyText={tr("VehicleList.usi_katehorii")} />
   </ReferenceInput>,
   <ReferenceInput source="vehicleStatusId" reference="vehicle-statuses" label={tr("VehicleList.status")} key="status" alwaysOn>
     <SelectInput optionText="title" label={tr("VehicleList.status")} emptyText={tr("VehicleList.usi_statusy")} />
