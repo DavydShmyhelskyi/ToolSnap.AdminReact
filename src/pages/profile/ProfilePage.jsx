@@ -10,6 +10,7 @@ import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import { tokenManager } from '../../utils/tokenManager';
 import { API_URL } from '../../config';
 import { roleLabel } from '../../utils/roles';
+import { isStrongPassword } from '../../utils/password';
 import { AccentPicker, ModeToggle } from '../../components/ThemeChoices';
 import { languageOptions, useLanguageSettings } from '../../features/translations/languageSettings';
 import { currentLanguage, dateLocale, tr } from '../../i18n';
@@ -345,7 +346,7 @@ const PasswordRow = ({ profile, onChanged }) => {
 
   const submit = async (event) => {
     event.preventDefault();
-    if (values.next.length < 6) return setError({ field: 'next', text: tr('ProfilePage.parol_maie_mistyty_shchonaimenshe') });
+    if (!isStrongPassword(values.next)) return setError({ field: 'next', text: tr('ProfilePage.parol_maie_mistyty_shchonaimenshe') });
     if (values.next !== values.repeat)
       return setError({ field: 'repeat', text: tr('ProfilePage.novyi_parol_i_pidtverdzhennia') });
     setError(null);

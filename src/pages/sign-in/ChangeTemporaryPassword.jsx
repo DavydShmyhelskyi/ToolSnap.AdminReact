@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 import { API_URL } from "../../config";
 import { tr } from "../../i18n";
+import { isStrongPassword } from "../../utils/password";
 
 // Перший вхід із тимчасовим паролем: сервер нічого іншого не дозволяє, доки
 // його не змінено.
@@ -13,7 +14,7 @@ export const ChangeTemporaryPassword = ({ session, currentPassword, onChanged })
 
   const submit = async (event) => {
     event.preventDefault();
-    if (password.length < 6) return setError(tr("ChangeTemporaryPassword.parol_maie_mistyty_shchonaimenshe"));
+    if (!isStrongPassword(password)) return setError(tr("ChangeTemporaryPassword.parol_maie_mistyty_shchonaimenshe"));
     if (password !== repeat) return setError(tr("ChangeTemporaryPassword.paroli_ne_zbihaiutsia"));
     if (password === currentPassword) return setError(tr("ChangeTemporaryPassword.novyi_parol_maie_vidrizniatysia"));
 
