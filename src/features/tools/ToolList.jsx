@@ -75,11 +75,11 @@ const toolFilters = [
 const narrowFilters = {
   "@media (max-width: 1439.95px)": {
     "& .RaFilterForm-root, & .filter-field .RaFilterFormInput-body": { columnGap: 0 },
-    "& .filter-field": { marginRight: 0.75 },
-    "& .filter-field .MuiFormControl-root": { minWidth: 0, width: 126 },
+    "& .filter-field": { marginRight: 0.25 },
+    "& .filter-field .MuiFormControl-root": { minWidth: 0, width: 118 },
     // «Усі типи» з кнопками очищення й списку не має обрізатися.
-    "& .filter-field[data-source='toolTypeId'] .MuiFormControl-root": { width: 152 },
-    "& .filter-field[data-source='q'] .MuiFormControl-root": { width: 184 },
+    "& .filter-field[data-source='toolTypeId'] .MuiFormControl-root": { width: 146 },
+    "& .filter-field[data-source='q'] .MuiFormControl-root": { width: 170 },
   },
 };
 

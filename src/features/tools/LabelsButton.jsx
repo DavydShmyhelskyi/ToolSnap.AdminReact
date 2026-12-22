@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useDataProvider, useNotify } from "react-admin";
 import {
-  Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography,
+  Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Stack, TextField, Tooltip,
+  Typography,
 } from "@mui/material";
 import QrCode2RoundedIcon from "@mui/icons-material/QrCode2Rounded";
 import { tr } from "../../i18n";
@@ -59,9 +60,18 @@ export const LabelsButton = ({ tool, filter = {}, total }) => {
 
   return (
     <>
-      <Button size="small" variant="outlined" startIcon={<QrCode2RoundedIcon />} onClick={() => setOpen(true)}>
-        {tr("labels.button")}
-      </Button>
+      {tool ? (
+        <Button size="small" variant="outlined" startIcon={<QrCode2RoundedIcon />} onClick={() => setOpen(true)}>
+          {tr("labels.button")}
+        </Button>
+      ) : (
+        // У списку — лише піктограма: з підписом фільтри переходили б у другий рядок.
+        <Tooltip title={tr("labels.title")}>
+          <IconButton color="primary" aria-label={tr("labels.title")} onClick={() => setOpen(true)}>
+            <QrCode2RoundedIcon />
+          </IconButton>
+        </Tooltip>
+      )}
       <Dialog open={open} onClose={() => setOpen(false)} maxWidth="xs" fullWidth aria-labelledby="labels-title">
         <DialogTitle id="labels-title">{tr("labels.title")}</DialogTitle>
         <DialogContent>
