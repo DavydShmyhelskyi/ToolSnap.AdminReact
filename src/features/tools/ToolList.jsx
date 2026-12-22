@@ -17,6 +17,7 @@ import { Fade } from "@mui/material";
 import { ExportButton } from "../../components/ExportButton";
 import { ToolMarkFilter, ToolStateField } from "../../components/ToolState";
 import { CurrentHolderField } from "../../components/ToolHoldingFields";
+import { LabelsButton } from "./LabelsButton";
 import { ViewModeToggle } from "../../components/ViewModeToggle";
 import { CardGrid } from "../../components/cards/CardGrid";
 import { ToolCard } from "../../components/cards/ToolCard";
@@ -30,13 +31,17 @@ import { RowEditButton } from "../../components/RowButtons";
 import { ThumbField } from "../../components/Thumb";
 import { HiddenLabel } from "../../components/ColumnLabel";
 
-const ToolListActions = ({ view, onViewChange }) => (
-  <TopToolbar>
-    <CreateButton label={tr("ToolList.dodaty_instrument")} />
-    <ExportButton filename="instrumenty" />
-    <ViewModeToggle value={view} onChange={onViewChange} />
-  </TopToolbar>
-);
+const ToolListActions = ({ view, onViewChange }) => {
+  const { filterValues, total } = useListContext();
+  return (
+    <TopToolbar>
+      <CreateButton label={tr("ToolList.dodaty_instrument")} />
+      <LabelsButton filter={filterValues} total={total} />
+      <ExportButton filename="instrumenty" />
+      <ViewModeToggle value={view} onChange={onViewChange} />
+    </TopToolbar>
+  );
+};
 
 const RowNumberField = () => {
   const record = useRecordContext();
