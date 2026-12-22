@@ -9,6 +9,7 @@ import {
   useRecordContext,
   useListContext,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { ExportButton } from "../../components/ExportButton";
 import { TableDateField } from "../../components/TableDateField";
 import { TransferStatusField, TRANSFER_STATUS_CHOICES } from "../../components/StatusChips";
@@ -52,7 +53,7 @@ const filters = [
     alwaysOn
   />,
   <ReferenceInput source="toUserId" reference="users" label={tr("VehicleTransferList.komu")} key="to">
-    <SelectInput optionText="fullName" label={tr("VehicleTransferList.komu")} emptyText={tr("VehicleTransferList.bud_khto")} />
+    <SearchSelect optionText="fullName" label={tr("VehicleTransferList.komu")} emptyText={tr("VehicleTransferList.bud_khto")} />
   </ReferenceInput>,
 ];
 

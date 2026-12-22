@@ -7,6 +7,7 @@ import {
   required,
   AutocompleteInput,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { tr } from "../../i18n";
 
 export const ModelEdit = () => (
@@ -15,7 +16,7 @@ export const ModelEdit = () => (
       <TextInput source="title" label={tr("ModelEdit.nazva_modeli")} validate={[required()]} fullWidth />
 
       <ReferenceInput source="brandId" reference="brands">
-        <SelectInput optionText="title" label={tr("ModelEdit.brend")} validate={[required()]} fullWidth />
+        <SearchSelect optionText="title" label={tr("ModelEdit.brend")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
       {/* Тип — що це (дриль, молоток), підтип — чим працює. */}

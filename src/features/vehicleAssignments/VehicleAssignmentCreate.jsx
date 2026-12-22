@@ -3,13 +3,13 @@ import {
   Create,
   SimpleForm,
   ReferenceInput,
-  SelectInput,
   DateTimeInput,
   required,
   useNotify,
   useRedirect,
   useDataProvider,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { Alert, Box, Typography } from "@mui/material";
 import { VehiclePlateSearch } from "../../components/VehiclePlateSearch";
 import { tr } from "../../i18n";
@@ -58,11 +58,11 @@ export const VehicleAssignmentCreate = () => {
         </Box>
 
         <ReferenceInput source="userId" reference="users">
-          <SelectInput optionText="fullName" label={tr("VehicleAssignmentCreate.vodii")} validate={[required()]} fullWidth />
+          <SearchSelect optionText="fullName" label={tr("VehicleAssignmentCreate.vodii")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
         <ReferenceInput source="takenLocationId" reference="locations">
-          <SelectInput optionText="name" label={tr("VehicleAssignmentCreate.lokatsiia_vydachi")} validate={[required()]} fullWidth />
+          <SearchSelect optionText="name" label={tr("VehicleAssignmentCreate.lokatsiia_vydachi")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
         <DateTimeInput source="dueAt" label={tr("VehicleAssignmentCreate.povernuty_do")} fullWidth />

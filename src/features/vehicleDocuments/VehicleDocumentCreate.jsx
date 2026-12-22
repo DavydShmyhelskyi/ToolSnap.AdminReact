@@ -7,13 +7,14 @@ import {
   SelectInput,
   required,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { tr } from "../../i18n";
 
 export const VehicleDocumentCreate = () => (
   <Create title={tr("VehicleDocumentCreate.novyi_dokument")}>
     <SimpleForm>
       <ReferenceInput source="vehicleId" reference="vehicles">
-        <SelectInput optionText="plateNumber" label={tr("VehicleDocumentCreate.tekhnika")} validate={[required()]} fullWidth />
+        <SearchSelect optionText="plateNumber" label={tr("VehicleDocumentCreate.tekhnika")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
       <ReferenceInput source="vehicleDocumentTypeId" reference="vehicle-document-types">

@@ -5,9 +5,9 @@ import {
   NumberInput,
   BooleanInput,
   ReferenceInput,
-  SelectInput,
   required,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { Box } from "@mui/material";
 import { useFormContext } from "react-hook-form";
 import { MapPicker } from "./MapPicker";
@@ -57,7 +57,7 @@ export const LocationCreate = () => (
         <TextInput source="name" label={tr("LocationCreate.nazva")} validate={[required()]} fullWidth />
 
         <ReferenceInput source="locationTypeId" reference="location-types">
-          <SelectInput optionText="title" label={tr("LocationCreate.typ_lokatsii")} validate={[required()]} fullWidth />
+          <SearchSelect optionText="title" label={tr("LocationCreate.typ_lokatsii")} validate={[required()]} fullWidth />
         </ReferenceInput>
 
         <TextInput source="address" label={tr("LocationCreate.adresa")} fullWidth />

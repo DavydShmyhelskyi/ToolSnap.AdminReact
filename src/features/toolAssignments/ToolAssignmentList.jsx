@@ -11,6 +11,7 @@ import {
   TopToolbar,
   CreateButton,
 } from "react-admin";
+import { SearchSelect, ToolSelect } from "../../components/SearchSelect";
 import { Typography } from "@mui/material";
 import { ExportButton } from "../../components/ExportButton";
 import { AssignmentStateField } from "../../components/StatusChips";
@@ -85,11 +86,9 @@ const assignmentFilters = [
     alwaysOn
   />,
   <ReferenceInput source="userId" reference="users" label={tr("ToolAssignmentList.pratsivnyk")} key="user" alwaysOn>
-    <SelectInput optionText="fullName" label={tr("ToolAssignmentList.pratsivnyk")} emptyText={tr("ToolAssignmentList.usi_pratsivnyky")} />
+    <SearchSelect optionText="fullName" label={tr("ToolAssignmentList.pratsivnyk")} emptyText={tr("ToolAssignmentList.usi_pratsivnyky")} />
   </ReferenceInput>,
-  <ReferenceInput source="toolId" reference="tools" label={tr("ToolAssignmentList.instrument")} key="tool">
-    <SelectInput optionText="serialNumber" label={tr("ToolAssignmentList.instrument")} emptyText={tr("ToolAssignmentList.bud_iakyi")} />
-  </ReferenceInput>,
+  <ToolSelect source="toolId" key="tool" label={tr("ToolAssignmentList.instrument")} emptyText={tr("ToolAssignmentList.bud_iakyi")} />,
 ];
 
 export const ToolAssignmentList = () => (

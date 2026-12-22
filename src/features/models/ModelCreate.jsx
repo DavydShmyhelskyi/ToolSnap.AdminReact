@@ -7,6 +7,7 @@ import {
   required,
   AutocompleteInput,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { Alert } from "@mui/material";
 import { tr } from "../../i18n";
 
@@ -22,7 +23,7 @@ export const ModelCreate = () => (
       <TextInput source="title" label={tr("ModelCreate.nazva_modeli")} validate={[required()]} fullWidth />
 
       <ReferenceInput source="brandId" reference="brands">
-        <SelectInput optionText="title" label={tr("ModelCreate.brend")} validate={[required()]} fullWidth />
+        <SearchSelect optionText="title" label={tr("ModelCreate.brend")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
       {/* Тип — що це (дриль, молоток), підтип — чим працює. */}

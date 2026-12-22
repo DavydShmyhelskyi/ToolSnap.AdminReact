@@ -5,11 +5,11 @@ import {
   ReferenceField,
   TextField,
   ReferenceInput,
-  SelectInput,
   TopToolbar,
   useRecordContext,
   useListContext,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { Box, Chip, Typography } from "@mui/material";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
@@ -90,7 +90,7 @@ const OverdueDetails = () => {
 
 const overdueFilters = [
   <ReferenceInput source="userId" reference="users" label={tr("OverdueReportList.pratsivnyk")} key="user" alwaysOn>
-    <SelectInput optionText="fullName" label={tr("OverdueReportList.pratsivnyk")} emptyText={tr("OverdueReportList.usi_pratsivnyky")} />
+    <SearchSelect optionText="fullName" label={tr("OverdueReportList.pratsivnyk")} emptyText={tr("OverdueReportList.usi_pratsivnyky")} />
   </ReferenceInput>,
 ];
 

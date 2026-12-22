@@ -11,6 +11,7 @@ import {
   AutocompleteInput,
   useGetOne,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { useEffect } from "react";
 import { useWatch, useFormContext } from "react-hook-form";
 import { Alert } from "@mui/material";
@@ -41,7 +42,7 @@ const ModelInput = () => {
 
   return (
     <ReferenceInput source="modelId" reference="models" filter={filter}>
-      <SelectInput
+      <SearchSelect
         optionText="title"
         label={tr("ToolEdit.model")}
         helperText={tr("ToolEdit.spysok_obmezhenyi_obranoiu_katehoriieiu")}
@@ -68,7 +69,7 @@ export const ToolEdit = () => (
         </ReferenceInput>
 
         <ReferenceInput source="brandId" reference="brands">
-          <SelectInput optionText="title" label={tr("ToolEdit.brend")} fullWidth />
+          <SearchSelect optionText="title" label={tr("ToolEdit.brend")} fullWidth />
         </ReferenceInput>
 
         <ModelInput />

@@ -11,6 +11,7 @@ import {
 } from "react-admin";
 import { Alert } from "@mui/material";
 import { useWatch } from "react-hook-form";
+import { SearchSelect } from "../../components/SearchSelect";
 import { tr } from "../../i18n";
 import { SessionSummary } from "../photoSessions/SessionFields";
 
@@ -26,7 +27,7 @@ const ModelInput = () => {
 
   return (
     <ReferenceInput source="modelId" reference="models" filter={filter}>
-      <SelectInput
+      <SearchSelect
         optionText="title"
         label={tr("DetectedToolCreate.model")}
         helperText={tr("DetectedToolCreate.porozhno_zapyshetsia_iak_model")}
@@ -58,7 +59,7 @@ export const DetectedToolCreate = () => (
       </ReferenceInput>
 
       <ReferenceInput source="brandId" reference="brands">
-        <SelectInput optionText="title" label={tr("DetectedToolCreate.brend")} fullWidth />
+        <SearchSelect optionText="title" label={tr("DetectedToolCreate.brend")} fullWidth />
       </ReferenceInput>
 
       <ModelInput />

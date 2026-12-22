@@ -8,6 +8,7 @@ import {
   SelectInput,
   required,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { MAINTENANCE_KIND_CHOICES } from "./maintenanceKinds";
 import { tr } from "../../i18n";
 
@@ -15,7 +16,7 @@ export const VehicleMaintenanceCreate = () => (
   <Create title={tr("VehicleMaintenanceCreate.novyi_zapys_to")}>
     <SimpleForm>
       <ReferenceInput source="vehicleId" reference="vehicles">
-        <SelectInput optionText="plateNumber" label={tr("VehicleMaintenanceCreate.tekhnika")} validate={[required()]} fullWidth />
+        <SearchSelect optionText="plateNumber" label={tr("VehicleMaintenanceCreate.tekhnika")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
       <SelectInput

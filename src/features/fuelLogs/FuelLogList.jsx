@@ -17,6 +17,7 @@ import {
   useGetIdentity,
   usePermissions,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import {
   Box,
   Button,
@@ -193,7 +194,7 @@ const filters = [
     alwaysOn
   />,
   <ReferenceInput source="vehicleId" reference="vehicles" label={tr("FuelLogList.tekhnika")} key="vehicle" alwaysOn>
-    <SelectInput optionText="plateNumber" label={tr("FuelLogList.tekhnika")} emptyText={tr("FuelLogList.usia_tekhnika")} />
+    <SearchSelect optionText="plateNumber" label={tr("FuelLogList.tekhnika")} emptyText={tr("FuelLogList.usia_tekhnika")} />
   </ReferenceInput>,
 ];
 

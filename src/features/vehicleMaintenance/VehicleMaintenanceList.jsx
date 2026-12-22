@@ -12,6 +12,7 @@ import {
   useRecordContext,
   useListContext,
 } from "react-admin";
+import { SearchSelect } from "../../components/SearchSelect";
 import { Typography } from "@mui/material";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
@@ -67,7 +68,7 @@ UsageField.defaultProps = { label: tr("VehicleMaintenanceList.napratsiuvannia") 
 const filters = [
   <SelectInput source="kind" label={tr("VehicleMaintenanceList.vyd_robit")} choices={MAINTENANCE_KIND_CHOICES} emptyText={tr("VehicleMaintenanceList.usi")} key="kind" alwaysOn />,
   <ReferenceInput source="vehicleId" reference="vehicles" label={tr("VehicleMaintenanceList.tekhnika")} key="vehicle" alwaysOn>
-    <SelectInput optionText="plateNumber" label={tr("VehicleMaintenanceList.tekhnika")} emptyText={tr("VehicleMaintenanceList.usia_tekhnika")} />
+    <SearchSelect optionText="plateNumber" label={tr("VehicleMaintenanceList.tekhnika")} emptyText={tr("VehicleMaintenanceList.usia_tekhnika")} />
   </ReferenceInput>,
 ];
 
