@@ -25,13 +25,15 @@ import { formatDays, useToolAnalytics } from "../../hooks/useAssetAnalytics";
 import { hasAccess } from "../../utils/roles";
 import { tr } from "../../i18n";
 import { LastHolder } from "../damage/LastHolder";
+import { LabelsButton } from "./LabelsButton";
 import { NicknameButton } from "./NicknameButton";
 
 const BIG_PAGE = { pagination: { page: 1, perPage: 1000 } };
 
 const ToolShowActions = () => {
   const { permissions } = usePermissions();
-  return <TopToolbar>{hasAccess(permissions, "catalog") && <EditButton label={tr("ToolShow.redahuvaty")} />}</TopToolbar>;
+  const record = useRecordContext();
+  return <TopToolbar>{record && <LabelsButton tool={record} />}{hasAccess(permissions, "catalog") && <EditButton label={tr("ToolShow.redahuvaty")} />}</TopToolbar>;
 };
 
 /**
@@ -164,8 +166,7 @@ const ToolTrace = () => {
         }}
       >
         <AuthImage
-          path={`tool-photos/tool/${record.id}/files`}
-          mode="json"
+          path={`tool-photos/tool/${record.id}/cover`}
           alt={record.serialNumber ?? ""}
           height={130}
           emptyLabel={translate("toolsnap.cards.noPhoto")}

@@ -1,4 +1,12 @@
 {
+  "labels.button": "QR labels",
+  "labels.title": "Print QR labels",
+  "labels.count": "Labels: %{count}",
+  "labels.hint": "A4 label sheet, 24 labels 70 × 37 mm. Print at 100 % scale. Workers scan a label in the app and take the tool right away, no recognition needed.",
+  "labels.used": "Labels already used on the sheet",
+  "labels.used_hint": "0 to %{max}: printing starts at the first free spot",
+  "labels.cancel": "Cancel",
+  "labels.download": "Download PDF",
   "charts.main_tab": "Main",
   "charts.as_table": "As table",
   "charts.as_chart": "As chart",
