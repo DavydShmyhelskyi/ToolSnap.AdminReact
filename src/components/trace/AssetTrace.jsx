@@ -201,9 +201,9 @@ export const TracePhotoPanel = ({ path, mode = "json", caption, emptyText, title
 
           <Divider sx={{ my: 1.5 }} />
 
-          {/* Дрібні прев'ю; клік відкриває збільшене фото. */}
+          {/* Дрібні прев'ю; клік відкриває збільшене фото. Поки події не вибрано, досить підказки вище. */}
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-            {thumbnails.map((index) => (
+            {path && thumbnails.map((index) => (
               <Box
                 key={index}
                 onClick={() => count > 0 && setOpened(index)}

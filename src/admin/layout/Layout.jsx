@@ -151,6 +151,11 @@ export const CustomAppBar = () => (
   } sx={(theme) => ({
     // Ім'я в кнопці користувача — в один рядок; у вузькому вікні лишається тільки значок.
     "& .RaUserMenu-userButton": { whiteSpace: "nowrap", flexShrink: 0 },
+    // Телефон: лишаються меню, назва сторінки, сповіщення, профіль. Мова й тема є в профілі,
+    // а сторінку оновлює сам браузер.
+    [theme.breakpoints.down("sm")]: {
+      "& .RaLoadingIndicator-loadedIcon, & .header-wide": { display: "none" },
+    },
     [theme.breakpoints.down("lg")]: {
       "& .RaUserMenu-userButton": { fontSize: 0, minWidth: 0, px: 1, "& .MuiButton-startIcon": { m: 0 } },
     },
@@ -159,7 +164,7 @@ export const CustomAppBar = () => (
       sx={{
         display: "flex",
         alignItems: "center",
-        gap: 2,
+        gap: { xs: 1, sm: 2 },
         px: 1,
         // Займає лише вільне місце: з шириною 100% кнопки праворуч (мова, профіль із
         // «Вийти») виштовхувались за край вузького вікна.
@@ -171,7 +176,9 @@ export const CustomAppBar = () => (
       {/* Логотип: силует іконки застосунку. Білий: шапка темна в кожній темі й акценті. */}
       <Box
         aria-hidden
+        className="header-wide"
         sx={{
+          flexShrink: 0,
           width: 32,
           height: 32,
           backgroundColor: "#ffffff",
@@ -191,9 +198,9 @@ export const CustomAppBar = () => (
       {/* Заголовок поточної сторінки (title у List/Edit/Show). */}
       <Box
         sx={{
-          borderLeft: 1,
-          borderColor: "rgba(255,255,255,0.3)",
-          pl: 2,
+          borderLeft: { xs: 0, sm: 1 },
+          borderColor: { xs: "transparent", sm: "rgba(255,255,255,0.3)" },
+          pl: { xs: 0, sm: 2 },
           minWidth: 0,
           "& .RaTitle-title, & h6": { fontWeight: 700 },
         }}
@@ -207,7 +214,7 @@ export const CustomAppBar = () => (
           LocalesMenuButton, коли локалей більше однієї), тому власної тут
           немає — інакше в шапці їх було б дві. */}
       <NotificationBell />
-      <ThemeSettingsButton />
+      <Box className="header-wide"><ThemeSettingsButton /></Box>
       <ProfileButton />
     </Box>
   </AppBar>

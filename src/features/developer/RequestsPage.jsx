@@ -6,6 +6,8 @@ import { fetchWithRetry } from "../../admin/dataProvider";
 import { API_URL } from "../../config";
 import { isAppDeveloper } from "../../utils/roles";
 import { dateLocale, errorText, tr } from "../../i18n";
+import { EmptyState } from "../../components/EmptyState";
+import SupportAgentRoundedIcon from "@mui/icons-material/SupportAgentRounded";
 
 const TYPES = ["contour", "bug", "idea", "urgent"];
 const STATUSES = ["new", "in_progress", "done"];
@@ -49,7 +51,7 @@ export const RequestsPage = () => {
   };
 
   return (
-    <Box sx={{ p: 2, display: "grid", gap: 2, maxWidth: 800 }}>
+    <Box sx={{ py: 2, display: "grid", gap: 2, maxWidth: 800 }}>
       <Title title={tr("requests.title")} />
       {!developer && (
         <Card>
@@ -74,7 +76,7 @@ export const RequestsPage = () => {
           </CardContent>
         </Card>
       )}
-      {(requests.data ?? []).length === 0 && <Typography>{tr("requests.none")}</Typography>}
+      {requests.data?.length === 0 && <EmptyState icon={SupportAgentRoundedIcon} title={tr("requests.none")} hint={tr("empty.requests")} />}
       {(requests.data ?? []).map((r) => (
         <Card key={r.id}>
           <CardContent sx={{ display: "grid", gap: 1 }}>

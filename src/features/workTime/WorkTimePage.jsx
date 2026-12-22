@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Title, useDataProvider, useNotify } from "react-admin";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Box,
   Alert,
   Button,
   Card,
@@ -33,6 +34,8 @@ import { LoadMore } from "../../components/LoadMore";
 import { useChunked } from "../../components/useChunked";
 import { dateLocale, tr } from "../../i18n";
 import { HiddenLabel } from "../../components/ColumnLabel";
+import { EmptyState } from "../../components/EmptyState";
+import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
 
 // Значення для <input type="datetime-local"> у місцевому часі.
 const toLocalInput = (value) => {
@@ -75,11 +78,14 @@ const Loading = ({ query }) =>
     <Alert severity="error">{query.error.message}</Alert>
   ) : null;
 
+const dayName = (day, month, withDay = true) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString(dateLocale(), { ...(withDay && { day: "2-digit" }), month, timeZone: "UTC" });
+
 // Табель: працівник × день, години з урахуванням перерв (рахує сервер).
 const Timesheet = ({ stats, period }) => {
   const days = daysOf(period);
   if (stats.workers.length === 0) {
-    return <Typography color="text.secondary">{tr("WorkTimePage.za_tsei_period_zmin")}</Typography>;
+    return <EmptyState icon={AccessTimeRoundedIcon} title={tr("WorkTimePage.za_tsei_period_zmin")} hint={tr("empty.shifts")} />;
   }
   return (
     // width: 0 + minWidth: 100% — таблиця не розпирає сторінку, а гортається всередині.
@@ -89,8 +95,13 @@ const Timesheet = ({ stats, period }) => {
           <TableRow>
             <TableCell sx={{ position: "sticky", left: 0, zIndex: 3, bgcolor: "background.paper" }}>{tr("WorkTimePage.pratsivnyk")}</TableCell>
             {days.map((day) => (
-              <TableCell key={day} align="center" sx={{ whiteSpace: "nowrap", px: 0.75 }}>
-                {new Date(`${day}T00:00:00Z`).toLocaleDateString(dateLocale(), { day: "2-digit", month: "2-digit", timeZone: "UTC" })}
+              // Місяць — лише над першим днем: так 31 день вміщується без прокручування.
+              <TableCell key={day} align="center" title={dayName(day, "2-digit")} aria-label={dayName(day, "2-digit")}
+                sx={{ px: 0.25, fontSize: 12, lineHeight: 1.3 }}>
+                <Box component="span" sx={{ display: "block", height: 16, fontSize: 11, color: "text.secondary", whiteSpace: "nowrap" }}>
+                  {day === days[0] || day.endsWith("-01") ? dayName(day, "short", false) : ""}
+                </Box>
+                {day.slice(8)}
               </TableCell>
             ))}
             <TableCell align="right">{tr("WorkTimePage.razom")}</TableCell>
@@ -108,7 +119,7 @@ const Timesheet = ({ stats, period }) => {
                   )}
                 </TableCell>
                 {days.map((day) => (
-                  <TableCell key={day} align="center" sx={{ px: 0.75, color: byDay[day] ? "text.primary" : "text.secondary" }}>
+                  <TableCell key={day} align="center" sx={{ px: 0.25, fontSize: 12, color: byDay[day] ? "text.primary" : "text.secondary" }}>
                     {byDay[day] ? (byDay[day] / 60).toFixed(1) : "·"}
                   </TableCell>
                 ))}
@@ -315,12 +326,10 @@ export const WorkTimePage = () => {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["work-time"] });
 
   return (
-    <Stack spacing={2} sx={{ p: 2 }}>
+    <Stack spacing={2} sx={{ py: 2 }}>
       <Title title={tr("WorkTimePage.robochyi_chas")} />
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ sm: "center" }}>
-        <Typography component="h2" variant="h5" sx={{ flex: 1 }}>
-          {tr("WorkTimePage.robochyi_chas")}
-        </Typography>
+        <Box sx={{ flex: 1, display: { xs: "none", sm: "block" } }} />
         <TextField
           label={tr("WorkTimePage.z")}
           type="date"

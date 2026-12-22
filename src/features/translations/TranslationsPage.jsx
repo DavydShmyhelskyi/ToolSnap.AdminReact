@@ -50,7 +50,7 @@ export const TranslationsPage = () => {
   };
 
   return (
-    <Box sx={{ p: 2, display: "grid", gap: 2 }}>
+    <Box sx={{ py: 2, display: "grid", gap: 2 }}>
       <Title title={tr("translations.title")} />
       <Box sx={{ display: "flex", gap: 2 }}>
         <TextField select size="small" sx={{ minWidth: 180 }} label={tr("profile.language")} value={language}

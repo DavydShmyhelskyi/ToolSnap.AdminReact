@@ -45,7 +45,12 @@ export const ShowcaseBanner = () => {
   const { busy, reset } = useShowcase();
   if (!showcaseUser()) return null;
   return (
-    <Alert severity="info" sx={{ mb: 2, alignItems: "center" }} action={
+    <Alert severity="info" sx={{
+      mb: 2, alignItems: "center",
+      // На телефоні кнопки — рядком нижче, а не стовпчиком збоку.
+      flexWrap: { xs: "wrap", md: "nowrap" }, "& .MuiAlert-message": { flex: 1 },
+      "& .MuiAlert-action": { flexBasis: { xs: "100%", md: "auto" }, pl: { xs: 3, md: 2 }, pt: { xs: 0, md: 0.5 }, ml: 0 },
+    }} action={
       <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
         <ResetButton busy={busy} onReset={reset} color="inherit" size="small" />
         <Button color="inherit" size="small" onClick={leaveShowcase}>{tr("showcase.leave")}</Button>
@@ -60,7 +65,7 @@ export const ShowcasePage = () => {
   const { busy, enter, reset } = useShowcase();
   const on = Boolean(showcaseUser());
   return (
-    <Box sx={{ p: 2, maxWidth: 720 }}>
+    <Box sx={{ py: 2, maxWidth: 720 }}>
       <Title title={tr("showcase.title")} />
       <Card>
         <CardContent sx={{ display: "grid", gap: 2 }}>

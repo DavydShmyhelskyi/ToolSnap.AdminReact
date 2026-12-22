@@ -11,6 +11,7 @@ import {
   AutocompleteInput,
   useGetOne,
 } from "react-admin";
+import { FormToolbar } from "../../components/FormToolbar";
 import { ToolMarkInput } from "../../components/ToolState";
 import { SearchSelect } from "../../components/SearchSelect";
 import { useEffect } from "react";
@@ -55,7 +56,7 @@ const ModelInput = () => {
 
 export const ToolEdit = () => (
   <Edit title={tr("ToolEdit.instrument")} mutationMode="pessimistic">
-    <TabbedForm>
+    <TabbedForm toolbar={<FormToolbar />}>
       <FormTab label={tr("ToolEdit.osnovne")}>
         <TextInput source="serialNumber" label={tr("ToolEdit.seriinyi_nomer")} fullWidth />
 

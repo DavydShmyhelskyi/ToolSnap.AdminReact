@@ -1,3 +1,5 @@
+import { createElement } from 'react';
+import { FormToolbar } from '../components/FormToolbar';
 import { createTheme } from '@mui/material/styles';
 import { tr } from "../i18n";
 
@@ -5,6 +7,13 @@ import { tr } from "../i18n";
 // Акцент задає одразу primary (кнопки, активне меню, посилання) і secondary
 // (додаткові плитки, виділення), тому вибір кольору видно по всій панелі,
 // а не в одному місці. Набір і збереження вибору - у theme/ThemeSettings.jsx.
+// Поля форм: однакова висота й відступи, підказка не налазить на підпис наступного поля.
+const formFields = {
+  '& .MuiFormControl-root': { marginTop: 4, marginBottom: 8 },
+  '& .MuiFormHelperText-root': { marginBottom: 2 },
+  '& .MuiInputBase-root:not(.MuiInputBase-multiline)': { minHeight: 52 },
+};
+
 export const ACCENTS = [
   {
     // Колір бренду, той самий у застосунку (ToolSnap.Flutter/lib/ui/core/theme.dart). Меню й шапка
@@ -189,6 +198,21 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
             height: '100%',
             overflow: 'auto',
           },
+          // Плитки карти бувають лише світлі: у темній темі перефарбовуємо їх, а позначки — ні.
+          ...(isDark && {
+            '.leaflet-tile-pane': { filter: 'invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)' },
+            '.leaflet-container': { backgroundColor: '#161d31' },
+            '.leaflet-container .leaflet-control-attribution': {
+              backgroundColor: 'rgba(22, 29, 49, 0.9)',
+              color: '#c7cfe0',
+              '& a': { color: '#9cc3ff' },
+            },
+            '.leaflet-bar a, .leaflet-bar a.leaflet-disabled': {
+              backgroundColor: '#1f2840',
+              color: '#e8ecf5',
+              borderBottomColor: 'rgba(255,255,255,0.2)',
+            },
+          }),
           body: {
             backgroundColor: pageBg,
             backgroundImage: isDark
@@ -405,6 +429,8 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
         styleOverrides: {
           root: {
             '& .RaList-main': { minWidth: 0 },
+            // Кнопка «+» на телефоні не закриває останній рядок: його можна прогорнути вище.
+            '@media (max-width: 599.95px)': { paddingBottom: 88 },
             '& .RaList-content': { overflowX: 'auto', containerType: 'inline-size' },
           },
         },
@@ -412,21 +438,27 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
       // Форми: підказка під полем налазила на підпис наступного поля —
       // додаємо вертикальний проміжок між полями.
       RaSimpleForm: {
-        styleOverrides: {
-          root: {
-            '& .MuiFormControl-root': { marginBottom: 12 },
-            '& .MuiFormHelperText-root': { marginBottom: 4 },
-          },
-        },
+        // «Зберегти» й «Скасувати» під кожною формою; власна панель чи toolbar={false} важливіші.
+        defaultProps: { toolbar: createElement(FormToolbar) },
+        styleOverrides: { root: formFields },
       },
       RaTabbedForm: {
-        styleOverrides: {
-          root: {
-            '& .MuiFormControl-root': { marginBottom: 12 },
-            '& .MuiFormHelperText-root': { marginBottom: 4 },
-          },
-        },
+        styleOverrides: { root: formFields },
       },
+      // Поля на всю ширину широкого екрана важко читати: форма не ширша за 760 px.
+      // Телефон: мова є в профілі, а назві сторінки потрібне місце в шапці.
+      RaLocalesMenuButton: {
+        styleOverrides: { root: { '@media (max-width: 599.95px)': { display: 'none' } } },
+      },
+      // Фільтри на телефоні стоять на тлі сторінки, а не на білому прямокутнику.
+      RaListToolbar: {
+        styleOverrides: { root: { '@media (max-width: 599.95px)': { backgroundColor: 'transparent' } } },
+      },
+      RaTopToolbar: {
+        styleOverrides: { root: { '@media (max-width: 599.95px)': { backgroundColor: 'transparent' } } },
+      },
+      RaCreate: { styleOverrides: { root: { maxWidth: 760 } } },
+      RaEdit: { styleOverrides: { root: { maxWidth: 760 } } },
       // Олівець редагування — нейтральний, темніє під курсором.
       // Червоний лишається виключно за видаленням.
       RaEditButton: {

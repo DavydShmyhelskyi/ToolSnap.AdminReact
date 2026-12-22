@@ -52,7 +52,7 @@ export const DeveloperAccessPage = () => {
   };
 
   return (
-    <Box sx={{ p: 2, display: "grid", gap: 2 }}>
+    <Box sx={{ py: 2, display: "grid", gap: 2 }}>
       <Title title={tr("devaccess.title")} />
       <Card>
         <CardContent sx={{ display: "grid", gap: 1 }}>

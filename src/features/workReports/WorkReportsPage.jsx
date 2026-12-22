@@ -28,6 +28,8 @@ import { downloadReportsPdf } from "./reportPdf";
 import { LoadMore } from "../../components/LoadMore";
 import { useChunked } from "../../components/useChunked";
 import { tr } from "../../i18n";
+import { EmptyState } from "../../components/EmptyState";
+import PhotoCameraRoundedIcon from "@mui/icons-material/PhotoCameraRounded";
 
 const errorText = (result, fallback) =>
   (result.data?.errors ? Object.values(result.data.errors).flat().join(" ") : null) || result.message || fallback;
@@ -108,7 +110,7 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
           <Typography variant="subtitle1" fontWeight={700} sx={{ flex: 1 }}>
             {report.locationName} · {formatMoment(report.occurredAt)}
           </Typography>
-          <Chip size="small" color={status.color} label={status.label} />
+          <Chip size="small" color={status.color} label={status.label} sx={{ alignSelf: { xs: "flex-start", sm: "center" } }} />
         </Stack>
         <Typography variant="body2" color="text.secondary">
           {report.userName}
@@ -239,12 +241,10 @@ export const WorkReportsPage = () => {
   };
 
   return (
-    <Stack spacing={2} sx={{ p: 2, minWidth: 0 }}>
+    <Stack spacing={2} sx={{ py: 2, minWidth: 0 }}>
       <Title title={tr("WorkReportsPage.fotozvity_2")} />
       <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ md: "center" }}>
-        <Typography component="h2" variant="h5" sx={{ flex: 1 }}>
-          {tr("WorkReportsPage.fotozvity_2")}
-        </Typography>
+        <Box sx={{ flex: 1, display: { xs: "none", md: "block" } }} />
         <Button
           variant="outlined"
           startIcon={exporting ? <CircularProgress size={16} /> : <PictureAsPdfRoundedIcon />}
@@ -285,7 +285,9 @@ export const WorkReportsPage = () => {
 
       {reports.loading && reports.total == null && <CircularProgress size={28} />}
       {reports.error && <Alert severity="error">{reports.error.message}</Alert>}
-      {reports.total === 0 && <Typography color="text.secondary">{tr("WorkReportsPage.zvitiv_za_tsymy_umovamy")}</Typography>}
+      {reports.total === 0 && (
+        <EmptyState icon={PhotoCameraRoundedIcon} title={tr("WorkReportsPage.zvitiv_za_tsymy_umovamy")} hint={tr("empty.reports")} />
+      )}
       {reports.rows.map((report) => (
         <ReportCard
           key={report.id}

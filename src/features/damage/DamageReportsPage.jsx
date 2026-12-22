@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Title, useDataProvider, useNotify } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Table, TableBody,
+  Alert, Box, Button, Card, CardActionArea, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Table, TableBody,
   TableCell, TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
 import { AuthImage } from "../../components/AuthImage";
@@ -11,6 +11,9 @@ import { useChunked } from "../../components/useChunked";
 import { dateLocale, tr } from "../../i18n";
 import { PhotoCompare } from "./PhotoCompare";
 import { HiddenLabel } from "../../components/ColumnLabel";
+import { EmptyState } from "../../components/EmptyState";
+import ReportProblemRoundedIcon from "@mui/icons-material/ReportProblemRounded";
+import { useNarrowScreen } from "../../hooks/useNarrowScreen";
 
 const STATUSES = ["new", "checking", "repair", "closed", "rejected"];
 const PAYERS = ["worker", "company", "insurance"];
@@ -156,6 +159,7 @@ export const DamageReportsPage = () => {
   const [status, setStatus] = useState("");
   const [kind, setKind] = useState("");
   const [opened, setOpened] = useState(null);
+  const narrow = useNarrowScreen();
   // Фільтри застосовує сервер до всього списку, а приходить порція.
   const reports = useChunked("damage", "damage-reports", {
     status,
@@ -171,9 +175,9 @@ export const DamageReportsPage = () => {
   const rows = reports.rows;
 
   return (
-    <Box sx={{ p: 2, display: "grid", gap: 2 }}>
+    <Box sx={{ py: 2, display: "grid", gap: 2 }}>
       <Title title={tr("damage.title")} />
-      <Box sx={{ display: "flex", gap: 2 }}>
+      <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
         <TextField select size="small" sx={{ minWidth: 180 }} label={tr("damage.status")} value={status}
           onChange={(e) => setStatus(e.target.value)}>
           <MenuItem value="">{tr("damage.all")}</MenuItem>
@@ -186,6 +190,21 @@ export const DamageReportsPage = () => {
           <MenuItem value="vehicle">{tr("damage.vehicle")}</MenuItem>
         </TextField>
       </Box>
+      {narrow ? rows.map((r) => (
+        // Телефон: картки замість таблиці, ширшої за екран.
+        <Card key={r.id}>
+          <CardActionArea onClick={() => setOpened(r.id)} sx={{ p: 2, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 0.5, justifyContent: "stretch", textAlign: "start" }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
+              <Typography sx={{ fontWeight: 700 }}>{names(r)}</Typography>
+              <Chip size="small" color={SEVERITY_COLOR[r.severity]} label={tr(`damage.severity.${r.severity}`)} />
+            </Box>
+            <Typography variant="body2">{r.description}</Typography>
+            <Typography variant="caption" color="text.secondary">
+              {moment(r.occurredAt)} · {tr(`damage.status.${r.status}`)}
+            </Typography>
+          </CardActionArea>
+        </Card>
+      )) : rows.length > 0 && (
       <Table size="small">
         <TableHead>
           <TableRow>
@@ -216,7 +235,10 @@ export const DamageReportsPage = () => {
           ))}
         </TableBody>
       </Table>
-      {!reports.loading && rows.length === 0 && <Typography>{tr("damage.none")}</Typography>}
+      )}
+      {!reports.loading && rows.length === 0 && (
+        <EmptyState icon={ReportProblemRoundedIcon} title={tr("damage.none")} hint={tr("empty.damage")} />
+      )}
       {reports.total > 0 && <LoadMore {...reports} />}
       {opened && (
         <DecideDialog
