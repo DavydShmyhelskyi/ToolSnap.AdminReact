@@ -1959,6 +1959,7 @@
   "error.vehicle_category_not_found": "Категорію техніки не знайдено.",
   "error.vehicle_category_not_found_for_model": "Категорію техніки не знайдено.",
   "error.vehicle_coupling_already_closed": "Зчіпку вже закрито.",
+  "error.vehicle_coupling_holder_only": "Зчіпку змінює лише той, за ким тягач, або адміністратор.",
   "error.vehicle_coupling_not_found": "Зчіпку не знайдено.",
   "error.vehicle_document_not_found": "Документ техніки не знайдено.",
   "error.vehicle_document_type_already_exists": "Такий запис уже є.",

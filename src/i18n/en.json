@@ -1959,6 +1959,7 @@
   "error.vehicle_category_not_found": "Equipment category not found.",
   "error.vehicle_category_not_found_for_model": "Equipment category not found.",
   "error.vehicle_coupling_already_closed": "The coupling is already closed.",
+  "error.vehicle_coupling_holder_only": "Only the person who has the tractor or an administrator can change the coupling.",
   "error.vehicle_coupling_not_found": "Coupling not found.",
   "error.vehicle_document_not_found": "Equipment document not found.",
   "error.vehicle_document_type_already_exists": "Document type: this record already exists.",
