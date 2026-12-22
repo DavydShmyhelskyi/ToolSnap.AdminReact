@@ -26,8 +26,13 @@ const Preview = ({ path, label, muted }) => (
 );
 
 // Рядок «назва — список контурів — мініатюра вибраного».
-const Picker = ({ label, kind, value, options, onChange }) => {
+const Picker = ({ label, kind, value, fallback, options, onChange }) => {
   const chosen = options.find((c) => c.id === value);
+  // Доки нічого не вибрано, камера показує силует типу; де такого немає — загальну рамку.
+  const standard = options.find((c) => c.id === fallback);
+  const standardName = standard
+    ? tr("contours.default_named", { name: dictName(standard.id, standard.title).toLowerCase() })
+    : tr("contours.default");
   return (
     <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1.5, rowGap: 0.5 }}>
       <Typography variant="body2" sx={{ flex: "1 1 96px", minWidth: 0, fontWeight: 600, overflowWrap: "anywhere" }}>
@@ -37,11 +42,11 @@ const Picker = ({ label, kind, value, options, onChange }) => {
         <TextField select size="small" sx={{ width: 244, "& .MuiSelect-select": { fontSize: 13 } }} value={chosen ? value : ""}
           onChange={(e) => onChange(e.target.value || null)}
           slotProps={{ select: { displayEmpty: true, SelectDisplayProps: { "aria-label": label } } }}>
-          <MenuItem value="">{tr("contours.default")}</MenuItem>
+          <MenuItem value="">{standardName}</MenuItem>
           {options.map((c) => <MenuItem key={c.id} value={c.id}>{dictName(c.id, c.title)}</MenuItem>)}
         </TextField>
-        <Preview path={chosen?.path ?? GENERIC[kind]} muted={!chosen}
-          label={`${label}: ${chosen ? dictName(chosen.id, chosen.title) : tr("contours.default")}`} />
+        <Preview path={chosen?.path ?? standard?.path ?? GENERIC[kind]} muted={!chosen}
+          label={`${label}: ${chosen ? dictName(chosen.id, chosen.title) : standardName}`} />
       </Box>
     </Box>
   );
@@ -130,6 +135,15 @@ const Company = ({ set, reload }) => {
     set.rules.find((r) => r.vehicleCategoryId === category.id)?.sides
       ?? (category.usageUnit === "None" ? SIDES : RULE_SIDES);
 
+  // Вибране компанією й типове (isDefault) сервер віддає одним списком.
+  const pick = (match) => {
+    const found = set.choices.filter(match);
+    return {
+      value: found.find((c) => !c.isDefault)?.contourId,
+      fallback: found.find((c) => c.isDefault)?.contourId,
+    };
+  };
+
   return (
     <Box sx={{ display: "grid", gap: 4 }}>
       <Alert severity="info"
@@ -145,7 +159,7 @@ const Company = ({ set, reload }) => {
               <CardContent>
                 <Picker kind="tool" label={dictName(type.id, type.title)}
                   options={set.contours.filter((c) => c.kind === "tool")}
-                  value={set.choices.find((c) => c.toolTypeId === type.id)?.contourId}
+                  {...pick((c) => c.toolTypeId === type.id)}
                   onChange={(contourId) => put(`contours/tool-types/${type.id}`, { contourId })} />
               </CardContent>
             </Card>
@@ -166,7 +180,7 @@ const Company = ({ set, reload }) => {
                   {SIDES.map((side) => (
                     <Picker key={side} kind="vehicle" label={tr(`contours.side.${side}`)}
                       options={set.contours.filter((c) => c.kind === "vehicle" && c.side === side)}
-                      value={set.choices.find((c) => c.vehicleCategoryId === category.id && c.side === side)?.contourId}
+                      {...pick((c) => c.vehicleCategoryId === category.id && c.side === side)}
                       onChange={(contourId) =>
                         put(`contours/vehicle-categories/${category.id}`, { contours: { [side]: contourId } })} />
                   ))}
