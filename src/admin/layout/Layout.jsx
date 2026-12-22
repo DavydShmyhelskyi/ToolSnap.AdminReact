@@ -29,6 +29,7 @@ import Chip from "@mui/material/Chip";
 import { tokenManager } from "../../utils/tokenManager";
 import { NotificationBell } from "./NotificationBell";
 import { SubscriptionBanner } from "../../components/SubscriptionBanner";
+import { ShowcaseBanner } from "../../features/showcase/ShowcaseControls";
 import { API_URL } from "../../config";
 import { tr } from "../../i18n";
 import { currentLanguage, setLanguage } from "../../i18n";
@@ -219,6 +220,7 @@ export const MyLayout = ({ children, ...props }) => (
     sidebar={MenuSidebar}
     appBar={CustomAppBar}
   >
+    <ShowcaseBanner />
     <SubscriptionBanner />
     {children}
   </Layout>

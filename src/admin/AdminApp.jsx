@@ -19,6 +19,7 @@ import { EditPolicyPage } from "../features/settings/EditPolicyPage";
 import { DamageReportsPage } from "../features/damage/DamageReportsPage";
 import { ContoursPage } from "../features/contours/ContoursPage";
 import { RequestsPage } from "../features/developer/RequestsPage";
+import { ShowcasePage } from "../features/showcase/ShowcaseControls";
 import { DeveloperAccessPage } from "../features/developer/DeveloperAccessPage";
 import { DeveloperCompaniesPage } from "../features/developer/DeveloperCompaniesPage";
 import { CompanyPage } from "../features/settings/CompanyPage";
@@ -196,6 +197,7 @@ export const AdminApp = () => {
           <Route path="/requests" element={<RequestsPage />} />
           {hasAccess(permissions, "people") && <Route path="/edit-policy" element={<EditPolicyPage />} />}
           {hasAccess(permissions, "reports") && <Route path="/damage-reports" element={<DamageReportsPage />} />}
+          {hasAccess(permissions, "people") && <Route path="/showcase" element={<ShowcasePage />} />}
           <Route path="/contours" element={<ContoursPage />} />
           {permissions === ROLE_OWNER && <Route path="/developer-access" element={<DeveloperAccessPage />} />}
           {hasAccess(permissions, "system") && <Route path="/developer-companies" element={<DeveloperCompaniesPage />} />}

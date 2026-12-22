@@ -53,6 +53,7 @@ import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
 import SpeedRoundedIcon from "@mui/icons-material/SpeedRounded";
 import TranslateRoundedIcon from "@mui/icons-material/TranslateRounded";
 import { useAttention } from "../../features/attention/useAttention";
+import SlideshowRoundedIcon from "@mui/icons-material/SlideshowRounded";
 import { developerCompany, MENU_PERMISSIONS } from "../../features/developer/company";
 import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
 import SupportAgentRoundedIcon from "@mui/icons-material/SupportAgentRounded";
@@ -330,6 +331,7 @@ export const CustomMenu = () => {
       ...(canCatalog ? [item("/contours", "contours.title", PhotoCameraRoundedIcon)] : []),
       ...(canPeople ? [item("/import", "Menu.import_z_excel", UploadFileRoundedIcon)] : []),
       ...(canPeople ? [item("/edit-policy", "editpolicy.title", ScheduleRoundedIcon)] : []),
+      ...(canPeople && !visiting ? [item("/showcase", "showcase.title", SlideshowRoundedIcon)] : []),
       ...(isOwner
         ? [
             item("/modules", "Menu.moduli", ExtensionRoundedIcon),

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Box, Skeleton } from "@mui/material";
 import { tokenManager } from "../utils/tokenManager";
+import { showcaseHeaders } from "../features/showcase/showcase";
 import { API_URL } from "../config";
 import { tr } from "../i18n";
 
@@ -49,7 +50,7 @@ export const AuthImage = ({
     const load = async () => {
       try {
         const response = await fetch(`${API_URL}/${path}`, {
-          headers: { Authorization: `Bearer ${tokenManager.getAccessToken()}` },
+          headers: { Authorization: `Bearer ${tokenManager.getAccessToken()}`, ...showcaseHeaders() },
         });
 
         if (!response.ok) throw new Error("not ok");
