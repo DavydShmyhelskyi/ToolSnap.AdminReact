@@ -40,6 +40,9 @@ import { ListPagination } from "../../components/ListPagination";
 import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
 import { HiddenLabel } from "../../components/ColumnLabel";
+import { ThumbField } from "../../components/Thumb";
+import { NarrowCards } from "../../components/NarrowCards";
+import { useNarrowScreen } from "../../hooks/useNarrowScreen";
 
 const Actions = () => (
   <TopToolbar>
@@ -198,8 +201,22 @@ const filters = [
   </ReferenceInput>,
 ];
 
-export const FuelLogList = () => (
+export const FuelLogList = () => {
+  const narrow = useNarrowScreen();
+  return (
   <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "fueledAt", order: "DESC" }} title={tr("FuelLogList.zapravky")}>
+{narrow ? (
+      <NarrowCards
+        photo={<ThumbField kind="vehicle" source="vehicleId" />}
+        title={<ReferenceField source="vehicleId" reference="vehicles" link="show"><TextField source="plateNumber" emptyText={tr("FuelLogList.bez_nomera")} /></ReferenceField>}
+        state={<FuelStatusField />}
+        actions={<FuelLogActions />}
+      >
+        <NumberField source="amount" options={{ style: "currency", currency: "UAH", currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 }} locales={dateLocale()} />
+        {" · "}<ReferenceField source="userId" reference="users" link={false}><TextField source="fullName" /></ReferenceField>
+        {" · "}<DateField source="fueledAt" {...dateTime(dateLocale())} />
+      </NarrowCards>
+    ) : (
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
@@ -219,5 +236,7 @@ export const FuelLogList = () => (
 
       <FuelLogActions label={tr("FuelLogList.dii")} />
     </Datagrid>
+    )}
   </List>
 );
+};

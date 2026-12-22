@@ -1,4 +1,11 @@
 {
+  "form.cancel": "Cancel",
+  "empty.rentals": "Tools rented out to customers will appear here: terms, amounts and deposits.",
+  "empty.reports": "Workers send photo reports from the phone. Try another period or filters.",
+  "empty.shifts": "Workers start and close shifts in the app. Try another period.",
+  "empty.requests": "Tell what does not work or what is missing: the developer will see the request.",
+  "empty.sync": "If the server rejects an action from a phone, it will appear here.",
+  "empty.damage": "Workers report damage from the phone, on return or at any time.",
   "showcase.title": "Presentation",
   "showcase.switch": "Presentation mode",
   "showcase.preparing": "Preparing examples…",

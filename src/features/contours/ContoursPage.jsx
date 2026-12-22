@@ -220,7 +220,7 @@ export const ContoursPage = () => {
   const set = useQuery({ queryKey: ["contours"], queryFn: () => dataProvider.getResource("contours") });
 
   return (
-    <Box sx={{ p: 2 }}>
+    <Box sx={{ py: 2 }}>
       <Title title={tr("contours.title")} />
       {set.data?.contours &&
         (isAppDeveloper(permissions)

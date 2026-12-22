@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDataProvider, useRecordContext } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, Box } from "@mui/material";
+import ImageRoundedIcon from "@mui/icons-material/ImageRounded";
 import BuildRoundedIcon from "@mui/icons-material/BuildRounded";
 import LocalShippingRoundedIcon from "@mui/icons-material/LocalShippingRounded";
 
@@ -35,20 +36,30 @@ const useVisible = () => {
   return [ref, visible];
 };
 
+// Сервер віддає фото сесії чи інструмента списком (base64): беремо саме те, що в рядку.
+const fromList = async (dataProvider, path, name) => {
+  const files = await dataProvider.getResource(path);
+  const file = files.find((f) => f.fileName === name) ?? files[0];
+  const base64 = file?.content ?? file?.contentBase64;
+  return new Blob(base64 ? [Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))] : []);
+};
+
 const KINDS = {
+  sessionPhoto: { list: (id) => `photos-for-detection/session/${id}/files`, Icon: ImageRoundedIcon },
+  toolPhoto: { list: (id) => `tool-photos/tool/${id}/files`, Icon: ImageRoundedIcon },
   tool: { path: (id) => `tool-photos/tool/${id}/cover`, Icon: BuildRoundedIcon },
   vehicle: { path: (id) => `vehicle-photos/vehicle/${id}/cover`, Icon: LocalShippingRoundedIcon },
 };
 
 /** Мініатюра інструмента чи техніки; без фото — значок. Назва поруч у рядку, тож alt порожній. */
-export const Thumb = ({ kind = "tool", id, size = 36 }) => {
+export const Thumb = ({ kind = "tool", id, name, size = 36 }) => {
   const dataProvider = useDataProvider();
   const [ref, visible] = useVisible();
-  const { path, Icon } = KINDS[kind];
+  const { path, list, Icon } = KINDS[kind];
   const { data } = useQuery({
-    queryKey: ["cover", kind, id],
+    queryKey: ["cover", kind, id, name],
     queryFn: async () => {
-      const blob = await dataProvider.getBlob(path(id));
+      const blob = list ? await fromList(dataProvider, list(id), name) : await dataProvider.getBlob(path(id));
       return blob.size > 0 ? shrink(blob, size * 2) : null;
     },
     enabled: visible && Boolean(id),
@@ -69,9 +80,9 @@ export const Thumb = ({ kind = "tool", id, size = 36 }) => {
 };
 
 // source — поле запису з ідентифікатором: у каталозі це сам запис, у видачах — toolId.
-export const ThumbField = ({ kind, source = "id" }) => {
+export const ThumbField = ({ kind, source = "id", size }) => {
   const record = useRecordContext();
-  return record ? <Thumb kind={kind} id={record[source]} /> : null;
+  return record ? <Thumb kind={kind} id={record[source]} name={record.originalName} size={size} /> : null;
 };
 
 // Кольори аватарів: білий текст на кожному має контраст понад 4.5.

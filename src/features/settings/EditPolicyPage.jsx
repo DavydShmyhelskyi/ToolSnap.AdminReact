@@ -30,7 +30,7 @@ export const EditPolicyPage = () => {
   };
 
   return (
-    <Box sx={{ p: 2, maxWidth: 1100 }}>
+    <Box sx={{ py: 2, maxWidth: 1100 }}>
       <Title title={tr("editpolicy.title")} />
       {values && (
         <Card>

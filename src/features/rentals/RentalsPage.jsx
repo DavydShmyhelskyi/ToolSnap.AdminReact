@@ -35,6 +35,9 @@ import { defaultPeriod } from "../statistics/period";
 import { formatMoment } from "../../utils/datetime";
 import { dateLocale, tr } from "../../i18n";
 import { HiddenLabel } from "../../components/ColumnLabel";
+import { EmptyState } from "../../components/EmptyState";
+import HandshakeRoundedIcon from "@mui/icons-material/HandshakeRounded";
+import { prettyModel } from "../../utils/names";
 
 const money = (value) => tr("RentalsPage.hrn", { v1: Number(value ?? 0).toLocaleString(dateLocale(), { maximumFractionDigits: 2 }) });
 
@@ -256,8 +259,10 @@ const RentalCard = ({ rental, onChanged }) => {
               <Typography component="span" color="text.secondary"> · {rental.renterPhone}</Typography>
             )}
           </Typography>
-          {rental.isOverdue && <Chip size="small" color="error" label={tr("RentalsPage.prostrocheno")} />}
-          <Chip size="small" color={status.color} label={status.label} />
+          <Box sx={{ display: "flex", gap: 1 }}>
+            {rental.isOverdue && <Chip size="small" color="error" label={tr("RentalsPage.prostrocheno")} />}
+            <Chip size="small" color={status.color} label={status.label} />
+          </Box>
         </Stack>
         <Typography variant="body2" color="text.secondary">
           {formatMoment(rental.startsAt)} — {formatMoment(rental.dueAt)}
@@ -282,7 +287,7 @@ const RentalCard = ({ rental, onChanged }) => {
             <TableBody>
               {rental.items.map((item) => (
                 <TableRow key={item.id}>
-                  <TableCell>{item.serialNumber} {item.toolTitle && <Typography component="span" variant="caption" color="text.secondary">{item.toolTitle}</Typography>}</TableCell>
+                  <TableCell>{item.serialNumber} {item.toolTitle && <Typography component="span" variant="caption" color="text.secondary">{prettyModel(item.toolTitle)}</Typography>}</TableCell>
                   <TableCell align="right">{money(item.dailyPrice)}</TableCell>
                   <TableCell align="right">{item.days}</TableCell>
                   <TableCell align="right">{money(item.charge)}</TableCell>
@@ -388,10 +393,10 @@ export const RentalsPage = () => {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["rentals"] });
 
   return (
-    <Stack spacing={2} sx={{ p: 2, minWidth: 0 }}>
+    <Stack spacing={2} sx={{ py: 2, minWidth: 0 }}>
       <Title title={tr("RentalsPage.orenda")} />
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ sm: "center" }}>
-        <Typography component="h2" variant="h5" sx={{ flex: 1 }}>{tr("RentalsPage.orenda_instrumentu")}</Typography>
+        <Box sx={{ flex: 1, display: { xs: "none", sm: "block" } }} />
         <TextField select size="small" label={tr("RentalsPage.pokazaty")} value={status} onChange={(e) => setStatus(e.target.value)} sx={{ minWidth: 180 }}>
           <MenuItem value="open">{tr("RentalsPage.tryvaiut")}</MenuItem>
           <MenuItem value="closed">{tr("RentalsPage.zakryti")}</MenuItem>
@@ -414,7 +419,10 @@ export const RentalsPage = () => {
 
       {rentals.isPending && <CircularProgress size={28} />}
       {rentals.error && <Alert severity="error">{rentals.error.message}</Alert>}
-      {rentals.data?.length === 0 && <Typography color="text.secondary">{tr("RentalsPage.orend_nemaie")}</Typography>}
+      {rentals.data?.length === 0 && (
+        <EmptyState icon={HandshakeRoundedIcon} title={tr("RentalsPage.orend_nemaie")} hint={tr("empty.rentals")}
+          action={<Button variant="outlined" onClick={() => setCreating(true)}>{tr("RentalsPage.nova_orenda")}</Button>} />
+      )}
       {rentals.data?.map((rental) => <RentalCard key={rental.id} rental={rental} onChanged={refresh} />)}
 
       {creating && (

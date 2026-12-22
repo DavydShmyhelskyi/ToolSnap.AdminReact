@@ -9,6 +9,7 @@ import {
   DateTimeInput,
   required,
 } from "react-admin";
+import { FormToolbar } from "../../components/FormToolbar";
 import { SearchSelect } from "../../components/SearchSelect";
 import { useWatch } from "react-hook-form";
 import { Alert } from "@mui/material";
@@ -38,7 +39,7 @@ const VehicleModelInput = () => {
 
 export const VehicleEdit = () => (
   <Edit title={tr("VehicleEdit.tekhnika")} mutationMode="pessimistic">
-    <TabbedForm>
+    <TabbedForm toolbar={<FormToolbar />}>
       <FormTab label={tr("VehicleEdit.osnovne")}>
         <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories">
           <SearchSelect optionText="title" label={tr("VehicleEdit.katehoriia")} validate={[required()]} fullWidth />

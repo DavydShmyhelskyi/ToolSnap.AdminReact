@@ -130,11 +130,8 @@ export const DetectionLimitPage = () => {
   const failed = system.error || companies.error;
 
   return (
-    <Stack spacing={2} sx={{ p: 2 }}>
+    <Stack spacing={2} sx={{ py: 2 }}>
       <Title title={tr("DetectionLimitPage.limit_rozpiznavan")} />
-      <Typography variant="h5" component="h2">
-        {tr("DetectionLimitPage.limit_rozpiznavan")}
-      </Typography>
       <Typography color="text.secondary">
         {tr("DetectionLimitPage.skilky_rozpiznavan_foto_kompaniia")}
       </Typography>

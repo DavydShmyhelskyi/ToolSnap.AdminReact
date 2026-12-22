@@ -26,7 +26,7 @@ const SECTIONS = [
 export const DictionariesPage = () => {
 
   return (
-    <Box sx={{ p: 2, display: "grid", gap: 2 }}>
+    <Box sx={{ py: 2, display: "grid", gap: 2 }}>
       <Title title={tr("dictionaries.title")} />
       {SECTIONS.map(([title, links]) => (
         <Box key={title} sx={{ display: "grid", gap: 1 }}>

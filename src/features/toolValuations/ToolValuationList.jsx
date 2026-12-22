@@ -36,6 +36,9 @@ import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
 import { HiddenLabel } from "../../components/ColumnLabel";
 import { NamedExpandColumn } from "../../components/NamedExpandColumn";
+import { ThumbField } from "../../components/Thumb";
+import { NarrowCards } from "../../components/NarrowCards";
+import { useNarrowScreen } from "../../hooks/useNarrowScreen";
 
 // Ресурс сервера: GET /tool-valuations/liabilities (+ PATCH-дії життєвого циклу).
 // Назва ресурсу react-admin («tool-valuations») лишається короткою для роуту,
@@ -152,7 +155,9 @@ const valuationFilters = [
   <NullableBooleanInput source="needsAttention" label={tr("ToolValuationList.potrebuie_uvahy")} key="needsAttention" alwaysOn />,
 ];
 
-export const ToolValuationList = () => (
+export const ToolValuationList = () => {
+  const narrow = useNarrowScreen();
+  return (
   <List pagination={<ListPagination />}
     resource={VALUATIONS_RESOURCE}
     actions={<ValuationActions />}
@@ -161,6 +166,17 @@ export const ToolValuationList = () => (
     title={tr("ToolValuationList.materialna_vidpovidalnist")}
     hasCreate={false}
   >
+{narrow ? (
+      <NarrowCards
+        photo={<ThumbField kind="tool" source="toolId" />}
+        title={<ReferenceField source="toolId" reference="tools" link="show" emptyText="—"><TextField source="serialNumber" /></ReferenceField>}
+        state={<LiabilityStatusField source="status" />}
+        actions={<LiabilityActions />}
+      >
+        <ReferenceField source="userId" reference="users" link={false}><TextField source="fullName" /></ReferenceField>
+        {" · "}<DateField source="createdAt" {...dateTime(dateLocale())} />
+      </NarrowCards>
+    ) : (
     <NamedExpandColumn>
     <Datagrid bulkActionButtons={false} size="small" rowClick={false} expand={<LiabilityDetails />}>
       <AttentionDot label={<HiddenLabel id="marks" />} />
@@ -196,5 +212,7 @@ export const ToolValuationList = () => (
       <LiabilityActions label={tr("ToolValuationList.dii")} />
     </Datagrid>
     </NamedExpandColumn>
+    )}
   </List>
 );
+};

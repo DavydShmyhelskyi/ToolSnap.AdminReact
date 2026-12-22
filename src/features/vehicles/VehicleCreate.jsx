@@ -9,6 +9,7 @@ import {
   DateTimeInput,
   required,
 } from "react-admin";
+import { FormToolbar } from "../../components/FormToolbar";
 import { SearchSelect } from "../../components/SearchSelect";
 import { useWatch } from "react-hook-form";
 import { Alert } from "@mui/material";
@@ -38,7 +39,7 @@ const VehicleModelInput = () => {
 
 export const VehicleCreate = () => (
   <Create title={tr("VehicleCreate.nova_odynytsia_tekhniky")}>
-    <TabbedForm>
+    <TabbedForm toolbar={<FormToolbar />}>
       <FormTab label={tr("VehicleCreate.osnovne")}>
         <Alert severity="info" sx={{ mb: 2 }}>
           {tr("VehicleCreate.prychip_chy_navisnyi_ahrehat")}

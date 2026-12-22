@@ -441,7 +441,7 @@ export const ProfilePage = () => {
   }
 
   return (
-    <Stack spacing={2} sx={{ p: 2, width: '100%', maxWidth: 800, mx: 'auto', boxSizing: 'border-box' }}>
+    <Stack spacing={2} sx={{ py: 2, width: '100%', maxWidth: 800, mx: 'auto', boxSizing: 'border-box' }}>
       <Title title={tr('Layout.mii_profil')} />
 
       <Card>

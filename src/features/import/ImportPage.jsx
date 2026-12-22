@@ -540,10 +540,9 @@ export const ImportPage = () => {
   );
 
   return (
-    <Box sx={{ p: 2 }}>
+    <Box sx={{ py: 2 }}>
       <Title title={tr("ImportPage.import")} />
       <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
-        <Typography component="h2" variant="h5">{tr("ImportPage.import")}</Typography>
         <Tooltip title={tr("ImportPage.iak_pratsiuie_import")}>
           <IconButton aria-label={tr("ImportPage.zahalna_instruktsiia_z_importu")} onClick={() => setHelpOpen(true)}>
             <InfoOutlinedIcon />

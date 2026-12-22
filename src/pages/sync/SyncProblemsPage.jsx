@@ -20,6 +20,8 @@ import { formatMoment } from "../../utils/datetime";
 import { serverText, tr } from "../../i18n";
 import { actionLabel } from "./actionLabel";
 import { HiddenLabel } from "../../components/ColumnLabel";
+import { EmptyState } from "../../components/EmptyState";
+import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
 
 const PROBLEMS_KEY = ["sync-problems"];
 
@@ -58,17 +60,16 @@ export const SyncProblemsPage = () => {
   };
 
   return (
-    <Box sx={{ p: 2 }}>
+    <Box sx={{ py: 2 }}>
       <Title title={tr("SyncProblemsPage.dii_z_telefoniv")} />
-      <Typography component="h2" variant="h5" gutterBottom>
-        {tr("SyncProblemsPage.dii_shcho_ne_proishly")}
-      </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         {tr("SyncProblemsPage.telefon_nadsylaie_dii_zrobleni")}
       </Typography>
 
       {error && <Alert severity="error">{error.message}</Alert>}
-      {!isPending && data.length === 0 && <Alert severity="success">{tr("SyncProblemsPage.usi_dii_proishly")}</Alert>}
+      {!isPending && !error && data.length === 0 && (
+        <EmptyState icon={TaskAltRoundedIcon} title={tr("SyncProblemsPage.usi_dii_proishly")} hint={tr("empty.sync")} />
+      )}
 
       {data.length > 0 && (
         <TableContainer component={Paper}>

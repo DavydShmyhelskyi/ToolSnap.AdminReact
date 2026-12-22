@@ -34,6 +34,9 @@ import { AttentionField } from "../../components/Attention";
 import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
 import { HiddenLabel } from "../../components/ColumnLabel";
+import { ThumbField } from "../../components/Thumb";
+import { NarrowCards } from "../../components/NarrowCards";
+import { useNarrowScreen } from "../../hooks/useNarrowScreen";
 
 const VehicleAssignmentListActions = () => (
   <TopToolbar>
@@ -172,13 +175,26 @@ const filters = [
   </ReferenceInput>,
 ];
 
-export const VehicleAssignmentList = () => (
+export const VehicleAssignmentList = () => {
+  const narrow = useNarrowScreen();
+  return (
   <List pagination={<ListPagination />}
     actions={<VehicleAssignmentListActions />}
     filters={filters}
     sort={{ field: "takenAt", order: "DESC" }}
     title={tr("VehicleAssignmentList.zakriplennia_tekhniky")}
   >
+{narrow ? (
+      <NarrowCards
+        photo={<ThumbField kind="vehicle" source="vehicleId" />}
+        title={<ReferenceField source="vehicleId" reference="vehicles" link="show"><TextField source="plateNumber" emptyText={tr("VehicleAssignmentList.bez_nomera")} /></ReferenceField>}
+        state={<AssignmentStateField />}
+        actions={<ReturnButton />}
+      >
+        <ReferenceField source="userId" reference="users" link={false}><TextField source="fullName" /></ReferenceField>
+        {" · "}<DateField source="takenAt" {...dateTime(dateLocale())} />
+      </NarrowCards>
+    ) : (
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
@@ -198,5 +214,7 @@ export const VehicleAssignmentList = () => (
       <ReturnButton label={tr("VehicleAssignmentList.diia")} />
       <AttentionField subjectType="vehicle_assignment" label={tr("VehicleAssignmentList.poznachky")} />
     </Datagrid>
+    )}
   </List>
 );
+};

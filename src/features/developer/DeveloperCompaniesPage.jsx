@@ -29,7 +29,7 @@ export const DeveloperCompaniesPage = () => {
   };
 
   return (
-    <Box sx={{ p: 2, display: "grid", gap: 2, alignItems: "start",
+    <Box sx={{ py: 2, display: "grid", gap: 2, alignItems: "start",
       gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))" }}>
       <Title title={tr("devaccess.companies")} />
       <Box component="form" onSubmit={redeem} sx={{ display: "flex", gap: 2, gridColumn: "1 / -1" }}>

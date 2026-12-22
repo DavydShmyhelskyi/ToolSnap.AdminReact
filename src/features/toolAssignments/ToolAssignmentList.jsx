@@ -24,6 +24,8 @@ import { dateLocale, tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
 import { ThumbField } from "../../components/Thumb";
 import { HiddenLabel } from "../../components/ColumnLabel";
+import { NarrowCards } from "../../components/NarrowCards";
+import { useNarrowScreen } from "../../hooks/useNarrowScreen";
 
 const ToolAssignmentListActions = () => (
   <TopToolbar>
@@ -92,13 +94,26 @@ const assignmentFilters = [
   <ToolSelect source="toolId" key="tool" label={tr("ToolAssignmentList.instrument")} emptyText={tr("ToolAssignmentList.bud_iakyi")} />,
 ];
 
-export const ToolAssignmentList = () => (
+export const ToolAssignmentList = () => {
+  const narrow = useNarrowScreen();
+  return (
   <InfiniteList perPage={50} pagination={<InfiniteListFooter />}
     actions={<ToolAssignmentListActions />}
     filters={assignmentFilters}
     sort={{ field: "takenAt", order: "DESC" }}
     title={tr("ToolAssignmentList.vydachi_ta_povernennia")}
   >
+{narrow ? (
+      <NarrowCards
+        photo={<ThumbField kind="tool" source="toolId" />}
+        title={<ReferenceField source="toolId" reference="tools" link="show"><TextField source="serialNumber" /></ReferenceField>}
+        state={<AssignmentStateField />}
+        actions={<RowEditButton />}
+      >
+        <ReferenceField source="userId" reference="users" link={false}><TextField source="fullName" /></ReferenceField>
+        {" · "}<DateField source="takenAt" {...dateTime(dateLocale())} />
+      </NarrowCards>
+    ) : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
@@ -120,5 +135,7 @@ export const ToolAssignmentList = () => (
       <RowEditButton label={<HiddenLabel id="actions" />} />
       <AttentionField subjectType="tool_assignment" label={tr("ToolAssignmentList.poznachky")} />
     </Datagrid>
+    )}
   </InfiniteList>
 );
+};

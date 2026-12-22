@@ -14,6 +14,7 @@ import { TableDateField } from "../../components/TableDateField";
 import { ListPagination } from "../../components/ListPagination";
 import { tr } from "../../i18n";
 import { RowDeleteButton } from "../../components/RowButtons";
+import { ThumbField } from "../../components/Thumb";
 import { HiddenLabel } from "../../components/ColumnLabel";
 
 const ToolPhotoListActions = () => (
@@ -36,7 +37,7 @@ export const ToolPhotoList = () => (
   <List pagination={<ListPagination />} actions={<ToolPhotoListActions />} title={tr("ToolPhotoList.foto_instrumentu")}>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
-      <TextField source="originalName" label={tr("ToolPhotoList.fail")} />
+      <ThumbField kind="toolPhoto" source="toolId" size={56} label={tr("columns.photo")} sortable={false} />
       <ReferenceField source="toolId" reference="tools" label={tr("ToolPhotoList.instrument")} link="edit">
         <TextField source="serialNumber" />
       </ReferenceField>
