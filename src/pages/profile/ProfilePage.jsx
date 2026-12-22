@@ -15,7 +15,7 @@ import { AccentPicker, ModeToggle } from '../../components/ThemeChoices';
 import { languageOptions, useLanguageSettings } from '../../features/translations/languageSettings';
 import { currentLanguage, dateLocale, tr } from '../../i18n';
 
-const authorized = () => ({ Authorization: `Bearer ${tokenManager.getAccessToken()}` });
+const authorized = async () => ({ Authorization: `Bearer ${await tokenManager.ensureAccessToken()}` });
 
 // Картка розділу: заголовок, за потреби пояснення під ним і вміст.
 const Section = ({ title, hint, children }) => (
@@ -96,7 +96,7 @@ const Photo = () => {
   // Файл віддається лише з токеном, тому тягнемо його вручну. 404 — фото немає.
   const load = useCallback(async () => {
     try {
-      const response = await fetch(`${API_URL}/auth/profile/photo`, { headers: authorized() });
+      const response = await fetch(`${API_URL}/auth/profile/photo`, { headers: await authorized() });
       show(response.ok ? URL.createObjectURL(await response.blob()) : null);
     } catch {
       // Немає зв'язку — лишається значок.
@@ -111,7 +111,7 @@ const Photo = () => {
   const change = async (request, done, failed) => {
     setBusy(true);
     try {
-      const response = await fetch(`${API_URL}/auth/profile/photo`, { ...request, headers: authorized() });
+      const response = await fetch(`${API_URL}/auth/profile/photo`, { ...request, headers: await authorized() });
       if (!response.ok) throw new Error(failed);
       await load();
       window.dispatchEvent(new Event('toolsnap:photo'));

@@ -136,13 +136,13 @@ const authProvider = {
 
   // Check if user is authenticated
   checkAuth: async () => {
-    const token = tokenManager.getAccessToken();
-    if (!token) {
-      // Ще не входили: просто показуємо вхід, без червоного «Увійдіть, щоб продовжити».
+    // Ще не входили: просто показуємо вхід, без червоного «Увійдіть, щоб продовжити».
+    if (!tokenManager.getAccessToken() && !tokenManager.getUserInfo()) {
       return Promise.reject({ message: false });
     }
 
     try {
+      await tokenManager.ensureAccessToken();
       // Try to refresh token if it's expiring soon
       if (tokenManager.shouldRefreshToken()) {
         await tokenManager.refreshAccessToken();
