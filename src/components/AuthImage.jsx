@@ -75,6 +75,8 @@ export const AuthImage = ({
         }
 
         const blob = await response.blob();
+        // 204: фото немає.
+        if (blob.size === 0) throw new Error("no content");
         objectUrl = URL.createObjectURL(blob);
 
         if (!cancelled) {

@@ -3,18 +3,23 @@ import { ThemeProvider, CssBaseline } from '@mui/material';
 import { ACCENTS, DEFAULT_ACCENT, buildTheme, findAccent } from './theme';
 import { ThemeSettingsContext } from './themeSettingsContext';
 
-const STORAGE_KEY = 'toolsnap.theme';
+const STORAGE_KEY = 'toolsnap.theme.v2';
+// Раніше типовий синій записувався сам, без вибору людини, тож його замінює колір бренду;
+// інші кольори з попереднього запису вибирали свідомо — їх лишаємо.
+const OLD_STORAGE_KEY = 'toolsnap.theme';
+const OLD_DEFAULT = 'indigo';
 
 // Вибір користувача живе в localStorage, щоб тема не скидалась між сесіями.
 const readSettings = () => {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { mode: 'light', accent: DEFAULT_ACCENT };
+    const old = raw ? null : window.localStorage.getItem(OLD_STORAGE_KEY);
+    if (!raw && !old) return { mode: 'light', accent: DEFAULT_ACCENT };
 
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw ?? old);
     return {
       mode: parsed.mode === 'dark' ? 'dark' : 'light',
-      accent: findAccent(parsed.accent).key,
+      accent: old && parsed.accent === OLD_DEFAULT ? DEFAULT_ACCENT : findAccent(parsed.accent).key,
     };
   } catch {
     return { mode: 'light', accent: DEFAULT_ACCENT };

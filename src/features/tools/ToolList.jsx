@@ -27,6 +27,7 @@ import { COL, col } from "../../components/tableTokens";
 import { TruncatedTextField } from "../../components/TableColumns";
 import { dateLocale, tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
+import { ThumbField } from "../../components/Thumb";
 import { HiddenLabel } from "../../components/ColumnLabel";
 
 const ToolListActions = ({ view, onViewChange }) => (
@@ -81,6 +82,7 @@ const narrowFilters = {
 const ToolDatagrid = () => (
   <Datagrid rowClick="show" bulkActionButtons={false} size="small">
     <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
+    <ThumbField kind="tool" source="id" label={<HiddenLabel id="photo" />} sortable={false} {...COL.fit} />
     <TextField source="nickname" label={tr("nickname.name")} emptyText="—" {...COL.fit} />
     <TextField source="serialNumber" label={tr("ToolList.seriinyi_nomer")} {...col("fit", "key")} />
 

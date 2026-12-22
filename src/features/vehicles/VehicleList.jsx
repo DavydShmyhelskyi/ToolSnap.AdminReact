@@ -27,6 +27,7 @@ import { COL, col } from "../../components/tableTokens";
 import { TruncatedTextField } from "../../components/TableColumns";
 import { tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
+import { ThumbField } from "../../components/Thumb";
 import { HiddenLabel } from "../../components/ColumnLabel";
 
 const VehicleListActions = ({ view, onViewChange }) => (
@@ -59,6 +60,7 @@ const filters = [
 const VehicleDatagrid = () => (
   <Datagrid rowClick="show" bulkActionButtons={false} size="small">
     <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
+    <ThumbField kind="vehicle" source="id" label={<HiddenLabel id="photo" />} sortable={false} {...COL.fit} />
     <TextField source="plateNumber" label={tr("VehicleList.derzhnomer")} emptyText="—" {...col("fit", "key")} />
 
     <ReferenceField source="vehicleModelId" reference="vehicle-models" label={tr("VehicleList.model")} link={false} {...COL.growLg}>

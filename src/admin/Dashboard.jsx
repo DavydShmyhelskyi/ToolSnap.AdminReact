@@ -17,6 +17,7 @@ import {
   PeriodBar,
   WorkersTab,
 } from "../features/statistics/StatisticsTabs";
+import { MainCharts } from "../features/statistics/MainCharts";
 import { defaultPeriod } from "../features/statistics/period";
 import { dateLocale, tr } from "../i18n";
 import HandshakeRoundedIcon from "@mui/icons-material/HandshakeRounded";
@@ -183,7 +184,7 @@ const CompanyDashboard = () => {
   const shiftsOn = canStatistics && isEnabled(MODULES.workTime);
   const reportsOn = canStatistics && isEnabled(MODULES.workReport);
   const names = [
-    ...(canStatistics ? [["tools", "Dashboard.instrument"]] : []),
+    ...(canStatistics ? [["tools", "charts.main_tab"]] : []),
     ["fleet", "Dashboard.avtopark"],
     ...(canStatistics
       ? [["company", "Dashboard.kompaniia"], ["locations", "Dashboard.ob_iekty"], ["workers", "Dashboard.pratsivnyky"]]
@@ -263,6 +264,9 @@ const CompanyDashboard = () => {
               error={inventory.isError}
             />
           </KpiGrid>
+      )}
+      {tab === "tools" && (
+        <MainCharts summary={summary} fleet={fleet} fleetLoading={fleetLoading} fleetError={fleetError} />
       )}
       {tab === "fleet" && (
         <KpiGrid>

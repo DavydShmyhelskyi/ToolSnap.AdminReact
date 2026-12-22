@@ -9,6 +9,7 @@ const getResource = vi.fn();
 vi.mock("react-admin", () => ({
   useGetList: () => ({ data: [], isLoading: false }),
   Title: () => null,
+  useRecordContext: () => null,
   usePermissions: () => ({ permissions: permissions.value }),
   useDataProvider: () => ({ getResource }),
   Link: forwardRef(({ children }, ref) => <a ref={ref}>{children}</a>),
@@ -42,6 +43,10 @@ const company = {
   perDay: [],
 };
 
+const events = [
+  { assignmentId: "a1", kind: "damage", at: "2026-12-10T08:00:00Z", toolId: "t1", brand: "dewalt", model: "dewalt dcd778", toolType: "дриль", worker: "Олена Коваль", location: "Склад" },
+];
+
 const renderDashboard = () =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -61,6 +66,8 @@ describe("Огляд", () => {
       Promise.resolve(
         path.startsWith("statistics/company")
           ? company
+          : path.startsWith("statistics/events")
+            ? events
           : path.startsWith("statistics/locations")
             ? [{ locationId: "l1", name: "Склад", takes: 3, returns: 2, onHands: 1, overdue: 0, damagedReturns: 0, averageHoldHours: 2 }]
             : path.startsWith("statistics/workers/")
@@ -125,9 +132,20 @@ describe("Огляд", () => {
     expect(getResource).toHaveBeenCalledWith("tool-valuations/inventory");
   });
 
+  it("«Головне» показує графіки й останні події з назвами для людей", async () => {
+    renderDashboard();
+
+    expect(screen.getByRole("tab", { name: "Головне", selected: true })).toBeInTheDocument();
+    expect(await screen.findByText("DeWalt DCD778")).toBeInTheDocument();
+    expect(screen.getByText(/повернув\(ла\) з пошкодженням/)).toBeInTheDocument();
+    for (const name of ["Видачі й повернення", "Стан інструментів", "Витрати на пальне", "Найбільші борги"]) {
+      expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+    }
+  });
+
   it("помилку зведення автопарку показує як помилку, а не нулі «усе гаразд»", async () => {
     getResource.mockImplementation((path) =>
-      path === "fleet-stats" ? Promise.reject(new Error("500")) : Promise.resolve(company)
+      path === "fleet-stats" ? Promise.reject(new Error("500")) : Promise.resolve(/workers|events/.test(path) ? [] : company)
     );
 
     renderDashboard();
@@ -140,12 +158,15 @@ describe("Огляд", () => {
 
   it("помилку зведення інструменту показує на плитках інструменту", async () => {
     getResource.mockImplementation((path) =>
-      path === "statistics/company" ? Promise.reject(new Error("500")) : Promise.resolve({ totalValue: 0 })
+      path === "statistics/company"
+        ? Promise.reject(new Error("500"))
+        : Promise.resolve(/workers|events/.test(path) ? [] : { totalValue: 0 })
     );
 
     renderDashboard();
 
-    expect(await screen.findAllByText("Не вдалося завантажити. Оновіть сторінку.")).toHaveLength(3);
+    // Три плитки й графік станів, який бере ті самі числа.
+    expect(await screen.findAllByText("Не вдалося завантажити. Оновіть сторінку.")).toHaveLength(4);
     expect(screen.queryByText("Усе в межах терміну")).toBeNull();
   });
 

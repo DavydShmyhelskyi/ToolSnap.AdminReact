@@ -4,7 +4,7 @@ import { tr } from "../i18n";
 // показувати людині. Ті самі правила в застосунку: ToolSnap.Flutter/lib/utils/names.dart.
 const KNOWN = {
   dewalt: "DeWalt", jcb: "JCB", man: "MAN", daf: "DAF", bmw: "BMW", iveco: "IVECO", stihl: "STIHL",
-  "mercedes-benz": "Mercedes-Benz",
+  "mercedes-benz": "Mercedes-Benz", "black+decker": "Black+Decker", "oleo-mac": "Oleo-Mac", краз: "КрАЗ", kraz: "KrAZ",
   осцпв: "ОСЦПВ", каско: "КАСКО", то: "ТО", vin: "VIN", gps: "GPS",
 };
 // Короткі слова, які не є позначенням серії.
