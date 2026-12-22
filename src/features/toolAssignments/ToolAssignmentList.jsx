@@ -46,7 +46,7 @@ const OverdueForField = () => {
 
   if (!now || !record?.dueAt || record.returnedAt || !record.isOverdue) {
     return (
-      <Typography variant="body2" color="text.disabled">
+      <Typography variant="body2" color="text.secondary">
         —
       </Typography>
     );

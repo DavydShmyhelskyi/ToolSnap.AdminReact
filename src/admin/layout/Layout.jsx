@@ -167,13 +167,13 @@ export const CustomAppBar = () => (
         overflow: "hidden",
       }}
     >
-      {/* Логотип: силует іконки застосунку, залитий акцентним кольором. */}
+      {/* Логотип: силует іконки застосунку. Білий: шапка темна в кожній темі й акценті. */}
       <Box
         aria-hidden
         sx={{
           width: 32,
           height: 32,
-          backgroundColor: "secondary.main",
+          backgroundColor: "#ffffff",
           mask: "url(/logo.png) center / contain no-repeat",
           WebkitMask: "url(/logo.png) center / contain no-repeat",
         }}

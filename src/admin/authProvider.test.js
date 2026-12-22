@@ -19,3 +19,9 @@ describe("вхід паролем", () => {
     await expect(authProvider.login({ login: "a", password: "wrong-1" })).rejects.toThrow("Забагато спроб");
   });
 });
+
+describe("перше відкриття панелі", () => {
+  it("без токена веде на вхід і не показує помилку", async () => {
+    await expect(authProvider.checkAuth()).rejects.toEqual({ message: false });
+  });
+});

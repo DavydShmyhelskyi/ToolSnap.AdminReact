@@ -212,6 +212,20 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
           },
         },
       },
+      // Автозаповнення браузера: типовий синій фон MUI (темна тема) чи Chrome (світла) ховав
+      // підпис поля й зафарбовував лише частину поля з кнопкою. Лишаємо фон самого поля.
+      MuiOutlinedInput: {
+        styleOverrides: {
+          input: {
+            '&:-webkit-autofill, &:-webkit-autofill:hover, &:-webkit-autofill:focus': {
+              WebkitBoxShadow: `0 0 0 100px ${paperBg} inset`,
+              WebkitTextFillColor: textMain,
+              caretColor: textMain,
+              borderRadius: 'inherit',
+            },
+          },
+        },
+      },
       MuiButton: {
         styleOverrides: {
           root: { borderRadius: 12, paddingInline: 18 },

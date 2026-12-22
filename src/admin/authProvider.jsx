@@ -138,7 +138,8 @@ const authProvider = {
   checkAuth: async () => {
     const token = tokenManager.getAccessToken();
     if (!token) {
-      return Promise.reject();
+      // Ще не входили: просто показуємо вхід, без червоного «Увійдіть, щоб продовжити».
+      return Promise.reject({ message: false });
     }
 
     try {
