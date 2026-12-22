@@ -9,6 +9,7 @@ import { AuthImage } from "../../components/AuthImage";
 import { LoadMore } from "../../components/LoadMore";
 import { useChunked } from "../../components/useChunked";
 import { dateLocale, tr } from "../../i18n";
+import { PhotoCompare } from "./PhotoCompare";
 import { HiddenLabel } from "../../components/ColumnLabel";
 
 const STATUSES = ["new", "checking", "repair", "closed", "rejected"];
@@ -78,6 +79,8 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
           </Typography>
         )}
         <Photos sessionId={report.photoSessionId} label={tr("damage.report_photos")} />
+
+        <PhotoCompare details={data} />
 
         <Typography variant="subtitle2">{tr("damage.chain")}</Typography>
         {data.chain.map((link) => (
