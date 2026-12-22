@@ -139,19 +139,19 @@ describe("профіль", () => {
     await dialog.findByText(/велику й малу латинські літери та цифру/);
     expect(sendJson).not.toHaveBeenCalled();
 
-    type(next, "Secret2");
-    type(repeat, "Secret3");
+    type(next, "Secret22");
+    type(repeat, "Secret33");
     fireEvent.click(dialog.getByRole("button", { name: "Змінити пароль" }));
 
     await dialog.findByText("Новий пароль і підтвердження не збігаються");
     expect(repeat.getAttribute("aria-invalid")).toBe("true");
     expect(sendJson).not.toHaveBeenCalled();
 
-    type(repeat, "Secret2");
+    type(repeat, "Secret22");
     fireEvent.click(dialog.getByRole("button", { name: "Змінити пароль" }));
     await closed();
     expect(sendJson).toHaveBeenCalledWith("PATCH", "users/u1/change-password",
-      { currentPassword: "secret1", newPassword: "Secret2" });
+      { currentPassword: "secret1", newPassword: "Secret22" });
   });
 
   it("мову компанії бачить лише замовник", async () => {

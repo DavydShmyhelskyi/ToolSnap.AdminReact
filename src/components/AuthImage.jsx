@@ -49,8 +49,9 @@ export const AuthImage = ({
 
     const load = async () => {
       try {
+        const token = await tokenManager.ensureAccessToken();
         const response = await fetch(`${API_URL}/${path}`, {
-          headers: { Authorization: `Bearer ${tokenManager.getAccessToken()}`, ...showcaseHeaders() },
+          headers: { Authorization: `Bearer ${token}`, ...showcaseHeaders() },
         });
 
         if (!response.ok) throw new Error("not ok");

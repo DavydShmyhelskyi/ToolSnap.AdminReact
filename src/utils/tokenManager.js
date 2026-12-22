@@ -2,9 +2,11 @@ import { API_URL } from "../config";
 import { SHOWCASE_KEY } from "../features/showcase/showcase";
 import { tr } from "../i18n";
 
-// Token storage keys
-const ACCESS_TOKEN_KEY = "auth_token";
-// Колишнє сховище токена оновлення: прибираємо те, що лишилось у браузері.
+// Токен доступу живе лише в пам'яті вкладки: зі сховища браузера його міг би прочитати будь-який
+// чужий скрипт на сторінці. Після перезавантаження новий дає сервер за httpOnly-cookie.
+let accessToken = null;
+// Колишні місця токенів: прибираємо те, що лишилось у браузері.
+localStorage.removeItem("auth_token");
 localStorage.removeItem("refresh_token");
 const USER_INFO_KEY = "user_info";
 
@@ -25,13 +27,18 @@ const parseErrorMessage = async (response, fallback) => {
 
 export const tokenManager = {
   // Токен оновлення панелі живе лише в httpOnly cookie, яку ставить сервер.
-  setAccessToken: (accessToken) => {
-    localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+  setAccessToken: (token) => {
+    accessToken = token;
   },
 
   // Get access token
-  getAccessToken: () => {
-    return localStorage.getItem(ACCESS_TOKEN_KEY);
+  getAccessToken: () => accessToken,
+
+  // Токен, а якщо сторінку щойно перезавантажили — новий із cookie. null — ще не входили.
+  ensureAccessToken: async () => {
+    if (accessToken) return accessToken;
+    if (!localStorage.getItem(USER_INFO_KEY)) return null;
+    return tokenManager.refreshAccessToken();
   },
 
   // Store user info
@@ -52,7 +59,7 @@ export const tokenManager = {
 
   // Clear all tokens
   clearTokens: () => {
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    accessToken = null;
     localStorage.removeItem(USER_INFO_KEY);
     // Режим презентації діє лише в межах сесії того, хто його ввімкнув.
     sessionStorage.removeItem(SHOWCASE_KEY);

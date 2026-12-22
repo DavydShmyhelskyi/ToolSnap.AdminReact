@@ -56,10 +56,10 @@ const ProfileButton = () => {
     let cancelled = false;
 
     const load = async () => {
-      const token = tokenManager.getAccessToken();
-      if (!token) return;
-
       try {
+        const token = await tokenManager.ensureAccessToken();
+        if (!token) return;
+
         const response = await fetch(`${API_URL}/auth/profile/photo`, {
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -79,7 +79,7 @@ const ProfileButton = () => {
     load();
 
     // Мова з профілю: вибрана на іншому пристрої застосовується й тут.
-    if (tokenManager.getAccessToken()) {
+    if (tokenManager.getUserInfo()) {
       loadPreferences().then((preferences) => {
         const language = preferences?.languageCode ?? preferences?.companyLanguageCode;
         if (!cancelled && language && language !== currentLanguage()) setLanguage(language);
