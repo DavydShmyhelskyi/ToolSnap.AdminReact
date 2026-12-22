@@ -7,6 +7,16 @@ import { tr } from "../i18n";
 // а не в одному місці. Набір і збереження вибору - у theme/ThemeSettings.jsx.
 export const ACCENTS = [
   {
+    // Колір бренду, той самий у застосунку (ToolSnap.Flutter/lib/ui/core/theme.dart). Меню й шапка
+    // спираються на темний графіт, щоб помаранчевий лишався акцентом, а не заливкою всього екрана.
+    key: 'brand',
+    label: tr("theme.brand"),
+    main: '#c2410c',
+    dark: '#1f1a17',
+    light: '#ff9a5c',
+    secondary: { main: '#0e6b85', dark: '#08475a', light: '#5cc3dc' },
+  },
+  {
     key: 'indigo',
     label: tr("theme.klasychnyi_synii"),
     main: '#1d4ed8',

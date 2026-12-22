@@ -53,10 +53,8 @@ export const ToolCard = () => {
         sx={{ height: "100%", alignItems: "stretch" }}
       >
         <Box sx={{ p: 1, pb: 0 }}>
-          {/* Фото інструмента: сервер віддає їх JSON-ом з base64. */}
           <AuthImage
-            path={`tool-photos/tool/${record.id}/files`}
-            mode="json"
+            path={`tool-photos/tool/${record.id}/cover`}
             alt={record.serialNumber ?? ""}
             height={132}
             emptyLabel={translate("toolsnap.cards.noPhoto")}

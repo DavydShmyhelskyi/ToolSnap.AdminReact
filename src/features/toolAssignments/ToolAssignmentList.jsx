@@ -22,6 +22,7 @@ import { AttentionField } from "../../components/Attention";
 import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
 import { RowEditButton } from "../../components/RowButtons";
+import { ThumbField } from "../../components/Thumb";
 import { HiddenLabel } from "../../components/ColumnLabel";
 
 const ToolAssignmentListActions = () => (
@@ -101,6 +102,7 @@ export const ToolAssignmentList = () => (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
+      <ThumbField kind="tool" source="toolId" label={<HiddenLabel id="photo" />} sortable={false} {...col("fit")} />
       <ReferenceField source="toolId" reference="tools" label={tr("ToolAssignmentList.instrument")} link="edit" {...col("fit", "key")}>
         <TextField source="serialNumber" />
       </ReferenceField>
