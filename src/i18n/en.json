@@ -1590,6 +1590,8 @@
   "menu.catalog": "Catalogue",
   "menu.company": "Company and subscription",
   "menu.damage_debts": "Damage",
+  "menu.collapse_branch": "Collapse: %{name}",
+  "menu.expand_branch": "Expand: %{name}",
   "menu.resize": "Menu width: drag or use arrows; double-click resets",
   "menu.people_places": "People and sites",
   "menu.photos": "Photos",
