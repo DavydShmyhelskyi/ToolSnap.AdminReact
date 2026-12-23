@@ -13,6 +13,19 @@ export const DEVELOPER_COMPANY_KEY = "toolsnap.developerCompany";
 // Вигадана людина, від імені якої йде показ (features/showcase/showcase.js).
 export const SHOWCASE_KEY = "toolsnap.showcase";
 
+// Чия це вкладка. Сховище й cookie спільні для всіх вкладок, тож в іншій могла ввійти інша людина.
+let tabUserId = null;
+
+// Вихід, про який сервер ще не знає (не було зв'язку): його сесію треба закрити, щойно зв'язок з'явиться.
+const PENDING_LOGOUT_KEY = "toolsnap.pendingLogout";
+// Адреси об'єктів і їхні координати (utils/geocoder.js): не для наступного користувача цього браузера.
+export const GEOCODE_KEY = "toolsnap.geocode.v1";
+
+// Оновлення по черзі для всіх вкладок: сервер пам'ятає лише один попередній токен, і три вкладки, що
+// прокинулися разом, закрили б одна одній сесію.
+const inTurn = (work) =>
+  globalThis.navigator?.locks ? navigator.locks.request("toolsnap-refresh", work) : work();
+
 // Refresh lock to prevent multiple simultaneous refresh requests
 let refreshPromise = null;
 
@@ -46,6 +59,7 @@ export const tokenManager = {
 
   // Store user info
   setUserInfo: (userInfo) => {
+    tabUserId = userInfo.id ?? tabUserId;
     localStorage.setItem(USER_INFO_KEY, JSON.stringify(userInfo));
   },
 
@@ -63,6 +77,8 @@ export const tokenManager = {
   // Clear all tokens
   clearTokens: () => {
     accessToken = null;
+    tabUserId = null;
+    localStorage.removeItem(GEOCODE_KEY);
     localStorage.removeItem(USER_INFO_KEY);
     localStorage.removeItem(DEVELOPER_COMPANY_KEY);
     // Режим презентації діє лише в межах сесії того, хто його ввімкнув.
@@ -77,7 +93,7 @@ export const tokenManager = {
       return refreshPromise;
     }
 
-    refreshPromise = (async () => {
+    refreshPromise = inTurn(async () => {
       try {
         let response;
         try {
@@ -101,14 +117,19 @@ export const tokenManager = {
           // Лише явна відмова сервера (4xx) означає, що refresh-токен
           // недійсний. На 5xx сесію зберігаємо.
           // 429 — це лише обмеження частоти, сесія при цьому жива.
-          if (response.status >= 400 && response.status < 500 && response.status !== 429) {
-            tokenManager.clearTokens();
-          }
+          const refused = response.status >= 400 && response.status < 500 && response.status !== 429;
+          if (refused) tokenManager.clearTokens();
 
-          throw new Error(message);
+          throw Object.assign(new Error(message), { networkError: !refused });
         }
 
         const data = await response.json();
+
+        if (tabUserId && data.id && data.id !== tabUserId) {
+          // На екрані ще дані попередньої людини: її дію від імені нової не повторюємо.
+          window.location.reload();
+          throw Object.assign(new Error(tr("tokenManager.other_user")), { networkError: true });
+        }
 
         // Store new tokens
         tokenManager.setAccessToken(data.accessToken);
@@ -126,7 +147,7 @@ export const tokenManager = {
         // Clear the promise lock
         refreshPromise = null;
       }
-    })();
+    });
 
     return refreshPromise;
   },
@@ -135,17 +156,27 @@ export const tokenManager = {
   revokeToken: async () => {
     try {
       // Сервер закриває сесію з cookie й прибирає саму cookie.
-      await fetch(`${API_URL}/auth/revoke`, {
+      const response = await fetch(`${API_URL}/auth/revoke`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: "{}",
       });
+      if (response.status >= 500) throw new Error(`revoke ${response.status}`);
+      localStorage.removeItem(PENDING_LOGOUT_KEY);
     } catch (error) {
       console.warn("Failed to revoke token:", error);
+      localStorage.setItem(PENDING_LOGOUT_KEY, "1");
     } finally {
       tokenManager.clearTokens();
     }
+  },
+
+  // Довести до кінця вихід, який не дійшов до сервера: під час запуску й коли з'явиться зв'язок.
+  finishLogout: () => {
+    if (localStorage.getItem(PENDING_LOGOUT_KEY) && !localStorage.getItem(USER_INFO_KEY)) return tokenManager.revokeToken();
+    localStorage.removeItem(PENDING_LOGOUT_KEY);
+    return Promise.resolve();
   },
 
   // Check if token needs refresh (decode JWT and check expiration)
@@ -173,10 +204,9 @@ export const tokenManager = {
       if (tokenManager.shouldRefreshToken()) {
         try {
           await tokenManager.refreshAccessToken();
-          console.log("Token auto-refreshed");
         } catch (error) {
-          console.error("Auto-refresh failed:", error);
-          clearInterval(intervalId);
+          // Таймер лишається: наступна хвилина — наступна спроба.
+          console.warn("Auto-refresh failed:", error);
         }
       }
     }, 60 * 1000); // Check every minute

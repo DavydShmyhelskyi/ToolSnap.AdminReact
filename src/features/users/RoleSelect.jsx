@@ -2,24 +2,23 @@ import {
   SelectInput,
   useGetIdentity,
   useGetList,
-  usePermissions,
   useRecordContext,
   required,
 } from "react-admin";
-import { isOwner, roleLabel } from "../../utils/roles";
+import { useAssignableRoles } from "./assignableRoles";
+import { roleLabel } from "../../utils/roles";
 import { tr } from "../../i18n";
 
 // Замовник призначає адміністраторів і працівників, адміністратор — лише
 // працівників; власну роль не змінює ніхто. Те саме перевіряє сервер.
 export const RoleSelect = () => {
   const record = useRecordContext();
-  const { permissions } = usePermissions();
   const { identity } = useGetIdentity();
   const { data = [], isPending } = useGetList("roles", {
     pagination: { page: 1, perPage: 100 },
   });
 
-  const assignable = isOwner(permissions) ? ["admin", "worker"] : ["worker"];
+  const assignable = useAssignableRoles();
   const current = data.find((role) => role.id === record?.roleId);
   const locked =
     Boolean(record?.id) &&

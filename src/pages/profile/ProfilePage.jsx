@@ -9,7 +9,7 @@ import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import { tokenManager } from '../../utils/tokenManager';
 import { API_URL } from '../../config';
-import { roleLabel } from '../../utils/roles';
+import { isAppDeveloper, roleLabel } from '../../utils/roles';
 import { isStrongPassword } from '../../utils/password';
 import { AccentPicker, ModeToggle } from '../../components/ThemeChoices';
 import { languageOptions, useLanguageSettings } from '../../features/translations/languageSettings';
@@ -192,7 +192,8 @@ const NameRow = ({ profile, onSaved }) => {
   return (
     <>
       <Row label={label}
-        action={<ChangeButton label={label} onClick={() => { setName(profile.fullName ?? ''); setOpen(true); }} />}>
+        // Розробникові сервер ім'я міняти не дає: воно не належить жодній компанії-клієнту.
+        action={!isAppDeveloper(profile.role) && <ChangeButton label={label} onClick={() => { setName(profile.fullName ?? ''); setOpen(true); }} />}>
         <Typography>{profile.fullName}</Typography>
       </Row>
       <FormDialog open={open} title={tr('ProfilePage.zminyty_imia')} submitLabel={tr('ProfilePage.zberehty')}

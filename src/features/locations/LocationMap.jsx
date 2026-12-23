@@ -4,15 +4,8 @@ import { useListContext } from "react-admin";
 import L from "leaflet";
 import { Box, Typography } from "@mui/material";
 import "leaflet/dist/leaflet.css";
+import "./leafletIcons";
 import { tr } from "../../i18n";
-
-// Fix for default marker icons
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png",
-  iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
-  shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-});
 
 // Component to auto-fit bounds based on markers
 const FitBounds = ({ locations }) => {

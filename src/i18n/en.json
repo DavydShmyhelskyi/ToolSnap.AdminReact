@@ -2192,5 +2192,9 @@
   "fuelKinds.diesel": "Diesel",
   "fuelKinds.petrol": "Petrol",
   "fuelKinds.gas": "Gas",
-  "fuelKinds.electric": "Electricity"
+  "fuelKinds.electric": "Electricity",
+  "tokenManager.other_user": "Someone else has signed in with this browser.",
+  "dataProvider.session_ended": "The session has ended. Sign in again.",
+  "devaccess.expired": "Access to the company has expired.",
+  "UserEdit.lyshe_zamovnyk": "Only the owner can change this account."
 }

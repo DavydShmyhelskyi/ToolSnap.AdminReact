@@ -6,6 +6,9 @@ import {
   required,
 } from "react-admin";
 import { RoleSelect } from "./RoleSelect";
+import { Alert } from "@mui/material";
+import { FormToolbar } from "../../components/FormToolbar";
+import { useCanManageUser } from "./assignableRoles";
 import { UserSecurity } from "./UserSecurity";
 import { emailRules, phoneRules, usernameRules } from "./userFields";
 import { tr } from "../../i18n";
@@ -18,9 +21,13 @@ const withClearedLogins = (data) => ({
   username: data.username ?? "",
 });
 
+// Картку замовника чи іншого адміністратора адміністратор лише переглядає: сервер відмовив би у змінах.
+const Security = () => (useCanManageUser() ? <UserSecurity /> : <Alert severity="info">{tr("UserEdit.lyshe_zamovnyk")}</Alert>);
+const UserToolbar = () => (useCanManageUser() ? <FormToolbar /> : null);
+
 export const UserEdit = () => (
   <Edit title={tr("UserEdit.pratsivnyk")} mutationMode="pessimistic" transform={withClearedLogins}>
-    <SimpleForm>
+    <SimpleForm toolbar={<UserToolbar />}>
       <TextInput source="fullName" label={tr("UserEdit.pib")} validate={[required()]} fullWidth />
       <TextInput source="username" label={tr("UserEdit.im_ia_korystuvacha_lohin")} validate={usernameRules} fullWidth />
       <TextInput source="phone" label={tr("UserEdit.telefon")} validate={phoneRules} fullWidth />
@@ -30,7 +37,7 @@ export const UserEdit = () => (
 
       <DateTimeInput source="createdAt" label={tr("UserEdit.stvoreno")} disabled fullWidth />
 
-      <UserSecurity />
+      <Security />
     </SimpleForm>
   </Edit>
 );

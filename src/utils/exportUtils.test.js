@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ExcelJS from "exceljs";
-import { buildXLSX, loadPdfMake, readVisibleTable } from "./exportUtils";
+import { buildXLSX, convertToCSV, loadPdfMake, readVisibleTable } from "./exportUtils";
 
 // Другорядні колонки на вузькому екрані приховані стилями, але експорт має їх містити.
 describe("Експорт таблиці", () => {
@@ -25,6 +25,12 @@ describe("Експорт таблиці", () => {
       <tr><td colspan="2">подробиці</td></tr></tbody></table>`;
 
     expect(readVisibleTable().rows).toEqual([["Іван Петренко", ""]]);
+  });
+
+  it("CSV: текст, схожий на формулу, лишається текстом, а телефони й від'ємні числа — без змін", () => {
+    const csv = convertToCSV({ headers: ["Ім'я"], rows: [["=HYPERLINK(1)"], ["@cmd"], ["-1+cmd|x"], ["+38 (050) 123-45-67"], ["-12,5"]] });
+
+    expect(csv.split("\n").slice(1)).toEqual([`"'=HYPERLINK(1)"`, `"'@cmd"`, `"'-1+cmd|x"`, '"+38 (050) 123-45-67"', '"-12,5"']);
   });
 
   it("файл Excel відкривається: ті самі значення, закріплена шапка, дозволена назва аркуша", async () => {

@@ -34,4 +34,50 @@ describe("токен панелі", () => {
     expect(await tokenManager.ensureAccessToken()).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
+
+  it("сервер перезапускається — сесія лишається; явна відмова її закриває", async () => {
+    tokenManager.setUserInfo({ id: "u1", role: "owner" });
+    globalThis.fetch = vi.fn(async () => new Response("", { status: 502 }));
+    await expect(tokenManager.refreshAccessToken()).rejects.toMatchObject({ networkError: true });
+    expect(tokenManager.getUserInfo()?.id).toBe("u1");
+
+    globalThis.fetch = vi.fn(async () => new Response("", { status: 401 }));
+    await expect(tokenManager.refreshAccessToken()).rejects.toMatchObject({ networkError: false });
+    expect(tokenManager.getUserInfo()).toBeNull();
+  });
+
+  it("в іншій вкладці ввійшла інша людина: сторінка перезавантажується, токен їй не дістається", async () => {
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, reload });
+    tokenManager.setUserInfo({ id: "u2", role: "owner" });
+    globalThis.fetch = vi.fn(async () => refreshed());
+
+    await expect(tokenManager.refreshAccessToken()).rejects.toThrow("інша людина");
+    expect(reload).toHaveBeenCalled();
+    expect(tokenManager.getAccessToken()).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("вкладки оновлюють токен по черзі", async () => {
+    const request = vi.fn((_name, work) => work());
+    vi.stubGlobal("navigator", { ...window.navigator, locks: { request } });
+    globalThis.fetch = vi.fn(async () => refreshed());
+
+    await tokenManager.refreshAccessToken();
+    expect(request).toHaveBeenCalledWith("toolsnap-refresh", expect.any(Function));
+    vi.unstubAllGlobals();
+  });
+
+  it("вихід без зв'язку завершується, коли зв'язок з'явився, і забирає адреси об'єктів", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    tokenManager.setUserInfo({ id: "u1", role: "owner" });
+    localStorage.setItem("toolsnap.geocode.v1", "{}");
+    globalThis.fetch = vi.fn().mockRejectedValueOnce(new TypeError("offline")).mockResolvedValue(new Response(null, { status: 204 }));
+
+    await tokenManager.revokeToken();
+    expect([tokenManager.getUserInfo(), localStorage.getItem("toolsnap.geocode.v1")]).toEqual([null, null]);
+    await tokenManager.finishLogout();
+    await tokenManager.finishLogout();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
 });

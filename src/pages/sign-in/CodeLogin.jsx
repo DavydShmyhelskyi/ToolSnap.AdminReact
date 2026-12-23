@@ -22,7 +22,9 @@ export default function CodeLogin({ secondary = false }) {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(`${API_URL}/auth/admin-login/request`, { method: "POST" });
+      const response = await fetch(`${API_URL}/auth/admin-login/request`, { method: "POST" }).catch(() => {
+        throw new Error(tr("tokenManager.server_nedostupnyi"));
+      });
       if (!response.ok) {
         throw new Error(
           response.status === 429
@@ -49,7 +51,8 @@ export default function CodeLogin({ secondary = false }) {
         await login({ requestId: current.requestId, secret: current.secret });
         stopped.current = true;
       } catch (e) {
-        if (e.pending || stopped.current) return;
+        // Короткий обрив зв'язку код не скасовує: спитаємо ще раз.
+        if (e.pending || e.networkError || stopped.current) return;
         // Код прострочено, відхилено або секрет не підійшов: зупиняємось.
         stopped.current = true;
         setRequest(null);

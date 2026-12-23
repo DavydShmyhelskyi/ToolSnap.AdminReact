@@ -3,6 +3,7 @@ import { showcaseRole } from "../features/showcase/showcase";
 import { tokenManager } from "../utils/tokenManager";
 import { isAllowedInAdmin, isAppDeveloper, normalizeRole, ROLE_ADMIN } from "../utils/roles";
 import { API_URL } from "../config";
+import { COMPANY_TREE, flatten } from "./layout/menuTree";
 import { errorText, tr } from "../i18n";
 
 // Auto-refresh interval
@@ -111,6 +112,8 @@ const authProvider = {
       if (error.pending) return Promise.reject(error);
       tokenManager.clearTokens();
       if (error.mustChangePassword) return Promise.reject(error);
+      // «Failed to fetch» людині нічого не каже.
+      if (error instanceof TypeError) return Promise.reject(Object.assign(new Error(tr("tokenManager.server_nedostupnyi")), { networkError: true }));
       return Promise.reject(new Error(error.message || tr("authProvider.nevirnyi_lohin_abo_parol")));
     }
   },
@@ -157,6 +160,9 @@ const authProvider = {
         },
       });
 
+      // Сервер або проксі перед ним тимчасово не відповідає: сесія при цьому жива.
+      if (response.status >= 500 || response.status === 429) return Promise.resolve();
+
       if (!response.ok) {
         // Try to refresh token on 401
         if (response.status === 401) {
@@ -170,6 +176,7 @@ const authProvider = {
             },
           });
 
+          if (retryResponse.status >= 500 || retryResponse.status === 429) return Promise.resolve();
           if (!retryResponse.ok) {
             throw new Error("Unauthorized");
           }
@@ -231,7 +238,9 @@ const authProvider = {
         await tokenManager.refreshAccessToken();
         // Token refreshed successfully, retry the request
         return Promise.resolve();
-      } catch {
+      } catch (refusal) {
+        // Немає зв'язку чи сервер перезапускається: виходити не треба, досить повідомлення про помилку.
+        if (refusal?.networkError) return Promise.resolve();
         // Refresh failed, logout
         tokenManager.clearTokens();
         if (autoRefreshInterval) {
@@ -242,15 +251,7 @@ const authProvider = {
       }
     }
     
-    if (status === 403) {
-      tokenManager.clearTokens();
-      if (autoRefreshInterval) {
-        clearInterval(autoRefreshInterval);
-        autoRefreshInterval = null;
-      }
-      return Promise.reject();
-    }
-    
+    // 403 — немає права на цю дію, а не кінець сесії: сторінка покаже відмову.
     return Promise.resolve();
   },
 
@@ -276,6 +277,14 @@ const authProvider = {
     // Розробник у вибраній компанії бачить панель як адміністратор; зайве відсікають меню й сервер.
     return Promise.resolve(isAppDeveloper(role) && developerCompany() ? ROLE_ADMIN : role);
   },
+};
+
+// Розробник у чужій компанії з правом лише «перегляд»: react-admin сам ховає створення, правку й видалення.
+authProvider.canAccess = async ({ resource, action }) => {
+  const company = developerCompany();
+  if (!company || ["list", "show"].includes(action)) return true;
+  const access = flatten(COMPANY_TREE).find((node) => node.to === `/${resource.split("/")[0]}`)?.access;
+  return !access || company.permissions[access] === "edit";
 };
 
 export default authProvider;

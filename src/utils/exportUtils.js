@@ -84,8 +84,15 @@ const triggerDownload = (blob, filename) => {
   URL.revokeObjectURL(url);
 };
 
+// Текст, який Excel прочитав би як формулу (ім'я «=HYPERLINK(…)» може задати й працівник), лишаємо
+// текстом. Числа й телефони починаються так само, але безпечні: їх не чіпаємо.
+export const plainText = (value) => {
+  const text = String(value ?? "");
+  return /^[=+\-@\t\r]/.test(text) && !/^[+-]?[\d\s.,()-]+$/.test(text) ? `'${text}` : text;
+};
+
 export const convertToCSV = ({ headers, rows }) => {
-  const escape = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+  const escape = (value) => `"${plainText(value).replace(/"/g, '""')}"`;
 
   return [headers.map(escape).join(","), ...rows.map((row) => row.map(escape).join(","))].join("\n");
 };
