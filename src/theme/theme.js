@@ -319,7 +319,8 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
       // Заготовки рядків під час завантаження: типові майже білі, у темній темі спалахували.
       RaPlaceholder: { styleOverrides: { root: { backgroundColor: alpha(textMain, 0.12), borderRadius: 4 } } },
       RaSimpleList: { defaultProps: { empty: createElement(ListEmpty) } },
-      // Числа — мовою панелі, а не браузера.
+      // Числа й дати — мовою панелі, а не браузера.
+      RaDateField: { defaultProps: { locales: dateLocale() } },
       RaNumberField: { defaultProps: { locales: dateLocale() } },
       RaDatagrid: {
         defaultProps: { empty: createElement(ListEmpty) },

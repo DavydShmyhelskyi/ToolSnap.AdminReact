@@ -44,7 +44,7 @@
   "charts.main_tab": "Main",
   "charts.as_table": "As table",
   "charts.as_chart": "As chart",
-  "charts.movement": "Issues and returns",
+  "charts.movement": "Check-outs and returns",
   "charts.movement_hint": "By week, last 12 weeks",
   "charts.week": "Week of",
   "charts.week_of": "Week of %{day}",
