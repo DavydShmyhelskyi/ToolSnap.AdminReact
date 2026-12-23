@@ -2192,5 +2192,9 @@
   "fuelKinds.diesel": "Дизель",
   "fuelKinds.petrol": "Бензин",
   "fuelKinds.gas": "Газ",
-  "fuelKinds.electric": "Електрика"
+  "fuelKinds.electric": "Електрика",
+  "tokenManager.other_user": "У цьому браузері вже ввійшла інша людина.",
+  "dataProvider.session_ended": "Сесію завершено. Увійдіть ще раз.",
+  "devaccess.expired": "Строк доступу до компанії вийшов.",
+  "UserEdit.lyshe_zamovnyk": "Змінювати цей обліковий запис може лише замовник."
 }

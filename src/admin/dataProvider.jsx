@@ -1,4 +1,4 @@
-import { developerCompany } from "../features/developer/company";
+import { developerCompany, leaveIfExpired } from "../features/developer/company";
 import { leaveIfEnded, showcaseHeaders } from "../features/showcase/showcase";
 import { tokenManager } from "../utils/tokenManager";
 import { API_URL } from "../config";
@@ -28,6 +28,7 @@ const getAuthHeaders = (isFormData = false) => {
 // Запит з одноразовим оновленням токена при 401.
 export const fetchWithRetry = async (url, options = {}) => {
   const isFormData = options.body instanceof FormData;
+  leaveIfExpired();
   // Після перезавантаження сторінки токена ще немає: чекаємо на нього, а не йдемо по 401 кожним запитом.
   if (!tokenManager.getAccessToken()) await tokenManager.ensureAccessToken().catch(() => {});
 
@@ -50,8 +51,9 @@ export const fetchWithRetry = async (url, options = {}) => {
           ...getAuthHeaders(isFormData),
         },
       });
-    } catch {
-      throw response;
+    } catch (error) {
+      if (error?.networkError) throw error;
+      throw Object.assign(new Error(tr("dataProvider.session_ended")), { status: 401 });
     }
   }
 

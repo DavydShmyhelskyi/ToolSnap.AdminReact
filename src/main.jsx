@@ -16,6 +16,8 @@ import { tokenManager } from './utils/tokenManager';
 
 reloadOnStaleBuild();
 refreshDictionary(API_URL);
+tokenManager.finishLogout();
+window.addEventListener("online", tokenManager.finishLogout);
 // Токен просимо, не чекаючи першого екрана: він потрібен кожному запиту.
 tokenManager.ensureAccessToken().catch(() => {});
 

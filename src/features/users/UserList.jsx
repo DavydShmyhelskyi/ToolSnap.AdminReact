@@ -74,7 +74,7 @@ const UserSimpleList = () => (
 export const UserList = () => {
   const narrow = useNarrowScreen();
   return (
-  <InfiniteList perPage={50} pagination={<InfiniteListFooter />} actions={<UserListActions />} filters={userFilters} sort={{ field: "fullName", order: "ASC" }} title={tr("UserList.pratsivnyky")}>
+  <InfiniteList disableSyncWithLocation perPage={50} pagination={<InfiniteListFooter />} actions={<UserListActions />} filters={userFilters} sort={{ field: "fullName", order: "ASC" }} title={tr("UserList.pratsivnyky")}>
     {narrow ? <UserSimpleList /> : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />

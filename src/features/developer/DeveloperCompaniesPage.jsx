@@ -24,7 +24,8 @@ export const DeveloperCompaniesPage = () => {
   };
 
   const enter = async (company) => {
-    await dataProvider.sendJson("POST", `developer/companies/${company.companyId}/enter`, {});
+    const result = await dataProvider.sendJson("POST", `developer/companies/${company.companyId}/enter`, {});
+    if (!result.ok) return notify(result.message, { type: "error" });
     enterCompany(company);
   };
 

@@ -1,3 +1,5 @@
+import { GEOCODE_KEY } from "./tokenManager";
+
 // Геокодування через Nominatim (OpenStreetMap): спільне для карти локації й імпорту.
 // Правила сервісу: не більше одного запиту на секунду, без пошуку на кожну літеру,
 // повторні адреси беремо з кешу, а не питаємо ще раз.
@@ -40,7 +42,7 @@ export const formatAddress = (address, fallback = "") => {
 
 // ---- пакетне визначення координат для імпорту -------------------------------
 
-const CACHE_KEY = "toolsnap.geocode.v1";
+const CACHE_KEY = GEOCODE_KEY;
 export const PAUSE_MS = 1100;
 export const MAX_LOOKUPS = 100;
 
