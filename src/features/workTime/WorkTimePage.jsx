@@ -73,6 +73,9 @@ const Loading = ({ query }) =>
 const dayName = (day, month, withDay = true) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString(dateLocale(), { ...(withDay && { day: "2-digit" }), month, timeZone: "UTC" });
 
+// «Разом» лишається на видноті, коли дні не вміщуються; на телефоні для двох закріплених колонок замало місця.
+const totalSx = { position: { sm: "sticky" }, right: { sm: 0 }, bgcolor: "background.paper" };
+
 // Табель: працівник × день, години з урахуванням перерв (рахує сервер).
 const Timesheet = ({ stats, period }) => {
   const days = daysOf(period);
@@ -96,7 +99,7 @@ const Timesheet = ({ stats, period }) => {
                 {day.slice(8)}
               </TableCell>
             ))}
-            <TableCell align="right">{tr("WorkTimePage.razom")}</TableCell>
+            <TableCell align="right" sx={{ ...totalSx, zIndex: { sm: 3 } }}>{tr("WorkTimePage.razom")}</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -104,7 +107,7 @@ const Timesheet = ({ stats, period }) => {
             const byDay = Object.fromEntries(worker.days.map((d) => [d.day, d.workedMinutes]));
             return (
               <TableRow key={worker.userId} hover>
-                <TableCell sx={{ position: "sticky", left: 0, bgcolor: "background.paper", whiteSpace: "nowrap" }}>
+                <TableCell sx={{ position: "sticky", left: 0, bgcolor: "background.paper", whiteSpace: { sm: "nowrap" }, minWidth: 124, maxWidth: { xs: 140, sm: "none" }, px: { xs: 1, sm: 2 }, fontSize: { xs: 13, sm: 14 }, overflowWrap: "anywhere" }}>
                   {worker.fullName}
                   {worker.needsReview > 0 && (
                     <Chip size="small" color="warning" label={tr("WorkTimePage.zabuta_zmina")} sx={{ ml: 1 }} />
@@ -112,10 +115,10 @@ const Timesheet = ({ stats, period }) => {
                 </TableCell>
                 {days.map((day) => (
                   <TableCell key={day} align="center" sx={{ px: 0.25, fontSize: 12, color: byDay[day] ? "text.primary" : "text.secondary" }}>
-                    {byDay[day] ? (byDay[day] / 60).toFixed(1) : "·"}
+                    {byDay[day] ? (byDay[day] / 60).toLocaleString(dateLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "·"}
                   </TableCell>
                 ))}
-                <TableCell align="right" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+                <TableCell align="right" sx={{ ...totalSx, fontWeight: 600, whiteSpace: "nowrap" }}>
                   {duration(worker.workedMinutes)}
                 </TableCell>
               </TableRow>

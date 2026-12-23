@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { AdminContext, RecordContextProvider, SimpleForm } from "react-admin";
+import { MODULES } from "../features/modules/moduleNames";
 import { ToolMarkInput, ToolStateField } from "./ToolState";
 
 const DATA = {
@@ -16,14 +17,23 @@ const DATA = {
     { id: "a4", toolId: "back", returnedAt: "2026-01-01" },
   ],
 };
-const provider = { getList: async (resource) => ({ data: DATA[resource], total: DATA[resource].length }) };
-const show = (children) => render(<AdminContext dataProvider={provider}>{children}</AdminContext>);
+const RESOURCES = {
+  modules: [{ module: MODULES.toolRental, enabled: true }],
+  "rentals?status=open": [{ id: "r1", items: [{ toolId: "rented", returnedAt: null }, { toolId: "shelf", returnedAt: "2026-01-01" }] }],
+};
+const provider = {
+  getList: async (resource) => ({ data: DATA[resource], total: DATA[resource].length }),
+  getResource: async (path) => RESOURCES[path],
+};
+const authProvider = { getPermissions: async () => "owner", checkAuth: async () => {}, checkError: async () => {} };
+const show = (children) => render(<AdminContext dataProvider={provider} authProvider={authProvider}>{children}</AdminContext>);
 
 describe("стан інструмента", () => {
   it.each([
     ["shelf", "free", "Вільний"],
     ["back", "used", "Вільний"], // застарілий статус нічого не означає
     ["held", "free", "Видано"],
+    ["rented", "free", "В оренді"], // у клієнта, хоч видачі працівникові немає
     ["late", "used", "Прострочено"],
     ["lostHeld", "lost", "втрачений"], // позначка важливіша за видачу
   ])("%s зі статусом %s — «%s»", async (id, toolStatusId, label) => {

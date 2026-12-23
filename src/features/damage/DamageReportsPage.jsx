@@ -9,7 +9,7 @@ import { PhotoButton } from "../../components/PhotoButton";
 import { AuthImage } from "../../components/AuthImage";
 import { LoadMore } from "../../components/LoadMore";
 import { useChunked } from "../../components/useChunked";
-import { formatMoment } from "../../utils/datetime";
+import { formatMoment, formatNumber } from "../../utils/datetime";
 import { tr } from "../../i18n";
 import { MAINTENANCE_KIND_LABELS } from "../vehicleMaintenance/maintenanceKinds";
 import { PhotoCompare } from "./PhotoCompare";
@@ -142,7 +142,7 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
             <Box sx={{ display: "flex", gap: 1 }}>
               {/* Сума порожня й обов'язкова: ціна — лише підказка. */}
               <TextField size="small" type="number" required fullWidth label={tr("damage.amount")} value={amount}
-                helperText={data.itemPrice != null ? tr("damage.price_hint", { price: data.itemPrice }) : ""}
+                helperText={data.itemPrice != null ? tr("damage.price_hint", { price: formatNumber(data.itemPrice) }) : ""}
                 onChange={(e) => setAmount(e.target.value)} />
               {data.itemPrice != null && (
                 <Button onClick={() => setAmount(String(data.itemPrice))}>{tr("damage.full_price")}</Button>
@@ -167,7 +167,7 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
         )}
         <TextField size="small" label={tr("damage.note")} value={note} onChange={(e) => setNote(e.target.value)} />
         {decided && report.amount != null && (
-          <Alert severity="info">{tr("damage.debt", { amount: report.amount })}</Alert>
+          <Alert severity="info">{tr("damage.debt", { amount: formatNumber(report.amount) })}</Alert>
         )}
       </DialogContent>
       <DialogActions>

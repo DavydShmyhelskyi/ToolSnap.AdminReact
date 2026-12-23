@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { RecordContextProvider, useListContext } from "react-admin";
 import { Box, Button, Card, CardContent, Collapse, Skeleton, Typography } from "@mui/material";
+import { ListEmpty } from "./ListEmpty";
 import { tr } from "../i18n";
 
 // Те, що в таблиці ховає розгорнутий рядок: без цього на телефоні до подробиць не дістатися.
@@ -21,9 +22,10 @@ const Details = ({ children }) => {
 export const NarrowCards = ({ photo, title, state, children, actions, details }) => {
   const { data, isPending } = useListContext();
   if (isPending) return <Skeleton variant="rounded" height={240} />;
+  if (!data?.length) return <ListEmpty />;
   return (
     <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0, display: "grid", gap: 1 }}>
-      {(data ?? []).map((record) => (
+      {data.map((record) => (
         <RecordContextProvider key={record.id} value={record}>
           <Card component="li" variant="outlined">
             <CardContent sx={{ p: 1.5, "&:last-child": { pb: 1.5 } }}>

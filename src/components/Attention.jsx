@@ -13,7 +13,8 @@ import {
 } from "@mui/material";
 import { ATTENTION_CODES, ATTENTION_SEVERITIES, attentionText } from "../utils/attention";
 import { QueryState } from "./QueryState";
-import { dateLocale, tr } from "../i18n";
+import { tr } from "../i18n";
+import { formatMoment } from "../utils/datetime";
 
 // Позначки «потребує уваги»: колір завжди з текстом, «Перевірено» прибирає
 // позначку зі списку, але в картці лишається, хто, коли й що написав.
@@ -64,7 +65,7 @@ const FlagRow = ({ flag, onReviewed }) => {
       </Box>
       {flag.reviewedAt ? (
         <Typography variant="body2" color="text.secondary">
-          {tr("Attention.perevireno")}{" "}{new Date(flag.reviewedAt).toLocaleString(dateLocale())}
+          {tr("Attention.perevireno")}{" "}{formatMoment(flag.reviewedAt)}
           {flag.reviewedByName ? `, ${flag.reviewedByName}` : ""}
           {flag.reviewComment ? `: ${flag.reviewComment}` : ""}
         </Typography>

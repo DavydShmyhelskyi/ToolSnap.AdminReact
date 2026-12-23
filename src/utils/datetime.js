@@ -1,7 +1,11 @@
 import { dateLocale } from "../i18n";
-// Дата й час у підписах історії: короткий формат, українська локаль.
-export const formatMoment = (value) =>
-  value ? new Date(value).toLocaleString(dateLocale(), { dateStyle: "short", timeStyle: "short" }) : "—";
+const MOMENT = { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" };
+/** Дата й час у тексті: той самий вигляд, що й у таблицях (22.12.2026, 19:35). */
+export const formatMoment = (value) => (value ? new Date(value).toLocaleString(dateLocale(), MOMENT) : "—");
+
+/** Сума з пробілами між тисячами: 8600 → «8 600 ₴». */
+export const formatMoney = (value) => `${formatNumber(value)} ₴`;
+export const formatNumber = (value) => Number(value ?? 0).toLocaleString(dateLocale(), { maximumFractionDigits: 2 });
 
 /** Значення для <input type="datetime-local">: місцевий час, а не UTC. */
 export const toLocalInput = (value) => {

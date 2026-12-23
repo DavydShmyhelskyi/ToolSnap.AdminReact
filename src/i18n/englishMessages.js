@@ -10,6 +10,15 @@ import englishMessages from "ra-language-english";
  */
 export const englishAdminMessages = {
   ...englishMessages,
+  ra: {
+    ...englishMessages.ra,
+    // Без назви розділу: «No Recognised yet» — не англійська, а для боргів туди потрапляв шлях запиту.
+    page: { ...englishMessages.ra.page, empty: "Nothing here yet", invite: "Add the first one?" },
+    notification: {
+      ...englishMessages.ra.notification,
+      item_doesnt_exist: "Could not open the record: it no longer exists or the server did not respond",
+    },
+  },
 
   toolsnap: {
     theme: {

@@ -40,6 +40,7 @@ import { NamedExpandColumn } from "../../components/NamedExpandColumn";
 import { ThumbField } from "../../components/Thumb";
 import { NarrowCards } from "../../components/NarrowCards";
 import { useNarrowScreen } from "../../hooks/useNarrowScreen";
+import { formatMoney } from "../../utils/datetime";
 
 // Ресурс сервера: GET /tool-valuations/liabilities (+ PATCH-дії життєвого циклу).
 // Назва ресурсу react-admin («tool-valuations») лишається короткою для роуту,
@@ -58,7 +59,7 @@ const DepreciatedValueField = () => {
   const record = useRecordContext();
   const now = useNow();
   if (!record) return null;
-  return <Typography variant="body2">{depreciatedValue(record, now)} ₴</Typography>;
+  return <Typography variant="body2">{formatMoney(depreciatedValue(record, now))}</Typography>;
 };
 DepreciatedValueField.defaultProps = { label: tr("ToolValuationList.otsinka_z_urakhuvanniam_znosu") };
 

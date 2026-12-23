@@ -7,12 +7,12 @@ import {
 } from "@mui/material";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { accessTree } from "../../admin/layout/menuTree";
-import { dateLocale, tr } from "../../i18n";
+import { tr } from "../../i18n";
 import { QueryState } from "../../components/QueryState";
 import { HiddenLabel } from "../../components/ColumnLabel";
+import { formatMoment as moment } from "../../utils/datetime";
 
 const HOURS = [1, 8, 24, 72, 168, 720];
-const moment = (value) => (value ? new Date(value).toLocaleString(dateLocale()) : "—");
 
 // Рядок дозволу: назва пункту меню, пояснення, рівень — перегляд або редагування.
 const AccessRow = ({ row, level, onToggle, onLevel }) => {

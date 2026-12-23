@@ -5,10 +5,11 @@ import { Box, Button, Card, CardContent, Chip, MenuItem, TextField, Typography }
 import { fetchWithRetry } from "../../admin/dataProvider";
 import { API_URL } from "../../config";
 import { isAppDeveloper } from "../../utils/roles";
-import { dateLocale, errorText, tr } from "../../i18n";
+import { errorText, tr } from "../../i18n";
 import { QueryState } from "../../components/QueryState";
 import { EmptyState } from "../../components/EmptyState";
 import SupportAgentRoundedIcon from "@mui/icons-material/SupportAgentRounded";
+import { formatMoment } from "../../utils/datetime";
 
 const TYPES = ["contour", "bug", "idea", "urgent"];
 const STATUSES = ["new", "in_progress", "done"];
@@ -96,7 +97,7 @@ export const RequestsPage = () => {
             <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexWrap: "wrap" }}>
               <Chip size="small" color={r.type === "urgent" ? "error" : "default"} label={tr(`requests.type.${r.type}`)} />
               <Typography variant="body2" color="text.secondary">
-                {[r.companyName, r.authorName, new Date(r.createdAt).toLocaleString(dateLocale())]
+                {[r.companyName, r.authorName, formatMoment(r.createdAt)]
                   .filter(Boolean)
                   .join(" · ")}
               </Typography>

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { hasAccess, isAppDeveloper } from "../../utils/roles";
 import { VALUATIONS_RESOURCE } from "../toolValuations/liabilityApi";
 import { tr } from "../../i18n";
+import { formatMoney } from "../../utils/datetime";
 
 // Раз на дві хвилини й лише поки вкладка відкрита; при поверненні на вкладку — одразу.
 const REFRESH_MS = 120_000;
@@ -45,7 +46,7 @@ const load = async (dataProvider) => {
     title: l.hasPendingClaim
       ? tr("NotificationBell.zaiavka_pro_vidshkoduvannia")
       : tr("NotificationBell.poshkodzhennia_ochikuie_pidtverdzhennia"),
-    text: [userName ?? "—", l.hasPendingClaim ? `${l.compensationAmount} ₴` : l.damageNote]
+    text: [userName ?? "—", l.hasPendingClaim ? formatMoney(l.compensationAmount) : l.damageNote]
       .filter(Boolean)
       .join(" · "),
   }));

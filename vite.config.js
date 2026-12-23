@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
       // Збирання .xlsx і цілих сторінок на завантаженому комп'ютері не вміщується у типові 5 секунд.
       testTimeout: 20_000,
       // Перевірки доступності (axe) — окремий набір: `npm run test:a11y` (режим a11y).
-      // У CI він лише попереджає, тому в звичайний `npm test` не входить.
+      // Він відкриває Chrome і довший, тому в звичайний `npm test` не входить; у CI порушення ламає збірку.
       ...(mode === 'e2e'
         // Наскрізні сценарії: зібрана панель у Chrome (`npm run build`, потім `npm run test:e2e`).
         ? { include: ['e2e/**/*.e2e.js'], environment: 'node', setupFiles: [], fileParallelism: false }
