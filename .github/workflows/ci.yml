@@ -15,6 +15,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+        env:
+          # Chrome на ubuntu-latest уже є.
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
       # Lint показує й правила доступності (jsx-a11y) — поки як попередження, не помилки.
       - run: npm run lint
       - run: npm test
@@ -23,3 +26,6 @@ jobs:
       - name: Доступність (axe)
         run: npm run test:a11y
       - run: npm run build
+      # Вхід, видача, збитки, імпорт і права: зібрана панель у Chrome, відповіді сервера готує тест.
+      - name: Наскрізні сценарії
+        run: npm run test:e2e

@@ -17,7 +17,10 @@ export default defineConfig(({ mode }) => {
       testTimeout: 20_000,
       // Перевірки доступності (axe) — окремий набір: `npm run test:a11y` (режим a11y).
       // У CI він лише попереджає, тому в звичайний `npm test` не входить.
-      ...(mode === 'a11y'
+      ...(mode === 'e2e'
+        // Наскрізні сценарії: зібрана панель у Chrome (`npm run build`, потім `npm run test:e2e`).
+        ? { include: ['e2e/**/*.e2e.js'], environment: 'node', setupFiles: [], fileParallelism: false }
+        : mode === 'a11y'
         ? { include: ['src/**/*.a11y.test.{js,jsx}'] }
         : { exclude: [...configDefaults.exclude, 'src/**/*.a11y.test.{js,jsx}'] }),
     },

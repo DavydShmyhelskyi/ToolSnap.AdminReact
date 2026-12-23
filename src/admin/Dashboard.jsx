@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePermissions, useDataProvider, Link, Title } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import { Box, Card, CardContent, Grow, Skeleton, Tab, Tabs, Typography } from "@mui/material";
@@ -160,32 +160,13 @@ const CompanyDashboard = () => {
     enabled: canInventory,
   });
 
-  const [fleet, setFleet] = useState(null);
-  const [fleetLoading, setFleetLoading] = useState(true);
-  const [fleetError, setFleetError] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    dataProvider
-      .getResource("fleet-stats")
-      .then((data) => {
-        if (!cancelled) setFleet(data);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setFleet(null);
-          setFleetError(true);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setFleetLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [dataProvider]);
+  // Без ролі (ще не ввійшли) нічого не питаємо: сторінка зараз поступиться входу.
+  const fleetQuery = useQuery({
+    queryKey: ["dashboard", "fleet"],
+    queryFn: () => dataProvider.getResource("fleet-stats"),
+    enabled: Boolean(permissions),
+  });
+  const { data: fleet, isPending: fleetLoading, isError: fleetError } = fleetQuery;
 
   const toolCount = summary.data?.toolsTotal ?? 0;
   const onHands = summary.data?.onHands ?? 0;
