@@ -1,5 +1,6 @@
 import { Box, Grow, Typography } from "@mui/material";
 import { RecordContextProvider, useListContext, useTranslate } from "react-admin";
+import { ListEmpty } from "../ListEmpty";
 
 /**
  * Сітка карток для екрана-списку: бере ті самі записи, що й Datagrid
@@ -15,11 +16,13 @@ export const CardGrid = ({ children, minWidth = 268 }) => {
 
   if (!data || data.length === 0) {
     return (
-      <Box sx={{ p: 4, textAlign: "center" }}>
-        <Typography variant="body2" color="text.secondary">
-          {translate("toolsnap.cards.empty")}
-        </Typography>
-      </Box>
+      <ListEmpty>
+        <Box sx={{ p: 4, textAlign: "center" }}>
+          <Typography variant="body2" color="text.secondary">
+            {translate("toolsnap.cards.empty")}
+          </Typography>
+        </Box>
+      </ListEmpty>
     );
   }
 

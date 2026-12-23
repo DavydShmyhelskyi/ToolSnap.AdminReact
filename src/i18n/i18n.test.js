@@ -34,5 +34,6 @@ describe("словники панелі", () => {
     expect(tr("нема.такого")).toBe("нема.такого");
     expect(errorText(JSON.stringify({ code: "unknown_code", message: "Текст сервера" }))).toBe("Текст сервера");
     expect(errorText("звичайний текст")).toBe("звичайний текст");
+    expect(errorText(JSON.stringify({ message: "Без коду" }))).toBe("Без коду");
   });
 });

@@ -1,5 +1,6 @@
 import { createElement } from 'react';
 import { FormToolbar } from '../components/FormToolbar';
+import { ListEmpty } from '../components/ListEmpty';
 import { createTheme } from '@mui/material/styles';
 import { tr } from "../i18n";
 
@@ -300,7 +301,22 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
       //   без класу — гнучка текстова колонка: ділить залишок ширини
       //               й обрізається трикрапкою, а не ламає розкладку
       // ------------------------------------------------------------------
+      // Сторінки «порожньо», «доступ заборонено», «не знайдено»: типова напівпрозорість ховала текст.
+      RaEmpty: {
+        styleOverrides: {
+          root: {
+            '& .RaEmpty-message': { color: textSecondary },
+            '& .RaEmpty-icon': { width: '5em', height: '5em' },
+            '& .MuiTypography-h4': { fontSize: '1.25rem', fontWeight: 700 },
+          },
+        },
+      },
+      RaAccessDenied: { styleOverrides: { root: { '& .RaAccessDenied-message': { opacity: 1, color: textSecondary }, '& .RaAccessDenied-icon': { width: '5em', height: '5em' } } } },
+      RaNotFound: { styleOverrides: { root: { '& .RaNotFound-message': { opacity: 1, color: textSecondary, fontFamily: 'inherit' }, '& .RaNotFound-icon': { width: '5em', height: '5em' } } } },
+      // Заготовки рядків під час завантаження: типові майже білі, у темній темі спалахували.
+      RaPlaceholder: { styleOverrides: { root: { backgroundColor: alpha(textMain, 0.12), borderRadius: 4 } } },
       RaDatagrid: {
+        defaultProps: { empty: createElement(ListEmpty) },
         styleOverrides: {
           root: {
             '& .RaDatagrid-table': {

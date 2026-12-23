@@ -188,7 +188,8 @@ export const CustomAppBar = () => (
         }}
       />
       <ThemeSync />
-      <VisitingChip />
+      {/* На телефоні чип забирав би все місце в назви сторінки: там він над вмістом. */}
+      <Box className="header-wide"><VisitingChip /></Box>
       <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: 0.4, display: { xs: "none", md: "block" } }}>
         ToolSnap
       </Typography>
@@ -231,6 +232,7 @@ export const MyLayout = ({ children, ...props }) => (
     sidebar={MenuSidebar}
     appBar={CustomAppBar}
   >
+    <Box sx={{ display: { sm: "none" }, "&:not(:empty)": { mt: 1 } }}><VisitingChip /></Box>
     <ShowcaseBanner />
     <SubscriptionBanner />
     {children}

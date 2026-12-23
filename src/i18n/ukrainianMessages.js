@@ -162,7 +162,7 @@ export const ukrainianMessages = {
       deleted: "Запис видалено |||| Записів видалено: %{smart_count}",
       http_error: "Сервер недоступний",
       i18n_error: "Не вдалося завантажити переклад",
-      item_doesnt_exist: "Запис не існує",
+      item_doesnt_exist: "Запис не вдалося відкрити: його вже немає або сервер не відповів",
       logged_out: "Сесію завершено, увійдіть знову",
       not_authorized: "Немає доступу до цього розділу",
       updated: "Запис оновлено |||| Записів оновлено: %{smart_count}",

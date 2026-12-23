@@ -55,7 +55,8 @@ export const serverText = (row, text) =>
 export const errorText = (body) => {
   try {
     const error = JSON.parse(body);
-    if (!error?.code) return body;
+    // Без коду — хоча б текст, а не сирий JSON.
+    if (!error?.code) return typeof error?.message === "string" ? error.message : body;
     const key = `error.${error.code}`;
     const known = overrides.entries[key] ?? dictionary[key];
     return known ? format(known, translateParams(error.params)) : (error.message ?? body);
