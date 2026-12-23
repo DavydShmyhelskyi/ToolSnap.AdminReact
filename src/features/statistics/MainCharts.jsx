@@ -66,7 +66,7 @@ const EventFeed = ({ query }) => (
 );
 
 /** Графіки «Огляду». summary і fleet уже завантажив сам екран. */
-export const MainCharts = ({ summary, fleet, fleetLoading, fleetError }) => {
+export const MainCharts = ({ visiting = false, summary, fleet, fleetLoading, fleetError }) => {
   const dataProvider = useDataProvider();
   const period = lastWeeks();
   const stats = (path) => ({
@@ -74,12 +74,14 @@ export const MainCharts = ({ summary, fleet, fleetLoading, fleetError }) => {
     queryFn: () => dataProvider.getResource(`statistics/${path}?from=${period.from}&to=${period.to}`),
   });
   const company = useQuery(stats("company"));
-  const workers = useQuery(stats("workers"));
+  // Гостю сервер не віддає людей, подій і карти: цих карток для нього немає.
+  const workers = useQuery({ ...stats("workers"), enabled: !visiting });
   const events = useQuery({
     queryKey: ["statistics", "events"],
     queryFn: () => dataProvider.getResource("statistics/events?take=8"),
+    enabled: !visiting,
   });
-  const places = useGetList("locations", { pagination: { page: 1, perPage: 200 } });
+  const places = useGetList("locations", { pagination: { page: 1, perPage: 200 } }, { enabled: !visiting });
 
   const weeks = byWeek(company.data?.perDay, period.from, period.to).map((w) => ({
     tick: shortDay(w.key),
@@ -136,6 +138,7 @@ export const MainCharts = ({ summary, fleet, fleetLoading, fleetError }) => {
           <ColumnChart data={fuel} series={[{ key: "takes", label: tr("charts.fuel") }]} format={money} axis={compact} />
         </ChartCard>
       </Box>
+      {!visiting && <>
       <Box sx={{ gridColumn: { lg: "span 6" } }}>
         <ChartCard
           title={tr("charts.debtors")} hint={tr("charts.debtors_hint")} loading={workers.isPending} error={workers.isError}
@@ -157,6 +160,7 @@ export const MainCharts = ({ summary, fleet, fleetLoading, fleetError }) => {
         </Card>
       </Box>
       <Box sx={{ gridColumn: { lg: "span 5" } }}><EventFeed query={events} /></Box>
+      </>}
     </Box>
   );
 };

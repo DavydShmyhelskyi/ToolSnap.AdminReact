@@ -12,6 +12,7 @@ import { dateLocale, tr } from "../../i18n";
 import { MAINTENANCE_KIND_LABELS } from "../vehicleMaintenance/maintenanceKinds";
 import { PhotoCompare } from "./PhotoCompare";
 import { HiddenLabel } from "../../components/ColumnLabel";
+import { QueryState } from "../../components/QueryState";
 import { EmptyState } from "../../components/EmptyState";
 import ReportProblemRoundedIcon from "@mui/icons-material/ReportProblemRounded";
 import { useNarrowScreen } from "../../hooks/useNarrowScreen";
@@ -43,14 +44,23 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
   const [repairCost, setRepairCost] = useState("");
   const [note, setNote] = useState("");
   const [maintenanceId, setMaintenanceId] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const data = details.data;
-  if (!data?.report) return null;
+  if (!data?.report)
+    return (
+      <Dialog open onClose={() => onClose(false)} maxWidth="md" fullWidth>
+        <DialogTitle>{tr("damage.title")}</DialogTitle>
+        <DialogContent><QueryState query={details} /></DialogContent>
+        <DialogActions><Button onClick={() => onClose(false)}>{tr("damage.close")}</Button></DialogActions>
+      </Dialog>
+    );
   const report = data.report;
   const decided = Boolean(report.decidedAt);
   const item = names(report);
 
   const save = async () => {
+    setBusy(true);
     const result = await dataProvider.sendJson("PATCH", `damage-reports/${id}/decide`, {
       status: status || report.status,
       payer: payer || null,
@@ -59,6 +69,7 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
       note: note.trim() || null,
       maintenanceId: maintenanceId || null,
     });
+    setBusy(false);
     if (!result.ok) return notify(result.message, { type: "error" });
     notify(tr("damage.saved"), { type: "success" });
     onClose(true);
@@ -143,7 +154,7 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
       </DialogContent>
       <DialogActions>
         <Button onClick={() => onClose(false)}>{tr("damage.close")}</Button>
-        <Button variant="contained" onClick={save} disabled={payer === "worker" && !decided && !(Number(amount) > 0)}>
+        <Button variant="contained" onClick={save} disabled={busy || (payer === "worker" && !decided && !(Number(amount) > 0))}>
           {tr("common.save")}
         </Button>
       </DialogActions>
@@ -243,7 +254,8 @@ export const DamageReportsPage = () => {
         </TableBody>
       </Table>
       )}
-      {!reports.loading && rows.length === 0 && (
+      <QueryState query={{ ...reports, isPending: reports.loading && reports.total == null }} />
+      {reports.total === 0 && (
         <EmptyState icon={ReportProblemRoundedIcon} title={tr("damage.none")} hint={tr("empty.damage")} />
       )}
       {reports.total > 0 && <LoadMore {...reports} />}

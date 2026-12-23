@@ -3,6 +3,9 @@ import { Title, useDataProvider, useNotify } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import { Box, Button, Card, CardContent, TextField, Typography } from "@mui/material";
 import { enterCompany } from "./company";
+import { QueryState } from "../../components/QueryState";
+import { EmptyState } from "../../components/EmptyState";
+import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
 import { dateLocale, tr } from "../../i18n";
 
 // Розробник вводить одноразовий код і вибирає компанію; бачить лише видане.
@@ -38,6 +41,8 @@ export const DeveloperCompaniesPage = () => {
           onChange={(e) => setCode(e.target.value)} />
         <Button type="submit" variant="contained" disabled={!code.trim()}>{tr("devaccess.redeem")}</Button>
       </Box>
+      <QueryState query={companies} />
+      {companies.data?.length === 0 && <EmptyState icon={ApartmentRoundedIcon} title={tr("devaccess.no_companies")} hint={tr("devaccess.no_companies_hint")} />}
       {(companies.data ?? []).map((c) => (
         <Card key={c.companyId}>
           <CardContent sx={{ display: "flex", gap: 2, alignItems: "center" }}>

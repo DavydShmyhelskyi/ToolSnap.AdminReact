@@ -6,6 +6,7 @@ import { fetchWithRetry } from "../../admin/dataProvider";
 import { API_URL } from "../../config";
 import { isAppDeveloper } from "../../utils/roles";
 import { dateLocale, errorText, tr } from "../../i18n";
+import { QueryState } from "../../components/QueryState";
 import { EmptyState } from "../../components/EmptyState";
 import SupportAgentRoundedIcon from "@mui/icons-material/SupportAgentRounded";
 
@@ -45,13 +46,20 @@ export const RequestsPage = () => {
   };
 
   const setStatus = async (id, status) => {
-    await dataProvider.patchAction(`developer/requests/${id}`, { status });
+    try {
+      await dataProvider.patchAction(`developer/requests/${id}`, { status });
+    } catch (error) {
+      notify(error.message, { type: "error" });
+    }
     client.invalidateQueries({ queryKey: [route] });
   };
 
   const openFile = async (id) => {
-    const response = await fetchWithRetry(`${API_URL}/${route}/${id}/file`, { method: "GET" });
-    if (response.ok) window.open(URL.createObjectURL(await response.blob()), "_blank", "noopener");
+    try {
+      window.open(URL.createObjectURL(await dataProvider.getBlob(`${route}/${id}/file`)), "_blank", "noopener");
+    } catch (error) {
+      notify(error.message, { type: "error" });
+    }
   };
 
   return (
@@ -80,6 +88,7 @@ export const RequestsPage = () => {
           </CardContent>
         </Card>
       )}
+      <QueryState query={requests} />
       {requests.data?.length === 0 && <EmptyState icon={SupportAgentRoundedIcon} title={tr("requests.none")} hint={tr("empty.requests")} />}
       {(requests.data ?? []).map((r) => (
         <Card key={r.id}>

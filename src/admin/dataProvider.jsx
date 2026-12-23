@@ -25,6 +25,13 @@ const getAuthHeaders = (isFormData = false) => {
   return { ...headers, ...showcaseHeaders() };
 };
 
+// «Failed to fetch» людині нічого не каже: обрив зв'язку називаємо своїми словами.
+const send = (url, options) =>
+  fetch(url, options).catch((error) => {
+    if (error?.name === "AbortError") throw error;
+    throw Object.assign(new Error(tr("tokenManager.server_nedostupnyi")), { networkError: true });
+  });
+
 // Запит з одноразовим оновленням токена при 401.
 export const fetchWithRetry = async (url, options = {}) => {
   const isFormData = options.body instanceof FormData;
@@ -32,7 +39,7 @@ export const fetchWithRetry = async (url, options = {}) => {
   // Після перезавантаження сторінки токена ще немає: чекаємо на нього, а не йдемо по 401 кожним запитом.
   if (!tokenManager.getAccessToken()) await tokenManager.ensureAccessToken().catch(() => {});
 
-  let response = await fetch(url, {
+  let response = await send(url, {
     ...options,
     headers: {
       ...options.headers,
@@ -44,7 +51,7 @@ export const fetchWithRetry = async (url, options = {}) => {
     try {
       await tokenManager.refreshAccessToken();
 
-      response = await fetch(url, {
+      response = await send(url, {
         ...options,
         headers: {
           ...options.headers,

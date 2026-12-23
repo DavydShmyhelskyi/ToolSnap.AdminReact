@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Alert, Box, Button, Card, CardContent, Checkbox, FormControlLabel, MenuItem, TextField, Typography } from "@mui/material";
 import { isAppDeveloper } from "../../utils/roles";
+import { QueryState } from "../../components/QueryState";
+import { developerCompany } from "../developer/company";
 import { dictName, tr } from "../../i18n";
 import { prettyTitle } from "../../utils/names";
 
@@ -110,7 +112,14 @@ const Library = ({ set, reload }) => {
         </Button>
       </Box>
       <Gallery contours={set.contours}
-        onRemove={async (id) => { await dataProvider.deleteAction(`contours/${id}`); reload(); }} />
+        onRemove={async (id) => {
+          try {
+            await dataProvider.deleteAction(`contours/${id}`);
+            reload();
+          } catch (error) {
+            notify(error.message, { type: "error" });
+          }
+        }} />
     </Box>
   );
 };
@@ -148,7 +157,8 @@ const Company = ({ set, reload }) => {
   return (
     <Box sx={{ display: "grid", gap: 4 }}>
       <Alert severity="info"
-        action={<Button component={Link} to="/requests" color="inherit" size="small" sx={{ whiteSpace: "nowrap" }}>{tr("requests.title")}</Button>}>
+        // Гостю компанії її запити недоступні.
+        action={!developerCompany() && <Button component={Link} to="/requests" color="inherit" size="small" sx={{ whiteSpace: "nowrap" }}>{tr("requests.title")}</Button>}>
         {tr("contours.hint")}
       </Alert>
 
@@ -222,6 +232,7 @@ export const ContoursPage = () => {
   return (
     <Box sx={{ py: 2 }}>
       <Title title={tr("contours.title")} />
+      <QueryState query={set} />
       {set.data?.contours &&
         (isAppDeveloper(permissions)
           ? <Library set={set.data} reload={set.refetch} />

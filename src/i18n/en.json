@@ -2196,5 +2196,13 @@
   "tokenManager.other_user": "Someone else has signed in with this browser.",
   "dataProvider.session_ended": "The session has ended. Sign in again.",
   "devaccess.expired": "Access to the company has expired.",
-  "UserEdit.lyshe_zamovnyk": "Only the owner can change this account."
+  "UserEdit.lyshe_zamovnyk": "Only the owner can change this account.",
+  "common.retry": "Try again",
+  "overview.failed": "Some of it could not be loaded.",
+  "devaccess.no_companies": "No access yet",
+  "devaccess.no_companies_hint": "The owner creates a code in their panel: Settings → Developer access. Enter it above.",
+  "devaccess.no_grants": "No access has been given yet.",
+  "devaccess.no_journal": "The developer has not visited yet.",
+  "devaccess.no_overview": "You have no access to the overview",
+  "devaccess.no_overview_hint": "Open the sections the owner has allowed in the menu."
 }

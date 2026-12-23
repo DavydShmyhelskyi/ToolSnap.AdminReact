@@ -44,6 +44,7 @@ const Curtain = ({ before, after }) => {
   const second = usePhoto(after);
 
   if (first.isPending || second.isPending) return <Skeleton variant="rounded" height={HEIGHT} />;
+  if (first.isError || second.isError) return <Alert severity="error">{tr("dataProvider.ne_vdalosia_zavantazhyty_fail")}</Alert>;
   if (!first.data || !second.data) return <Alert severity="info">{tr("compare.no_photo")}</Alert>;
 
   return (

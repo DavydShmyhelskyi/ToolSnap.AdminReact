@@ -12,6 +12,7 @@ import {
   Typography,
 } from "@mui/material";
 import { ATTENTION_CODES, ATTENTION_SEVERITIES, attentionText } from "../utils/attention";
+import { QueryState } from "./QueryState";
 import { dateLocale, tr } from "../i18n";
 
 // Позначки «потребує уваги»: колір завжди з текстом, «Перевірено» прибирає
@@ -88,9 +89,11 @@ const FlagRow = ({ flag, onReviewed }) => {
 
 // Усі позначки запису (і перевірені) з кнопкою «Перевірено».
 export const AttentionPanel = ({ subjectType, subjectId }) => {
-  const { data } = useFlags();
+  const flagsQuery = useFlags();
+  const { data } = flagsQuery;
   const flags = (data ?? []).filter((f) => f.subjectType === subjectType && f.subjectId === subjectId);
 
+  if (!data) return <QueryState query={{ ...flagsQuery, isError: Boolean(flagsQuery.error) }} />;
   if (flags.length === 0) return <Typography variant="body2">{tr("Attention.poznachok_nemaie")}</Typography>;
 
   return (
