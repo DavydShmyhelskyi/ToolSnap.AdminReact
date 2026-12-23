@@ -14,6 +14,8 @@ import { AttentionRow } from "../features/attention/Overview";
 import { CardGrid } from "../components/cards/CardGrid";
 import { NarrowCards } from "../components/NarrowCards";
 import { buildTheme } from "../theme/theme";
+import { createQueryClient } from "../admin/queryClient";
+import { SyncProblemsPage } from "../pages/sync/SyncProblemsPage";
 
 const show = (page, getResource, more) => {
   const fail = getResource;
@@ -27,7 +29,7 @@ describe("відмова сервера", () => {
   it.each([
     ["Репорти", <DamageReportsPage key="p" />], ["Компанія", <CompanyPage key="p" />], ["Термін редагування", <EditPolicyPage key="p" />],
     ["Контури", <ContoursPage key="p" />], ["Запити", <RequestsPage key="p" />], ["Компанії розробника", <DeveloperCompaniesPage key="p" />],
-    ["Доступ розробника", <DeveloperAccessPage key="p" />], ["Переклади", <TranslationsPage key="p" />],
+    ["Доступ розробника", <DeveloperAccessPage key="p" />], ["Переклади", <TranslationsPage key="p" />], ["Дії з телефонів", <SyncProblemsPage key="p" />],
   ])("%s", async (_name, page) => {
     const getResource = refuse();
     show(page, getResource);
@@ -51,6 +53,12 @@ describe("відмова сервера", () => {
     const before = getList.mock.calls.length;
     fireEvent.click(screen.getByRole("button", { name: "Спробувати ще раз" }));
     await waitFor(() => expect(getList.mock.calls.length).toBeGreaterThan(before));
+  });
+
+  it("відмову за правами не повторюємо, а збій сервера — двічі", () => {
+    const { retry } = createQueryClient().getDefaultOptions().queries;
+    expect(retry(0, { httpStatus: 403 })).toBe(false);
+    expect([retry(0, { httpStatus: 500 }), retry(1, new Error()), retry(2, new Error())]).toEqual([true, true, false]);
   });
 
   it("«Потребує уваги»: коли розділ не відповів, не кажемо, що нічого не чекає", async () => {

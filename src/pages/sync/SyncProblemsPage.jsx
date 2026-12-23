@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useDataProvider, useNotify, Title } from "react-admin";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Alert,
   Box,
   Button,
   Chip,
@@ -21,6 +20,7 @@ import { serverText, tr } from "../../i18n";
 import { actionLabel } from "./actionLabel";
 import { HiddenLabel } from "../../components/ColumnLabel";
 import { EmptyState } from "../../components/EmptyState";
+import { QueryState } from "../../components/QueryState";
 import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
 
 const PROBLEMS_KEY = ["sync-problems"];
@@ -33,10 +33,11 @@ export const SyncProblemsPage = () => {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(null);
 
-  const { data = [], isPending, error } = useQuery({
+  const query = useQuery({
     queryKey: PROBLEMS_KEY,
     queryFn: () => dataProvider.getResource("sync/problems"),
   });
+  const { data = [], isPending, error } = query;
 
   const resolve = async (problem) => {
     setBusy(problem.id);
@@ -66,7 +67,7 @@ export const SyncProblemsPage = () => {
         {tr("SyncProblemsPage.telefon_nadsylaie_dii_zrobleni")}
       </Typography>
 
-      {error && <Alert severity="error">{error.message}</Alert>}
+      <QueryState query={query} />
       {!isPending && !error && data.length === 0 && (
         <EmptyState icon={TaskAltRoundedIcon} title={tr("SyncProblemsPage.usi_dii_proishly")} hint={tr("empty.sync")} />
       )}

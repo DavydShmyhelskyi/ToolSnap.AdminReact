@@ -58,6 +58,26 @@ describe("токен панелі", () => {
     vi.unstubAllGlobals();
   });
 
+  it("роль змінили: сторінка відкривається заново вже з новою, навіть якщо сховище оновила сусідня вкладка", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    tokenManager.setUserInfo({ id: "u1", role: "admin" });
+    localStorage.setItem("user_info", JSON.stringify({ id: "u1", role: "owner" }));
+    globalThis.fetch = vi.fn(async () => refreshed());
+
+    await expect(tokenManager.refreshAccessToken()).rejects.toMatchObject({ networkError: true });
+    expect(assign).toHaveBeenCalledWith("/");
+    expect(tokenManager.getUserInfo().role).toBe("owner");
+    expect(await tokenManager.refreshAccessToken()).toBe("new-token");
+
+    // Сторінку щойно відкрили: меню ще за старою роллю зі сховища.
+    tokenManager.clearTokens();
+    localStorage.setItem("user_info", JSON.stringify({ id: "u1", role: "admin" }));
+    await expect(tokenManager.ensureAccessToken()).rejects.toMatchObject({ networkError: true });
+    expect(assign).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
+
   it("вкладки оновлюють токен по черзі", async () => {
     const request = vi.fn((_name, work) => work());
     vi.stubGlobal("navigator", { ...window.navigator, locks: { request } });

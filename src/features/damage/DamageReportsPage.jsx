@@ -135,6 +135,7 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
             {STATUSES.map((s) => <MenuItem key={s} value={s}>{tr(`damage.status.${s}`)}</MenuItem>)}
           </TextField>
           <TextField select size="small" label={tr("damage.payer")} value={payer || report.payer || ""}
+            helperText={status === "closed" && !payer && !report.payer && !decided ? tr("damage.payer_default") : ""}
             disabled={decided} onChange={(e) => setPayer(e.target.value)}>
             {PAYERS.map((p) => <MenuItem key={p} value={p}>{tr(`damage.payer.${p}`)}</MenuItem>)}
           </TextField>

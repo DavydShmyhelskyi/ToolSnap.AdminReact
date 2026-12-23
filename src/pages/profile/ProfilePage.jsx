@@ -196,7 +196,7 @@ const NameRow = ({ profile, onSaved }) => {
       <Row label={label}
         // Розробникові сервер ім'я міняти не дає: воно не належить жодній компанії-клієнту.
         action={!isAppDeveloper(profile.role) && <ChangeButton label={label} onClick={() => { setName(profile.fullName ?? ''); setOpen(true); }} />}>
-        <Typography>{profile.fullName}</Typography>
+        <Typography>{profile.fullName || '—'}</Typography>
       </Row>
       <FormDialog open={open} title={tr('ProfilePage.zminyty_imia')} submitLabel={tr('ProfilePage.zberehty')}
         busy={saving} disabled={!name.trim() || name.trim() === profile.fullName}

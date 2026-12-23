@@ -13,6 +13,7 @@ export const englishAdminMessages = {
   ra: {
     ...englishMessages.ra,
     // Без назви розділу: «No Recognised yet» — не англійська, а для боргів туди потрапляв шлях запиту.
+    navigation: { ...englishMessages.ra.navigation, no_results: "Nothing found" },
     page: { ...englishMessages.ra.page, empty: "Nothing here yet", invite: "Add the first one?" },
     notification: {
       ...englishMessages.ra.notification,
@@ -42,7 +43,7 @@ export const englishAdminMessages = {
       driver: "Driver",
     },
     metrics: {
-      issues: "Issues",
+      issues: "Check-outs",
       transfers: "Transfers",
       assignments: "Assignments",
       inUse: "In use",
@@ -79,7 +80,7 @@ export const englishAdminMessages = {
       photoOfEvent: "Event: %{event}",
       who: "Employee",
       events: {
-        issued: "Issued",
+        issued: "Checked out",
         returned: "Returned",
         transfer: "Transfer",
         assigned: "Assigned",

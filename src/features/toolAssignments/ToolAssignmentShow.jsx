@@ -32,7 +32,8 @@ import { hasAccess } from "../../utils/roles";
 import { AttentionPanel } from "../../components/Attention";
 import { toLocalInput, formatMoment, formatMoney } from "../../utils/datetime";
 import { QueryState } from "../../components/QueryState";
-import { tr } from "../../i18n";
+import { dateLocale, tr } from "../../i18n";
+import { dateTime } from "../../components/tableTokens";
 
 // Сервер не має PUT /tool-assignments/{id}: видача створюється й повертається
 // у застосунку працівника. Єдина дія адміністратора — термін повернення
@@ -261,9 +262,9 @@ export const ToolAssignmentShow = () => (
           <TextField source="fullName" />
         </ReferenceField>
 
-        <DateField source="takenAt" label={tr("ToolAssignmentShow.vydano")} showTime />
-        <DateField source="dueAt" label={tr("ToolAssignmentShow.povernuty_do")} showTime emptyText={tr("ToolAssignmentShow.bez_terminu")} />
-        <DateField source="returnedAt" label={tr("ToolAssignmentShow.povernuto")} showTime emptyText={tr("ToolAssignmentShow.shche_na_rukakh")} />
+        <DateField source="takenAt" label={tr("ToolAssignmentShow.vydano")} {...dateTime(dateLocale())} />
+        <DateField source="dueAt" label={tr("ToolAssignmentShow.povernuty_do")} {...dateTime(dateLocale())} emptyText={tr("ToolAssignmentShow.bez_terminu")} />
+        <DateField source="returnedAt" label={tr("ToolAssignmentShow.povernuto")} {...dateTime(dateLocale())} emptyText={tr("ToolAssignmentShow.shche_na_rukakh")} />
         <CancelledInfo label={tr("ToolAssignmentShow.skasuvannia")} />
       </TabbedShowLayout.Tab>
 

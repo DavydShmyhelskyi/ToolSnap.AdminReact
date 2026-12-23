@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { FormToolbar } from '../components/FormToolbar';
 import { ListEmpty } from '../components/ListEmpty';
 import { createTheme } from '@mui/material/styles';
-import { tr } from "../i18n";
+import { dateLocale, tr } from "../i18n";
 
 // Тема збирається з двох параметрів: режим (світлий/темний) і акцент.
 // Акцент задає одразу primary (кнопки, активне меню, посилання) і secondary
@@ -318,6 +318,9 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
       RaNotFound: { styleOverrides: { root: { '& .RaNotFound-message': { opacity: 1, color: textSecondary, fontFamily: 'inherit' }, '& .RaNotFound-icon': { width: '5em', height: '5em' } } } },
       // Заготовки рядків під час завантаження: типові майже білі, у темній темі спалахували.
       RaPlaceholder: { styleOverrides: { root: { backgroundColor: alpha(textMain, 0.12), borderRadius: 4 } } },
+      RaSimpleList: { defaultProps: { empty: createElement(ListEmpty) } },
+      // Числа — мовою панелі, а не браузера.
+      RaNumberField: { defaultProps: { locales: dateLocale() } },
       RaDatagrid: {
         defaultProps: { empty: createElement(ListEmpty) },
         styleOverrides: {

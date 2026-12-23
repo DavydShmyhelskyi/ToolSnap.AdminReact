@@ -1,5 +1,6 @@
 import { API_URL } from "../config";
 import { tr } from "../i18n";
+import { normalizeRole } from "./roles";
 
 // Токен доступу живе лише в пам'яті вкладки: зі сховища браузера його міг би прочитати будь-який
 // чужий скрипт на сторінці. Після перезавантаження новий дає сервер за httpOnly-cookie.
@@ -15,6 +16,8 @@ export const SHOWCASE_KEY = "toolsnap.showcase";
 
 // Чия це вкладка. Сховище й cookie спільні для всіх вкладок, тож в іншій могла ввійти інша людина.
 let tabUserId = null;
+// З якою роллю намальовано меню цієї вкладки.
+let tabRole = null;
 
 // Вихід, про який сервер ще не знає (не було зв'язку): його сесію треба закрити, щойно зв'язок з'явиться.
 const PENDING_LOGOUT_KEY = "toolsnap.pendingLogout";
@@ -73,6 +76,7 @@ export const tokenManager = {
   // Store user info
   setUserInfo: (userInfo) => {
     tabUserId = userInfo.id ?? tabUserId;
+    tabRole = userInfo.role ?? tabRole;
     localStorage.setItem(USER_INFO_KEY, JSON.stringify(userInfo));
   },
 
@@ -91,6 +95,7 @@ export const tokenManager = {
   clearTokens: () => {
     accessToken = null;
     tabUserId = null;
+    tabRole = null;
     localStorage.removeItem(GEOCODE_KEY);
     localStorage.removeItem(USER_INFO_KEY);
     localStorage.removeItem(DEVELOPER_COMPANY_KEY);
@@ -106,6 +111,8 @@ export const tokenManager = {
       return refreshPromise;
     }
 
+    // Щойно відкрита сторінка малює меню за роллю зі сховища.
+    tabRole ??= tokenManager.getUserInfo()?.role ?? null;
     refreshPromise = inTurn(async () => {
       try {
         let response;
@@ -144,6 +151,10 @@ export const tokenManager = {
           throw Object.assign(new Error(tr("tokenManager.other_user")), { networkError: true });
         }
 
+        // Роль змінили: сервер відкликав старий токен, а меню на екрані ще попередньої ролі.
+        // Порівнюємо з роллю цієї вкладки: у сховищі її міг уже оновити сусідній.
+        const roleChanged = Boolean(tabRole && data.role) && normalizeRole(tabRole) !== normalizeRole(data.role);
+
         // Store new tokens
         tokenManager.setAccessToken(data.accessToken);
         tokenManager.setUserInfo({
@@ -155,6 +166,10 @@ export const tokenManager = {
           emailConfirmed: data.emailConfirmed,
         });
 
+        if (roleChanged) {
+          window.location.assign("/");
+          throw Object.assign(new Error(tr("tokenManager.role_changed")), { networkError: true });
+        }
         return data.accessToken;
       } finally {
         // Clear the promise lock
