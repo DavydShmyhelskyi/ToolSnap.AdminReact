@@ -73,6 +73,9 @@ const Loading = ({ query }) =>
 const dayName = (day, month, withDay = true) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString(dateLocale(), { ...(withDay && { day: "2-digit" }), month, timeZone: "UTC" });
 
+// «Разом» лишається на видноті, коли дні не вміщуються; на телефоні для двох закріплених колонок замало місця.
+const totalSx = { position: { sm: "sticky" }, right: { sm: 0 }, bgcolor: "background.paper" };
+
 // Табель: працівник × день, години з урахуванням перерв (рахує сервер).
 const Timesheet = ({ stats, period }) => {
   const days = daysOf(period);
@@ -96,7 +99,7 @@ const Timesheet = ({ stats, period }) => {
                 {day.slice(8)}
               </TableCell>
             ))}
-            <TableCell align="right">{tr("WorkTimePage.razom")}</TableCell>
+            <TableCell align="right" sx={{ ...totalSx, zIndex: { sm: 3 } }}>{tr("WorkTimePage.razom")}</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -115,7 +118,7 @@ const Timesheet = ({ stats, period }) => {
                     {byDay[day] ? (byDay[day] / 60).toFixed(1) : "·"}
                   </TableCell>
                 ))}
-                <TableCell align="right" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+                <TableCell align="right" sx={{ ...totalSx, fontWeight: 600, whiteSpace: "nowrap" }}>
                   {duration(worker.workedMinutes)}
                 </TableCell>
               </TableRow>
