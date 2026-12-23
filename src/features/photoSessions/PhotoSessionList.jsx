@@ -35,7 +35,7 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const PhotoSessionList = () => (
-  <List pagination={<ListPagination />} actions={<PhotoSessionListActions />} title={tr("PhotoSessionList.sesii_ziomky")}>
+  <List pagination={<ListPagination />} actions={<PhotoSessionListActions />} sort={{ field: "createdAt", order: "DESC" }} title={tr("PhotoSessionList.sesii_ziomky")}>
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <FunctionField

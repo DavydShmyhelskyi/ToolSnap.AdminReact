@@ -1,4 +1,4 @@
-import { developerCompany, leaveIfExpired } from "../features/developer/company";
+import { developerCompany, leaveIfChanged } from "../features/developer/company";
 import { leaveIfEnded, showcaseHeaders } from "../features/showcase/showcase";
 import { tokenManager } from "../utils/tokenManager";
 import { API_URL } from "../config";
@@ -35,7 +35,7 @@ const send = (url, options) =>
 // Запит з одноразовим оновленням токена при 401.
 export const fetchWithRetry = async (url, options = {}) => {
   const isFormData = options.body instanceof FormData;
-  leaveIfExpired();
+  leaveIfChanged();
   // Після перезавантаження сторінки токена ще немає: чекаємо на нього, а не йдемо по 401 кожним запитом.
   if (!tokenManager.getAccessToken()) await tokenManager.ensureAccessToken().catch(() => {});
 
@@ -213,7 +213,9 @@ const rangeTotal = (response) => {
 const sendOrRefuse = async (url, options) => {
   try {
     return { response: await fetchWithRetry(url, options) };
-  } catch {
+  } catch (error) {
+    // Кінець сесії обробляє react-admin: веде на вхід.
+    if (error?.status === 401) throw error;
     return { refusal: { ok: false, status: 0, data: null, message: tr("tokenManager.server_nedostupnyi") } };
   }
 };

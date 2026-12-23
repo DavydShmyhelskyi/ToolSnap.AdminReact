@@ -44,4 +44,21 @@ describe("список порціями", () => {
       ["new", 0, 50], ["new", 50, 50], ["new", 100, 50],
     ]);
   });
+
+  it("після відмови наступну порцію просить лише людина, а не сама сторінка знову й знову", async () => {
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback) { this.callback = callback; }
+      observe() { this.callback([{ isIntersecting: true }]); }
+      disconnect() {}
+    });
+    const onMore = vi.fn();
+    const { rerender } = render(<LoadMore shown={50} total={120} hasMore loading={false} onMore={onMore} />);
+    expect(onMore).toHaveBeenCalledTimes(1);
+
+    rerender(<LoadMore shown={50} total={120} hasMore loading onMore={onMore} />);
+    rerender(<LoadMore shown={50} total={120} hasMore loading={false} isError onMore={onMore} />);
+    expect(onMore).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Показати ще" })).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
 });

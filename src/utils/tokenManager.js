@@ -26,6 +26,19 @@ export const GEOCODE_KEY = "toolsnap.geocode.v1";
 const inTurn = (work) =>
   globalThis.navigator?.locks ? navigator.locks.request("toolsnap-refresh", work) : work();
 
+let finishing = null;
+const revoke = async () => {
+  // Сервер закриває сесію з cookie й прибирає саму cookie.
+  const response = await fetch(`${API_URL}/auth/revoke`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  if (response.status >= 500) throw new Error(`revoke ${response.status}`);
+  localStorage.removeItem(PENDING_LOGOUT_KEY);
+};
+
 // Refresh lock to prevent multiple simultaneous refresh requests
 let refreshPromise = null;
 
@@ -155,15 +168,7 @@ export const tokenManager = {
   // Revoke refresh token (logout)
   revokeToken: async () => {
     try {
-      // Сервер закриває сесію з cookie й прибирає саму cookie.
-      const response = await fetch(`${API_URL}/auth/revoke`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: "{}",
-      });
-      if (response.status >= 500) throw new Error(`revoke ${response.status}`);
-      localStorage.removeItem(PENDING_LOGOUT_KEY);
+      await revoke();
     } catch (error) {
       console.warn("Failed to revoke token:", error);
       localStorage.setItem(PENDING_LOGOUT_KEY, "1");
@@ -172,11 +177,16 @@ export const tokenManager = {
     }
   },
 
-  // Довести до кінця вихід, який не дійшов до сервера: під час запуску й коли з'явиться зв'язок.
+  // Довести до кінця вихід, який не дійшов до сервера: під час запуску, коли з'явився зв'язок і перед новим
+  // входом (відповідь забирає cookie, тож після входу вона забрала б уже нову сесію).
   finishLogout: () => {
-    if (localStorage.getItem(PENDING_LOGOUT_KEY) && !localStorage.getItem(USER_INFO_KEY)) return tokenManager.revokeToken();
-    localStorage.removeItem(PENDING_LOGOUT_KEY);
-    return Promise.resolve();
+    if (!localStorage.getItem(PENDING_LOGOUT_KEY)) return Promise.resolve();
+    if (localStorage.getItem(USER_INFO_KEY)) {
+      localStorage.removeItem(PENDING_LOGOUT_KEY);
+      return Promise.resolve();
+    }
+    finishing ??= revoke().catch(() => {}).finally(() => { finishing = null; });
+    return finishing;
   },
 
   // Check if token needs refresh (decode JWT and check expiration)

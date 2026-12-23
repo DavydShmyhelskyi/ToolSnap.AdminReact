@@ -14,3 +14,6 @@ export const blobQuery = (dataProvider, path) => ({
 
 // Сервер називає поле по-різному: content (byte[]) або contentBase64.
 export const base64Of = (file) => file?.content ?? file?.contentBase64;
+
+/** Після завантаження нового фото: показані раніше списки й мініатюри вже неповні. */
+export const forgetPhotos = (client) => ["files", "file", "cover"].forEach((key) => client.removeQueries({ queryKey: [key] }));

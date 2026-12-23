@@ -22,6 +22,7 @@ import {
 } from "../../components/trace/AssetTrace";
 import { formatMoment } from "../../utils/datetime";
 import { formatDays, useToolAnalytics } from "../../hooks/useAssetAnalytics";
+import { canEditHere } from "../developer/company";
 import { hasAccess } from "../../utils/roles";
 import { tr } from "../../i18n";
 import { LastHolder } from "../damage/LastHolder";
@@ -180,7 +181,7 @@ const ToolTrace = () => {
           {record.nickname && record.serialNumber && (
             <Typography variant="caption" color="text.secondary">{record.serialNumber}</Typography>
           )}
-          <NicknameButton record={record} />
+          {canEditHere("tools.catalog") && <NicknameButton record={record} />}
 
           <Typography variant="body2" color="text.secondary">
             {[model?.title, type?.title].filter(Boolean).join(" · ") || "—"}

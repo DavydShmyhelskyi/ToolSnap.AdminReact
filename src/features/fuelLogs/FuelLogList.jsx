@@ -36,6 +36,7 @@ import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 import { AuthImage } from "../../components/AuthImage";
 import { FUEL_KIND_LABELS } from "./fuelKinds";
+import { canEditHere } from "../developer/company";
 import { hasAccess } from "../../utils/roles";
 
 import { ListPagination } from "../../components/ListPagination";
@@ -149,7 +150,7 @@ const FuelLogActions = () => {
   if (!record) return null;
 
   const pending = record.status === "Pending";
-  const canReview = hasAccess(permissions, "reports");
+  const canReview = hasAccess(permissions, "reports") && canEditHere("fleet.fuel");
 
   return (
     <>

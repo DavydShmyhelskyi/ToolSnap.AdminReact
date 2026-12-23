@@ -25,6 +25,7 @@ import PaidRoundedIcon from "@mui/icons-material/PaidRounded";
 import DeleteSweepRoundedIcon from "@mui/icons-material/DeleteSweepRounded";
 import { ExportButton } from "../../components/ExportButton";
 import { LiabilityStatusField, LIABILITY_STATUS_CHOICES } from "../../components/StatusChips";
+import { canEditHere } from "../developer/company";
 import { hasAccess } from "../../utils/roles";
 import { useNow } from "../../utils/useNow";
 
@@ -113,7 +114,7 @@ const LiabilityActions = () => {
   const { permissions } = usePermissions();
   const [action, setAction] = useState(null);
 
-  if (!record) return null;
+  if (!record || !canEditHere("damage.liabilities")) return null;
 
   return (
     <>
@@ -134,9 +135,11 @@ const ValuationActions = () => {
 
   return (
     <TopToolbar>
-      <Button size="small" startIcon={<AddRoundedIcon />} onClick={() => setCreating(true)}>
-        {tr("ToolValuationList.dodaty_borh")}
-      </Button>
+      {canEditHere("damage.liabilities") && (
+        <Button size="small" startIcon={<AddRoundedIcon />} onClick={() => setCreating(true)}>
+          {tr("ToolValuationList.dodaty_borh")}
+        </Button>
+      )}
       <ExportButton filename="ocinka-vtrat" />
       {creating && <CreateLiabilityDialog onClose={() => setCreating(false)} />}
     </TopToolbar>
