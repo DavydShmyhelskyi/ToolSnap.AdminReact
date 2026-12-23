@@ -13,6 +13,8 @@ const DICTIONARIES = new Set([
  */
 export const createQueryClient = () => {
   const client = new QueryClient({
+    // Відмову за правами чи «не знайдено» (4xx) показуємо одразу; збій сервера пробуємо ще двічі.
+    defaultOptions: { queries: { retry: (count, error) => count < 2 && !(error?.httpStatus >= 400 && error.httpStatus < 500) } },
     mutationCache: new MutationCache({
       onSuccess: (_data, variables, _context, mutation) => {
         const resource = mutation.options.mutationKey?.[0] ?? variables?.resource;

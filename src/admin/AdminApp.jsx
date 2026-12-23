@@ -1,4 +1,4 @@
-import { Admin } from "react-admin";
+import { AccessDenied, Admin, Title } from "react-admin";
 import dataProvider from "./dataProvider";
 import authProvider from "./authProvider";
 import { MyLayout } from "./layout/Layout";
@@ -35,6 +35,9 @@ import { useThemeSettings } from "../theme/themeSettingsContext";
 
 const queryClient = createQueryClient();
 
+// Типова сторінка не має назви, і шапка лишалась порожньою.
+const AccessDeniedPage = () => <><Title title="ra.page.access_denied" /><AccessDenied /></>;
+
 // Набір ресурсів залежить від ролі (utils/roles.js). Робітник бачить лише
 // облікові операції, адміністратор — ще довідники та звіти, власник — усе.
 // <Admin> тримає власний ThemeProvider і перекриває зовнішню тему, тому
@@ -49,6 +52,7 @@ export const AdminApp = () => {
     queryClient={queryClient}
     authProvider={authProvider}
     loginPage={SignIn}
+    accessDenied={AccessDeniedPage}
     layout={MyLayout}
     dashboard={Dashboard}
     i18nProvider={i18nProvider}

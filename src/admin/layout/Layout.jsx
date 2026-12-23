@@ -155,7 +155,7 @@ export const CustomAppBar = () => (
     // Телефон: лишаються меню, назва сторінки, сповіщення, профіль. Мова й тема є в профілі,
     // а сторінку оновлює сам браузер.
     [theme.breakpoints.down("sm")]: {
-      "& .RaLoadingIndicator-loadedIcon, & .header-wide": { display: "none" },
+      "& .RaLoadingIndicator-loadedIcon, & .RaLoadingIndicator-loader, & .header-wide": { display: "none" },
     },
     [theme.breakpoints.down("lg")]: {
       "& .RaUserMenu-userButton": { fontSize: 0, minWidth: 0, px: 1, "& .MuiButton-startIcon": { m: 0 } },

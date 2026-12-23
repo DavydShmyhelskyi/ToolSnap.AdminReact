@@ -220,6 +220,13 @@ const sendOrRefuse = async (url, options) => {
   }
 };
 
+// Відмова під час читання: пояснення сервера (4xx) або просте «не вдалося завантажити». Код лишається
+// для queryClient: 4xx повторювати марно. Не `status`: на нього react-admin відповідає виходом із сесії.
+const loadError = async (response) => {
+  const reason = response.status < 500 ? errorText(await response.text().catch(() => "")) : "";
+  return Object.assign(new Error(reason || tr("dataProvider.ne_vdalosia_zavantazhyty_dani")), { httpStatus: response.status });
+};
+
 const dataProvider = {
   // Порція довільного списку: { rows, total }.
   getChunk: async (path, params, from, take) => {
@@ -230,7 +237,7 @@ const dataProvider = {
     url.searchParams.append("_from", from);
     url.searchParams.append("_take", take);
     const response = await fetchWithRetry(url.toString(), { method: "GET", credentials: "omit" });
-    if (!response.ok) throw new Error(tr("dataProvider.ne_vdalosia_zavantazhyty_dani"));
+    if (!response.ok) throw await loadError(response);
     const rows = await response.json();
     return { rows, total: rangeTotal(response) ?? from + rows.length };
   },
@@ -277,8 +284,7 @@ const dataProvider = {
     });
 
     if (!response.ok) {
-      const error = errorText(await response.text());
-      throw new Error(tr("dataProvider.api_povernuv", { status: response.status, error }));
+      throw await loadError(response);
     }
 
     let data = normalizeRecords(resource, await response.json());
@@ -289,7 +295,7 @@ const dataProvider = {
         method: "GET",
         credentials: "omit",
       });
-      if (!flags.ok) throw new Error(tr("dataProvider.api_povernuv_2", { status: flags.status }));
+      if (!flags.ok) throw await loadError(flags);
       const ids = needsAttention(await flags.json(), ATTENTION_SUBJECTS[resource]);
       data = data.filter((record) => ids.has(record.id));
     }
@@ -432,7 +438,7 @@ const dataProvider = {
       credentials: "omit",
     });
 
-    if (!response.ok) throw new Error(tr("dataProvider.ne_vdalosia_zavantazhyty_dani"));
+    if (!response.ok) throw await loadError(response);
 
     return response.json();
   },

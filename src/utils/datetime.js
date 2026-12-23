@@ -4,7 +4,7 @@ const MOMENT = { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-dig
 export const formatMoment = (value) => (value ? new Date(value).toLocaleString(dateLocale(), MOMENT) : "—");
 
 /** Сума з пробілами між тисячами: 8600 → «8 600 ₴». */
-export const formatMoney = (value) => `${formatNumber(value)} ₴`;
+export const formatMoney = (value) => `${formatNumber(value)}\u00a0₴`;
 export const formatNumber = (value) => Number(value ?? 0).toLocaleString(dateLocale(), { maximumFractionDigits: 2 });
 
 /** Значення для <input type="datetime-local">: місцевий час, а не UTC. */

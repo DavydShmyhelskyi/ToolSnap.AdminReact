@@ -128,6 +128,8 @@ export const LocationMapView = ({
 
 // Варіант для екрана-списку локацій: точки беруться з контексту списку.
 export const LocationMap = () => {
-  const { data } = useListContext();
+  const { data, error } = useListContext();
+  // Список сам скаже про відмову: «на карті немає локацій» було б неправдою.
+  if (error && !data) return null;
   return <LocationMapView locations={data} />;
 };

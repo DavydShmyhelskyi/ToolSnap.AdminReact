@@ -39,6 +39,10 @@ const KpiCard = ({ icon, label, value, hint, to, color = "primary.main", loading
     color = "warning.main";
     value = "—";
     hint = tr("Dashboard.ne_vdalosia_zavantazhyty_onovit");
+  } else if (loading) {
+    // Поки даних немає, плитка нічого не стверджує («усе в межах терміну» за нуля було б неправдою).
+    color = "text.secondary";
+    hint = "\u00a0";
   }
 
   const content = (

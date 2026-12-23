@@ -131,6 +131,13 @@ const LiabilityActions = () => {
 };
 LiabilityActions.defaultProps = { label: tr("ToolValuationList.dii") };
 
+// Сума боргу на картці телефона: у таблиці для неї є колонка.
+const DebtAmount = () => {
+  const record = useRecordContext();
+  if (record?.compensationAmount == null) return null;
+  return <Box sx={{ color: "text.primary", fontWeight: 600 }}>{formatMoney(record.compensationAmount)}</Box>;
+};
+
 const ValuationActions = () => {
   const [creating, setCreating] = useState(false);
 
@@ -180,6 +187,7 @@ export const ToolValuationList = () => {
       >
         <ReferenceField source="userId" reference="users" link={false}><TextField source="fullName" /></ReferenceField>
         {" · "}<DateField source="createdAt" {...dateTime(dateLocale())} />
+        <DebtAmount />
       </NarrowCards>
     ) : (
     <NamedExpandColumn>
