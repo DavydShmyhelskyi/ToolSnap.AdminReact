@@ -1,15 +1,18 @@
+import { useMemo } from "react";
 import { useGetList } from "react-admin";
 
-// Сервер не має ендпоінта «хто зараз тримає інструмент», тому визначаємо це
-// з активної видачі: returnedAt === null. Список видач тягнеться один раз на
-// рендер таблиці й кешується react-admin.
-export const useActiveAssignment = (toolId) => {
-  const { data, isLoading } = useGetList(
-    "tool-assignments",
-    { pagination: { page: 1, perPage: 1000 }, sort: { field: "takenAt", order: "DESC" } },
-    { enabled: Boolean(toolId) }
-  );
+// Незакриті видачі: їх небагато, на відміну від усієї історії, тож жодна не випаде за межу списку.
+const OPEN = { pagination: { page: 1, perPage: 5000 }, sort: { field: "takenAt", order: "DESC" }, filter: { state: "issued" } };
 
-  const assignment = (data ?? []).find((a) => a.toolId === toolId && !a.returnedAt && !a.cancelledAt);
+// Сервер не має ендпоінта «хто зараз тримає інструмент (техніку)»: визначаємо це з активної видачі.
+// Список тягнеться один раз на таблицю й кешується react-admin.
+export const useOpenAssignment = (resource, field, id) => {
+  const { data, isLoading } = useGetList(resource, OPEN, { enabled: Boolean(id) });
+  const assignment = useMemo(
+    () => (data ?? []).find((a) => a[field] === id && !a.returnedAt && !a.cancelledAt),
+    [data, field, id]
+  );
   return { assignment, isLoading };
 };
+
+export const useActiveAssignment = (toolId) => useOpenAssignment("tool-assignments", "toolId", toolId);

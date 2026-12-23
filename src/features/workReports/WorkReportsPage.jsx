@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Title, useDataProvider, useNotify } from "react-admin";
+import { Title, useDataProvider, useGetMany, useNotify } from "react-admin";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
@@ -215,11 +215,12 @@ export const WorkReportsPage = () => {
     { ...Object.fromEntries(params), _sort: "occurredAt", _order: "DESC" });
   const locations = useQuery({ queryKey: ["locations-all"], queryFn: () => dataProvider.getResource("locations") });
   const users = useQuery({ queryKey: ["users-all"], queryFn: () => dataProvider.getResource("users") });
-  const tools = useQuery({ queryKey: ["tools-all"], queryFn: () => dataProvider.getResource("tools") });
-
+  // Назви лише тих інструментів, що є у звітах на екрані.
+  const toolIds = useMemo(() => [...new Set(reports.rows.flatMap((report) => report.toolIds))], [reports.rows]);
+  const { data: tools } = useGetMany("tools", { ids: toolIds }, { enabled: toolIds.length > 0 });
   const toolTitles = useMemo(
-    () => Object.fromEntries((tools.data ?? []).map((t) => [t.id, t.serialNumber || tr("WorkReportsPage.bez_nomera")])),
-    [tools.data],
+    () => Object.fromEntries((tools ?? []).map((t) => [t.id, t.serialNumber || tr("WorkReportsPage.bez_nomera")])),
+    [tools],
   );
 
   const exportPdf = async () => {

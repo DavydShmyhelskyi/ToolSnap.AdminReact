@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
 import { useDataProvider, useRecordContext } from "react-admin";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Avatar, Box } from "@mui/material";
+import { useVisible } from "../hooks/useVisible";
+import { base64Of, filesQuery } from "./fileQueries";
 import ImageRoundedIcon from "@mui/icons-material/ImageRounded";
 import BuildRoundedIcon from "@mui/icons-material/BuildRounded";
 import LocalShippingRoundedIcon from "@mui/icons-material/LocalShippingRounded";
@@ -20,27 +21,11 @@ const shrink = async (blob, size) => {
   return canvas.toDataURL("image/jpeg", 0.8);
 };
 
-// Фото просимо, лише коли рядок наблизився до видимої частини сторінки.
-const useVisible = () => {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(() => typeof IntersectionObserver === "undefined");
-  useEffect(() => {
-    if (visible || !ref.current) return undefined;
-    const observer = new IntersectionObserver(
-      (entries) => entries.some((e) => e.isIntersecting) && setVisible(true),
-      { rootMargin: "150px" }
-    );
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [visible]);
-  return [ref, visible];
-};
-
 // Сервер віддає фото сесії чи інструмента списком (base64): беремо саме те, що в рядку.
-const fromList = async (dataProvider, path, name) => {
-  const files = await dataProvider.getResource(path);
+const fromList = async (client, dataProvider, path, name) => {
+  const files = await client.fetchQuery(filesQuery(dataProvider, path));
   const file = files.find((f) => f.fileName === name) ?? files[0];
-  const base64 = file?.content ?? file?.contentBase64;
+  const base64 = base64Of(file);
   return new Blob(base64 ? [Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))] : []);
 };
 
@@ -54,12 +39,13 @@ const KINDS = {
 /** Мініатюра інструмента чи техніки; без фото — значок. Назва поруч у рядку, тож alt порожній. */
 export const Thumb = ({ kind = "tool", id, name, size = 36 }) => {
   const dataProvider = useDataProvider();
+  const client = useQueryClient();
   const [ref, visible] = useVisible();
   const { path, list, Icon } = KINDS[kind];
   const { data } = useQuery({
     queryKey: ["cover", kind, id, name],
     queryFn: async () => {
-      const blob = list ? await fromList(dataProvider, list(id), name) : await dataProvider.getBlob(path(id));
+      const blob = list ? await fromList(client, dataProvider, list(id), name) : await dataProvider.getBlob(path(id));
       return blob.size > 0 ? shrink(blob, size * 2) : null;
     },
     enabled: visible && Boolean(id),

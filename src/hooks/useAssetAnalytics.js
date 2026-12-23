@@ -6,7 +6,7 @@ import { tr } from "../i18n";
 // тягне таблиця (react-admin кешує однакові запити, тому додаткових звернень
 // до сервера немає). Параметри запитів мусять збігатися з ToolHoldingFields /
 // VehicleFields, інакше кеш не спільний.
-const BIG_PAGE = { pagination: { page: 1, perPage: 1000 } };
+const BIG_PAGE = { pagination: { page: 1, perPage: 5000 } };
 const BY_TAKEN = { ...BIG_PAGE, sort: { field: "takenAt", order: "DESC" } };
 
 const DAY = 1000 * 60 * 60 * 24;
@@ -21,18 +21,18 @@ export const formatDays = (days) => {
 
 /**
  * Показники по інструменту: скільки разів видавався, час у роботі,
- * простій, поточна видача й прострочення.
+ * простій, поточна видача й прострочення. Передачі потрібні лише картці інструмента.
  */
-export const useToolAnalytics = (toolId) => {
+export const useToolAnalytics = (toolId, { withTransfers = true } = {}) => {
   // Поточний час — через useNow (Date.now() у рендері порушує чистоту).
   const now = useNow();
   const { data: assignments, isLoading } = useGetList(
     "tool-assignments",
-    { ...BY_TAKEN, pagination: { page: 1, perPage: 500 }, filter: { toolId } },
+    { ...BY_TAKEN, filter: { toolId } },
     { enabled: Boolean(toolId) }
   );
 
-  const { data: transfers } = useGetList("tool-transfers", BIG_PAGE, { enabled: Boolean(toolId) });
+  const { data: transfers } = useGetList("tool-transfers", BIG_PAGE, { enabled: withTransfers && Boolean(toolId) });
 
   // Скасована видача — не використання й не повернення.
   const mine = (assignments ?? []).filter((a) => a.toolId === toolId && !a.cancelledAt);
@@ -82,7 +82,9 @@ export const useVehicleAnalytics = (vehicleId) => {
   const mine = (assignments ?? []).filter((a) => a.vehicleId === vehicleId);
   const active = mine.find((a) => !a.returnedAt) ?? null;
 
+  // Відхилений чи ще не підтверджений чек — не витрата (так само рахує «Огляд»).
   const myFuel = (fuelLogs ?? []).filter((f) => f.vehicleId === vehicleId);
+  const approved = myFuel.filter((f) => f.status === "Approved");
   const myMaintenance = (maintenance ?? []).filter((m) => m.vehicleId === vehicleId);
 
   const workedDays = mine.reduce((sum, a) => {
@@ -112,8 +114,8 @@ export const useVehicleAnalytics = (vehicleId) => {
     workedDays: Math.round(workedDays / DAY),
     idleDays: active ? null : lastReturn ? daysBetween(lastReturn, now) : null,
     usage: usageValues.length ? Math.max(...usageValues) : null,
-    fuelLiters: myFuel.reduce((sum, f) => sum + (Number(f.liters) || 0), 0),
-    fuelCost: myFuel.reduce((sum, f) => sum + (Number(f.amount) || 0), 0),
+    fuelLiters: approved.reduce((sum, f) => sum + (Number(f.liters) || 0), 0),
+    fuelCost: approved.reduce((sum, f) => sum + (Number(f.amount) || 0), 0),
     maintenanceCount: myMaintenance.length,
     maintenanceCost: myMaintenance.reduce((sum, m) => sum + (Number(m.cost) || 0), 0),
     pendingFuelLogs: myFuel.filter((f) => f.status === "Pending").length,
