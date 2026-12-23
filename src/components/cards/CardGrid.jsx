@@ -46,10 +46,10 @@ export const CardGrid = ({ children, minWidth = 268 }) => {
 // Один короткий показник у картці: підпис + значення.
 export const CardMetric = ({ label, value, color = "text.primary" }) => (
   <Box sx={{ display: "grid", gap: 0.125, minWidth: 0, alignContent: "space-between" }}>
-    <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.25, overflowWrap: "anywhere" }}>
+    <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.25 }}>
       {label}
     </Typography>
-    <Typography variant="body2" sx={{ fontWeight: 700, color, lineHeight: 1.25, overflowWrap: "anywhere" }}>
+    <Typography variant="body2" sx={{ fontWeight: 700, color, lineHeight: 1.25 }}>
       {value}
     </Typography>
   </Box>
@@ -65,7 +65,8 @@ export const CardMetrics = ({ children, columns = 3 }) => (
       borderColor: "divider",
       display: "grid",
       gap: 1,
-      gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+      // За вмістом, а не порівну: «Напрацювання» й «Закріплена» не діляться посеред слова.
+      gridTemplateColumns: `repeat(${columns}, auto)`,
     }}
   >
     {children}

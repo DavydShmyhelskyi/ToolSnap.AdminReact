@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import {
   Box,
@@ -18,10 +18,7 @@ import { tr } from "../../i18n";
 const MapClickHandler = ({ onCoordinateSelect }) => {
   useMapEvents({
     click(e) {
-      onCoordinateSelect({
-        latitude: e.latlng.lat,
-        longitude: e.latlng.lng,
-      });
+      onCoordinateSelect({ latitude: e.latlng.lat, longitude: e.latlng.lng }, e.target.getZoom());
     },
   });
   return null;
@@ -61,6 +58,7 @@ export const MapPicker = ({
   const [results, setResults] = useState(null);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
+  const lastPick = useRef(0); // номер останньої вибраної точки
 
   const handleSearch = async () => {
     if (!query.trim() || isSearching) return;
@@ -78,6 +76,8 @@ export const MapPicker = ({
 
   const handleResultSelect = (result) => {
     const coords = { latitude: Number(result.lat), longitude: Number(result.lon) };
+    lastPick.current += 1;
+    setIsLoadingAddress(false);
     setMarkerPosition([coords.latitude, coords.longitude]);
     setZoom(17);
     setResults(null);
@@ -85,17 +85,21 @@ export const MapPicker = ({
     onAddressUpdate?.(formatAddress(result.address, result.display_name.split(",")[0]));
   };
 
-  const handleMapClick = async (coords) => {
+  const handleMapClick = async (coords, currentZoom) => {
+    const pick = ++lastPick.current;
     setMarkerPosition([coords.latitude, coords.longitude]);
+    setZoom(currentZoom); // масштаб, який людина виставила сама, лишається
     onCoordinateSelect(coords);
     
     // Отримуємо адресу за координатами
     if (onAddressUpdate) {
       setIsLoadingAddress(true);
       const addressData = await reverseGeocode(coords.latitude, coords.longitude);
-      if (addressData) {
-        onAddressUpdate(formatAddress(addressData));
-      }
+      // Поки чекали, вибрали іншу точку: ця адреса вже не від неї.
+      if (pick !== lastPick.current) return;
+      // Точка без вулиці (поле, двір, будмайданчик) не стирає адресу, яку ввели руками.
+      const address = formatAddress(addressData);
+      if (address) onAddressUpdate(address);
       setIsLoadingAddress(false);
     }
   };

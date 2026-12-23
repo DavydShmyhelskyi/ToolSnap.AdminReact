@@ -156,7 +156,8 @@ const Company = ({ set, reload }) => {
 
   return (
     <Box sx={{ display: "grid", gap: 4 }}>
-      <Alert severity="info" sx={{ flexWrap: { xs: "wrap", sm: "nowrap" }, "& .MuiAlert-message": { flex: 1 } }}
+      <Alert severity="info" sx={{ flexWrap: { xs: "wrap", sm: "nowrap" }, "& .MuiAlert-message": { flex: 1, minWidth: 0 },
+        "& .MuiAlert-action": { flexBasis: { xs: "100%", sm: "auto" }, ml: { sm: "auto" }, pl: { xs: 3, sm: 2 } } }}
         // Гостю компанії її запити недоступні.
         action={!developerCompany() && <Button component={Link} to="/requests" color="inherit" size="small" sx={{ whiteSpace: "nowrap" }}>{tr("requests.title")}</Button>}>
         {tr("contours.hint")}

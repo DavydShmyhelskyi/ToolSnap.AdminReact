@@ -13,9 +13,11 @@ import { isAppDeveloper, roleLabel } from '../../utils/roles';
 import { isStrongPassword } from '../../utils/password';
 import { AccentPicker, ModeToggle } from '../../components/ThemeChoices';
 import { languageOptions, useLanguageSettings } from '../../features/translations/languageSettings';
+import { showcaseHeaders, showcaseUser } from '../../features/showcase/showcase';
 import { currentLanguage, dateLocale, tr } from '../../i18n';
 
-const authorized = async () => ({ Authorization: `Bearer ${await tokenManager.ensureAccessToken()}` });
+// У режимі презентації фото — вигаданої людини, а не самого розробника.
+const authorized = async () => ({ Authorization: `Bearer ${await tokenManager.ensureAccessToken()}`, ...showcaseHeaders() });
 
 // Картка розділу: заголовок, за потреби пояснення під ним і вміст.
 const Section = ({ title, hint, children }) => (
@@ -431,7 +433,8 @@ export const ProfilePage = () => {
   const saved = (fullName) => {
     setProfile((current) => ({ ...current, fullName }));
     const info = tokenManager.getUserInfo();
-    if (info) tokenManager.setUserInfo({ ...info, fullName });
+    // У показі перейменували вигадану людину: ім'я розробника лишається його власним.
+    if (info && !showcaseUser()) tokenManager.setUserInfo({ ...info, fullName });
     refetch?.();
   };
 
