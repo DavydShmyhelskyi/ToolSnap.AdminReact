@@ -12,6 +12,7 @@ import {
 } from "react-admin";
 import { SearchSelect } from "../../components/SearchSelect";
 import { CompanyEntryButtons } from "../../components/CompanyEntryButtons";
+import { useDictionaryRowClick } from "../../components/dictionaryRow";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
@@ -54,7 +55,7 @@ const filters = [
 
 export const VehicleModelList = () => (
   <List pagination={<ListPagination />} actions={<VehicleModelListActions />} filters={filters} title={tr("VehicleModelList.modeli_tekhniky")}>
-    <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
+    <Datagrid rowClick={useDictionaryRowClick()} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("VehicleModelList.model")} />
 

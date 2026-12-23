@@ -9,6 +9,7 @@ import {
   CreateButton,
 } from "react-admin";
 import { CompanyEntryButtons } from "../../components/CompanyEntryButtons";
+import { useDictionaryRowClick } from "../../components/dictionaryRow";
 import { ExportButton } from "../../components/ExportButton";
 
 import { ListPagination } from "../../components/ListPagination";
@@ -35,7 +36,7 @@ const filters = [<SearchInput source="q" alwaysOn placeholder={tr("BrandList.pos
 
 export const BrandList = () => (
   <List pagination={<ListPagination />} actions={<BrandListActions />} filters={filters} title={tr("BrandList.brendy")}>
-    <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
+    <Datagrid rowClick={useDictionaryRowClick()} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("BrandList.brend")} />
       <CompanyEntryButtons />

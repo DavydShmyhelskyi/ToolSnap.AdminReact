@@ -2,16 +2,102 @@ import { useState } from "react";
 import { Title, useDataProvider, useNotify } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Alert, Box, Button, Card, CardContent, Checkbox, Chip, FormControlLabel, MenuItem, Table, TableBody,
+  Alert, Box, Button, Card, CardContent, Checkbox, Chip, Collapse, FormControlLabel, IconButton, MenuItem, Table, TableBody,
   TableCell, TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import { accessTree } from "../../admin/layout/menuTree";
 import { dateLocale, tr } from "../../i18n";
 import { HiddenLabel } from "../../components/ColumnLabel";
 
 const HOURS = [1, 8, 24, 72, 168, 720];
 const moment = (value) => (value ? new Date(value).toLocaleString(dateLocale()) : "—");
 
-// Дерево, таке саме як меню: галочка на папці вибирає всі пункти, рівень — перегляд або редагування.
+// Рядок дозволу: назва пункту меню, пояснення, рівень — перегляд або редагування.
+const AccessRow = ({ row, level, onToggle, onLevel }) => {
+  const name = tr(row.label);
+  const details = tr(`devaccess.item.${row.key}`);
+  const hint = [...(details !== name ? [details] : []), ...row.also.map((label) => tr(label))].join(" · ");
+  return (
+    <Box sx={{ display: "flex", gap: 1, alignItems: "center", minHeight: 42 }}>
+      <FormControlLabel
+        sx={{ flex: 1, minWidth: 0, mr: 0 }}
+        label={
+          <>
+            <Typography component="span" sx={{ display: "block", lineHeight: 1.3 }}>{name}</Typography>
+            {hint && <Typography component="span" variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.3 }}>{hint}</Typography>}
+          </>
+        }
+        control={<Checkbox checked={Boolean(level)} onChange={(e) => onToggle([row], e.target.checked)} />}
+      />
+      {row.sensitive && <Chip size="small" color="warning" label={tr("devaccess.sensitive")} />}
+      {level && (
+        <TextField select size="small" value={level} slotProps={{ htmlInput: { "aria-label": name } }}
+          onChange={(e) => onLevel(row.key, e.target.value)}>
+          {row.canView && <MenuItem value="view">{tr("devaccess.view")}</MenuItem>}
+          {row.canEdit && <MenuItem value="edit">{tr("devaccess.edit")}</MenuItem>}
+        </TextField>
+      )}
+    </Box>
+  );
+};
+
+// Дерево, таке саме як меню (admin/layout/menuTree.js): галочка на гілці вибирає всі її пункти.
+const AccessTree = ({ sections, chosen, onToggle, onLevel }) => {
+  const [closed, setClosed] = useState(() => new Set());
+  const flip = (key) => setClosed((current) => {
+    const next = new Set(current);
+    if (!next.delete(key)) next.add(key);
+    return next;
+  });
+
+  return (
+    <Box sx={{ maxWidth: 760 }}>
+      {accessTree(sections).map((node) => {
+        // Стрілка займає колонку і в пунктів без гілки: галочки всіх рядків верхнього рівня стоять рівно.
+        if (!node.children)
+          return (
+            <Box key={node.key} sx={{ pl: 5 }}>
+              <AccessRow row={node} level={chosen[node.key]} onToggle={onToggle} onLevel={onLevel} />
+            </Box>
+          );
+        const count = node.children.filter((row) => chosen[row.key]).length;
+        const open = !closed.has(node.key);
+        const name = tr(node.label);
+        return (
+          <Box key={node.key} role="group" aria-label={name}>
+            <Box sx={{ display: "flex", alignItems: "center" }}>
+              <IconButton size="small" aria-expanded={open} onClick={() => flip(node.key)}
+                aria-label={tr(open ? "menu.collapse_branch" : "menu.expand_branch", { name })} sx={{ width: 40 }}>
+                <ChevronRightRoundedIcon fontSize="small"
+                  sx={{ transform: open ? "rotate(90deg)" : "none", transition: "transform 180ms ease" }} />
+              </IconButton>
+              <FormControlLabel
+                label={<strong>{name}</strong>}
+                control={
+                  <Checkbox
+                    checked={count === node.children.length}
+                    indeterminate={count > 0 && count < node.children.length}
+                    onChange={(e) => onToggle(node.children, e.target.checked)}
+                  />
+                }
+              />
+              <Typography variant="body2" color="text.secondary">{count} / {node.children.length}</Typography>
+            </Box>
+            <Collapse in={open} unmountOnExit>
+              <Box sx={{ pl: 9 }}>
+                {node.children.map((row) => (
+                  <AccessRow key={row.key} row={row} level={chosen[row.key]} onToggle={onToggle} onLevel={onLevel} />
+                ))}
+              </Box>
+            </Collapse>
+          </Box>
+        );
+      })}
+    </Box>
+  );
+};
+
 export const DeveloperAccessPage = () => {
   const dataProvider = useDataProvider();
   const notify = useNotify();
@@ -22,7 +108,6 @@ export const DeveloperAccessPage = () => {
   const [code, setCode] = useState(null);
 
   const sections = tree.data ?? [];
-  const groups = [...new Set(sections.map((s) => s.group))];
   const initial = (section) => (section.canView ? "view" : "edit");
 
   const toggle = (items, checked) =>
@@ -56,54 +141,8 @@ export const DeveloperAccessPage = () => {
       <Title title={tr("devaccess.title")} />
       <Card>
         <CardContent sx={{ display: "grid", gap: 1 }}>
-          {/* Папки меню стовпчиками, щоб широкий екран не був порожнім. */}
-          <Box sx={{ display: "grid", gap: 2, alignItems: "start",
-            gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 440px), 1fr))" }}>
-          {groups.map((group) => {
-            const items = sections.filter((s) => s.group === group);
-            const count = items.filter((s) => chosen[s.key]).length;
-            return (
-              <Box key={group}>
-                <FormControlLabel
-                  label={<strong>{tr(`devaccess.group.${group}`)}</strong>}
-                  control={
-                    <Checkbox
-                      checked={count === items.length}
-                      indeterminate={count > 0 && count < items.length}
-                      onChange={(e) => toggle(items, e.target.checked)}
-                    />
-                  }
-                />
-                <Box sx={{ pl: 4, display: "grid" }}>
-                  {items.map((s) => (
-                    <Box key={s.key} sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-                      <FormControlLabel
-                        sx={{ flex: 1, minWidth: 0 }}
-                        label={tr(`devaccess.item.${s.key}`)}
-                        control={
-                          <Checkbox checked={Boolean(chosen[s.key])} onChange={(e) => toggle([s], e.target.checked)} />
-                        }
-                      />
-                      {s.sensitive && <Chip size="small" color="warning" label={tr("devaccess.sensitive")} />}
-                      {chosen[s.key] && (
-                        <TextField
-                          select
-                          size="small"
-                          value={chosen[s.key]}
-                          slotProps={{ htmlInput: { "aria-label": tr(`devaccess.item.${s.key}`) } }}
-                          onChange={(e) => setChosen((c) => ({ ...c, [s.key]: e.target.value }))}
-                        >
-                          {s.canView && <MenuItem value="view">{tr("devaccess.view")}</MenuItem>}
-                          {s.canEdit && <MenuItem value="edit">{tr("devaccess.edit")}</MenuItem>}
-                        </TextField>
-                      )}
-                    </Box>
-                  ))}
-                </Box>
-              </Box>
-            );
-          })}
-          </Box>
+          <AccessTree sections={sections} chosen={chosen} onToggle={toggle}
+            onLevel={(key, level) => setChosen((c) => ({ ...c, [key]: level }))} />
           <Box sx={{ display: "flex", gap: 2, alignItems: "center", mt: 1 }}>
             <TextField select size="small" label={tr("devaccess.duration")} value={hours} sx={{ minWidth: 180 }}
               onChange={(e) => setHours(Number(e.target.value))}>

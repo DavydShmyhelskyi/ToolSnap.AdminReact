@@ -2,12 +2,9 @@ import { useDataProvider, usePermissions } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import { isAppDeveloper } from "../../utils/roles";
 import { tr } from "../../i18n";
+import { MODULES } from "./moduleNames";
 
-export const MODULES = {
-  workTime: "work_time",
-  workReport: "work_report",
-  toolRental: "tool_rental",
-};
+export { MODULES };
 
 export const MODULE_INFO = {
   [MODULES.workTime]: {

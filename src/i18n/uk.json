@@ -1590,6 +1590,8 @@
   "menu.catalog": "Каталог",
   "menu.company": "Компанія та підписка",
   "menu.damage_debts": "Збитки",
+  "menu.collapse_branch": "Згорнути: %{name}",
+  "menu.expand_branch": "Розгорнути: %{name}",
   "menu.resize": "Ширина меню: тягніть або стрілками; подвійний клік — типова",
   "menu.people_places": "Люди та об'єкти",
   "menu.photos": "Фото",
