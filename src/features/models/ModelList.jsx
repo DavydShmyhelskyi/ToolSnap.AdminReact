@@ -90,9 +90,9 @@ export const ModelList = () => (
         <TextField source="title" />
       </ReferenceField>
 
-      <GenericFlagField />
+      <GenericFlagField label={<HiddenLabel id="marks" />} />
 
-      <CompanyEntryButtons />
+      <CompanyEntryButtons label={<HiddenLabel id="actions" />} />
     </Datagrid>
   </List>
 );

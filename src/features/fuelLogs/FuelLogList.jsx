@@ -79,7 +79,7 @@ const ReceiptDialog = ({ record, onClose }) => (
   <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
     <DialogTitle>{tr("FuelLogList.chek_zapravky")}</DialogTitle>
     <DialogContent>
-      <AuthImage path={`fuel-logs/${record.id}/receipt`} alt={tr("FuelLogList.chek_zapravky_2")} height={420} />
+      <AuthImage path={`fuel-logs/${record.id}/receipt`} alt={tr("FuelLogList.chek_zapravky_2")} height="60vh" fit="contain" />
     </DialogContent>
     <DialogActions>
       <Button onClick={onClose}>{tr("FuelLogList.zakryty")}</Button>

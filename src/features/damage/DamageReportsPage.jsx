@@ -5,6 +5,7 @@ import {
   Alert, Box, Button, Card, CardActionArea, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Table, TableBody,
   TableCell, TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
+import { PhotoButton } from "../../components/PhotoButton";
 import { AuthImage } from "../../components/AuthImage";
 import { LoadMore } from "../../components/LoadMore";
 import { useChunked } from "../../components/useChunked";
@@ -23,15 +24,31 @@ const SEVERITY_COLOR = { minor: "default", partial: "warning", broken: "error" }
 const moment = (value) => (value ? new Date(value).toLocaleString(dateLocale()) : "—");
 const days = (from) => Math.floor((Date.now() - new Date(from).getTime()) / 86_400_000);
 
-const Photos = ({ sessionId, label }) =>
-  sessionId ? (
+// Усі фото сесії; дотик відкриває фото цілком.
+const Photos = ({ sessionId, label }) => {
+  const [count, setCount] = useState(1);
+  const [opened, setOpened] = useState(null);
+  if (!sessionId) return null;
+  const path = `photos-for-detection/session/${sessionId}/files`;
+  return (
     <Box>
       <Typography variant="caption" color="text.secondary">{label}</Typography>
       <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-        <AuthImage path={`photos-for-detection/session/${sessionId}/files`} mode="json" height={96} alt={label} />
+        {Array.from({ length: count }, (_, index) => (
+          <PhotoButton key={index} width={128} label={`${label}: ${tr("damage.open_photo", { index: index + 1 })}`} onClick={() => setOpened(index)}>
+            <AuthImage path={path} mode="json" index={index} height={96} alt="" onLoaded={index === 0 ? setCount : undefined} />
+          </PhotoButton>
+        ))}
       </Box>
+      {opened !== null && (
+        <Dialog open onClose={() => setOpened(null)} maxWidth="md" fullWidth slotProps={{ paper: { "aria-label": label } }}>
+          <DialogContent sx={{ p: 1 }}><AuthImage path={path} mode="json" index={opened} height="70vh" fit="contain" alt={label} /></DialogContent>
+          <DialogActions><Button onClick={() => setOpened(null)}>{tr("damage.close")}</Button></DialogActions>
+        </Dialog>
+      )}
     </Box>
-  ) : null;
+  );
+};
 
 // Рішення по репорту: борг виникає лише тут, коли адміністратор вибрав платника й сам вписав суму.
 const DecideDialog = ({ id, names, maintenance, onClose }) => {

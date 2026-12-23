@@ -36,7 +36,7 @@ const EVENT_TEXT = { take: "charts.event_take", return: "charts.event_return", d
 const EventFeed = ({ query }) => (
   <Card sx={{ height: "100%" }}>
     <CardContent>
-      <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 700, mb: 1.5 }}>{tr("charts.events")}</Typography>
+      <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, mb: 1.5 }}>{tr("charts.events")}</Typography>
       {query.isError ? (
         <Typography color="text.secondary">{tr("Dashboard.ne_vdalosia_zavantazhyty_onovit")}</Typography>
       ) : !query.data ? (
@@ -152,7 +152,7 @@ export const MainCharts = ({ visiting = false, summary, fleet, fleetLoading, fle
       <Box sx={{ gridColumn: { lg: "span 7" } }}>
         <Card sx={{ height: "100%" }}>
           <CardContent>
-            <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 700, mb: 1.5 }}>{tr("charts.places")}</Typography>
+            <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, mb: 1.5 }}>{tr("charts.places")}</Typography>
             <Suspense fallback={<Skeleton variant="rounded" height={380} />}>
               <LocationMapView locations={places.data?.filter((p) => p.isActive !== false)} height={380} mb={0} />
             </Suspense>
