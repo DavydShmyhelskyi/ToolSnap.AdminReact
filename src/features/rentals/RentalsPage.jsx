@@ -323,7 +323,7 @@ const RentalCard = ({ rental, onChanged }) => {
           </Typography>
           {open && (
             <>
-              <Button color="inherit" disabled={busy || rental.items.some((i) => i.returnedAt)}
+              <Button color="inherit" disabled={busy || rental.items.some((i) => i.handedOverAt || i.returnedAt)}
                 onClick={() => send("POST", `rentals/${rental.id}/cancel`, {}, tr("RentalsPage.orendu_skasovano"))}>
                 {tr("RentalsPage.skasuvaty")}
               </Button>
