@@ -1,5 +1,4 @@
 import { API_URL } from "../config";
-import { SHOWCASE_KEY } from "../features/showcase/showcase";
 import { tr } from "../i18n";
 
 // Токен доступу живе лише в пам'яті вкладки: зі сховища браузера його міг би прочитати будь-який
@@ -11,6 +10,8 @@ localStorage.removeItem("refresh_token");
 const USER_INFO_KEY = "user_info";
 // Компанія, у яку зайшов розробник (features/developer/company.js): діє лише в межах його сесії.
 export const DEVELOPER_COMPANY_KEY = "toolsnap.developerCompany";
+// Вигадана людина, від імені якої йде показ (features/showcase/showcase.js).
+export const SHOWCASE_KEY = "toolsnap.showcase";
 
 // Refresh lock to prevent multiple simultaneous refresh requests
 let refreshPromise = null;

@@ -121,7 +121,7 @@ export const panelRoutes = (permissions) => {
       <Route path="/requests" element={<RequestsPage />} />
       {hasAccess(permissions, "people") && <Route path="/edit-policy" element={<EditPolicyPage />} />}
       {hasAccess(permissions, "reports") && <Route path="/damage-reports" element={<DamageReportsPage />} />}
-      {hasAccess(permissions, "people") && <Route path="/showcase" element={<ShowcasePage />} />}
+      {hasAccess(permissions, "system") && <Route path="/showcase" element={<ShowcasePage />} />}
       <Route path="/contours" element={<ContoursPage />} />
       {permissions === ROLE_OWNER && <Route path="/developer-access" element={<DeveloperAccessPage />} />}
       {hasAccess(permissions, "system") && <Route path="/developer-companies" element={<DeveloperCompaniesPage />} />}

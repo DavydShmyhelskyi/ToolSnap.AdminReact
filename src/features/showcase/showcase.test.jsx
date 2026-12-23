@@ -10,7 +10,8 @@ vi.mock("react-admin", () => ({
 import { fetchWithRetry } from "../../admin/dataProvider";
 import { tokenManager } from "../../utils/tokenManager";
 import { ShowcaseBanner, ShowcasePage } from "./ShowcaseControls";
-import { showcaseUser } from "./showcase";
+import { showcaseRole, showcaseUser } from "./showcase";
+import authProvider from "../../admin/authProvider";
 
 const users = [{ id: "w1", fullName: "Андрій", role: "worker" }, { id: "o1", fullName: "Олена", role: "owner" }];
 const assign = vi.fn();
@@ -19,6 +20,8 @@ describe("режим презентації", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.sessionStorage.clear();
+    tokenManager.setAccessToken("a.b.c");
+    tokenManager.setUserInfo({ id: "d1", role: "appdeveloper" });
     vi.stubGlobal("location", { ...window.location, assign });
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -34,7 +37,7 @@ describe("режим презентації", () => {
     await turnOn();
 
     expect(sendJson).toHaveBeenCalledWith("POST", "showcase", {});
-    expect(showcaseUser()).toEqual({ id: "o1", name: "Олена" });
+    expect(showcaseUser()).toEqual({ id: "o1", name: "Олена", role: "owner" });
   });
 
   it("поки ввімкнено, кожен запит іде в презентацію, а після виходу — ні", async () => {
@@ -49,6 +52,29 @@ describe("режим презентації", () => {
     fireEvent.click(screen.getByRole("button", { name: "Вийти з режиму" }));
     await fetchWithRetry("/api/tools");
     expect(fetch.mock.calls[1][1].headers).not.toHaveProperty("X-Showcase-User");
+  });
+
+  it("меню й права — вигаданої людини, після виходу — розробника", async () => {
+    expect(await authProvider.getPermissions()).toBe("appdeveloper");
+    await turnOn();
+    expect([showcaseRole(), await authProvider.getPermissions()]).toEqual(["owner", "owner"]);
+
+    render(<ShowcaseBanner />);
+    fireEvent.click(screen.getByRole("button", { name: "Вийти з режиму" }));
+    expect(await authProvider.getPermissions()).toBe("appdeveloper");
+  });
+
+  it.each(["owner", "admin", "worker"])("%s: запис зі старої версії не діє, смуги немає", async (role) => {
+    await turnOn();
+    tokenManager.setUserInfo({ id: "x1", role });
+    const fetch = vi.fn().mockResolvedValue(new Response("[]"));
+    vi.stubGlobal("fetch", fetch);
+
+    await fetchWithRetry("/api/tools");
+    expect(fetch.mock.calls[0][1].headers).not.toHaveProperty("X-Showcase-User");
+    const { container } = render(<ShowcaseBanner />);
+    expect(container).toBeEmptyDOMElement();
+    expect(await authProvider.getPermissions()).toBe(role);
   });
 
   it("скидання питає підтвердження; завершений на сервері режим вимикається сам", async () => {
