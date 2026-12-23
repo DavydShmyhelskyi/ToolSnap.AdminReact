@@ -7,7 +7,7 @@ export const loadPdfMake = () => {
     .then(([make, fonts]) => {
       const pdfMake = make.default ?? make;
       const files = fonts.default ?? fonts;
-      pdfMake.vfs = files.pdfMake?.vfs ?? files.vfs ?? files;
+      pdfMake.addVirtualFileSystem(files);
       return pdfMake;
     })
     .catch((error) => {

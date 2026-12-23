@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ExcelJS from "exceljs";
-import { buildXLSX, readVisibleTable } from "./exportUtils";
+import { buildXLSX, loadPdfMake, readVisibleTable } from "./exportUtils";
 
 // Другорядні колонки на вузькому екрані приховані стилями, але експорт має їх містити.
 describe("Експорт таблиці", () => {
@@ -34,5 +34,12 @@ describe("Експорт таблиці", () => {
     expect(sheet.getCell("A3").value).toBe("=1+1");
     expect(sheet.views[0]).toMatchObject({ state: "frozen", ySplit: 1 });
     expect(sheet.name.length).toBeLessThanOrEqual(31);
+  });
+
+  it("PDF збирається зі своїми шрифтами, зокрема жирним і кирилицею", async () => {
+    const pdfMake = await loadPdfMake();
+    const buffer = await pdfMake.createPdf({ content: [{ text: "Видачі", bold: true }, "їжак ₴"] }).getBuffer();
+
+    expect(new TextDecoder().decode(buffer.slice(0, 5))).toBe("%PDF-");
   });
 });
