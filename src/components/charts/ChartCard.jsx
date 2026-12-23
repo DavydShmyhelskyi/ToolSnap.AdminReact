@@ -12,7 +12,7 @@ export const ChartCard = ({ title, hint, loading, error, empty, columns, rows, c
       <CardContent sx={{ display: "flex", flexDirection: "column", gap: 1.5, height: "100%" }}>
         <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-            <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 700 }}>{title}</Typography>
+            <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700 }}>{title}</Typography>
             {hint && <Typography variant="body2" color="text.secondary">{hint}</Typography>}
           </Box>
           {!loading && !error && !empty && (

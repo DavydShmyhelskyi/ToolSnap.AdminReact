@@ -101,7 +101,7 @@ export const HistoryTimeline = ({ events, selectedKey, onSelect, title, maxHeigh
           </Typography>
         </CardContent>
       ) : (
-        <List dense sx={{ flex: 1, minHeight: 0, overflowY: "auto", mt: 1 }}>
+        <List component="div" dense sx={{ flex: 1, minHeight: 0, overflowY: "auto", mt: 1 }}>
           {events.map((event) => {
             const selected = event.key === selectedKey;
 
