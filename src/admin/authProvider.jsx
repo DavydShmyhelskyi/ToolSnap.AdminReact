@@ -1,4 +1,5 @@
 import { developerCompany } from "../features/developer/company";
+import { showcaseRole } from "../features/showcase/showcase";
 import { tokenManager } from "../utils/tokenManager";
 import { isAllowedInAdmin, isAppDeveloper, normalizeRole, ROLE_ADMIN } from "../utils/roles";
 import { API_URL } from "../config";
@@ -270,6 +271,8 @@ const authProvider = {
     const user = tokenManager.getUserInfo();
     if (!user) return Promise.resolve(null);
     const role = normalizeRole(user.role);
+    // Під час показу меню й права — вигаданої людини; після виходу — знову розробника.
+    if (showcaseRole()) return Promise.resolve(showcaseRole());
     // Розробник у вибраній компанії бачить панель як адміністратор; зайве відсікають меню й сервер.
     return Promise.resolve(isAppDeveloper(role) && developerCompany() ? ROLE_ADMIN : role);
   },

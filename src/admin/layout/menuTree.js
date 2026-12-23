@@ -2,7 +2,8 @@
 // Вузол: key, label (ключ перекладу), icon; гілка має children, пункт — to.
 //   access — ключ дозволу розробника (сервер: DeveloperPermissions). Без нього розробникові в чужій
 //            компанії пункт не показується.
-//   area   — зона ролі (utils/roles.js); owner — лише замовник; module — лише з увімкненим модулем.
+//   area   — зона ролі (utils/roles.js); owner — лише замовник; module — лише з увімкненим модулем;
+//   real   — лише для справжньої компанії: під час показу сервер цих сторінок не віддає.
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
 import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
 import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
@@ -119,14 +120,13 @@ export const COMPANY_TREE = [
   ]),
   branch("settings", "menu.settings", SettingsSuggestRoundedIcon, [
     dictionaries({ area: "catalog" }),
-    item("/requests", "requests.title", SupportAgentRoundedIcon, { area: "people" }),
+    item("/requests", "requests.title", SupportAgentRoundedIcon, { area: "people", real: true }),
     item("/contours", "contours.title", PhotoCameraRoundedIcon, { access: "settings.contours", area: "catalog" }),
     item("/import", "Menu.import_z_excel", UploadFileRoundedIcon, { access: "settings.import", area: "people" }),
     item("/edit-policy", "editpolicy.title", ScheduleRoundedIcon, { access: "people.hours", area: "people" }),
-    item("/showcase", "showcase.title", SlideshowRoundedIcon, { area: "people" }),
     item("/modules", "Menu.moduli", ExtensionRoundedIcon, { access: "settings.modules", owner: true }),
     item("/company", "menu.company", ApartmentRoundedIcon, { owner: true }),
-    item("/developer-access", "devaccess.title", KeyRoundedIcon, { owner: true }),
+    item("/developer-access", "devaccess.title", KeyRoundedIcon, { owner: true, real: true }),
   ]),
 ];
 
@@ -142,6 +142,7 @@ export const DEVELOPER_TREE = [
     item("/developer-companies", "devaccess.companies", ApartmentRoundedIcon),
     item("/contours", "contours.title", PhotoCameraRoundedIcon),
     item("/requests", "requests.title", SupportAgentRoundedIcon),
+    item("/showcase", "showcase.title", SlideshowRoundedIcon),
   ]),
 ];
 
@@ -155,12 +156,13 @@ const prune = (nodes, allowed) =>
 
 /**
  * Дерево для ролі. visiting — доступ, з яким розробник зайшов у компанію (або null);
- * isEnabled — чи ввімкнено модуль компанії.
+ * showcase — іде показ вигаданої компанії; isEnabled — чи ввімкнено модуль компанії.
  */
-export const treeFor = (role, { visiting = null, isEnabled = () => true } = {}) => {
+export const treeFor = (role, { visiting = null, showcase = false, isEnabled = () => true } = {}) => {
   if (isAppDeveloper(role)) return DEVELOPER_TREE;
   return prune(COMPANY_TREE, (node) => {
     if (node === overview) return true;
+    if (node.real && showcase) return false;
     if (node.area && !hasAccess(role, node.area)) return false;
     if (node.module && !isEnabled(node.module)) return false;
     // Пункт без ключа дозволу розробникові-гостю не показується ніколи.

@@ -20,6 +20,7 @@ import { useModules } from "../../features/modules/useModules";
 import { useAttention } from "../../features/attention/useAttention";
 import { useNarrowScreen } from "../../hooks/useNarrowScreen";
 import { developerCompany } from "../../features/developer/company";
+import { showcaseUser } from "../../features/showcase/showcase";
 import { tokenManager } from "../../utils/tokenManager";
 import { tr } from "../../i18n";
 import { branchesTo, flatten, matches, treeFor } from "./menuTree";
@@ -241,7 +242,7 @@ export const CustomMenu = () => {
   const [flyout, setFlyout] = useState(null);
 
   // Розробник у чужій компанії бачить лише видані йому пункти.
-  const tree = treeFor(permissions, { visiting: developerCompany(), isEnabled });
+  const tree = treeFor(permissions, { visiting: developerCompany(), showcase: Boolean(showcaseUser()), isEnabled });
 
   // Перейшли до іншого пункту (зокрема посиланням зі сторінки) — його гілка розгортається. Згорнути
   // її вручну можна: доки пункт той самий, вона так і лишиться.
