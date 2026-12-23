@@ -11,7 +11,9 @@ import '@fontsource/manrope/800.css';
 import './index.css';
 import { refreshDictionary } from './i18n';
 import { API_URL } from './config';
+import { reloadOnStaleBuild } from './admin/lazyPage';
 
+reloadOnStaleBuild();
 refreshDictionary(API_URL);
 
 ReactDOM.createRoot(document.getElementById('root')).render(

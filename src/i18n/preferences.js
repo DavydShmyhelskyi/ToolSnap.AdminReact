@@ -14,7 +14,14 @@ export const savePreferences = async (preferences) => {
   }
 };
 
-export const loadPreferences = async () => {
+// Тему, мову й мову компанії читають різні частини сторінки одночасно: їм вистачає одного запиту.
+let loading = null;
+export const loadPreferences = () => {
+  loading ??= read().finally(() => { loading = null; });
+  return loading;
+};
+
+const read = async () => {
   try {
     const response = await fetchWithRetry(`${API_URL}/auth/preferences`, { method: "GET" });
     return response.ok ? await response.json() : null;

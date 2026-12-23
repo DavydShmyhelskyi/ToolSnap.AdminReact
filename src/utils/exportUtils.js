@@ -1,21 +1,22 @@
-import pdfMake from "pdfmake/build/pdfmake";
-import pdfFonts from "pdfmake/build/vfs_fonts.js";
 import { dateLocale, tr } from "../i18n";
 
-// Initialize vfs fonts with flexible structure detection
-try {
-  // Try multiple possible structures for the vfs object
-  if (pdfFonts?.pdfMake?.vfs) {
-    pdfMake.vfs = pdfFonts.pdfMake.vfs;
-  } else if (pdfFonts?.vfs) {
-    pdfMake.vfs = pdfFonts.vfs;
-  } else if (pdfFonts && typeof pdfFonts === 'object' && Object.keys(pdfFonts).length > 0) {
-    // If it's an object with vfs data directly
-    pdfMake.vfs = pdfFonts;
-  }
-} catch (error) {
-  console.error("Error initializing VFS, PDF export may fail:", error);
-}
+// pdfmake зі шрифтами важить понад 2 МБ: вантажимо, лише коли людина просить PDF.
+let pdfMakeReady = null;
+export const loadPdfMake = () => {
+  pdfMakeReady ??= Promise.all([import("pdfmake/build/pdfmake"), import("pdfmake/build/vfs_fonts.js")])
+    .then(([make, fonts]) => {
+      const pdfMake = make.default ?? make;
+      const files = fonts.default ?? fonts;
+      pdfMake.vfs = files.pdfMake?.vfs ?? files.vfs ?? files;
+      return pdfMake;
+    })
+    .catch((error) => {
+      // Невдале завантаження не запам'ятовуємо: наступна спроба почне знову.
+      pdfMakeReady = null;
+      throw error;
+    });
+  return pdfMakeReady;
+};
 
 /**
  * Знімає таблицю так, як її бачить користувач: підписи колонок і вже
@@ -127,61 +128,49 @@ export const downloadXLSX = async (table, filename = "export.xlsx", sheetName) =
   );
 };
 
-export const downloadPDF = ({ headers, rows }, filename = "export.pdf", title = tr("exportUtils.eksport_danykh")) => {
-  try {
-    if (!rows || rows.length === 0) {
-      alert(tr("exportUtils.nemaie_danykh_dlia_eksportu"));
-      return;
-    }
+export const downloadPDF = async ({ headers, rows }, filename = "export.pdf", title = tr("exportUtils.eksport_danykh")) => {
+  const tableHeader = headers.map((label) => ({ text: label, style: "tableHeader" }));
 
-    const tableHeader = headers.map((label) => ({ text: label, style: "tableHeader" }));
+  const tableBody = rows.map((row) =>
+    row.map((value) => ({ text: String(value ?? ""), style: "tableCell" }))
+  );
 
-    const tableBody = rows.map((row) =>
-      row.map((value) => ({ text: String(value ?? ""), style: "tableCell" }))
-    );
-
-    const docDefinition = {
-      pageSize: "A4",
-      pageOrientation: "landscape",
-      pageMargins: [15, 15, 15, 15],
-      content: [
-        { text: title, style: "title" },
-        {
-          text: tr("exportUtils.data_eksportu", { v1: new Date().toLocaleString(dateLocale()) }),
-          style: "subtitle",
-          margin: [0, 0, 0, 15],
-        },
-        {
-          table: {
-            headerRows: 1,
-            widths: Array(headers.length).fill("*"),
-            body: [tableHeader, ...tableBody],
-          },
-          style: "dataTable",
-        },
-      ],
-      styles: {
-        title: { fontSize: 18, bold: true, color: "black", margin: [0, 0, 0, 10] },
-        subtitle: { fontSize: 11, color: "#333", margin: [0, 0, 0, 15] },
-        tableHeader: {
-          bold: true,
-          color: "white",
-          fillColor: "#4876ee",
-          alignment: "left",
-          fontSize: 10,
-        },
-        tableCell: { fontSize: 9, color: "black", alignment: "left" },
-        dataTable: { margin: [0, 15, 0, 0] },
+  const docDefinition = {
+    pageSize: "A4",
+    pageOrientation: "landscape",
+    pageMargins: [15, 15, 15, 15],
+    content: [
+      { text: title, style: "title" },
+      {
+        text: tr("exportUtils.data_eksportu", { v1: new Date().toLocaleString(dateLocale()) }),
+        style: "subtitle",
+        margin: [0, 0, 0, 15],
       },
-      defaultStyle: { color: "black" },
-    };
+      {
+        table: {
+          headerRows: 1,
+          widths: Array(headers.length).fill("*"),
+          body: [tableHeader, ...tableBody],
+        },
+        style: "dataTable",
+      },
+    ],
+    styles: {
+      title: { fontSize: 18, bold: true, color: "black", margin: [0, 0, 0, 10] },
+      subtitle: { fontSize: 11, color: "#333", margin: [0, 0, 0, 15] },
+      tableHeader: {
+        bold: true,
+        color: "white",
+        fillColor: "#4876ee",
+        alignment: "left",
+        fontSize: 10,
+      },
+      tableCell: { fontSize: 9, color: "black", alignment: "left" },
+      dataTable: { margin: [0, 15, 0, 0] },
+    },
+    defaultStyle: { color: "black" },
+  };
 
-    pdfMake.createPdf(docDefinition).download(filename);
-  } catch (error) {
-    console.error("PDF generation error:", error);
-    alert(tr("exportUtils.pomylka_eksportu", { message: error.message }));
-  }
+  const pdfMake = await loadPdfMake();
+  await pdfMake.createPdf(docDefinition).download(filename);
 };
-
-// Той самий pdfmake зі шрифтами — для звітів, що складаються вручну (фотозвіти).
-export { pdfMake };

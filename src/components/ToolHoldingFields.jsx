@@ -1,5 +1,5 @@
 import { Typography } from "@mui/material";
-import { useRecordContext, useGetOne } from "react-admin";
+import { useRecordContext, useReference } from "react-admin";
 import { useActiveAssignment } from "./useActiveAssignment";
 import { tr } from "../i18n";
 
@@ -7,11 +7,10 @@ import { tr } from "../i18n";
 export const CurrentHolderField = (props) => {
   const record = useRecordContext(props);
   const { assignment } = useActiveAssignment(record?.id);
-  const { data: user } = useGetOne(
-    "users",
-    { id: assignment?.userId },
-    { enabled: Boolean(assignment?.userId) }
-  );
+  // Імена всіх рядків — одним запитом.
+  const { referenceRecord: user } = useReference({
+    reference: "users", id: assignment?.userId, options: { enabled: Boolean(assignment?.userId) },
+  });
 
   if (!record) return null;
   if (!assignment) {

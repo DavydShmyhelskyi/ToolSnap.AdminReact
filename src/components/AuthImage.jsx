@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
+import { useDataProvider } from "react-admin";
+import { useQuery } from "@tanstack/react-query";
 import { Box, Skeleton } from "@mui/material";
-import { tokenManager } from "../utils/tokenManager";
-import { showcaseHeaders } from "../features/showcase/showcase";
-import { API_URL } from "../config";
+import { useVisible } from "../hooks/useVisible";
+import { base64Of, blobQuery, filesQuery } from "./fileQueries";
 import { tr } from "../i18n";
 
 const MIME_BY_EXTENSION = {
@@ -16,6 +17,19 @@ const MIME_BY_EXTENSION = {
 
 const mimeFromName = (name = "") =>
   MIME_BY_EXTENSION[name.split(".").pop()?.toLowerCase()] ?? "image/jpeg";
+
+// Адреса blob живе, доки фото на екрані.
+const useObjectUrl = (blob) => {
+  const [shown, setShown] = useState({ blob: null, url: null });
+  useEffect(() => {
+    if (!blob) return undefined;
+    const url = URL.createObjectURL(blob);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- адресу створює браузер, а не рендер
+    setShown({ blob, url });
+    return () => URL.revokeObjectURL(url);
+  }, [blob]);
+  return shown.blob === blob ? shown.url : null;
+};
 
 /**
  * Файли сервер віддає лише з Bearer-токеном, тому <img src> напряму не
@@ -36,74 +50,30 @@ export const AuthImage = ({
   emptyLabel = tr("AuthImage.bez_foto"),
   onLoaded,
 }) => {
-  // Один стан на результат: у ньому лежить і шлях, з якого його отримано.
-  // Поки loaded.path !== path — показуємо скелет, тому скидати стан
-  // синхронно в ефекті не потрібно.
-  const [loaded, setLoaded] = useState({ path: null, url: null, failed: false });
+  const dataProvider = useDataProvider();
+  // Фото нижче видимої частини сторінки не тягнемо, доки до нього не догорнули.
+  const [ref, visible] = useVisible("300px");
+  const asList = mode === "json";
+  const { data, isError } = useQuery({
+    ...(asList ? filesQuery : blobQuery)(dataProvider, path),
+    enabled: Boolean(path) && visible,
+  });
 
+  const items = asList && data ? (Array.isArray(data) ? data : [data]) : null;
+  const base64 = base64Of(items?.[index]);
+  const count = items ? items.length : data ? 1 : 0;
   useEffect(() => {
-    if (!path) return undefined;
-
-    let objectUrl = null;
-    let cancelled = false;
-
-    const load = async () => {
-      try {
-        const token = await tokenManager.ensureAccessToken();
-        const response = await fetch(`${API_URL}/${path}`, {
-          headers: { Authorization: `Bearer ${token}`, ...showcaseHeaders() },
-        });
-
-        if (!response.ok) throw new Error("not ok");
-
-        if (mode === "json") {
-          const payload = await response.json();
-          const items = Array.isArray(payload) ? payload : [payload];
-          const item = items[index];
-          // Сервер називає поле по-різному: content (byte[]) або contentBase64.
-          const base64 = item?.content ?? item?.contentBase64;
-
-          if (!base64) throw new Error("no content");
-
-          if (!cancelled) {
-            setLoaded({
-              path,
-              url: `data:${mimeFromName(item.fileName)};base64,${base64}`,
-              failed: false,
-            });
-            onLoaded?.(items.length);
-          }
-          return;
-        }
-
-        const blob = await response.blob();
-        // 204: фото немає.
-        if (blob.size === 0) throw new Error("no content");
-        objectUrl = URL.createObjectURL(blob);
-
-        if (!cancelled) {
-          setLoaded({ path, url: objectUrl, failed: false });
-          onLoaded?.(1);
-        }
-      } catch {
-        if (!cancelled) setLoaded({ path, url: null, failed: true });
-      }
-    };
-
-    load();
-
-    return () => {
-      cancelled = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-    // onLoaded свідомо поза залежностями: інлайн-колбек інакше перезапускав би запит.
+    if (count > 0) onLoaded?.(count);
+    // onLoaded свідомо поза залежностями: інлайн-колбек інакше спрацьовував би щоразу.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, mode, index]);
+  }, [count, path]);
 
-  const ready = loaded.path === path;
-  const url = ready ? loaded.url : null;
+  // 204: фото немає.
+  const blob = !asList && data?.size > 0 ? data : null;
+  const objectUrl = useObjectUrl(blob);
+  const url = asList ? base64 && `data:${mimeFromName(items[index].fileName)};base64,${base64}` : objectUrl;
 
-  if (!path || (ready && loaded.failed)) {
+  if (!path || isError || (data && !base64 && !blob)) {
     return (
       <Box
         sx={{
@@ -124,7 +94,7 @@ export const AuthImage = ({
     );
   }
 
-  if (!url) return <Skeleton variant="rectangular" height={height} sx={{ borderRadius: `${radius}px` }} />;
+  if (!url) return <Skeleton ref={ref} variant="rectangular" height={height} sx={{ borderRadius: `${radius}px` }} />;
 
   return (
     <Box

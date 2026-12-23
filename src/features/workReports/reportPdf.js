@@ -1,4 +1,4 @@
-import { pdfMake } from "../../utils/exportUtils";
+import { loadPdfMake } from "../../utils/exportUtils";
 import { formatMoment } from "../../utils/datetime";
 import { REPORT_STATUS } from "./reportStatus";
 import { dateLocale, tr } from "../../i18n";
@@ -63,7 +63,8 @@ export const downloadReportsPdf = async ({ reports, getBlob, title, filename = "
     content.push({ canvas: [{ type: "line", x1: 0, y1: 6, x2: 515, y2: 6, lineWidth: 0.5, lineColor: "#bbb" }] });
   }
 
-  pdfMake
+  const pdfMake = await loadPdfMake();
+  await pdfMake
     .createPdf({
       pageSize: "A4",
       pageMargins: [40, 40, 40, 40],

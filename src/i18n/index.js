@@ -1,15 +1,14 @@
 // Переклад панелі: вбудовані словники uk/en, поверх них — переклади з бази (GET translations/{мова}).
 // Типова й запасна мова — українська. Зміна мови перезавантажує сторінку, тому рядки,
 // обчислені під час імпорту модулів, теж беруться потрібною мовою.
-import uk from "./uk.json";
-import en from "./en.json";
 
 export const LANGUAGES = [
   { code: "uk", name: "Українська" },
   { code: "en", name: "English" },
 ];
 
-const DICTIONARIES = { uk, en };
+// Збірка вантажить лише словник вибраної мови: набори ключів однакові (тест).
+const BUILT_IN = { uk: () => import("./uk.json"), en: () => import("./en.json") };
 
 const read = (key) => {
   try {
@@ -19,7 +18,9 @@ const read = (key) => {
   }
 };
 
-export const currentLanguage = () => (DICTIONARIES[read("language")] ? read("language") : "uk");
+export const currentLanguage = () => (BUILT_IN[read("language")] ? read("language") : "uk");
+
+const dictionary = (await BUILT_IN[currentLanguage()]()).default;
 
 const cached = () => {
   try {
@@ -35,7 +36,7 @@ const format = (text, params) =>
   params ? text.replace(/%\{(\w+)\}/g, (match, name) => params[name] ?? "") : text;
 
 export const tr = (key, params) =>
-  format(overrides.entries[key] ?? DICTIONARIES[currentLanguage()][key] ?? uk[key] ?? key, params);
+  format(overrides.entries[key] ?? dictionary[key] ?? key, params);
 
 // Системні записи довідників перекладаються за ідентифікатором; записи компаній — як введені.
 export const dictName = (id, title) => overrides.entries[`dict.${id}`] ?? title;
@@ -56,7 +57,7 @@ export const errorText = (body) => {
     const error = JSON.parse(body);
     if (!error?.code) return body;
     const key = `error.${error.code}`;
-    const known = overrides.entries[key] ?? DICTIONARIES[currentLanguage()][key];
+    const known = overrides.entries[key] ?? dictionary[key];
     return known ? format(known, translateParams(error.params)) : (error.message ?? body);
   } catch {
     return body;

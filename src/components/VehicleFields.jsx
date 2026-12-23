@@ -1,42 +1,29 @@
 import { Typography } from "@mui/material";
-import { useRecordContext, useGetOne, useGetList } from "react-admin";
+import { useRecordContext, useGetList, useReference } from "react-admin";
+import { useOpenAssignment } from "./useActiveAssignment";
 import { StatusChip } from "./StatusChips";
 import { statusTone } from "./tableTokens";
-import { dictName, tr } from "../i18n";
-import { prettyTitle } from "../utils/names";
+import { tr } from "../i18n";
 
 export const VehicleStatusChipField = (props) => {
   const { source = "vehicleStatusId" } = props;
   const record = useRecordContext(props);
   const statusId = record?.[source];
 
-  const { data, isLoading } = useGetOne(
-    "vehicle-statuses",
-    { id: statusId },
-    { enabled: Boolean(statusId) }
-  );
+  const { referenceRecord: data, isLoading } = useReference({
+    reference: "vehicle-statuses", id: statusId, options: { enabled: Boolean(statusId) },
+  });
 
   if (!statusId) return <StatusChip label="—" />;
   if (isLoading) return <StatusChip label="…" />;
 
   const title = data?.title ?? tr("VehicleFields.nevidomo");
   // Мапінг статусів спільний з інструментом (StatusChips.statusTone).
-  return <StatusChip label={prettyTitle(dictName(statusId, title))} tone={statusTone(title)} />;
+  return <StatusChip label={title} tone={statusTone(data?.canonicalTitle ?? title)} />;
 };
 VehicleStatusChipField.defaultProps = { label: tr("VehicleFields.status") };
 
-// Активне закріплення техніки: сервер не має поля «хто за кермом»,
-// тому шукаємо незакрите закріплення у списку.
-const useActiveVehicleAssignment = (vehicleId) => {
-  const { data, isLoading } = useGetList(
-    "vehicle-assignments",
-    { pagination: { page: 1, perPage: 1000 }, sort: { field: "takenAt", order: "DESC" } },
-    { enabled: Boolean(vehicleId) }
-  );
-
-  const assignment = (data ?? []).find((a) => a.vehicleId === vehicleId && !a.returnedAt);
-  return { assignment, isLoading };
-};
+const useActiveVehicleAssignment = (vehicleId) => useOpenAssignment("vehicle-assignments", "vehicleId", vehicleId);
 
 export const VehicleAvailabilityField = (props) => {
   const record = useRecordContext(props);
@@ -53,11 +40,9 @@ VehicleAvailabilityField.defaultProps = { label: tr("VehicleFields.zakriplennia"
 export const VehicleDriverField = (props) => {
   const record = useRecordContext(props);
   const { assignment } = useActiveVehicleAssignment(record?.id);
-  const { data: user } = useGetOne(
-    "users",
-    { id: assignment?.userId },
-    { enabled: Boolean(assignment?.userId) }
-  );
+  const { referenceRecord: user } = useReference({
+    reference: "users", id: assignment?.userId, options: { enabled: Boolean(assignment?.userId) },
+  });
 
   if (!record) return null;
   if (!assignment) {

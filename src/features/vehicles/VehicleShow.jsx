@@ -31,7 +31,7 @@ import { MAINTENANCE_KIND_LABELS } from "../vehicleMaintenance/maintenanceKinds"
 import { hasAccess } from "../../utils/roles";
 import { dateLocale, tr } from "../../i18n";
 
-const BIG_PAGE = { pagination: { page: 1, perPage: 1000 } };
+const BIG_PAGE = { pagination: { page: 1, perPage: 5000 } };
 
 const VehicleShowActions = () => {
   const { permissions } = usePermissions();

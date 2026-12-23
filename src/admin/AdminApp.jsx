@@ -29,8 +29,11 @@ const i18nProvider = {
     setLanguage(locale);
   },
 };
+import { createQueryClient } from "./queryClient";
 import { panelRoutes } from "./panelRoutes";
 import { useThemeSettings } from "../theme/themeSettingsContext";
+
+const queryClient = createQueryClient();
 
 // Набір ресурсів залежить від ролі (utils/roles.js). Робітник бачить лише
 // облікові операції, адміністратор — ще довідники та звіти, власник — усе.
@@ -43,6 +46,7 @@ export const AdminApp = () => {
   return (
   <Admin
     dataProvider={dataProvider}
+    queryClient={queryClient}
     authProvider={authProvider}
     loginPage={SignIn}
     layout={MyLayout}

@@ -7,6 +7,7 @@ import {
 import QrCode2RoundedIcon from "@mui/icons-material/QrCode2Rounded";
 import { tr } from "../../i18n";
 import { prettyModel, prettyTitle } from "../../utils/names";
+import { loadPdfMake } from "../../utils/exportUtils";
 import { labelsDocument, PER_SHEET } from "./toolLabels";
 
 const LIMIT = 1000;
@@ -29,13 +30,13 @@ export const LabelsButton = ({ tool, filter = {}, total }) => {
   const print = async () => {
     setBusy(true);
     try {
-      const [tools, models, types, { pdfMake }] = await Promise.all([
+      const [tools, models, types, pdfMake] = await Promise.all([
         tool ? [tool] : dataProvider.getList("tools", {
           ...ALL, filter, sort: { field: "serialNumber", order: "ASC" },
         }).then((r) => r.data),
         dataProvider.getList("models", ALL).then((r) => new Map(r.data.map((m) => [m.id, m.title]))),
         dataProvider.getList("tool-types", ALL).then((r) => new Map(r.data.map((t) => [t.id, t.title]))),
-        import("../../utils/exportUtils"),
+        loadPdfMake(),
       ]);
       const labels = tools.map((t) => {
         const model = prettyModel(models.get(t.modelId));
@@ -46,7 +47,7 @@ export const LabelsButton = ({ tool, filter = {}, total }) => {
           serial: t.serialNumber,
         };
       });
-      pdfMake.createPdf(labelsDocument(labels, skip)).download("toolsnap-qr.pdf");
+      await pdfMake.createPdf(labelsDocument(labels, skip)).download("toolsnap-qr.pdf");
       setOpen(false);
     } catch (error) {
       notify(error?.message || tr("ExportButton.ne_vdalosia_sformuvaty_fail"), { type: "error" });

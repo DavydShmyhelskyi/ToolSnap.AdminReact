@@ -37,7 +37,7 @@ export const ExportButton = ({ filename = "export", title = tr("ExportButton.eks
 
       if (format === "xlsx") await downloadXLSX(table, `${filename}_${timestamp}.xlsx`, title);
       else if (format === "csv") downloadCSV(table, `${filename}_${timestamp}.csv`);
-      else downloadPDF(table, `${filename}_${timestamp}.pdf`, title);
+      else await downloadPDF(table, `${filename}_${timestamp}.pdf`, title);
     } catch (error) {
       console.error("Export error:", error);
       notify(tr("ExportButton.ne_vdalosia_sformuvaty_fail"), { type: "error" });

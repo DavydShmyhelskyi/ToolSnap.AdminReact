@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Title, useDataProvider, useNotify } from "react-admin";
+import { Title, useDataProvider, useGetMany, useNotify } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import {
   Alert, Box, Button, Card, CardActionArea, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Table, TableBody,
@@ -153,12 +153,11 @@ export const DamageReportsPage = () => {
     const data = await dataProvider.getResource(path);
     return Array.isArray(data) ? data : [];
   };
-  const tools = useQuery({ queryKey: ["tools-all"], queryFn: list("tools") });
+  const [opened, setOpened] = useState(null);
   const vehicles = useQuery({ queryKey: ["vehicles-all"], queryFn: list("vehicles") });
-  const maintenance = useQuery({ queryKey: ["maintenance-all"], queryFn: list("vehicle-maintenance") });
+  const maintenance = useQuery({ queryKey: ["maintenance-all"], queryFn: list("vehicle-maintenance"), enabled: Boolean(opened) });
   const [status, setStatus] = useState("");
   const [kind, setKind] = useState("");
-  const [opened, setOpened] = useState(null);
   const narrow = useNarrowScreen();
   // Фільтри застосовує сервер до всього списку, а приходить порція.
   const reports = useChunked("damage", "damage-reports", {
@@ -168,9 +167,13 @@ export const DamageReportsPage = () => {
     _order: "DESC",
   });
 
+  // Назви лише тих інструментів, що є в показаних репортах.
+  const toolIds = [...new Set(reports.rows.map((r) => r.toolId).filter(Boolean))];
+  const { data: tools } = useGetMany("tools", { ids: toolIds }, { enabled: toolIds.length > 0 });
+
   const names = (r) =>
     r.toolId
-      ? (tools.data?.find((t) => t.id === r.toolId)?.serialNumber ?? tr("damage.tool"))
+      ? (tools?.find((t) => t.id === r.toolId)?.serialNumber ?? tr("damage.tool"))
       : (vehicles.data?.find((v) => v.id === r.vehicleId)?.plateNumber ?? tr("damage.vehicle"));
   const rows = reports.rows;
 

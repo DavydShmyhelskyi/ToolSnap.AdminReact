@@ -6,6 +6,7 @@ import { ToolStateField } from "../ToolState";
 import { CurrentHolderField } from "../ToolHoldingFields";
 import { CardMetric, CardMetrics } from "./CardGrid";
 import { formatDays, useToolAnalytics } from "../../hooks/useAssetAnalytics";
+import { useVisible } from "../../hooks/useVisible";
 import { dateLocale } from "../../i18n";
 
 const BIG_PAGE = { pagination: { page: 1, perPage: 1000 } };
@@ -28,7 +29,9 @@ export const ToolCard = () => {
   const translate = useTranslate();
   const createPath = useCreatePath();
   const { models, types } = useDictionaries();
-  const analytics = useToolAnalytics(record?.id);
+  // Показники — окремий запит на інструмент: просимо їх, коли картка наблизилась до видимої частини.
+  const [ref, visible] = useVisible("300px");
+  const analytics = useToolAnalytics(visible ? record?.id : undefined, { withTransfers: false });
 
   if (!record) return null;
 
@@ -37,6 +40,7 @@ export const ToolCard = () => {
 
   return (
     <Card
+      ref={ref}
       variant="outlined"
       sx={{
         height: "100%",

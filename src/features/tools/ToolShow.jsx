@@ -28,7 +28,7 @@ import { LastHolder } from "../damage/LastHolder";
 import { LabelsButton } from "./LabelsButton";
 import { NicknameButton } from "./NicknameButton";
 
-const BIG_PAGE = { pagination: { page: 1, perPage: 1000 } };
+const BIG_PAGE = { pagination: { page: 1, perPage: 5000 } };
 
 const ToolShowActions = () => {
   const { permissions } = usePermissions();

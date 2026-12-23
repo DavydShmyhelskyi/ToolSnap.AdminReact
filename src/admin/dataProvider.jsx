@@ -27,6 +27,8 @@ const getAuthHeaders = (isFormData = false) => {
 // Запит з одноразовим оновленням токена при 401.
 export const fetchWithRetry = async (url, options = {}) => {
   const isFormData = options.body instanceof FormData;
+  // Після перезавантаження сторінки токена ще немає: чекаємо на нього, а не йдемо по 401 кожним запитом.
+  if (!tokenManager.getAccessToken()) await tokenManager.ensureAccessToken().catch(() => {});
 
   let response = await fetch(url, {
     ...options,
@@ -181,10 +183,15 @@ const applyClientSide = (data, params) => {
 };
 
 // Списки, які панель підкачує порціями: пошук, фільтри, сортування й порцію рахує сервер.
-const CHUNKED = new Set(["tools", "tool-assignments", "vehicles", "users", "photo-sessions"]);
+const CHUNKED = new Set([
+  "tools", "tool-assignments", "vehicles", "users", "photo-sessions", "vehicle-assignments", "fuel-logs", "tool-transfers",
+  "vehicle-transfers", "detected-tools",
+]);
 
 // Списки, де сервер віддає лише названі записи (?ids=…): для підписів цілий список не читаємо.
-const BY_IDS = new Set(["photo-sessions"]);
+const BY_IDS = new Set(["photo-sessions", "tools"]);
+// Адреса запиту не безмежна: довгий перелік ділимо.
+const IDS_AT_ONCE = 100;
 
 const rangeTotal = (response) => {
   const match = response.headers.get("Content-Range")?.match(/\/(\d+)/);
@@ -209,17 +216,10 @@ const dataProvider = {
   getList: async (resource, params) => {
     // API_URL може бути відносним (/api) — тоді адреса будується від сторінки.
     const url = new URL(`${API_URL}/${resource}`, window.location.origin);
-    // Історію видач за інструментом, працівником і станом фільтрує сервер.
-    const serverFiltered =
-      resource === "tool-assignments" &&
-      (params.sort?.field ?? "takenAt") === "takenAt" &&
-      (params.sort?.order ?? "DESC") === "DESC" &&
-      Object.keys(params.filter ?? {}).length > 0 &&
-      Object.keys(params.filter).every((key) => ["toolId", "userId", "state"].includes(key));
-    const hasFilter = !serverFiltered && params.filter && Object.keys(params.filter).length > 0;
+    const hasFilter = params.filter && Object.keys(params.filter).length > 0;
 
     // Позначки «потребує уваги» приєднуються тут, тож такий список береться повністю.
-    if (CHUNKED.has(resource) && params.pagination && !serverFiltered && !params.filter?.attention) {
+    if (CHUNKED.has(resource) && params.pagination && !params.filter?.attention) {
       const { page, perPage } = params.pagination;
       const { rows, total } = await dataProvider.getChunk(resource, {
         ...params.filter,
@@ -230,7 +230,10 @@ const dataProvider = {
 
     // З активним фільтром пагінацію серверу не надсилаємо — інакше він
     // віддасть сторінку ДО фільтрації.
-    if (params.pagination && !hasFilter) {
+    if (params.filter?.attention) {
+      // Без цього сервер віддав би лише 500 останніх видач, і давніші позначки зникли б зі списку.
+      url.searchParams.append("_take", 5000);
+    } else if (params.pagination && !hasFilter) {
       url.searchParams.append("_start", (params.pagination.page - 1) * params.pagination.perPage);
       url.searchParams.append("_end", params.pagination.page * params.pagination.perPage);
     }
@@ -295,17 +298,21 @@ const dataProvider = {
   // Сервер не має batch-ендпоінта за списком id, тому тягнемо весь ресурс і
   // фільтруємо на клієнті (так само працює кожен ReferenceField).
   getMany: async (resource, params) => {
-    const query = BY_IDS.has(resource)
-      ? `?${new URLSearchParams(params.ids.map((id) => ["ids", id]))}`
-      : "";
-    const response = await fetchWithRetry(`${API_URL}/${resource}${query}`, {
-      method: "GET",
-      credentials: "omit",
-    });
+    const read = async (query) => {
+      const response = await fetchWithRetry(`${API_URL}/${resource}${query}`, { method: "GET", credentials: "omit" });
+      if (!response.ok) throw new Error(tr("dataProvider.ne_vdalosia_zavantazhyty_zapysy"));
+      return response.json();
+    };
 
-    if (!response.ok) throw new Error(tr("dataProvider.ne_vdalosia_zavantazhyty_zapysy"));
-
-    const data = normalizeRecords(resource, await response.json());
+    let found;
+    if (BY_IDS.has(resource)) {
+      const parts = [];
+      for (let i = 0; i < params.ids.length; i += IDS_AT_ONCE) parts.push(params.ids.slice(i, i + IDS_AT_ONCE));
+      found = (await Promise.all(parts.map((ids) => read(`?${new URLSearchParams(ids.map((id) => ["ids", id]))}`)))).flat();
+    } else {
+      found = await read("");
+    }
+    const data = normalizeRecords(resource, found);
 
     const filteredData = Array.isArray(data)
       ? data.filter((item) => params.ids.includes(item.id))
