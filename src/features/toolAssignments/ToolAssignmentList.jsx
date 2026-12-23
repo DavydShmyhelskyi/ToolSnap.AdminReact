@@ -21,7 +21,7 @@ import { InfiniteListFooter } from "../../components/LoadMore";
 import { AttentionField } from "../../components/Attention";
 import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
-import { RowEditButton } from "../../components/RowButtons";
+import { RowShowButton } from "../../components/RowButtons";
 import { ThumbField } from "../../components/Thumb";
 import { HiddenLabel } from "../../components/ColumnLabel";
 import { NarrowCards } from "../../components/NarrowCards";
@@ -108,21 +108,21 @@ export const ToolAssignmentList = () => {
         photo={<ThumbField kind="tool" source="toolId" />}
         title={<ReferenceField source="toolId" reference="tools" link="show"><TextField source="serialNumber" /></ReferenceField>}
         state={<AssignmentStateField />}
-        actions={<RowEditButton />}
+        actions={<RowShowButton />}
       >
         <ReferenceField source="userId" reference="users" link={false}><TextField source="fullName" /></ReferenceField>
         {" · "}<DateField source="takenAt" {...dateTime(dateLocale())} />
       </NarrowCards>
     ) : (
-    <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
+    <Datagrid rowClick="show" bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
       <ThumbField kind="tool" source="toolId" label={<HiddenLabel id="photo" />} sortable={false} {...col("fit")} />
-      <ReferenceField source="toolId" reference="tools" label={tr("ToolAssignmentList.instrument")} link="edit" {...col("fit", "key")}>
+      <ReferenceField source="toolId" reference="tools" sortable={false} label={tr("ToolAssignmentList.instrument")} link="edit" {...col("fit", "key")}>
         <TextField source="serialNumber" />
       </ReferenceField>
 
-      <ReferenceField source="userId" reference="users" label={tr("ToolAssignmentList.pratsivnyk")} link={false}>
+      <ReferenceField source="userId" reference="users" sortable={false} label={tr("ToolAssignmentList.pratsivnyk")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
@@ -132,7 +132,7 @@ export const ToolAssignmentList = () => {
       <OverdueForField label={tr("ToolAssignmentList.prostrocheno_na")} {...col("fit", "minor")} />
       <DateField source="returnedAt" label={tr("ToolAssignmentList.povernuto")} {...dateTime(dateLocale())} emptyText="—" {...col("fit", "minor")} />
 
-      <RowEditButton label={<HiddenLabel id="actions" />} />
+      <RowShowButton label={<HiddenLabel id="actions" />} />
       <AttentionField subjectType="tool_assignment" label={tr("ToolAssignmentList.poznachky")} />
     </Datagrid>
     )}

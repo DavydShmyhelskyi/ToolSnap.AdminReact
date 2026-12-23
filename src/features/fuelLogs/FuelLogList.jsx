@@ -5,6 +5,7 @@ import {
   TextField,
   NumberField,
   DateField,
+  FunctionField,
   ReferenceField,
   ReferenceInput,
   SelectInput,
@@ -34,6 +35,7 @@ import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 import { AuthImage } from "../../components/AuthImage";
+import { FUEL_KIND_LABELS } from "./fuelKinds";
 import { hasAccess } from "../../utils/roles";
 
 import { ListPagination } from "../../components/ListPagination";
@@ -220,16 +222,16 @@ export const FuelLogList = () => {
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
-      <ReferenceField source="vehicleId" reference="vehicles" label={tr("FuelLogList.tekhnika")} link="edit" {...col("fit", "key")}>
+      <ReferenceField source="vehicleId" reference="vehicles" sortable={false} label={tr("FuelLogList.tekhnika")} link="edit" {...col("fit", "key")}>
         <TextField source="plateNumber" emptyText={tr("FuelLogList.bez_nomera")} />
       </ReferenceField>
 
-      <ReferenceField source="userId" reference="users" label={tr("FuelLogList.vodii")} link={false}>
+      <ReferenceField source="userId" reference="users" sortable={false} label={tr("FuelLogList.vodii")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
       <FuelStatusField label={tr("FuelLogList.status")} />
-      <TextField source="fuelKind" label={tr("FuelLogList.palne")} {...col("fit", "minor")} />
+      <FunctionField source="fuelKind" render={(log) => FUEL_KIND_LABELS[log.fuelKind] ?? log.fuelKind} label={tr("FuelLogList.palne")} {...col("fit", "minor")} />
       <NumberField source="liters" label={tr("FuelLogList.litry")} options={{ maximumFractionDigits: 1 }} />
       <NumberField source="amount" label={tr("FuelLogList.suma")} options={{ maximumFractionDigits: 0 }} />
       <DateField source="fueledAt" label={tr("FuelLogList.zapravleno")} {...dateTime(dateLocale())} />

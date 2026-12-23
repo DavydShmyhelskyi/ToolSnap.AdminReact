@@ -40,13 +40,13 @@ export const PhotoForDetectionList = () => (
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <ThumbField kind="sessionPhoto" source="photoSessionId" size={56} label={tr("columns.photo")} sortable={false} />
-      <ReferenceField source="photoSessionId" reference="photo-sessions" label={tr("PhotoForDetectionList.sesiia_ziomky")} link={false} {...COL.fit}>
+      <ReferenceField source="photoSessionId" reference="photo-sessions" sortable={false} label={tr("PhotoForDetectionList.sesiia_ziomky")} link={false} {...COL.fit}>
         <SessionSummary />
       </ReferenceField>
-      <ReferenceField source="photoSessionId" reference="photo-sessions" label={tr("sessions.worker")} link={false}>
+      <ReferenceField source="photoSessionId" reference="photo-sessions" sortable={false} label={tr("sessions.worker")} link={false}>
         <WorkerName />
       </ReferenceField>
-      <ReferenceField source="photoSessionId" reference="photo-sessions" label={tr("sessions.subject")} link={false}>
+      <ReferenceField source="photoSessionId" reference="photo-sessions" sortable={false} label={tr("sessions.subject")} link={false}>
         <SubjectName />
       </ReferenceField>
       <DateField source="uploadDate" label={tr("PhotoForDetectionList.zavantazheno")} {...dateTime(dateLocale())} />

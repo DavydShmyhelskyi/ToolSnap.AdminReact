@@ -11,12 +11,14 @@ import {
 import { ToolMarkInput } from "../../components/ToolState";
 import { SearchSelect } from "../../components/SearchSelect";
 import { useWatch } from "react-hook-form";
+import { useClearMismatch } from "../../components/useClearMismatch";
 import { tr } from "../../i18n";
 
 // Та сама логіка, що й у ToolEdit: моделі фільтруються обраною категорією/брендом.
 const ModelInput = () => {
   const toolTypeId = useWatch({ name: "toolTypeId" });
   const brandId = useWatch({ name: "brandId" });
+  useClearMismatch("models", "modelId", ["toolTypeId", "brandId"]);
 
   const filter = {};
   if (toolTypeId) filter.toolTypeId = toolTypeId;

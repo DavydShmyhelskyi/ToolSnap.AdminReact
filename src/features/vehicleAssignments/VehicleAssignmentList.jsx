@@ -198,11 +198,11 @@ export const VehicleAssignmentList = () => {
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
-      <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleAssignmentList.tekhnika")} link="edit" {...col("fit", "key")}>
+      <ReferenceField source="vehicleId" reference="vehicles" sortable={false} label={tr("VehicleAssignmentList.tekhnika")} link="edit" {...col("fit", "key")}>
         <TextField source="plateNumber" emptyText={tr("VehicleAssignmentList.bez_nomera")} />
       </ReferenceField>
 
-      <ReferenceField source="userId" reference="users" label={tr("VehicleAssignmentList.vodii")} link={false}>
+      <ReferenceField source="userId" reference="users" sortable={false} label={tr("VehicleAssignmentList.vodii")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 

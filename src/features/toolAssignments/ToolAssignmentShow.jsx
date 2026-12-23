@@ -29,6 +29,7 @@ import CancelRoundedIcon from "@mui/icons-material/CancelRounded";
 import { AssignmentStateField, LiabilityStatusField, StatusChip } from "../../components/StatusChips";
 import { hasAccess } from "../../utils/roles";
 import { AttentionPanel } from "../../components/Attention";
+import { toLocalInput } from "../../utils/datetime";
 import { dateLocale, tr } from "../../i18n";
 
 // Сервер не має PUT /tool-assignments/{id}: видача створюється й повертається
@@ -38,9 +39,7 @@ const SetDueDialog = ({ record, onClose }) => {
   const dataProvider = useDataProvider();
   const notify = useNotify();
   const refresh = useRefresh();
-  const [value, setValue] = useState(
-    record?.dueAt ? new Date(record.dueAt).toISOString().slice(0, 16) : ""
-  );
+  const [value, setValue] = useState(() => toLocalInput(record?.dueAt));
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {

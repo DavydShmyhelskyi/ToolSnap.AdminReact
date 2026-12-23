@@ -19,6 +19,14 @@ describe("Експорт таблиці", () => {
     expect(readVisibleTable().rows).toEqual([["12.12.2026, 18:37:04"]]);
   });
 
+  it("розгорнуті подробиці рядка у файл не йдуть, ім'я — без ініціалів значка", () => {
+    document.body.innerHTML = `<table><thead><tr><th>ПІБ</th><th>Сума</th></tr></thead><tbody>
+      <tr><td>ІП<span data-export-value="Іван Петренко">Іван Петренко</span></td><td>5</td></tr>
+      <tr><td colspan="2">подробиці</td></tr></tbody></table>`;
+
+    expect(readVisibleTable().rows).toEqual([["Іван Петренко", ""]]);
+  });
+
   it("файл Excel відкривається: ті самі значення, закріплена шапка, дозволена назва аркуша", async () => {
     const buffer = await buildXLSX(
       { headers: ["Номер", "Модель"], rows: [["BSH-1", "Bosch GBH 180"], ["=1+1", ""]] },

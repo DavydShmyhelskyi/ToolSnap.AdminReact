@@ -2187,5 +2187,10 @@
   "columns.marks": "Attention mark",
   "columns.details": "Details",
   "ProfilePage.lysty_v_zhurnali": "Letters are not being sent: the server is in log mode. The letter with the link is only in the server log — contact whoever maintains the server.",
-  "ProfilePage.lyst_ne_nadislano": "The letter was not sent: the server is in log mode"
+  "ProfilePage.lyst_ne_nadislano": "The letter was not sent: the server is in log mode",
+  "ExportButton.lyshe_pokazani": "The file has only the rows shown: %{shown} of %{total}. Scroll the list or show more per page to add the rest.",
+  "fuelKinds.diesel": "Diesel",
+  "fuelKinds.petrol": "Petrol",
+  "fuelKinds.gas": "Gas",
+  "fuelKinds.electric": "Electricity"
 }

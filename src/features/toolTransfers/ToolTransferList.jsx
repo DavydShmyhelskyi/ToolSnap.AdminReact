@@ -93,11 +93,11 @@ export const ToolTransferList = () => (
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TransferToolField label={tr("ToolTransferList.instrument")} />
 
-      <ReferenceField source="fromUserId" reference="users" label={tr("ToolTransferList.vid_koho")} link={false}>
+      <ReferenceField source="fromUserId" reference="users" sortable={false} label={tr("ToolTransferList.vid_koho")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
-      <ReferenceField source="toUserId" reference="users" label={tr("ToolTransferList.komu")} link={false}>
+      <ReferenceField source="toUserId" reference="users" sortable={false} label={tr("ToolTransferList.komu")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 

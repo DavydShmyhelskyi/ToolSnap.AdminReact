@@ -57,7 +57,7 @@ export const LocationList = () => {
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
       <TextField source="name" label={tr("LocationList.nazva")} {...col("key")} />
-      <ReferenceField source="locationTypeId" reference="location-types" label={tr("LocationList.typ")} link={false}>
+      <ReferenceField source="locationTypeId" reference="location-types" sortable={false} label={tr("LocationList.typ")} link={false}>
         <TextField source="title" />
       </ReferenceField>
       <TextField source="address" label={tr("LocationList.adresa")} emptyText="—" />

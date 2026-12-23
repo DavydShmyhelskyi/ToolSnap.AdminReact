@@ -180,7 +180,8 @@ const ImportTab = ({ schema, limits }) => {
       const response = await dataProvider.postJson(`import/${schema.type}/${action}`, {
         mode: importMode,
         skipInvalid: onlyValid,
-        fileHash: source.hash,
+        // Той самий файл із «оновлювати» — інша дія, ніж із «пропускати»: сервер упізнає повтор за цим ключем.
+        fileHash: importMode === "update" ? source.updateHash : source.hash,
         rows: source.rows.map((row) => ({ row: row.row, cells: row.cells })),
       });
       if (response.status === 402) {
@@ -240,7 +241,7 @@ const ImportTab = ({ schema, limits }) => {
         setProblem(result.problem);
         return;
       }
-      const source = { name: file.name, rows: result.rows, cellErrors: result.cellErrors, hash: await sha256Hex(buffer), notLocated: [] };
+      const source = { name: file.name, rows: result.rows, cellErrors: result.cellErrors, hash: await sha256Hex(buffer), updateHash: await sha256Hex(new TextEncoder().encode(`update:${await sha256Hex(buffer)}`)), notLocated: [] };
       if (schema.type === "locations" && !result.cellErrors.length) {
         // Координати за адресою визначає браузер (не сервер): так менше навантаження на сервер,
         // а ліміти геокодера дотримано в одному місці.

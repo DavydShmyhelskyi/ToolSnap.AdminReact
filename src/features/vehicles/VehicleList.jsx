@@ -48,7 +48,8 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 const filters = [
-  <SearchInput source="q" alwaysOn placeholder={tr("VehicleList.nomer_abo_vin")} key="q" />,
+  // Номер і VIN на сервері без пробілів: «AA 1247 OP» шукаємо як AA1247OP.
+  <SearchInput source="q" alwaysOn parse={(value) => value?.replace(/\s+/g, "")} placeholder={tr("VehicleList.nomer_abo_vin")} key="q" />,
   <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleList.katehoriia")} key="cat" alwaysOn>
     <SearchSelect optionText="title" label={tr("VehicleList.katehoriia")} emptyText={tr("VehicleList.usi_katehorii")} />
   </ReferenceInput>,
@@ -63,11 +64,11 @@ const VehicleDatagrid = () => (
     <ThumbField kind="vehicle" source="id" label={<HiddenLabel id="photo" />} sortable={false} {...COL.fit} />
     <TextField source="plateNumber" label={tr("VehicleList.derzhnomer")} emptyText="—" {...col("fit", "key")} />
 
-    <ReferenceField source="vehicleModelId" reference="vehicle-models" label={tr("VehicleList.model")} link={false} {...COL.growLg}>
+    <ReferenceField source="vehicleModelId" reference="vehicle-models" sortable={false} label={tr("VehicleList.model")} link={false} {...COL.growLg}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 
-    <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleList.katehoriia")} link={false} {...col("grow", "minor")}>
+    <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" sortable={false} label={tr("VehicleList.katehoriia")} link={false} {...col("grow", "minor")}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 

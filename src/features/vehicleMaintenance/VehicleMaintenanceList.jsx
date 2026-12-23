@@ -77,7 +77,7 @@ export const VehicleMaintenanceList = () => (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
-      <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleMaintenanceList.tekhnika")} link="edit" {...col("fit", "key")}>
+      <ReferenceField source="vehicleId" reference="vehicles" sortable={false} label={tr("VehicleMaintenanceList.tekhnika")} link="edit" {...col("fit", "key")}>
         <TextField source="plateNumber" emptyText={tr("VehicleMaintenanceList.bez_nomera")} />
       </ReferenceField>
 

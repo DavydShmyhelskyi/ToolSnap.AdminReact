@@ -2187,5 +2187,10 @@
   "columns.marks": "Позначка «потребує уваги»",
   "columns.details": "Подробиці",
   "ProfilePage.lysty_v_zhurnali": "Листи не надсилаються: сервер у режимі журналу. Лист із посиланням є лише в журналі сервера — зверніться до того, хто його налаштовує.",
-  "ProfilePage.lyst_ne_nadislano": "Лист не надіслано: сервер у режимі журналу"
+  "ProfilePage.lyst_ne_nadislano": "Лист не надіслано: сервер у режимі журналу",
+  "ExportButton.lyshe_pokazani": "У файлі лише показані рядки: %{shown} з %{total}. Щоб додати решту, догорніть список або збільшіть кількість на сторінці.",
+  "fuelKinds.diesel": "Дизель",
+  "fuelKinds.petrol": "Бензин",
+  "fuelKinds.gas": "Газ",
+  "fuelKinds.electric": "Електрика"
 }

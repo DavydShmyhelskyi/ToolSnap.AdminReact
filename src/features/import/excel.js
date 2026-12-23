@@ -214,7 +214,8 @@ export const readWorkbook = async (buffer, schema, limits) => {
         any = true;
         return;
       }
-      const text = String(cell.text ?? "").trim();
+      // «+380 50 …» — телефон, а не формула; сервер приймає його лише без «+».
+      const text = String(cell.text ?? "").trim().replace(/^\+(?=[\d\s().-]{9,}$)/, "");
       cells[column.key] = text === "" ? null : text;
       if (text !== "") any = true;
     });

@@ -191,7 +191,7 @@ export const CreateLiabilityDialog = ({ onClose }) => {
 
         setOptions(
           assignments
-            .filter((a) => !busyIds.has(a.id))
+            .filter((a) => !busyIds.has(a.id) && !a.cancelledAt)
             .sort((a, b) => b.takenAt.localeCompare(a.takenAt))
             .map((a) => ({
               id: a.id,

@@ -32,7 +32,7 @@ import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import { AuthImage } from "../../components/AuthImage";
 import { defaultPeriod } from "../statistics/period";
-import { formatMoment } from "../../utils/datetime";
+import { formatMoment, toLocalInput } from "../../utils/datetime";
 import { dateLocale, tr } from "../../i18n";
 import { HiddenLabel } from "../../components/ColumnLabel";
 import { EmptyState } from "../../components/EmptyState";
@@ -56,9 +56,6 @@ const PAYMENT_KIND = {
 
 const errorText = (result, fallback) =>
   result.message || (result.data?.errors ? Object.values(result.data.errors).flat().join(" ") : null) || fallback;
-
-// Значення для <input type="datetime-local"> у місцевому часі.
-const toLocalInput = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 
 const useSend = (onDone) => {
   const dataProvider = useDataProvider();
@@ -102,6 +99,8 @@ const CreateDialog = ({ onClose, onCreated }) => {
       const created = await send("POST", "renters", newRenter);
       if (!created) return;
       renterId = created.id;
+      // Клієнт уже записаний: якщо оренду відхилять, друга спроба не створить його вдруге.
+      setRenter(created);
     }
     const rental = await send(
       "POST",
@@ -177,7 +176,7 @@ const CreateDialog = ({ onClose, onCreated }) => {
       <DialogActions>
         <Button onClick={onClose}>{tr("RentalsPage.skasuvaty")}</Button>
         <Button variant="contained" onClick={submit}
-          disabled={busy || items.length === 0 || (!renter && !newRenter.name.trim()) || items.some((i) => i.dailyPrice === "")}>
+          disabled={busy || !dueAt || items.length === 0 || (!renter && !newRenter.name.trim()) || items.some((i) => i.dailyPrice === "")}>
           {tr("RentalsPage.oformyty")}
         </Button>
       </DialogActions>
@@ -185,7 +184,7 @@ const CreateDialog = ({ onClose, onCreated }) => {
   );
 };
 
-const ReturnDialog = ({ item, onClose, onSubmit }) => {
+const ReturnDialog = ({ item, busy, onClose, onSubmit }) => {
   const [damaged, setDamaged] = useState(false);
   const [note, setNote] = useState("");
   return (
@@ -199,7 +198,7 @@ const ReturnDialog = ({ item, onClose, onSubmit }) => {
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>{tr("RentalsPage.skasuvaty")}</Button>
-        <Button variant="contained" disabled={damaged && !note.trim()} onClick={() => onSubmit({ damaged, damageNote: damaged ? note.trim() : null })}>
+        <Button variant="contained" disabled={busy || (damaged && !note.trim())} onClick={() => onSubmit({ damaged, damageNote: damaged ? note.trim() : null })}>
           {tr("RentalsPage.pryiniaty_2")}
         </Button>
       </DialogActions>
@@ -207,7 +206,7 @@ const ReturnDialog = ({ item, onClose, onSubmit }) => {
   );
 };
 
-const CloseDialog = ({ rental, onClose, onSubmit }) => {
+const CloseDialog = ({ rental, busy, onClose, onSubmit }) => {
   const [finalPayment, setFinalPayment] = useState(String(Math.max(0, rental.balance)));
   const [depositReturned, setDepositReturned] = useState(String(rental.depositHeld));
   const [note, setNote] = useState("");
@@ -228,7 +227,7 @@ const CloseDialog = ({ rental, onClose, onSubmit }) => {
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>{tr("RentalsPage.skasuvaty")}</Button>
-        <Button variant="contained" onClick={() => onSubmit({
+        <Button variant="contained" disabled={busy} onClick={() => onSubmit({
           finalPayment: Number(finalPayment) || 0,
           depositReturned: Number(depositReturned) || 0,
           note: note || null,
@@ -342,13 +341,13 @@ const RentalCard = ({ rental, onChanged }) => {
       </CardContent>
 
       {returning && (
-        <ReturnDialog item={returning} onClose={() => setReturning(null)}
+        <ReturnDialog item={returning} busy={busy} onClose={() => setReturning(null)}
           onSubmit={async (body) => {
             if (await send("POST", `rentals/${rental.id}/items/${returning.id}/return`, body, tr("RentalsPage.instrument_pryiniato"))) setReturning(null);
           }} />
       )}
       {closing && (
-        <CloseDialog rental={rental} onClose={() => setClosing(false)}
+        <CloseDialog rental={rental} busy={busy} onClose={() => setClosing(false)}
           onSubmit={async (body) => {
             if (await send("POST", `rentals/${rental.id}/close`, body, tr("RentalsPage.orendu_zakryto"))) setClosing(false);
           }} />

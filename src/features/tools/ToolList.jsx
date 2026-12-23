@@ -92,12 +92,12 @@ const ToolDatagrid = () => (
     <TextField source="serialNumber" label={tr("ToolList.seriinyi_nomer")} {...col("fit", "key")} />
 
     {/* Модель і категорія — гнучкі текстові колонки: ділять залишок ширини. */}
-    <ReferenceField source="modelId" reference="models" label={tr("ToolList.model")} link={false} {...COL.growLg}>
+    <ReferenceField source="modelId" reference="models" sortable={false} label={tr("ToolList.model")} link={false} {...COL.growLg}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 
     {/* Категорія інструмента = довідник tool-types */}
-    <ReferenceField source="toolTypeId" reference="tool-types" label={tr("ToolList.typ")} link={false} {...col("grow", "minor")}>
+    <ReferenceField source="toolTypeId" reference="tool-types" sortable={false} label={tr("ToolList.typ")} link={false} {...col("grow", "minor")}>
       <TruncatedTextField source="title" />
     </ReferenceField>
 

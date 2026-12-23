@@ -51,7 +51,10 @@ const CoupleDialog = ({ onClose }) => {
   const notify = useNotify();
   const refresh = useRefresh();
 
+  const [busy, setBusy] = useState(false);
+
   const save = async (values) => {
+    setBusy(true);
     try {
       await dataProvider.create("vehicle-couplings", { data: values });
       notify(tr("VehicleCouplingList.zchipku_stvoreno"), { type: "success" });
@@ -59,6 +62,7 @@ const CoupleDialog = ({ onClose }) => {
       onClose();
     } catch (error) {
       notify(error.message || tr("VehicleCouplingList.ne_vdalosia_stvoryty_zchipku"), { type: "error" });
+      setBusy(false);
     }
   };
 
@@ -75,7 +79,7 @@ const CoupleDialog = ({ onClose }) => {
             <SearchSelect optionText="plateNumber" label={tr("VehicleCouplingList.prychip_ahrehat")} fullWidth />
           </ReferenceInput>
 
-          <Button type="submit" variant="contained" fullWidth>
+          <Button type="submit" variant="contained" fullWidth disabled={busy}>
             {tr("VehicleCouplingList.zchepyty")}
           </Button>
         </SimpleForm>
@@ -129,11 +133,11 @@ export const VehicleCouplingList = () => (
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField label={<HiddenLabel id="number" />} />
 
-      <ReferenceField source="tractorVehicleId" reference="vehicles" label={tr("VehicleCouplingList.tiahach")} link="edit">
+      <ReferenceField source="tractorVehicleId" reference="vehicles" sortable={false} label={tr("VehicleCouplingList.tiahach")} link="edit">
         <TextField source="plateNumber" emptyText={tr("VehicleCouplingList.bez_nomera")} />
       </ReferenceField>
 
-      <ReferenceField source="trailerVehicleId" reference="vehicles" label={tr("VehicleCouplingList.prychip_ahrehat")} link="edit">
+      <ReferenceField source="trailerVehicleId" reference="vehicles" sortable={false} label={tr("VehicleCouplingList.prychip_ahrehat")} link="edit">
         <TextField source="plateNumber" emptyText={tr("VehicleCouplingList.bez_nomera")} />
       </ReferenceField>
 

@@ -59,11 +59,11 @@ export const VehicleModelList = () => (
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("VehicleModelList.model")} />
 
-      <ReferenceField source="vehicleBrandId" reference="vehicle-brands" label={tr("VehicleModelList.brend")} link={false}>
+      <ReferenceField source="vehicleBrandId" reference="vehicle-brands" sortable={false} label={tr("VehicleModelList.brend")} link={false}>
         <TextField source="title" />
       </ReferenceField>
 
-      <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleModelList.katehoriia")} link={false}>
+      <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" sortable={false} label={tr("VehicleModelList.katehoriia")} link={false}>
         <TextField source="title" />
       </ReferenceField>
 

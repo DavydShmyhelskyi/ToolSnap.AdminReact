@@ -71,11 +71,11 @@ export const ModelList = () => (
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("ModelList.model")} />
 
-      <ReferenceField source="brandId" reference="brands" label={tr("ModelList.brend")} link={false}>
+      <ReferenceField source="brandId" reference="brands" sortable={false} label={tr("ModelList.brend")} link={false}>
         <TextField source="title" />
       </ReferenceField>
 
-      <ReferenceField source="toolTypeId" reference="tool-types" label={tr("ModelList.typ")} link={false}>
+      <ReferenceField source="toolTypeId" reference="tool-types" sortable={false} label={tr("ModelList.typ")} link={false}>
         <TextField source="title" />
       </ReferenceField>
 
@@ -83,7 +83,7 @@ export const ModelList = () => (
       <ReferenceField
         source="toolSubtypeId"
         reference="tool-subtypes"
-        label={tr("ModelList.pidtyp")}
+        sortable={false} label={tr("ModelList.pidtyp")}
         link={false}
         emptyText="—"
       >

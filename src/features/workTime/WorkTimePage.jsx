@@ -28,7 +28,7 @@ import {
   Typography,
 } from "@mui/material";
 import { defaultPeriod } from "../statistics/period";
-import { formatMoment } from "../../utils/datetime";
+import { formatMoment, toLocalInput } from "../../utils/datetime";
 import { duration } from "./duration";
 import { LoadMore } from "../../components/LoadMore";
 import { useChunked } from "../../components/useChunked";
@@ -36,14 +36,6 @@ import { dateLocale, tr } from "../../i18n";
 import { HiddenLabel } from "../../components/ColumnLabel";
 import { EmptyState } from "../../components/EmptyState";
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
-
-// Значення для <input type="datetime-local"> у місцевому часі.
-const toLocalInput = (value) => {
-  if (!value) return "";
-  const date = new Date(value);
-  const shifted = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return shifted.toISOString().slice(0, 16);
-};
 
 const daysOf = (period) => {
   const days = [];

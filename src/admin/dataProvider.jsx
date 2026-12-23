@@ -5,6 +5,7 @@ import { API_URL } from "../config";
 import { ATTENTION_SUBJECTS, needsAttention } from "../utils/attention";
 import { dictName, errorText, tr } from "../i18n";
 import { prettyModel, prettyTitle } from "../utils/names";
+import { toServer } from "./toServer";
 
 // Заголовки авторизації. Для FormData Content-Type не ставимо — браузер
 // додасть його сам разом із boundary.
@@ -198,6 +199,16 @@ const rangeTotal = (response) => {
   return match ? parseInt(match[1], 10) : null;
 };
 
+// Діалоги чекають на { ok, message }: обрив зв'язку для них — така сама відмова, а не виняток, після
+// якого кнопка лишалася заблокованою без жодного слова.
+const sendOrRefuse = async (url, options) => {
+  try {
+    return { response: await fetchWithRetry(url, options) };
+  } catch {
+    return { refusal: { ok: false, status: 0, data: null, message: tr("tokenManager.server_nedostupnyi") } };
+  }
+};
+
 const dataProvider = {
   // Порція довільного списку: { rows, total }.
   getChunk: async (path, params, from, take) => {
@@ -336,7 +347,7 @@ const dataProvider = {
       }
       options.body = params.data;
     } else {
-      options.body = JSON.stringify(params.data);
+      options.body = JSON.stringify(toServer(resource, params.data));
     }
 
     const response = await fetchWithRetry(`${API_URL}/${resource}`, options);
@@ -353,7 +364,7 @@ const dataProvider = {
     const response = await fetchWithRetry(`${API_URL}/${resource}/${params.id}`, {
       method: "PUT",
       credentials: "omit",
-      body: JSON.stringify(params.data),
+      body: JSON.stringify(toServer(resource, params.data)),
     });
 
     if (!response.ok) {
@@ -361,7 +372,12 @@ const dataProvider = {
       throw new Error(tr("dataProvider.ne_vdalosia_zberehty_zapys", { error }));
     }
 
-    return { data: await response.json() };
+    const saved = await response.json();
+    // Статус техніки сервер змінює окремою дією, а в самому записі його мовчки пропускає.
+    const status = params.data?.vehicleStatusId;
+    if (resource === "vehicles" && status && status !== saved.vehicleStatusId)
+      return { data: await dataProvider.patchAction(`vehicles/${params.id}/change-status`, { vehicleStatusId: status }) };
+    return { data: saved };
   },
 
   delete: async (resource, params) => {
@@ -438,12 +454,13 @@ const dataProvider = {
 
   // POST із JSON-тілом, коли важливий статус відповіді (імпорт: 402 — підписка, 400 — ліміти).
   postJson: async (path, body) => {
-    const response = await fetchWithRetry(`${API_URL}/${path}`, {
+    const { response, refusal } = await sendOrRefuse(`${API_URL}/${path}`, {
       method: "POST",
       credentials: "omit",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
+    if (refusal) return refusal;
 
     const text = await response.text();
     let data = null;
@@ -460,12 +477,13 @@ const dataProvider = {
   // JSON-запит довільним методом (PUT/PATCH/POST) з розбором відповіді, як у postJson:
   // модулі компанії, виправлення змін, рішення щодо звітів.
   sendJson: async (method, path, body) => {
-    const response = await fetchWithRetry(`${API_URL}/${path}`, {
+    const { response, refusal } = await sendOrRefuse(`${API_URL}/${path}`, {
       method,
       credentials: "omit",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body ?? {}),
     });
+    if (refusal) return refusal;
 
     const text = await response.text();
     let data = null;

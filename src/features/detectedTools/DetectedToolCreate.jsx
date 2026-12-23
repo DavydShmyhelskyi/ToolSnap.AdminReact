@@ -12,6 +12,7 @@ import {
 import { Alert } from "@mui/material";
 import { useWatch } from "react-hook-form";
 import { SearchSelect } from "../../components/SearchSelect";
+import { useClearMismatch } from "../../components/useClearMismatch";
 import { tr } from "../../i18n";
 import { SessionSummary } from "../photoSessions/SessionFields";
 
@@ -20,6 +21,7 @@ import { SessionSummary } from "../photoSessions/SessionFields";
 const ModelInput = () => {
   const toolTypeId = useWatch({ name: "toolTypeId" });
   const brandId = useWatch({ name: "brandId" });
+  useClearMismatch("models", "modelId", ["toolTypeId", "brandId"]);
 
   const filter = {};
   if (toolTypeId) filter.toolTypeId = toolTypeId;
@@ -44,7 +46,7 @@ export const DetectedToolCreate = () => (
         {tr("DetectedToolCreate.zazvychai_tsi_zapysy_stvoriuie")}
       </Alert>
 
-      <ReferenceInput source="photoSessionId" reference="photo-sessions">
+      <ReferenceInput source="photoSessionId" reference="photo-sessions" perPage={200} sort={{ field: "createdAt", order: "DESC" }}>
         <SelectInput optionText={<SessionSummary />} label={tr("DetectedToolCreate.sesiia_ziomky")} validate={[required()]} fullWidth />
       </ReferenceInput>
 
@@ -64,7 +66,6 @@ export const DetectedToolCreate = () => (
 
       <ModelInput />
 
-      <TextInput source="modelText" label={tr("DetectedToolCreate.shcho_prochytav_shi_tekst")} fullWidth />
       <TextInput source="serialNumber" label={tr("DetectedToolCreate.seriinyi_nomer")} fullWidth />
 
       <NumberInput
