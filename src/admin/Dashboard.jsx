@@ -333,7 +333,7 @@ const CompanyDashboard = () => {
             label={tr("overview.rentals_open")}
             value={rentals.data?.length ?? 0}
             hint={tr("overview.rentals_overdue", {
-              count: (rentals.data ?? []).filter((x) => x.dueAt && new Date(x.dueAt) < new Date()).length,
+              count: (rentals.data ?? []).filter((x) => x.isOverdue).length,
             })}
             to="/rentals"
             loading={rentals.isLoading}
@@ -359,7 +359,7 @@ const CompanyDashboard = () => {
           <KpiCard
             icon={<PhotoCameraRoundedIcon fontSize="small" />}
             label={tr("overview.reports_new")}
-            value={(reports.data ?? []).filter((x) => x.status === "new").length}
+            value={(reports.data ?? []).filter((x) => x.status === "submitted").length}
             hint={tr("overview.reports_total", { count: reports.data?.length ?? 0 })}
             to="/work-reports"
             loading={reports.isLoading}

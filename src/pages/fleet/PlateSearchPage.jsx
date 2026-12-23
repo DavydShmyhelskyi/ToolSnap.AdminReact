@@ -12,7 +12,7 @@ export const PlateSearchPage = () => {
     <Card sx={{ mt: 2 }}>
       <Title title={tr("PlateSearchPage.poshuk_tekhniky_za_nomerom")} />
       <CardContent>
-        <VehiclePlateSearch onSelect={(vehicle) => navigate(`/vehicles/${vehicle.id}`)} />
+        <VehiclePlateSearch onSelect={(vehicle) => navigate(`/vehicles/${vehicle.id}/show`)} />
       </CardContent>
     </Card>
   );

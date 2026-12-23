@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       setupFiles: './src/test/setup.js',
       globals: true,
+      // Збирання .xlsx і цілих сторінок на завантаженому комп'ютері не вміщується у типові 5 секунд.
+      testTimeout: 20_000,
       // Перевірки доступності (axe) — окремий набір: `npm run test:a11y` (режим a11y).
       // У CI він лише попереджає, тому в звичайний `npm test` не входить.
       ...(mode === 'a11y'

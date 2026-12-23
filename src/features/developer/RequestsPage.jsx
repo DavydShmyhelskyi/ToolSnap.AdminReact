@@ -24,6 +24,7 @@ export const RequestsPage = () => {
   const [type, setType] = useState("idea");
   const [text, setText] = useState("");
   const [file, setFile] = useState(null);
+  const [busy, setBusy] = useState(false);
   const picker = useRef(null);
 
   const send = async (event) => {
@@ -32,8 +33,11 @@ export const RequestsPage = () => {
     form.append("Type", type);
     form.append("Text", text);
     if (file) form.append("File", file);
-    const response = await fetchWithRetry(`${API_URL}/developer-requests`, { method: "POST", body: form });
-    if (!response.ok) return notify(errorText(await response.text()), { type: "error" });
+    setBusy(true);
+    const response = await fetchWithRetry(`${API_URL}/developer-requests`, { method: "POST", body: form }).catch(() => null);
+    setBusy(false);
+    if (!response?.ok)
+      return notify(response ? errorText(await response.text()) : tr("tokenManager.server_nedostupnyi"), { type: "error" });
     setText("");
     setFile(null);
     notify(tr("requests.sent"), { type: "success" });
@@ -71,7 +75,7 @@ export const RequestsPage = () => {
               <input ref={picker} hidden type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
               <Typography variant="body2">{file?.name}</Typography>
               <Box sx={{ flexGrow: 1 }} />
-              <Button type="submit" variant="contained" disabled={!text.trim()}>{tr("requests.send")}</Button>
+              <Button type="submit" variant="contained" disabled={busy || !text.trim()}>{tr("requests.send")}</Button>
             </Box>
           </CardContent>
         </Card>

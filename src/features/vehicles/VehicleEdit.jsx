@@ -13,6 +13,7 @@ import { FormToolbar } from "../../components/FormToolbar";
 import { SearchSelect } from "../../components/SearchSelect";
 import { useWatch } from "react-hook-form";
 import { Alert } from "@mui/material";
+import { useClearMismatch } from "../../components/useClearMismatch";
 import { tr } from "../../i18n";
 
 // Модель обмежена обраними категорією та брендом: сервер відхилить модель,
@@ -20,6 +21,7 @@ import { tr } from "../../i18n";
 const VehicleModelInput = () => {
   const vehicleCategoryId = useWatch({ name: "vehicleCategoryId" });
   const vehicleBrandId = useWatch({ name: "vehicleBrandId" });
+  useClearMismatch("vehicle-models", "vehicleModelId", ["vehicleCategoryId", "vehicleBrandId"]);
 
   const filter = {};
   if (vehicleCategoryId) filter.vehicleCategoryId = vehicleCategoryId;

@@ -92,7 +92,7 @@ export const UserNameField = () => {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
       <UserAvatar id={record.id} name={record.fullName} size={28} />
-      <span>{record.fullName}</span>
+      <span data-export-value={record.fullName}>{record.fullName}</span>
     </Box>
   );
 };

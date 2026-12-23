@@ -44,7 +44,8 @@ const ValidityField = () => {
 
   if (!record?.validTo) return <StatusChip label={tr("VehicleDocumentList.bez_stroku")} color="default" variant="outlined" />;
 
-  const days = Math.floor((new Date(record.validTo).getTime() - now) / 86_400_000);
+  // Останній день строку ще чинний: рахуємо до його кінця.
+  const days = Math.floor((new Date(record.validTo).setHours(24, 0, 0, 0) - now) / 86_400_000);
 
   if (days < 0) return <StatusChip label={tr("VehicleDocumentList.prostrocheno")} color="error" />;
   if (days <= 30) return <StatusChip label={tr("VehicleDocumentList.splyvaie_za_dn", { days })} color="warning" />;
@@ -72,14 +73,14 @@ export const VehicleDocumentList = () => (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
 
-      <ReferenceField source="vehicleId" reference="vehicles" label={tr("VehicleDocumentList.tekhnika")} link="edit">
+      <ReferenceField source="vehicleId" reference="vehicles" sortable={false} label={tr("VehicleDocumentList.tekhnika")} link="edit">
         <TextField source="plateNumber" emptyText={tr("VehicleDocumentList.bez_nomera")} />
       </ReferenceField>
 
       <ReferenceField
         source="vehicleDocumentTypeId"
         reference="vehicle-document-types"
-        label={tr("VehicleDocumentList.typ")}
+        sortable={false} label={tr("VehicleDocumentList.typ")}
         link={false}
       >
         <TextField source="title" />

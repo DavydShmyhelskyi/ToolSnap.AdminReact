@@ -41,7 +41,7 @@ export const PhotoForDetectionCreate = () => {
   return (
     <Create transform={transform} mutationOptions={{ onSuccess }} title={tr("PhotoForDetectionCreate.foto_dlia_rozpiznavannia")}>
       <SimpleForm>
-        <ReferenceInput source="photoSessionId" reference="photo-sessions">
+        <ReferenceInput source="photoSessionId" reference="photo-sessions" perPage={200} sort={{ field: "createdAt", order: "DESC" }}>
           <SelectInput optionText={<SessionSummary />} label={tr("PhotoForDetectionCreate.sesiia_ziomky")} validate={[required()]} fullWidth />
         </ReferenceInput>
 

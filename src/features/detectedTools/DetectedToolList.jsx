@@ -97,7 +97,7 @@ const RedFlagField = () => {
 RedFlagField.defaultProps = { label: tr("DetectedToolList.poznachka") };
 
 const detectedFilters = [
-  <ReferenceInput source="photoSessionId" reference="photo-sessions" label={tr("DetectedToolList.sesiia")} key="session">
+  <ReferenceInput source="photoSessionId" reference="photo-sessions" perPage={200} sort={{ field: "createdAt", order: "DESC" }} label={tr("DetectedToolList.sesiia")} key="session">
     <SelectInput optionText={<SessionSummary />} label={tr("DetectedToolList.sesiia_ziomky")} emptyText={tr("DetectedToolList.usi_sesii")} />
   </ReferenceInput>,
   <SelectInput
@@ -129,7 +129,7 @@ export const DetectedToolList = () => (
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField label={<HiddenLabel id="number" />} />
 
-      <ReferenceField source="toolTypeId" reference="tool-types" label={tr("DetectedToolList.katehoriia")} link={false} emptyText="—">
+      <ReferenceField source="toolTypeId" reference="tool-types" sortable={false} label={tr("DetectedToolList.katehoriia")} link={false} emptyText="—">
         <TextField source="title" />
       </ReferenceField>
 

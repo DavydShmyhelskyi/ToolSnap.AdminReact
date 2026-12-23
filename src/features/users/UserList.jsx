@@ -74,7 +74,7 @@ const UserSimpleList = () => (
 export const UserList = () => {
   const narrow = useNarrowScreen();
   return (
-  <InfiniteList perPage={50} pagination={<InfiniteListFooter />} actions={<UserListActions />} filters={userFilters} title={tr("UserList.pratsivnyky")}>
+  <InfiniteList perPage={50} pagination={<InfiniteListFooter />} actions={<UserListActions />} filters={userFilters} sort={{ field: "fullName", order: "ASC" }} title={tr("UserList.pratsivnyky")}>
     {narrow ? <UserSimpleList /> : (
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
@@ -83,7 +83,7 @@ export const UserList = () => {
       <TextField source="phone" label={tr("UserList.telefon")} emptyText="—" />
       <TextField source="email" label={tr("UserList.poshta")} emptyText="—" />
 
-      <ReferenceField source="roleId" reference="roles" label={tr("UserList.rol")} link={false}>
+      <ReferenceField source="roleId" reference="roles" sortable={false} label={tr("UserList.rol")} link={false}>
         <FunctionField render={(role) => roleLabel(role.title)} />
       </ReferenceField>
 

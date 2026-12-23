@@ -107,7 +107,7 @@ export const OverdueReportList = () => (
     <Datagrid bulkActionButtons={false} size="small" rowClick="expand" expand={<OverdueDetails />}>
       <RowNumberField label={<HiddenLabel id="number" />} />
 
-      <ReferenceField source="userId" reference="users" label={tr("OverdueReportList.pratsivnyk")} link={false}>
+      <ReferenceField source="userId" reference="users" sortable={false} label={tr("OverdueReportList.pratsivnyk")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 

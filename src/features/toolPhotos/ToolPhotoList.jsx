@@ -38,11 +38,11 @@ export const ToolPhotoList = () => (
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <ThumbField kind="toolPhoto" source="toolId" size={56} label={tr("columns.photo")} sortable={false} />
-      <ReferenceField source="toolId" reference="tools" label={tr("ToolPhotoList.instrument")} link="edit">
+      <ReferenceField source="toolId" reference="tools" sortable={false} label={tr("ToolPhotoList.instrument")} link="edit">
         <TextField source="serialNumber" />
       </ReferenceField>
       <TableDateField source="uploadDate" label={tr("ToolPhotoList.zavantazheno")} />
-      <ReferenceField source="photoTypeId" reference="photo-types" label={tr("ToolPhotoList.typ_foto")} link={false}>
+      <ReferenceField source="photoTypeId" reference="photo-types" sortable={false} label={tr("ToolPhotoList.typ_foto")} link={false}>
         <TextField source="title" />
       </ReferenceField>
       <RowDeleteButton label={<HiddenLabel id="actions" />} />

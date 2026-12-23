@@ -9,13 +9,12 @@ import {
   DateTimeInput,
   required,
   AutocompleteInput,
-  useGetOne,
 } from "react-admin";
 import { FormToolbar } from "../../components/FormToolbar";
 import { ToolMarkInput } from "../../components/ToolState";
 import { SearchSelect } from "../../components/SearchSelect";
-import { useEffect } from "react";
-import { useWatch, useFormContext } from "react-hook-form";
+import { useClearMismatch } from "../../components/useClearMismatch";
+import { useWatch } from "react-hook-form";
 import { Alert } from "@mui/material";
 import { tr } from "../../i18n";
 
@@ -24,19 +23,7 @@ import { tr } from "../../i18n";
 const ModelInput = () => {
   const toolTypeId = useWatch({ name: "toolTypeId" });
   const brandId = useWatch({ name: "brandId" });
-  const modelId = useWatch({ name: "modelId" });
-  const { setValue } = useFormContext();
-  const { data: model } = useGetOne("models", { id: modelId }, { enabled: Boolean(modelId) });
-
-  // Після зміни типу чи бренду стара модель уже не підходить: прибираємо її,
-  // і сервер візьме узагальнену модель нового типу.
-  useEffect(() => {
-    if (!model || model.id !== modelId) return;
-    const mismatch =
-      (toolTypeId && model.toolTypeId !== toolTypeId) ||
-      (brandId && model.brandId !== brandId);
-    if (mismatch) setValue("modelId", null, { shouldDirty: true });
-  }, [model, modelId, toolTypeId, brandId, setValue]);
+  useClearMismatch("models", "modelId", ["toolTypeId", "brandId"]);
 
   const filter = {};
   if (toolTypeId) filter.toolTypeId = toolTypeId;

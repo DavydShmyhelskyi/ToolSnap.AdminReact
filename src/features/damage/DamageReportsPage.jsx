@@ -9,6 +9,7 @@ import { AuthImage } from "../../components/AuthImage";
 import { LoadMore } from "../../components/LoadMore";
 import { useChunked } from "../../components/useChunked";
 import { dateLocale, tr } from "../../i18n";
+import { MAINTENANCE_KIND_LABELS } from "../vehicleMaintenance/maintenanceKinds";
 import { PhotoCompare } from "./PhotoCompare";
 import { HiddenLabel } from "../../components/ColumnLabel";
 import { EmptyState } from "../../components/EmptyState";
@@ -127,11 +128,14 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
               value={maintenanceId || report.maintenanceId || ""} onChange={(e) => setMaintenanceId(e.target.value)}>
               <MenuItem value="">—</MenuItem>
               {maintenance.filter((m) => m.vehicleId === report.vehicleId).map((m) => (
-                <MenuItem key={m.id} value={m.id}>{moment(m.performedAt)} · {m.description ?? m.kind}</MenuItem>
+                <MenuItem key={m.id} value={m.id}>{moment(m.performedAt)} · {[MAINTENANCE_KIND_LABELS[m.kind] ?? m.kind, m.note].filter(Boolean).join(", ")}</MenuItem>
               ))}
             </TextField>
           )}
         </Box>
+        {report.decisionNote && (
+          <Typography variant="body2" color="text.secondary">{tr("damage.note")}: {report.decisionNote}</Typography>
+        )}
         <TextField size="small" label={tr("damage.note")} value={note} onChange={(e) => setNote(e.target.value)} />
         {decided && report.amount != null && (
           <Alert severity="info">{tr("damage.debt", { amount: report.amount })}</Alert>

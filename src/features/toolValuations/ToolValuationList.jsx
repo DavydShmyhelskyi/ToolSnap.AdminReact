@@ -182,11 +182,11 @@ export const ToolValuationList = () => {
       <AttentionDot label={<HiddenLabel id="marks" />} />
       <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
-      <ReferenceField source="toolId" reference="tools" label={tr("ToolValuationList.instrument")} link="edit" emptyText="—" {...col("fit", "key")}>
+      <ReferenceField source="toolId" reference="tools" sortable={false} label={tr("ToolValuationList.instrument")} link="edit" emptyText="—" {...col("fit", "key")}>
         <TextField source="serialNumber" />
       </ReferenceField>
 
-      <ReferenceField source="userId" reference="users" label={tr("ToolValuationList.vidpovidalnyi")} link={false}>
+      <ReferenceField source="userId" reference="users" sortable={false} label={tr("ToolValuationList.vidpovidalnyi")} link={false}>
         <TextField source="fullName" />
       </ReferenceField>
 
