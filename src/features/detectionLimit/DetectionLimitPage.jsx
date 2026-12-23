@@ -105,6 +105,7 @@ export const DetectionLimitPage = () => {
       }
       notify(success, { type: "info" });
       refresh();
+      return true;
     } catch (error) {
       notify(error.message || tr("DetectionLimitPage.ne_vdalosia_zberehty"), { type: "error" });
     } finally {
@@ -114,7 +115,8 @@ export const DetectionLimitPage = () => {
 
   const saveSystem = () =>
     run(() => dataProvider.sendJson("PUT", "system/detection-limit", { dailyLimit: systemParsed }), tr("DetectionLimitPage.typovyi_limit_zberezheno")).then(
-      () => setSystemText(null)
+      // Відмова: введене число лишається в полі.
+      (saved) => saved && setSystemText(null)
     );
   const saveCompany = (row, value) =>
     run(

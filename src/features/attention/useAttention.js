@@ -16,12 +16,14 @@ const FLAG_PAGES = {
 
 // Одне джерело для лічильників меню, дзвіночка й рядка «Потребує уваги» на «Огляді».
 const load = async (dataProvider) => {
+  let failed = false;
   const get = async (path) => {
     try {
       const data = await dataProvider.getResource(path);
       return Array.isArray(data) ? data : [];
     } catch {
-      // Один недоступний розділ не повинен ховати решту.
+      // Один недоступний розділ не повинен ховати решту, але й «нічого не чекає» тоді не скажемо.
+      failed = true;
       return [];
     }
   };
@@ -71,14 +73,14 @@ const load = async (dataProvider) => {
   group("/fuel-logs", fuel, tr("attention.fuel"), fuel[0]?.fueledAt);
   group("/overdue-report", overdue, tr("attention.overdue"));
 
-  return items.sort((a, b) => b.at.localeCompare(a.at));
+  return { items: items.sort((a, b) => b.at.localeCompare(a.at)), failed };
 };
 
 // Розробникові — лише нові запити компаній.
 const loadRequests = async (dataProvider) => {
   const rows = await dataProvider.getResource("developer/requests");
   const fresh = (Array.isArray(rows) ? rows : []).filter((r) => r.status === "new");
-  return fresh.length === 0
+  const items = fresh.length === 0
     ? []
     : [{
         id: "requests",
@@ -89,6 +91,7 @@ const loadRequests = async (dataProvider) => {
         title: tr("requests.title"),
         text: tr("NotificationBell.potrebuiut_perehliadu", { length: fresh.length }),
       }];
+  return { items, failed: false };
 };
 
 export const useAttention = () => {
@@ -97,7 +100,7 @@ export const useAttention = () => {
   const developer = isAppDeveloper(permissions);
   const allowed = developer || hasAccess(permissions, "reports");
   // useRefresh() після дій над записом оновлює й цей запит.
-  const { data = [] } = useQuery({
+  const { data: answer, isPending, isError } = useQuery({
     queryKey: ["attention"],
     queryFn: () => (developer ? loadRequests(dataProvider) : load(dataProvider)),
     enabled: allowed,
@@ -106,9 +109,10 @@ export const useAttention = () => {
     refetchOnWindowFocus: true,
   });
 
+  const data = answer?.items ?? [];
   const counts = {};
   for (const item of data) counts[item.path] = (counts[item.path] ?? 0) + item.count;
   const total = data.reduce((sum, item) => sum + item.count, 0);
 
-  return { allowed, items: data, counts, total };
+  return { allowed, items: data, counts, total, loading: allowed && isPending, failed: isError || Boolean(answer?.failed) };
 };

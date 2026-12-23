@@ -12,7 +12,7 @@ export const NotificationBell = () => {
   const navigate = useNavigate();
   const [anchor, setAnchor] = useState(null);
   const [, setExpanded] = useStore(`${VALUATIONS_RESOURCE}.datagrid.expanded`, []);
-  const { allowed, items: data, total } = useAttention();
+  const { allowed, items: data, total, failed } = useAttention();
 
   if (!allowed) return null;
 
@@ -50,7 +50,8 @@ export const NotificationBell = () => {
         onClose={() => setAnchor(null)}
         slotProps={{ paper: { sx: { maxWidth: 360, maxHeight: 420 } } }}
       >
-        {data.length === 0 && <MenuItem disabled>{tr("NotificationBell.novykh_spovishchen_nemaie")}</MenuItem>}
+        {failed && <MenuItem disabled sx={{ whiteSpace: "normal" }}>{tr("overview.failed")}</MenuItem>}
+        {data.length === 0 && !failed && <MenuItem disabled>{tr("NotificationBell.novykh_spovishchen_nemaie")}</MenuItem>}
         {data.map((item) => (
           <MenuItem key={item.id} onClick={() => open(item)} sx={{ whiteSpace: "normal" }}>
             <ListItemText primary={item.title} secondary={item.text} />

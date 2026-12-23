@@ -5,7 +5,7 @@ import { tr } from "../../i18n";
 
 // Рядок вгорі «Огляду»: усе, що чекає на людину, з переходом у розділ.
 export const AttentionRow = () => {
-  const { allowed, items, counts } = useAttention();
+  const { allowed, items, counts, loading, failed } = useAttention();
   if (!allowed) return null;
 
   const pages = Object.keys(counts);
@@ -15,7 +15,8 @@ export const AttentionRow = () => {
       <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
         {tr("overview.needs_attention")}
       </Typography>
-      {pages.length === 0 && (
+      {failed && <Typography variant="body2" color="error">{tr("overview.failed")}</Typography>}
+      {pages.length === 0 && !loading && !failed && (
         <Typography variant="body2" color="text.secondary">
           {tr("overview.nothing")}
         </Typography>

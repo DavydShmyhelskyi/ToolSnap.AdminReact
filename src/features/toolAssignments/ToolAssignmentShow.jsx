@@ -30,6 +30,7 @@ import { AssignmentStateField, LiabilityStatusField, StatusChip } from "../../co
 import { hasAccess } from "../../utils/roles";
 import { AttentionPanel } from "../../components/Attention";
 import { toLocalInput } from "../../utils/datetime";
+import { QueryState } from "../../components/QueryState";
 import { dateLocale, tr } from "../../i18n";
 
 // Сервер не має PUT /tool-assignments/{id}: видача створюється й повертається
@@ -196,14 +197,15 @@ const CancelledInfo = () => {
 // залишив працівник при поверненні з пошкодженням).
 const LiabilityPanel = () => {
   const record = useRecordContext();
-  const { data, isLoading } = useGetList(
+  const list = useGetList(
     "tool-valuations/liabilities",
     { pagination: { page: 1, perPage: 1000 } },
     { enabled: Boolean(record?.id) }
   );
 
   if (!record) return null;
-  if (isLoading) return <Typography variant="body2">{tr("ToolAssignmentShow.zavantazhennia")}</Typography>;
+  const { data } = list;
+  if (!data) return <QueryState query={{ ...list, isError: Boolean(list.error) }} />;
 
   const liabilities = (data ?? []).filter((l) => l.toolAssignmentId === record.id);
 

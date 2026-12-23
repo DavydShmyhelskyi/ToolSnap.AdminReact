@@ -205,7 +205,12 @@ export const CreateLiabilityDialog = ({ onClose }) => {
             }))
         );
       })
-      .catch((error) => notify(error.message, { type: "error" }));
+      .catch((error) => {
+        if (cancelled) return;
+        // Без списку видач борг не додати: не лишаємо вічне «завантаження».
+        setOptions([]);
+        notify(error.message, { type: "error" });
+      });
 
     return () => {
       cancelled = true;

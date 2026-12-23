@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useGetList, useGetOne } from "react-admin";
-import { Box, TextField, Typography, Card, CardActionArea, CardContent } from "@mui/material";
+import { Alert, Box, TextField, Typography, Card, CardActionArea, CardContent } from "@mui/material";
 import { AuthImage } from "./AuthImage";
 import { dictName, tr } from "../i18n";
 import { prettyTitle } from "../utils/names";
@@ -45,7 +45,7 @@ export const VehiclePlateSearch = ({ onSelect, label = tr("VehiclePlateSearch.no
   // Пошук вмикається з двох символів, щоб не тягнути весь парк.
   const enabled = query.trim().length >= 2;
 
-  const { data, isLoading } = useGetList(
+  const { data, isLoading, error } = useGetList(
     "vehicles/search",
     { pagination: { page: 1, perPage: 20 }, filter: { plate: query.trim() } },
     { enabled }
@@ -63,7 +63,8 @@ export const VehiclePlateSearch = ({ onSelect, label = tr("VehiclePlateSearch.no
         fullWidth
       />
 
-      {enabled && !isLoading && (data ?? []).length === 0 && (
+      {enabled && error && <Alert severity="error">{error.message}</Alert>}
+      {enabled && !isLoading && !error && (data ?? []).length === 0 && (
         <Typography variant="body2" color="text.secondary">
           {tr("VehiclePlateSearch.nichoho_ne_znaideno")}
         </Typography>

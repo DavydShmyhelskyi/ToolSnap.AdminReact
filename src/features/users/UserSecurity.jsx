@@ -18,6 +18,7 @@ import {
   Typography,
 } from "@mui/material";
 import { TemporaryPasswordDialog } from "./TemporaryPasswordDialog";
+import { QueryState } from "../../components/QueryState";
 import { formatMoment } from "../../utils/datetime";
 import { tr } from "../../i18n";
 
@@ -33,11 +34,12 @@ export const UserSecurity = () => {
   const [password, setPassword] = useState(null);
 
   const userId = record?.id;
-  const { data: sessions = [], refetch } = useQuery({
+  const devices = useQuery({
     queryKey: ["user-sessions", userId],
     queryFn: () => dataProvider.getResource(`users/${userId}/sessions`),
     enabled: Boolean(userId),
   });
+  const { data: sessions = [], refetch } = devices;
 
   if (!record) return null;
   const isSelf = record.id === identity?.id;
@@ -94,7 +96,7 @@ export const UserSecurity = () => {
       )}
 
       <Typography variant="subtitle2">{tr("UserSecurity.prystroi_z_aktyvnym_vkhodom")}</Typography>
-      {sessions.length === 0 ? (
+      {!devices.data ? <QueryState query={devices} /> : sessions.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
           {tr("UserSecurity.nemaie")}
         </Typography>

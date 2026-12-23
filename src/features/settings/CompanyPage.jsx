@@ -2,6 +2,7 @@ import { Title, useDataProvider } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import { Box, Card, CardContent, Typography } from "@mui/material";
 import { LanguageCard } from "../translations/LanguageCard";
+import { QueryState } from "../../components/QueryState";
 import { dateLocale, tr } from "../../i18n";
 
 // Налаштування компанії замовника: стан підписки й мова компанії.
@@ -19,11 +20,11 @@ export const CompanyPage = () => {
       <Title title={tr("company.title")} />
       <Card>
         <CardContent>
-          <Typography>
+          {subscription.data ? <Typography>
             {until
               ? tr("company.paid_until", { date: new Date(until).toLocaleDateString(dateLocale()) })
               : tr("company.no_subscription")}
-          </Typography>
+          </Typography> : <QueryState query={subscription} sx={{ mb: 1 }} />}
           <Typography variant="body2" color="text.secondary">
             {tr("company.pay_hint")}
           </Typography>

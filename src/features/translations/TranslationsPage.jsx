@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Title, useDataProvider, useNotify } from "react-admin";
+import { useQuery } from "@tanstack/react-query";
 import { Box, Button, MenuItem, TextField, Typography } from "@mui/material";
-import { API_URL } from "../../config";
+import { QueryState } from "../../components/QueryState";
 import uk from "../../i18n/uk.json";
 import en from "../../i18n/en.json";
 import { LANGUAGES, tr } from "../../i18n";
@@ -14,20 +15,10 @@ export const TranslationsPage = () => {
   const dataProvider = useDataProvider();
   const notify = useNotify();
   const [language, setLanguage] = useState("en");
-  const [entries, setEntries] = useState({});
+  const saved = useQuery({ queryKey: ["translations", language], queryFn: () => dataProvider.getResource(`translations/${language}`) });
+  const entries = saved.data?.entries ?? {};
   const [query, setQuery] = useState("");
   const [drafts, setDrafts] = useState({});
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`${API_URL}/translations/${language}`, { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : { entries: {} }))
-      .then((data) => !cancelled && setEntries(data.entries ?? {}));
-    return () => {
-      cancelled = true;
-    };
-  }, [language, version]);
 
   const needle = query.trim().toLowerCase();
   const keys = Object.keys(uk).filter(
@@ -41,12 +32,16 @@ export const TranslationsPage = () => {
     if (!result.ok) return notify(result.message, { type: "error" });
     notify(tr("translations.saved"), { type: "success" });
     setDrafts((current) => ({ ...current, [key]: undefined }));
-    setVersion((v) => v + 1);
+    saved.refetch();
   };
 
   const reset = async (key) => {
-    await dataProvider.deleteAction(`translations/${language}?key=${encodeURIComponent(key)}`);
-    setVersion((v) => v + 1);
+    try {
+      await dataProvider.deleteAction(`translations/${language}?key=${encodeURIComponent(key)}`);
+    } catch (error) {
+      notify(error.message, { type: "error" });
+    }
+    saved.refetch();
   };
 
   return (
@@ -54,7 +49,11 @@ export const TranslationsPage = () => {
       <Title title={tr("translations.title")} />
       <Box sx={{ display: "flex", gap: 2 }}>
         <TextField select size="small" sx={{ minWidth: 180 }} label={tr("profile.language")} value={language}
-          onChange={(e) => setLanguage(e.target.value)}>
+          onChange={(e) => {
+            setLanguage(e.target.value);
+            // Незбережений переклад належить попередній мові.
+            setDrafts({});
+          }}>
           {LANGUAGES.map((l) => (
             <MenuItem key={l.code} value={l.code}>{l.name}</MenuItem>
           ))}
@@ -65,6 +64,7 @@ export const TranslationsPage = () => {
       <Typography variant="body2" color="text.secondary">
         {tr("translations.found", { count: keys.length })}
       </Typography>
+      <QueryState query={saved} />
       {keys.slice(0, PAGE).map((key) => (
         <Box key={key} sx={{ display: "grid", gap: 0.5, borderBottom: 1, borderColor: "divider", pb: 1 }}>
           <Typography variant="caption" color="text.secondary">{key} — {uk[key]}</Typography>

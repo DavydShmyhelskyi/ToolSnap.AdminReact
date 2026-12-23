@@ -8,6 +8,7 @@ import {
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { accessTree } from "../../admin/layout/menuTree";
 import { dateLocale, tr } from "../../i18n";
+import { QueryState } from "../../components/QueryState";
 import { HiddenLabel } from "../../components/ColumnLabel";
 
 const HOURS = [1, 8, 24, 72, 168, 720];
@@ -132,7 +133,11 @@ export const DeveloperAccessPage = () => {
   };
 
   const revoke = async (id) => {
-    await dataProvider.deleteAction(`developer-access/${id}`);
+    try {
+      await dataProvider.deleteAction(`developer-access/${id}`);
+    } catch (error) {
+      notify(error.message, { type: "error" });
+    }
     access.refetch();
   };
 
@@ -141,6 +146,7 @@ export const DeveloperAccessPage = () => {
       <Title title={tr("devaccess.title")} />
       <Card>
         <CardContent sx={{ display: "grid", gap: 1 }}>
+          <QueryState query={tree} />
           <AccessTree sections={sections} chosen={chosen} onToggle={toggle}
             onLevel={(key, level) => setChosen((c) => ({ ...c, [key]: level }))} />
           <Box sx={{ display: "flex", gap: 2, alignItems: "center", mt: 1 }}>
@@ -163,7 +169,9 @@ export const DeveloperAccessPage = () => {
       </Card>
 
       <Typography variant="h6">{tr("devaccess.grants")}</Typography>
-      <Table size="small">
+      <QueryState query={access} />
+      {access.data?.grants?.length === 0 && <Typography color="text.secondary">{tr("devaccess.no_grants")}</Typography>}
+      {access.data?.grants?.length > 0 && <Table size="small">
         <TableHead>
           <TableRow>
             <TableCell>{tr("devaccess.state")}</TableCell>
@@ -194,9 +202,10 @@ export const DeveloperAccessPage = () => {
             </TableRow>
           ))}
         </TableBody>
-      </Table>
+      </Table>}
 
       <Typography variant="h6">{tr("devaccess.journal")}</Typography>
+      {access.data?.journal?.length === 0 && <Typography color="text.secondary">{tr("devaccess.no_journal")}</Typography>}
       <Table size="small">
         <TableBody>
           {(access.data?.journal ?? []).map((a, index) => (

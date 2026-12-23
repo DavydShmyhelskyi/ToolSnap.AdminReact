@@ -27,5 +27,6 @@ export const useChunked = (key, path, params) => {
     onMore: () => query.fetchNextPage(),
     refetch: query.refetch,
     error: query.error,
+    isError: query.isError,
   };
 };

@@ -10,6 +10,9 @@ import LocalShippingRoundedIcon from "@mui/icons-material/LocalShippingRounded";
 import LocalGasStationRoundedIcon from "@mui/icons-material/LocalGasStationRounded";
 import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
 import BuildCircleRoundedIcon from "@mui/icons-material/BuildCircleRounded";
+import VisibilityOffRoundedIcon from "@mui/icons-material/VisibilityOffRounded";
+import { EmptyState } from "../components/EmptyState";
+import { developerCompany } from "../features/developer/company";
 import { hasAccess, isAppDeveloper } from "../utils/roles";
 import {
   CompanyTab,
@@ -124,14 +127,26 @@ const AppDeveloperHome = () => (
 
 export const Dashboard = () => {
   const { permissions } = usePermissions();
-  return isAppDeveloper(permissions) ? <AppDeveloperHome /> : <CompanyDashboard />;
+  const visiting = developerCompany();
+  if (isAppDeveloper(permissions)) return <AppDeveloperHome />;
+  if (visiting && !visiting.permissions.overview)
+    return (
+      <>
+        <Title title={tr("Menu.ohliad")} />
+        <EmptyState icon={VisibilityOffRoundedIcon} title={tr("devaccess.no_overview")} hint={tr("devaccess.no_overview_hint")} />
+      </>
+    );
+  return <CompanyDashboard />;
 };
 
 const CompanyDashboard = () => {
   const { permissions } = usePermissions();
   const dataProvider = useDataProvider();
 
+  // Розробник-гість бачить лише видане: без дозволу на «Огляд» показуємо це прямо, а не помилки в кожній плитці.
+  const visiting = developerCompany();
   const canStatistics = hasAccess(permissions, "people");
+  const canInventory = canStatistics && !visiting;
 
   // Поточний стан (усього, на руках, прострочено) сервер рахує незалежно від періоду.
   const summary = useQuery({
@@ -142,7 +157,7 @@ const CompanyDashboard = () => {
   const inventory = useQuery({
     queryKey: ["dashboard", "inventory"],
     queryFn: () => dataProvider.getResource("tool-valuations/inventory"),
-    enabled: canStatistics,
+    enabled: canInventory,
   });
 
   const [fleet, setFleet] = useState(null);
@@ -180,14 +195,14 @@ const CompanyDashboard = () => {
   const { isEnabled } = useModules();
 
   // Вкладки: «Інструмент» поряд з іншими, модулі — лише ввімкнені. Вибрана запам'ятовується.
-  const rentalOn = canStatistics && isEnabled(MODULES.toolRental);
-  const shiftsOn = canStatistics && isEnabled(MODULES.workTime);
-  const reportsOn = canStatistics && isEnabled(MODULES.workReport);
+  const rentalOn = canStatistics && !visiting && isEnabled(MODULES.toolRental);
+  const shiftsOn = canStatistics && !visiting && isEnabled(MODULES.workTime);
+  const reportsOn = canStatistics && !visiting && isEnabled(MODULES.workReport);
   const names = [
     ...(canStatistics ? [["tools", "charts.main_tab"]] : []),
     ["fleet", "Dashboard.avtopark"],
     ...(canStatistics
-      ? [["company", "Dashboard.kompaniia"], ["locations", "Dashboard.ob_iekty"], ["workers", "Dashboard.pratsivnyky"]]
+      ? [["company", "Dashboard.kompaniia"], ["locations", "Dashboard.ob_iekty"], ...(visiting ? [] : [["workers", "Dashboard.pratsivnyky"]])]
       : []),
     ...(rentalOn ? [["rentals", "Menu.orenda"]] : []),
     ...(shiftsOn ? [["shifts", "Menu.robochyi_chas"]] : []),
@@ -252,7 +267,7 @@ const CompanyDashboard = () => {
               loading={summary.isLoading}
               error={summary.isError}
             />
-            <KpiCard
+            {canInventory && <KpiCard
               icon={<PaidRoundedIcon fontSize="small" />}
               delay={210}
               label={tr("Dashboard.vartist_inventariu")}
@@ -262,11 +277,11 @@ const CompanyDashboard = () => {
               color="secondary.main"
               loading={inventory.isLoading}
               error={inventory.isError}
-            />
+            />}
           </KpiGrid>
       )}
       {tab === "tools" && (
-        <MainCharts summary={summary} fleet={fleet} fleetLoading={fleetLoading} fleetError={fleetError} />
+        <MainCharts visiting={Boolean(visiting)} summary={summary} fleet={fleet} fleetLoading={fleetLoading} fleetError={fleetError} />
       )}
       {tab === "fleet" && (
         <KpiGrid>

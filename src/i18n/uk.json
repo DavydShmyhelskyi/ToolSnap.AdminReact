@@ -2196,5 +2196,13 @@
   "tokenManager.other_user": "У цьому браузері вже ввійшла інша людина.",
   "dataProvider.session_ended": "Сесію завершено. Увійдіть ще раз.",
   "devaccess.expired": "Строк доступу до компанії вийшов.",
-  "UserEdit.lyshe_zamovnyk": "Змінювати цей обліковий запис може лише замовник."
+  "UserEdit.lyshe_zamovnyk": "Змінювати цей обліковий запис може лише замовник.",
+  "common.retry": "Спробувати ще раз",
+  "overview.failed": "Не все вдалося завантажити.",
+  "devaccess.no_companies": "Доступів немає",
+  "devaccess.no_companies_hint": "Замовник створює код у своїй панелі: «Налаштування → Доступ розробника». Введіть його вище.",
+  "devaccess.no_grants": "Доступів ще не видавали.",
+  "devaccess.no_journal": "Розробник ще не заходив.",
+  "devaccess.no_overview": "«Огляд» вам не видано",
+  "devaccess.no_overview_hint": "Відкрийте в меню розділи, які дозволив замовник."
 }
