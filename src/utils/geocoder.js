@@ -88,29 +88,33 @@ export const fillCoordinates = async (rows, { onProgress, lookup = searchAddress
   const notFound = [];
   let requests = 0;
   let done = 0;
-  for (const [key, group] of pending) {
-    done += 1;
-    onProgress?.(done, pending.size);
-    if (cache[key]) {
-      found.set(key, cache[key]);
-      continue;
+  try {
+    for (const [key, group] of pending) {
+      done += 1;
+      onProgress?.(done, pending.size);
+      if (cache[key]) {
+        found.set(key, cache[key]);
+        continue;
+      }
+      if (requests >= limit) {
+        group.forEach((row) => notFound.push({ row: row.row, address: row.cells.address, reason: "limit" }));
+        continue;
+      }
+      if (requests > 0) await wait(pause);
+      requests += 1;
+      const [best] = await lookup(group[0].cells.address, null, 1);
+      if (best) {
+        const point = { latitude: Number(best.lat), longitude: Number(best.lon) };
+        cache[key] = point;
+        found.set(key, point);
+      } else {
+        group.forEach((row) => notFound.push({ row: row.row, address: row.cells.address, reason: "notFound" }));
+      }
     }
-    if (requests >= limit) {
-      group.forEach((row) => notFound.push({ row: row.row, address: row.cells.address, reason: "limit" }));
-      continue;
-    }
-    if (requests > 0) await wait(pause);
-    requests += 1;
-    const [best] = await lookup(group[0].cells.address, null, 1);
-    if (best) {
-      const point = { latitude: Number(best.lat), longitude: Number(best.lon) };
-      cache[key] = point;
-      found.set(key, point);
-    } else {
-      group.forEach((row) => notFound.push({ row: row.row, address: row.cells.address, reason: "notFound" }));
-    }
+  } finally {
+    // Служба могла відмовити посередині: знайдене лишається, і повтор почне з того самого місця.
+    if (requests > 0) writeCache(cache);
   }
-  if (requests > 0) writeCache(cache);
 
   const filled = rows.map((row) => {
     const point = hasValue(row.cells.address) ? found.get(normalize(row.cells.address)) : null;

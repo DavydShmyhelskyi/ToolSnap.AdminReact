@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { tokenManager } from "../../utils/tokenManager";
+import { SHOWCASE_KEY, tokenManager } from "../../utils/tokenManager";
 import { developerCompany } from "./company";
 
 const visit = { companyId: "c1", name: "Демо", permissions: {}, expiresAt: new Date(Date.now() + 3_600_000).toISOString() };
@@ -20,6 +20,19 @@ describe("компанія, у яку зайшов розробник", () => {
   it("вихід її забуває", () => {
     tokenManager.clearTokens();
     expect(window.localStorage.getItem("toolsnap.developerCompany")).toBeNull();
+  });
+
+  it("вкладка з презентацією не переходить у компанію, відкриту в сусідній", async () => {
+    vi.resetModules();
+    window.localStorage.removeItem("toolsnap.developerCompany");
+    window.localStorage.setItem("user_info", JSON.stringify({ id: "1", role: "appdeveloper" }));
+    window.sessionStorage.setItem(SHOWCASE_KEY, JSON.stringify({ id: "o1", name: "Олена", role: "owner" }));
+    const { leaveIfChanged, developerCompany: current } = await import("./company");
+
+    window.localStorage.setItem("toolsnap.developerCompany", JSON.stringify(visit));
+    expect(leaveIfChanged).not.toThrow();
+    expect(current()).toBeNull();
+    window.sessionStorage.clear();
   });
 
   it("в іншій вкладці вийшли з компанії чи зайшли в іншу: ця вкладка запит не надсилає", async () => {

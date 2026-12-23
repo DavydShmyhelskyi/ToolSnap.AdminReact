@@ -1,11 +1,24 @@
+import { useState } from "react";
 import { RecordContextProvider, useListContext } from "react-admin";
-import { Box, Card, CardContent, Skeleton, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, Collapse, Skeleton, Typography } from "@mui/material";
+import { tr } from "../i18n";
+
+// Те, що в таблиці ховає розгорнутий рядок: без цього на телефоні до подробиць не дістатися.
+const Details = ({ children }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="small" aria-expanded={open} onClick={() => setOpen(!open)}>{tr("columns.details")}</Button>
+      <Collapse in={open} unmountOnExit sx={{ flexBasis: "100%", order: 1 }}>{children}</Collapse>
+    </>
+  );
+};
 
 /**
  * Телефон: картки замість таблиці, ширшої за екран. Усі частини — звичайні поля react-admin:
  * запис вони беруть із контексту, як і в колонках.
  */
-export const NarrowCards = ({ photo, title, state, children, actions }) => {
+export const NarrowCards = ({ photo, title, state, children, actions, details }) => {
   const { data, isPending } = useListContext();
   if (isPending) return <Skeleton variant="rounded" height={240} />;
   return (
@@ -22,7 +35,12 @@ export const NarrowCards = ({ photo, title, state, children, actions }) => {
                 </Box>
                 {state}
               </Box>
-              {actions && <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 0.5 }}>{actions}</Box>}
+              {(actions || details) && (
+                <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", mt: 0.5 }}>
+                  {details && <Details>{details}</Details>}
+                  {actions}
+                </Box>
+              )}
             </CardContent>
           </Card>
         </RecordContextProvider>

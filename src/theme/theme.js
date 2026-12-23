@@ -262,7 +262,16 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
       },
       MuiButton: {
         styleOverrides: {
-          root: { borderRadius: 12, paddingInline: 18 },
+          root: {
+            borderRadius: 12,
+            paddingInline: 18,
+            // Під курсором головна кнопка лишається свого кольору: palette.primary.dark майже чорний,
+            // і «Зберегти» ставала схожою на іншу кнопку.
+            '&.MuiButton-containedPrimary:hover': {
+              backgroundColor: isDark ? tone.light : tone.main,
+              backgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16))',
+            },
+          },
         },
       },
       // «Створити» — суцільна насичена кнопка. За замовчуванням react-admin

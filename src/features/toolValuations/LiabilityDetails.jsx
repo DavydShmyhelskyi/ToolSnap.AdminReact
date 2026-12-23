@@ -5,6 +5,7 @@ import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import PhotoRoundedIcon from "@mui/icons-material/PhotoRounded";
 import { ACTIONS, VALUATIONS_RESOURCE } from "./liabilityApi";
 import { ActionDialog, FilePreviewDialog } from "./liabilityDialogs";
+import { canEditHere } from "../developer/company";
 import { dateLocale, tr } from "../../i18n";
 
 const CLAIM_STATUS = {
@@ -100,7 +101,7 @@ export const LiabilityDetails = () => {
                 {tr("LiabilityDetails.vidpovid")}{" "}{claim.resolutionNote}
               </Typography>
             )}
-            {claim.status === "Pending" && (
+            {claim.status === "Pending" && canEditHere("damage.liabilities") && (
               <Box sx={{ display: "flex", gap: 1 }}>
                 <Button
                   size="small"

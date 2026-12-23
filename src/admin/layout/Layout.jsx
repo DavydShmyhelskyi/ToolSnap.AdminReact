@@ -30,6 +30,7 @@ import { tokenManager } from "../../utils/tokenManager";
 import { NotificationBell } from "./NotificationBell";
 import { SubscriptionBanner } from "../../components/SubscriptionBanner";
 import { ShowcaseBanner } from "../../features/showcase/ShowcaseControls";
+import { showcaseHeaders } from "../../features/showcase/showcase";
 import { API_URL } from "../../config";
 import { tr } from "../../i18n";
 import { currentLanguage, setLanguage } from "../../i18n";
@@ -61,7 +62,7 @@ const ProfileButton = () => {
         if (!token) return;
 
         const response = await fetch(`${API_URL}/auth/profile/photo`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: { Authorization: `Bearer ${token}`, ...showcaseHeaders() },
         });
 
         // 404 — фото просто немає, лишаємо піктограму.
