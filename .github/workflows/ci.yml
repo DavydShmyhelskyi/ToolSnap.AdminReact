@@ -18,7 +18,7 @@ jobs:
         env:
           # Chrome на ubuntu-latest уже є.
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
-      # Lint показує й правила доступності (jsx-a11y) — поки як попередження, не помилки.
+      # Lint перевіряє й доступність (jsx-a11y): порушення — помилка.
       - run: npm run lint
       - run: npm test
       # Доступність (axe): порушення ламає збірку. Частина перевірок відкривається в Chrome,

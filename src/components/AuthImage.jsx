@@ -35,6 +35,8 @@ const useObjectUrl = (blob) => {
  * Файли сервер віддає лише з Bearer-токеном, тому <img src> напряму не
  * працює: тягнемо байти вручну й показуємо через blob-URL.
  *
+ * fit="contain" — фото цілком (перегляд); типово кадр заповнює мініатюру.
+ *
  * mode:
  *  - "blob" (типово) — ендпоінт віддає сам файл (напр. vehicle-photos/{id}/file);
  *  - "json" — ендпоінт віддає JSON з base64 (tool-photos/tool/{id}/files,
@@ -45,6 +47,7 @@ export const AuthImage = ({
   alt = "",
   height = 120,
   radius = 8,
+  fit = "cover",
   mode = "blob",
   index = 0,
   emptyLabel = tr("AuthImage.bez_foto"),
@@ -101,7 +104,7 @@ export const AuthImage = ({
       component="img"
       src={url}
       alt={alt}
-      sx={{ width: "100%", height, objectFit: "cover", borderRadius: `${radius}px`, display: "block" }}
+      sx={{ width: "100%", height, objectFit: fit, borderRadius: `${radius}px`, display: "block" }}
     />
   );
 };

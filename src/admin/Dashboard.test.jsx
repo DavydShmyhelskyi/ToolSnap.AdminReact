@@ -12,7 +12,7 @@ vi.mock("react-admin", () => ({
   useRecordContext: () => null,
   usePermissions: () => ({ permissions: permissions.value }),
   useDataProvider: () => ({ getResource }),
-  Link: forwardRef(({ children }, ref) => <a ref={ref}>{children}</a>),
+  Link: forwardRef(({ children, to }, ref) => <a ref={ref} href={String(to)}>{children}</a>),
 }));
 
 const enabledModules = new Set();

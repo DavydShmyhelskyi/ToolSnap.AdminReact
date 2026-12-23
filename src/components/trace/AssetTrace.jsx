@@ -273,7 +273,8 @@ export const TracePhotoPanel = ({ path, mode = "json", caption, emptyText, title
               path={path}
               mode={mode}
               index={opened}
-              height={560}
+              height="70vh"
+              fit="contain"
               emptyLabel={emptyText ?? translate("toolsnap.trace.noPhoto")}
             />
           )}

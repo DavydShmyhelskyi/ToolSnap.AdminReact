@@ -353,10 +353,11 @@ const RentalCard = ({ rental, onChanged }) => {
           }} />
       )}
       {photo && (
-        <Dialog open onClose={() => setPhoto(null)} maxWidth="md">
+        <Dialog open onClose={() => setPhoto(null)} maxWidth="md" fullWidth slotProps={{ paper: { "aria-label": tr("columns.photo") } }}>
           <DialogContent sx={{ p: 1 }}>
-            <AuthImage path={photo} height={520} />
+            <AuthImage path={photo} height="70vh" fit="contain" />
           </DialogContent>
+          <DialogActions><Button onClick={() => setPhoto(null)}>{tr("damage.close")}</Button></DialogActions>
         </Dialog>
       )}
     </Card>

@@ -10,6 +10,7 @@ import {
   DialogContent,
   DialogTitle,
   Grid,
+  Link,
   Paper,
   Stack,
   Table,
@@ -202,7 +203,10 @@ export const WorkersTab = ({ period }) => {
           <TableBody>
             {query.data.map((w) => (
               <TableRow key={w.userId} hover sx={{ cursor: "pointer" }} onClick={() => setSelected(w)}>
-                <TableCell>{w.fullName}</TableCell>
+                {/* Кнопка, а не лише клік по рядку: картка відкривається й з клавіатури. */}
+                <TableCell>
+                  <Link component="button" type="button" color="inherit" underline="hover" sx={{ textAlign: "left" }}>{w.fullName}</Link>
+                </TableCell>
                 <TableCell align="right">{w.takes}</TableCell>
                 <TableCell align="right">{w.returns}</TableCell>
                 <TableCell align="right">{w.onHands}</TableCell>

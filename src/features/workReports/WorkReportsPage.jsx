@@ -20,6 +20,7 @@ import {
   Typography,
 } from "@mui/material";
 import PictureAsPdfRoundedIcon from "@mui/icons-material/PictureAsPdfRounded";
+import { PhotoButton } from "../../components/PhotoButton";
 import { AuthImage } from "../../components/AuthImage";
 import { defaultPeriod } from "../statistics/period";
 import { formatMoment } from "../../utils/datetime";
@@ -36,10 +37,11 @@ const errorText = (result, fallback) =>
 
 // Перегляд фото на весь екран.
 const PhotoViewer = ({ path, onClose }) => (
-  <Dialog open onClose={onClose} maxWidth="lg">
+  <Dialog open onClose={onClose} maxWidth="lg" fullWidth slotProps={{ paper: { "aria-label": tr("columns.photo") } }}>
     <DialogContent sx={{ p: 1 }}>
-      <AuthImage path={path} height={640} radius={4} />
+      <AuthImage path={path} height="75vh" radius={4} fit="contain" />
     </DialogContent>
+    <DialogActions><Button onClick={onClose}>{tr("damage.close")}</Button></DialogActions>
   </Dialog>
 );
 
@@ -120,12 +122,12 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
         {report.editedAt && <Chip size="small" label={tr("editpolicy.revised")} />}
 
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-          {report.photos.map((photo) => {
+          {report.photos.map((photo, index) => {
             const path = `work-reports/${report.id}/photos/${photo.id}`;
             return (
-              <Box key={photo.id} sx={{ width: 140, cursor: "zoom-in" }} onClick={() => setViewing(path)}>
+              <PhotoButton key={photo.id} label={tr("damage.open_photo", { index: index + 1 })} onClick={() => setViewing(path)}>
                 <AuthImage path={path} height={105} />
-              </Box>
+              </PhotoButton>
             );
           })}
         </Box>
