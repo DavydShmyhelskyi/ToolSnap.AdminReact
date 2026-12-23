@@ -10,6 +10,7 @@ import {
   CreateButton,
 } from "react-admin";
 import { CompanyEntryButtons } from "../../components/CompanyEntryButtons";
+import { useDictionaryRowClick } from "../../components/dictionaryRow";
 import { AutoHideAlert } from "../../components/AutoHideAlert";
 import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
@@ -65,7 +66,7 @@ export const VehicleCategoryList = () => (
     <AutoHideAlert severity="info" sx={{ mb: 2 }}>
       {tr("VehicleCategoryList.dorozhnia_tekhnika_miriaietsia_kilometramy")}
     </AutoHideAlert>
-    <Datagrid rowClick={(id, resource, record) => (record.isSystem ? false : "edit")} bulkActionButtons={false} size="small">
+    <Datagrid rowClick={useDictionaryRowClick()} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("VehicleCategoryList.katehoriia")} />
       <UsageUnitField label={tr("VehicleCategoryList.napratsiuvannia")} />

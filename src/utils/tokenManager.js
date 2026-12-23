@@ -9,6 +9,8 @@ let accessToken = null;
 localStorage.removeItem("auth_token");
 localStorage.removeItem("refresh_token");
 const USER_INFO_KEY = "user_info";
+// Компанія, у яку зайшов розробник (features/developer/company.js): діє лише в межах його сесії.
+export const DEVELOPER_COMPANY_KEY = "toolsnap.developerCompany";
 
 // Refresh lock to prevent multiple simultaneous refresh requests
 let refreshPromise = null;
@@ -61,6 +63,7 @@ export const tokenManager = {
   clearTokens: () => {
     accessToken = null;
     localStorage.removeItem(USER_INFO_KEY);
+    localStorage.removeItem(DEVELOPER_COMPANY_KEY);
     // Режим презентації діє лише в межах сесії того, хто його ввімкнув.
     sessionStorage.removeItem(SHOWCASE_KEY);
     refreshPromise = null;

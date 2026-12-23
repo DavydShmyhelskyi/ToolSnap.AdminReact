@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
-import { MemoryRouter } from "react-router-dom";
+import { Link, MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({ open: true, counts: { "/vehicle-transfers": 2 } }));
@@ -23,7 +23,7 @@ import { MENU_DEFAULT, MENU_MAX, MENU_MIN, clampWidth, readWidth, saveWidth } fr
 
 const openGroup = async () => {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/profile"]}>
       <CustomMenu />
     </MemoryRouter>
   );
@@ -77,6 +77,33 @@ describe("Меню", () => {
     expect(within(group).getByLabelText("Потребує уваги: 120").textContent).toBe("99+");
     expect(within(screen.getByRole("menuitem", { name: /Заправки/ })).getByLabelText("Потребує уваги: 50").textContent)
       .toBe("50");
+  });
+
+  it("гілка відкритої сторінки розгорнута, пункт підсвічено; перехід посиланням розгортає іншу", async () => {
+    render(
+      <MemoryRouter initialEntries={["/tool-types/create"]}>
+        <CustomMenu />
+        <Link to="/vehicles/1/show">на картку техніки</Link>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole("menuitem", { name: "Категорії інструменту" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getByText("на картку техніки"));
+    expect(await screen.findByRole("menuitem", { name: "Автопарк" })).toHaveAttribute("aria-current", "page");
+    // Попередня гілка лишається відкритою: закриває її людина.
+    expect(screen.getByRole("menuitem", { name: "Категорії інструменту" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("згорнуту вручну гілку відкритої сторінки підсвічено замість пункту", async () => {
+    render(
+      <MemoryRouter initialEntries={["/brands"]}>
+        <CustomMenu />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole("menuitem", { name: "Згорнути: Довідники" }));
+    await waitFor(() => expect(screen.queryByRole("menuitem", { name: "Бренди інструменту" })).toBeNull());
+    expect(screen.getByRole("menuitem", { name: "Довідники" }).className).toContain("Mui-selected");
   });
 
   it("у згорнутому меню лічильник лишається на іконці групи", () => {

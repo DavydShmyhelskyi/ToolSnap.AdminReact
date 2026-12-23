@@ -186,3 +186,31 @@ export const branchesTo = (nodes, pathname) => {
   }
   return null;
 };
+
+/**
+ * Дерево доступів розробника: ті самі гілки, порядок і назви, що й у меню замовника. Один дозвіл — один
+ * рядок; also — інші пункти меню, які він теж відкриває. Дозвіл, якого немає в меню, лишається у своїй
+ * гілці (або в окремій наприкінці), тож нові дозволи сервера не губляться.
+ */
+export const accessTree = (sections) => {
+  const left = new Map(sections.map((section) => [section.key, section]));
+  const row = (node) => {
+    const section = left.get(node.access);
+    if (!section) return [];
+    left.delete(node.access);
+    const own = flatten([node]);
+    const also = flatten(COMPANY_TREE).filter((other) => other.access === section.key && !own.includes(other));
+    return [{ ...section, label: node.label, icon: node.icon, also: also.map((other) => other.label) }];
+  };
+  const rows = COMPANY_TREE.map((node) =>
+    node.children
+      ? { key: node.key, label: node.label, icon: node.icon, children: node.children.flatMap(row) }
+      : row(node)[0]);
+  for (const section of left.values()) {
+    const extra = { ...section, label: `devaccess.item.${section.key}`, also: [] };
+    const home = rows.find((node) => node?.children && node.key === section.group);
+    if (home) home.children.push(extra);
+    else rows.push({ key: section.group, label: `devaccess.group.${section.group}`, children: [extra] });
+  }
+  return rows.filter((node) => node && node.children?.length !== 0);
+};
