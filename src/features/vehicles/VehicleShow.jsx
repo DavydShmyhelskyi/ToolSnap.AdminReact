@@ -87,7 +87,8 @@ const useVehicleHistory = (vehicleId) => {
     });
 
     (transfers ?? [])
-      .filter((transfer) => transfer.vehicleId === vehicleId)
+      // В історії лише прийняті: решта пропозицій техніку нікому не передала.
+      .filter((transfer) => transfer.vehicleId === vehicleId && transfer.status === "Accepted")
       .forEach((transfer) => {
         const from = userById.get(transfer.fromUserId)?.fullName ?? "—";
         const to = userById.get(transfer.toUserId)?.fullName ?? "—";

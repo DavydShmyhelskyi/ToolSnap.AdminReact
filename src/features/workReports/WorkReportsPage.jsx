@@ -28,6 +28,7 @@ import { REPORT_STATUS } from "./reportStatus";
 import { downloadReportsPdf } from "./reportPdf";
 import { LoadMore } from "../../components/LoadMore";
 import { useChunked } from "../../components/useChunked";
+import { canEditHere } from "../developer/company";
 import { tr } from "../../i18n";
 import { EmptyState } from "../../components/EmptyState";
 import PhotoCameraRoundedIcon from "@mui/icons-material/PhotoCameraRounded";
@@ -159,29 +160,31 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
           </Stack>
         )}
 
-        <Stack direction={{ xs: "column", md: "row" }} spacing={1} sx={{ mt: 2 }} alignItems={{ md: "center" }}>
-          <TextField
-            size="small"
-            placeholder={tr("WorkReportsPage.komentar")}
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            sx={{ flex: 1 }}
-          />
-          <Button disabled={busy || !comment.trim()} onClick={addComment}>
-            {tr("WorkReportsPage.komentuvaty")}
-          </Button>
-          <Button
-            color="success"
-            variant={report.status === "accepted" ? "outlined" : "contained"}
-            disabled={busy || report.status === "accepted"}
-            onClick={() => review("accepted")}
-          >
-            {tr("WorkReportsPage.pryiniato")}
-          </Button>
-          <Button color="warning" variant="outlined" disabled={busy} onClick={() => setAskInfo(true)}>
-            {tr("WorkReportsPage.potribni_utochnennia")}
-          </Button>
-        </Stack>
+        {canEditHere("work.reports") && (
+          <Stack direction={{ xs: "column", md: "row" }} spacing={1} sx={{ mt: 2 }} alignItems={{ md: "center" }}>
+            <TextField
+              size="small"
+              placeholder={tr("WorkReportsPage.komentar")}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              sx={{ flex: 1 }}
+            />
+            <Button disabled={busy || !comment.trim()} onClick={addComment}>
+              {tr("WorkReportsPage.komentuvaty")}
+            </Button>
+            <Button
+              color="success"
+              variant={report.status === "accepted" ? "outlined" : "contained"}
+              disabled={busy || report.status === "accepted"}
+              onClick={() => review("accepted")}
+            >
+              {tr("WorkReportsPage.pryiniato")}
+            </Button>
+            <Button color="warning" variant="outlined" disabled={busy} onClick={() => setAskInfo(true)}>
+              {tr("WorkReportsPage.potribni_utochnennia")}
+            </Button>
+          </Stack>
+        )}
       </CardContent>
 
       {viewing && <PhotoViewer path={viewing} onClose={() => setViewing(null)} />}

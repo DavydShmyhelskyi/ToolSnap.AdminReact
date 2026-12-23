@@ -155,7 +155,7 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
           }
         : {
             warning: { main: '#b45309', light: '#f59e0b', dark: '#8a3d06', contrastText: '#ffffff' },
-            error: { main: '#d32f2f', light: '#ef5350', dark: '#b71c1c', contrastText: '#ffffff' },
+            error: { main: '#c62828', light: '#ef5350', dark: '#b71c1c', contrastText: '#ffffff' },
             info: { main: '#0277bd', light: '#03a9f4', dark: '#01579b', contrastText: '#ffffff' },
           }),
       background: { default: pageBg, paper: paperBg },
@@ -262,7 +262,16 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
       },
       MuiButton: {
         styleOverrides: {
-          root: { borderRadius: 12, paddingInline: 18 },
+          root: {
+            borderRadius: 12,
+            paddingInline: 18,
+            // Під курсором головна кнопка лишається свого кольору: palette.primary.dark майже чорний,
+            // і «Зберегти» ставала схожою на іншу кнопку.
+            '&.MuiButton-containedPrimary:hover': {
+              backgroundColor: isDark ? tone.light : tone.main,
+              backgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16))',
+            },
+          },
         },
       },
       // «Створити» — суцільна насичена кнопка. За замовчуванням react-admin
@@ -483,7 +492,7 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
             '& .MuiAutocomplete-root': { minWidth: 200 },
             // Телефон: поля на всю ширину, а не вузьким стовпчиком ліворуч.
             '@media (max-width: 599.95px)': {
-              '& .filter-field, & .RaFilterFormInput-body, & .filter-field .MuiFormControl-root': { width: '100%', marginRight: 0 },
+              '& .filter-field, & .RaFilterFormInput-body, & .filter-field .MuiFormControl-root, & .MuiAutocomplete-root': { width: '100%', marginRight: 0 },
             },
             '& .MuiFormControl-root': { marginTop: 0, marginBottom: 0 },
             '& .MuiInputBase-root': {

@@ -26,6 +26,7 @@ vi.mock("../../features/translations/languageSettings", () => ({
 }));
 vi.mock("../../components/ThemeChoices", () => ({ ModeToggle: () => null, AccentPicker: () => null }));
 
+import { SHOWCASE_KEY, tokenManager } from "../../utils/tokenManager";
 import { ProfilePage } from "./ProfilePage";
 
 const section = async (name) => within(await screen.findByRole("region", { name }));
@@ -52,6 +53,23 @@ describe("профіль", () => {
     expect(document.querySelector('input[type="password"]')).toBeNull();
     expect(screen.getByRole("button", { name: "Додати фото" })).toBeTruthy();
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("у режимі презентації фото й ім'я — вигаданої людини, запис розробника не змінюється", async () => {
+    tokenManager.setAccessToken("a.b.c");
+    tokenManager.setUserInfo({ id: "d1", role: "appdeveloper", fullName: "Розробник" });
+    window.sessionStorage.setItem(SHOWCASE_KEY, JSON.stringify({ id: "o1", name: "Олена", role: "owner" }));
+    sendJson.mockResolvedValue({ ok: true });
+    render(<ProfilePage />);
+    await waitFor(() => expect(globalThis.fetch).toHaveBeenCalled());
+    expect(globalThis.fetch.mock.calls[0][1].headers["X-Showcase-User"]).toBe("o1");
+
+    const dialog = await open("Ім'я та прізвище");
+    type(dialog.getByRole("textbox"), "Марія");
+    fireEvent.click(dialog.getByRole("button", { name: "Зберегти" }));
+    await closed();
+    expect(tokenManager.getUserInfo().fullName).toBe("Розробник");
+    tokenManager.clearTokens();
   });
 
   it("ім'я: «Зберегти» активна лише після зміни, успіх закриває вікно", async () => {

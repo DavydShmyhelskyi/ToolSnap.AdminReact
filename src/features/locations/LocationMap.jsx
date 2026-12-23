@@ -7,37 +7,37 @@ import "leaflet/dist/leaflet.css";
 import "./leafletIcons";
 import { tr } from "../../i18n";
 
+// Точки одним рядком: картка перемальовується щохвилини з новим масивом тих самих точок,
+// і карта не має щоразу скидати місце й масштаб, які вибрала людина.
+const pointsKey = (points) => JSON.stringify(points.map((p) => [p.id, p.latitude, p.longitude]));
+
 // Component to auto-fit bounds based on markers
-const FitBounds = ({ locations }) => {
+const FitBounds = ({ points }) => {
   const map = useMap();
 
   React.useEffect(() => {
-    if (locations && locations.length > 0) {
-      const bounds = L.latLngBounds(
-        locations.map(loc => [loc.latitude, loc.longitude])
-      );
-      map.fitBounds(bounds, { padding: [50, 50] });
-    }
-  }, [locations, map]);
+    const bounds = L.latLngBounds(JSON.parse(points).map(([, latitude, longitude]) => [latitude, longitude]));
+    map.fitBounds(bounds, { padding: [50, 50] });
+  }, [points, map]);
 
   return null;
 };
 
 // Плавний переліт до обраної точки — використовується екраном історії:
 // клік по запису історії підсвічує подію на карті.
-const FlyToSelected = ({ locations, selectedId }) => {
+const FlyToSelected = ({ points, selectedId }) => {
   const map = useMap();
 
   React.useEffect(() => {
     if (!selectedId) return;
 
-    const target = (locations ?? []).find((loc) => loc.id === selectedId);
+    const target = JSON.parse(points).find(([id]) => id === selectedId);
     if (target) {
-      map.flyTo([target.latitude, target.longitude], Math.max(map.getZoom(), 14), {
+      map.flyTo(target.slice(1), Math.max(map.getZoom(), 14), {
         duration: 0.6,
       });
     }
-  }, [locations, selectedId, map]);
+  }, [points, selectedId, map]);
 
   return null;
 };
@@ -79,6 +79,7 @@ export const LocationMapView = ({
 
   // Get default center from first location or use Kyiv
   const defaultCenter = [points[0].latitude, points[0].longitude];
+  const key = pointsKey(points);
 
   return (
     <Box
@@ -98,8 +99,8 @@ export const LocationMapView = ({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        <FitBounds locations={points} />
-        <FlyToSelected locations={points} selectedId={selectedId} />
+        <FitBounds points={key} />
+        <FlyToSelected points={key} selectedId={selectedId} />
         {points.map((location, index) => (
           <Marker
             key={location.id || index}

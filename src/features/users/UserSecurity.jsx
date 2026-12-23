@@ -106,6 +106,9 @@ export const UserSecurity = () => {
             <ListItem
               key={session.id}
               disableGutters
+              // Телефон: кнопка під назвою пристрою, а не поверх неї.
+              sx={(theme) => ({ pr: 12, [theme.breakpoints.down("sm")]: { pr: 0, flexWrap: "wrap",
+                "& .MuiListItemSecondaryAction-root": { position: "static", transform: "none", width: "100%" } } })}
               secondaryAction={
                 session.isCurrent ? (
                   <Typography variant="body2" color="text.secondary">
@@ -121,7 +124,7 @@ export const UserSecurity = () => {
               <ListItemText
                 primary={`${CLIENTS[session.client] ?? session.client}: ${session.deviceName || tr("UserSecurity.nevidomyi_prystrii")}`}
                 secondary={tr("UserSecurity.ostannii_zapyt", { v1: formatMoment(session.lastUsedAt) })}
-                sx={{ pr: 12, wordBreak: "break-word" }}
+                sx={{ wordBreak: "break-word" }}
               />
             </ListItem>
           ))}

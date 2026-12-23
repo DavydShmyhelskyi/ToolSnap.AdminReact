@@ -43,6 +43,16 @@ describe("fillCoordinates", () => {
     ]);
   });
 
+  it("служба відмовила посередині: знайдене до того лишається в кеші", async () => {
+    const rows = [row(3, { address: "а" }), row(4, { address: "б" })];
+    const failing = vi.fn().mockResolvedValueOnce(hit(1, 2)).mockRejectedValue(new Error("429"));
+    await expect(fillCoordinates(rows, { lookup: failing, pause: 0 })).rejects.toThrow("429");
+
+    const lookup = vi.fn().mockResolvedValue(hit(3, 4));
+    await fillCoordinates(rows, { lookup, pause: 0 });
+    expect(lookup.mock.calls.map(([address]) => address)).toEqual(["б"]);
+  });
+
   it("тримає паузу між запитами", async () => {
     vi.useFakeTimers();
     const lookup = vi.fn().mockResolvedValue(hit(1, 2));

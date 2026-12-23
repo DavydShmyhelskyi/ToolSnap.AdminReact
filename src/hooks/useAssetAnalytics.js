@@ -53,7 +53,8 @@ export const useToolAnalytics = (toolId, { withTransfers = true } = {}) => {
   return {
     isLoading,
     assignments: mine,
-    transferCount: (transfers ?? []).filter((t) => t.toolId === toolId).length,
+    // Відхилена, скасована чи ще не прийнята передача інструмент нікому не передала.
+    transferCount: (transfers ?? []).filter((t) => t.toolId === toolId && t.status === "Accepted").length,
     issueCount: mine.length,
     activeAssignment: active,
     isOverdue: Boolean(active?.isOverdue),
@@ -93,8 +94,9 @@ export const useVehicleAnalytics = (vehicleId) => {
     return sum + (to - from);
   }, 0);
 
-  // Напрацювання: найбільше значення odo/мотогодин з обох журналів.
-  const usageValues = [...myFuel, ...myMaintenance]
+  // Напрацювання: найбільше значення odo/мотогодин з обох журналів. Заправки лише підтверджені,
+  // як і на сервері: помилка в показнику відхиленого чека не має лишитися на картці.
+  const usageValues = [...approved, ...myMaintenance]
     .map((row) => row.usageAtEvent)
     .filter((value) => typeof value === "number");
 

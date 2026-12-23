@@ -175,6 +175,7 @@ export const ToolValuationList = () => {
         title={<ReferenceField source="toolId" reference="tools" link="show" emptyText="—"><TextField source="serialNumber" /></ReferenceField>}
         state={<LiabilityStatusField source="status" />}
         actions={<LiabilityActions />}
+        details={<LiabilityDetails />}
       >
         <ReferenceField source="userId" reference="users" link={false}><TextField source="fullName" /></ReferenceField>
         {" · "}<DateField source="createdAt" {...dateTime(dateLocale())} />
