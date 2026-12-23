@@ -73,7 +73,8 @@ const toolFilters = [
 
 // Чотири фільтри й три кнопки мають стати в один рядок на ширині 1280.
 const narrowFilters = {
-  "@media (max-width: 1439.95px)": {
+  "& .MuiAutocomplete-root": { minWidth: 0 },
+  "@media (min-width: 600px) and (max-width: 1439.95px)": {
     "& .RaFilterForm-root, & .filter-field .RaFilterFormInput-body": { columnGap: 0 },
     "& .filter-field": { marginRight: 0.25 },
     "& .filter-field .MuiFormControl-root": { minWidth: 0, width: 118 },
