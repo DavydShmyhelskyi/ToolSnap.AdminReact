@@ -84,7 +84,7 @@ describe("видача", () => {
     await choose(/Інструмент/, /BSH-1/);
     await choose(/Працівник/, "Марія Шевчук");
     await choose(/Локація видачі/, "Головний склад");
-    await choose(/Детекція/, /92%/);
+    await choose(/Розпізнавання/, /92%/);
     await page.getByLabel("Повернути до").fill("2027-01-10T18:00");
     await page.getByRole("button", { name: "Зберегти" }).click();
 

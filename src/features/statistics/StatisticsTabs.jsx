@@ -22,14 +22,14 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { formatMoment } from "../../utils/datetime";
+import { formatMoment, formatNumber } from "../../utils/datetime";
 import { dateLocale, tr } from "../../i18n";
 
 
 // Понад дві доби показуємо в днях: «41 д 20 год» читається легше за «1004.4 год».
 const hours = (value) => {
   if (value == null) return "—";
-  if (value < 48) return tr("StatisticsTabs.hod", { value });
+  if (value < 48) return tr("StatisticsTabs.hod", { value: formatNumber(value) });
   const whole = Math.round(value);
   const days = Math.floor(whole / 24);
   const rest = whole % 24;

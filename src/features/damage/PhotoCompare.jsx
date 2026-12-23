@@ -5,10 +5,10 @@ import {
   Alert, Box, Button, CircularProgress, MenuItem, Skeleton, Slider, TextField, Typography,
 } from "@mui/material";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
-import { currentLanguage, dateLocale, tr } from "../../i18n";
+import { currentLanguage, tr } from "../../i18n";
 import { defaultPair, photoMoments } from "./photoMoments";
+import { formatMoment as moment } from "../../utils/datetime";
 
-const moment = (value) => new Date(value).toLocaleString(dateLocale(), { dateStyle: "short", timeStyle: "short" });
 
 const usePhoto = (sessionId) => {
   const dataProvider = useDataProvider();

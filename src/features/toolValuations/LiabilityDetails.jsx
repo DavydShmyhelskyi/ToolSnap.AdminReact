@@ -6,15 +6,14 @@ import PhotoRoundedIcon from "@mui/icons-material/PhotoRounded";
 import { ACTIONS, VALUATIONS_RESOURCE } from "./liabilityApi";
 import { ActionDialog, FilePreviewDialog } from "./liabilityDialogs";
 import { canEditHere } from "../developer/company";
-import { dateLocale, tr } from "../../i18n";
+import { tr } from "../../i18n";
+import { formatMoment } from "../../utils/datetime";
 
 const CLAIM_STATUS = {
   Pending: { label: tr("LiabilityDetails.na_rozhliadi"), color: "warning" },
   Accepted: { label: tr("LiabilityDetails.pryiniato"), color: "success" },
   Rejected: { label: tr("LiabilityDetails.vidkhyleno"), color: "default" },
 };
-
-const formatDate = (value) => (value ? new Date(value).toLocaleString(dateLocale()) : "—");
 
 const Section = ({ title, children }) => (
   <Box sx={{ flex: 1, minWidth: 260 }}>
@@ -76,7 +75,7 @@ export const LiabilityDetails = () => {
             <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
               <Chip size="small" {...CLAIM_STATUS[claim.status]} />
               <Typography variant="caption" color="text.secondary">
-                {formatDate(claim.submittedAt)}
+                {formatMoment(claim.submittedAt)}
               </Typography>
             </Box>
             <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>

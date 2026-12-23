@@ -160,6 +160,7 @@ export const MapPicker = ({
           border: "1px solid #ccc",
           borderRadius: 1,
           overflow: "hidden",
+          isolation: "isolate", // шари карти не накривають панель «Зберегти»
           "& .leaflet-container": {
             height: "100%",
             width: "100%",

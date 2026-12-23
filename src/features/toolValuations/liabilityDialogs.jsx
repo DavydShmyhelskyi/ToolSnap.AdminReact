@@ -17,6 +17,7 @@ import {
 
 import { ACTIONS, VALUATIONS_RESOURCE, depreciatedValue, useBlobUrl } from "./liabilityApi";
 import { dateLocale, tr } from "../../i18n";
+import { formatNumber } from "../../utils/datetime";
 
 /** Перегляд квитанції або фото поверх поточної сторінки. */
 export const FilePreviewDialog = ({ file, onClose }) => {
@@ -111,7 +112,7 @@ export const ActionDialog = ({ action, record, onClose }) => {
               type="number"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              helperText={tr("liabilityDialogs.tsina_na_moment_vydachi", { priceAtAssignment: record.priceAtAssignment })}
+              helperText={tr("liabilityDialogs.tsina_na_moment_vydachi", { priceAtAssignment: formatNumber(record.priceAtAssignment) })}
               size="small"
               required={action.emptyAmount}
               fullWidth
@@ -272,7 +273,7 @@ export const CreateLiabilityDialog = ({ onClose }) => {
             required
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            helperText={assignment ? tr("liabilityDialogs.tsina_instrumenta", { price: assignment.price }) : ""}
+            helperText={assignment ? tr("liabilityDialogs.tsina_instrumenta", { price: formatNumber(assignment.price) }) : ""}
             size="small"
           />
           {assignment && (

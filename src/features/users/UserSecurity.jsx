@@ -21,6 +21,7 @@ import { TemporaryPasswordDialog } from "./TemporaryPasswordDialog";
 import { QueryState } from "../../components/QueryState";
 import { formatMoment } from "../../utils/datetime";
 import { tr } from "../../i18n";
+import { deviceLabel } from "../../utils/device";
 
 const CLIENTS = { mobile: tr("UserSecurity.telefon"), admin: tr("UserSecurity.panel") };
 
@@ -122,7 +123,7 @@ export const UserSecurity = () => {
               }
             >
               <ListItemText
-                primary={`${CLIENTS[session.client] ?? session.client}: ${session.deviceName || tr("UserSecurity.nevidomyi_prystrii")}`}
+                primary={`${CLIENTS[session.client] ?? session.client}: ${deviceLabel(session.deviceName) || tr("UserSecurity.nevidomyi_prystrii")}`}
                 secondary={tr("UserSecurity.ostannii_zapyt", { v1: formatMoment(session.lastUsedAt) })}
                 sx={{ wordBreak: "break-word" }}
               />

@@ -12,9 +12,10 @@ import {
   useDataProvider,
   useNotify,
   useRefresh,
+  useTranslate,
 } from "react-admin";
 import { SearchSelect } from "../../components/SearchSelect";
-import { Button, Dialog, DialogContent, DialogTitle } from "@mui/material";
+import { Box, Button, Dialog, DialogContent, DialogTitle } from "@mui/material";
 import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
 import AddLinkRoundedIcon from "@mui/icons-material/AddLinkRounded";
 import { ExportButton } from "../../components/ExportButton";
@@ -51,6 +52,7 @@ const CoupleDialog = ({ onClose }) => {
   const dataProvider = useDataProvider();
   const notify = useNotify();
   const refresh = useRefresh();
+  const translate = useTranslate();
 
   const [busy, setBusy] = useState(false);
 
@@ -80,9 +82,12 @@ const CoupleDialog = ({ onClose }) => {
             <SearchSelect optionText="plateNumber" label={tr("VehicleCouplingList.prychip_ahrehat")} fullWidth />
           </ReferenceInput>
 
-          <Button type="submit" variant="contained" fullWidth disabled={busy}>
-            {tr("VehicleCouplingList.zchepyty")}
-          </Button>
+          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, width: "100%" }}>
+            <Button onClick={onClose} disabled={busy}>{translate("ra.action.cancel")}</Button>
+            <Button type="submit" variant="contained" disabled={busy}>
+              {tr("VehicleCouplingList.zchepyty")}
+            </Button>
+          </Box>
         </SimpleForm>
       </DialogContent>
     </Dialog>

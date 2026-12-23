@@ -90,6 +90,7 @@ export const LocationMapView = ({
         height,
         borderRadius: 1,
         overflow: "hidden",
+        isolation: "isolate",
         boxShadow: 1,
         "& .leaflet-container": { height: "100%", width: "100%" },
       }}

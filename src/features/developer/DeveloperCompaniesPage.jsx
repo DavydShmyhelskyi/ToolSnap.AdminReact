@@ -6,7 +6,8 @@ import { enterCompany } from "./company";
 import { QueryState } from "../../components/QueryState";
 import { EmptyState } from "../../components/EmptyState";
 import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
-import { dateLocale, tr } from "../../i18n";
+import { tr } from "../../i18n";
+import { formatMoment } from "../../utils/datetime";
 
 // Розробник вводить одноразовий код і вибирає компанію; бачить лише видане.
 export const DeveloperCompaniesPage = () => {
@@ -49,7 +50,7 @@ export const DeveloperCompaniesPage = () => {
             <Box sx={{ flexGrow: 1 }}>
               <Typography>{c.name}</Typography>
               <Typography variant="body2" color="text.secondary">
-                {tr("devaccess.until")}: {new Date(c.expiresAt).toLocaleString(dateLocale())}
+                {tr("devaccess.until")}: {formatMoment(c.expiresAt)}
               </Typography>
             </Box>
             <Button onClick={() => enter(c)}>{tr("devaccess.open")}</Button>

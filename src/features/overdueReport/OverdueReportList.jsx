@@ -15,9 +15,10 @@ import { ExportButton } from "../../components/ExportButton";
 import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
-import { dateLocale, tr } from "../../i18n";
+import { tr } from "../../i18n";
 import { HiddenLabel } from "../../components/ColumnLabel";
 import { NamedExpandColumn } from "../../components/NamedExpandColumn";
+import { formatMoment, formatMoney } from "../../utils/datetime";
 
 // Сервер віддає звіт, згрупований по працівнику:
 // { userId, overdueCount, totalValueAtRisk, assignments: [...] }.
@@ -48,6 +49,14 @@ const SeverityField = () => {
 };
 SeverityField.defaultProps = { label: tr("OverdueReportList.riven") };
 
+const OverdueTool = ({ id }) => (
+  <ReferenceField record={{ id, toolId: id }} source="toolId" reference="tools" link="show" emptyText="—">
+    <TextField source="serialNumber" sx={{ fontWeight: 600 }} />
+    {" "}
+    <ReferenceField source="modelId" reference="models" link={false}><TextField source="title" color="text.secondary" /></ReferenceField>
+  </ReferenceField>
+);
+
 // Розгортання рядка: конкретні прострочені видачі працівника.
 const OverdueDetails = () => {
   const record = useRecordContext();
@@ -64,7 +73,9 @@ const OverdueDetails = () => {
             sx={{
               display: "flex",
               alignItems: "center",
-              gap: 2,
+              flexWrap: "wrap",
+              columnGap: 2,
+              rowGap: 0.5,
               px: 2,
               py: 1,
               border: 1,
@@ -73,13 +84,14 @@ const OverdueDetails = () => {
             }}
           >
             <Chip size="small" label={days >= 1 ? tr("OverdueReportList.dn", { days }) : tr("OverdueReportList.menshe_doby")} color="error" />
+            <OverdueTool id={item.toolId} />
 
-            <Typography variant="body2" sx={{ minWidth: 220 }}>
-              {tr("OverdueReportList.termin")}{" "}{item.dueAt ? new Date(item.dueAt).toLocaleString(dateLocale()) : "—"}
+            <Typography variant="body2" sx={{ minWidth: { sm: 220 } }}>
+              {tr("OverdueReportList.termin")}{" "}{item.dueAt ? formatMoment(item.dueAt) : "—"}
             </Typography>
 
             <Typography variant="body2">
-              {tr("OverdueReportList.pid_ryzykom")}{" "}<b>{item.valueAtRisk} ₴</b>
+              {tr("OverdueReportList.pid_ryzykom")}{" "}<b>{formatMoney(item.valueAtRisk)}</b>
             </Typography>
           </Box>
         );

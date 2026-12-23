@@ -203,12 +203,13 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
           ...(isDark && {
             '.leaflet-tile-pane': { filter: 'invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)' },
             '.leaflet-container': { backgroundColor: '#161d31' },
-            '.leaflet-container .leaflet-control-attribution': {
+            // #root: стилі Leaflet вантажаться пізніше й інакше перебивали б ці.
+            '#root .leaflet-control-attribution': {
               backgroundColor: 'rgba(22, 29, 49, 0.9)',
               color: '#c7cfe0',
               '& a': { color: '#9cc3ff' },
             },
-            '.leaflet-bar a, .leaflet-bar a.leaflet-disabled': {
+            '#root .leaflet-bar a': {
               backgroundColor: '#1f2840',
               color: '#e8ecf5',
               borderBottomColor: 'rgba(255,255,255,0.2)',
@@ -268,8 +269,10 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
             paddingInline: 18,
             // Під курсором головна кнопка лишається свого кольору: palette.primary.dark майже чорний,
             // і «Зберегти» ставала схожою на іншу кнопку.
+            // У темній темі — той самий насичений тон, що й у «Створити»: один вигляд головної кнопки.
+            '&.MuiButton-containedPrimary:not(.Mui-disabled)': { backgroundColor: tone.main, color: '#ffffff' },
             '&.MuiButton-containedPrimary:hover': {
-              backgroundColor: isDark ? tone.light : tone.main,
+              backgroundColor: tone.main,
               backgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16))',
             },
           },
@@ -353,6 +356,8 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
               textOverflow: 'ellipsis',
               paddingLeft: 8,
               paddingRight: 8,
+              // Текст у власному блоці: три крапки клітинки на нього не діють.
+              '& > .MuiTypography-root': { overflow: 'hidden', textOverflow: 'ellipsis' },
             },
 
             // Легка зебра + підсвітка рядка під курсором.
@@ -547,6 +552,8 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
         },
       },
       // Типова темна тема робить сповіщення світлим, і світлий акцент кнопки на ньому не читався.
+      // Телефон: повідомлення над панеллю «Зберегти / Скасувати», а не поверх неї.
+      MuiSnackbar: { styleOverrides: { root: { '@media (max-width:599.95px)': { '&&': { bottom: 84 } } } } },
       MuiSnackbarContent: {
         styleOverrides: { root: isDark ? { backgroundColor: '#2b3554', color: textMain } : {} },
       },

@@ -107,7 +107,7 @@ const Timesheet = ({ stats, period }) => {
             const byDay = Object.fromEntries(worker.days.map((d) => [d.day, d.workedMinutes]));
             return (
               <TableRow key={worker.userId} hover>
-                <TableCell sx={{ position: "sticky", left: 0, bgcolor: "background.paper", whiteSpace: "nowrap" }}>
+                <TableCell sx={{ position: "sticky", left: 0, bgcolor: "background.paper", whiteSpace: { sm: "nowrap" }, minWidth: 110, maxWidth: { xs: 130, sm: "none" }, overflowWrap: "anywhere" }}>
                   {worker.fullName}
                   {worker.needsReview > 0 && (
                     <Chip size="small" color="warning" label={tr("WorkTimePage.zabuta_zmina")} sx={{ ml: 1 }} />
@@ -115,7 +115,7 @@ const Timesheet = ({ stats, period }) => {
                 </TableCell>
                 {days.map((day) => (
                   <TableCell key={day} align="center" sx={{ px: 0.25, fontSize: 12, color: byDay[day] ? "text.primary" : "text.secondary" }}>
-                    {byDay[day] ? (byDay[day] / 60).toFixed(1) : "·"}
+                    {byDay[day] ? (byDay[day] / 60).toLocaleString(dateLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "·"}
                   </TableCell>
                 ))}
                 <TableCell align="right" sx={{ ...totalSx, fontWeight: 600, whiteSpace: "nowrap" }}>

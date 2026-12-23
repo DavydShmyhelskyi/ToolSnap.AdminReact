@@ -46,6 +46,7 @@ import { HiddenLabel } from "../../components/ColumnLabel";
 import { ThumbField } from "../../components/Thumb";
 import { NarrowCards } from "../../components/NarrowCards";
 import { useNarrowScreen } from "../../hooks/useNarrowScreen";
+import { formatMoney } from "../../utils/datetime";
 
 const Actions = () => (
   <TopToolbar>
@@ -118,7 +119,7 @@ const ReviewDialog = ({ record, action, onClose }) => {
       <DialogTitle>{action === "approve" ? tr("FuelLogList.pidtverdyty_zapravku") : tr("FuelLogList.vidkhylyty_zapravku")}</DialogTitle>
       <DialogContent>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          {record.liters}{" "}{tr("FuelLogList.l_na_sumu")}{" "}{record.amount} ₴
+          {record.liters}{" "}{tr("FuelLogList.l_na_sumu")}{" "}{formatMoney(record.amount)}
         </Typography>
         <MuiTextField
           label={tr("FuelLogList.prymitka")}

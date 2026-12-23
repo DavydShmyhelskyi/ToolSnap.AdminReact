@@ -30,9 +30,9 @@ import { AssignmentStateField, LiabilityStatusField, StatusChip } from "../../co
 import { canEditHere } from "../developer/company";
 import { hasAccess } from "../../utils/roles";
 import { AttentionPanel } from "../../components/Attention";
-import { toLocalInput } from "../../utils/datetime";
+import { toLocalInput, formatMoment, formatMoney } from "../../utils/datetime";
 import { QueryState } from "../../components/QueryState";
-import { dateLocale, tr } from "../../i18n";
+import { tr } from "../../i18n";
 
 // Сервер не має PUT /tool-assignments/{id}: видача створюється й повертається
 // у застосунку працівника. Єдина дія адміністратора — термін повернення
@@ -184,7 +184,7 @@ const CancelledInfo = () => {
   return (
     <Box>
       <Typography variant="body2">
-        {tr("ToolAssignmentShow.skasovano")}{" "}{new Date(record.cancelledAt).toLocaleString(dateLocale())}
+        {tr("ToolAssignmentShow.skasovano")}{" "}{formatMoment(record.cancelledAt)}
       </Typography>
       <ReferenceField source="cancelledByUserId" reference="users" link={false}>
         <TextField source="fullName" />
@@ -227,12 +227,12 @@ const LiabilityPanel = () => {
           </Box>
 
           <Typography variant="body2">
-            {tr("ToolAssignmentShow.vartist_na_moment_vydachi")}{" "}<b>{liability.priceAtAssignment} ₴</b>
+            {tr("ToolAssignmentShow.vartist_na_moment_vydachi")}{" "}<b>{formatMoney(liability.priceAtAssignment)}</b>
           </Typography>
 
           {liability.compensationAmount != null && (
             <Typography variant="body2">
-              {tr("ToolAssignmentShow.do_vidshkoduvannia")}{" "}<b>{liability.compensationAmount} ₴</b>
+              {tr("ToolAssignmentShow.do_vidshkoduvannia")}{" "}<b>{formatMoney(liability.compensationAmount)}</b>
             </Typography>
           )}
 
