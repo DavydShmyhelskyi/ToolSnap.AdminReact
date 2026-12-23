@@ -24,7 +24,12 @@
 
 Дані вигадані.
 
-SCREENSHOTS
+| | |
+|---|---|
+| ![Огляд: що потребує уваги, видачі за тижнями, стани інструмента](docs/screenshots/overview.png) | ![Каталог інструмента картками](docs/screenshots/tools.png) |
+| ![Автопарк у темній темі](docs/screenshots/vehicles-dark.png) | ![Репорт про пошкодження: статус і хто платить](docs/screenshots/damage.png) |
+
+<img src="docs/screenshots/phone.png" width="260" alt="Видачі на телефоні: картки замість таблиці">
 
 ## Технології
 
@@ -33,7 +38,7 @@ pdfmake (PDF), Vitest, Testing Library, axe-core і playwright-core (тести)
 
 ## Запуск
 
-Потрібен Node.js 20.19 або новіший і запущений сервер ToolSnap.
+Потрібен Node.js 20.19+ або 22.12+ і запущений сервер ToolSnap.
 
 ```bash
 npm install
