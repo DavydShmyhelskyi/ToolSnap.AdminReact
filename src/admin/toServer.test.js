@@ -45,4 +45,10 @@ describe("що форми надсилають серверу", () => {
       expect(result.message).toMatch(/[а-яіїє]/i);
     }
   });
+
+  it("завершена сесія — не «сервер недоступний»: про неї має дізнатися react-admin", async () => {
+    globalThis.fetch = vi.fn(async () => answer({}, 401));
+
+    await expect(dataProvider.sendJson("PUT", "modules/x", {})).rejects.toMatchObject({ status: 401 });
+  });
 });

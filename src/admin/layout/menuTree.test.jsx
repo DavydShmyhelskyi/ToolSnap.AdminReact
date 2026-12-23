@@ -76,4 +76,11 @@ describe("дерево доступів розробника", () => {
 
     expect([...keys].sort()).toEqual(SECTIONS.map((section) => section.key).sort());
   });
+
+  it("дозвіл на всі довідники стоїть у «Налаштуваннях», а не серед людей", () => {
+    const branchOf = (key) => tree.find((node) => node.children?.some((row) => row.key === key))?.label;
+
+    expect(branchOf("settings.dictionaries")).toBe("menu.settings");
+    expect(tree.find((node) => node.label === "menu.settings").children[0]).toMatchObject({ label: "Menu.dovidnyky", also: ["Menu.typy_lokatsii"] });
+  });
 });

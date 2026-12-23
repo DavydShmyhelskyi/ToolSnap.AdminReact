@@ -9,12 +9,15 @@ import {
   required,
 } from "react-admin";
 import { ToolSelect } from "../../components/SearchSelect";
+import { useQueryClient } from "@tanstack/react-query";
+import { forgetPhotos } from "../../components/fileQueries";
 import { Box } from "@mui/material";
 import { FileInput } from "../../components/FileInput";
 import { tr } from "../../i18n";
 
 export const ToolPhotoCreate = () => {
   const [file, setFile] = useState(null);
+  const client = useQueryClient();
   const notify = useNotify();
   const redirect = useRedirect();
 
@@ -35,6 +38,7 @@ export const ToolPhotoCreate = () => {
   };
 
   const onSuccess = () => {
+    forgetPhotos(client);
     notify(tr("ToolPhotoCreate.foto_instrumenta_dodano"), { type: "success" });
     redirect("list", "tool-photos");
   };

@@ -47,8 +47,11 @@ export const DetectionSelect = ({ source, toolSource = "toolId", ...props }) => 
   const models = useTitles("models");
   const toolId = useWatch({ name: toolSource });
   const { data: tools } = useGetList("tools", TOOLS);
-  const { data, isPending } = useGetList("detected-tools", { ...ALL, sort: { field: "id", order: "ASC" } });
   const typeId = (tools ?? []).find((tool) => tool.id === toolId)?.toolTypeId;
+  // За типом фільтрує сервер: інакше потрібне розпізнавання могло не потрапити в межу списку.
+  const { data, isPending } = useGetList("detected-tools", {
+    pagination: { page: 1, perPage: 5000 }, sort: { field: "id", order: "ASC" }, filter: typeId ? { toolTypeId: typeId } : {},
+  });
 
   const choices = (data ?? [])
     .filter((row) => !typeId || row.toolTypeId === typeId)

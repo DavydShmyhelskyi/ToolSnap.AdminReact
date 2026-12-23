@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Title, useDataProvider } from "react-admin";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
   Box,
@@ -156,6 +156,7 @@ const Counter = ({ label, value, color }) => (
 
 // Вкладка одного типу даних: шаблон → файл → перевірка → імпорт.
 const ImportTab = ({ schema, limits }) => {
+  const queryClient = useQueryClient();
   const dataProvider = useDataProvider();
   const fileInput = useRef(null);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -289,6 +290,8 @@ const ImportTab = ({ schema, limits }) => {
     setProblem("");
     try {
       setDone({ ...(await call("commit", loaded, mode, skipInvalid)), skippedInvalid: skipInvalid });
+      // Разом із рядками могли з'явитися нові типи, бренди й моделі: усе показане читаємо знову.
+      queryClient.invalidateQueries();
     } catch (error) {
       setProblem(error.message);
     } finally {

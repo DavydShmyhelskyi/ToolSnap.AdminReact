@@ -30,6 +30,7 @@ const authProvider = {
   login: async ({ login, password, requestId, secret }) => {
     try {
       const byCode = Boolean(requestId);
+      await tokenManager.finishLogout();
       const response = await fetch(
         `${API_URL}/auth/${byCode ? "admin-login/complete" : "login"}`,
         {

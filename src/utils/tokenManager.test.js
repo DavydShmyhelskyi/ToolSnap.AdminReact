@@ -76,7 +76,11 @@ describe("токен панелі", () => {
 
     await tokenManager.revokeToken();
     expect([tokenManager.getUserInfo(), localStorage.getItem("toolsnap.geocode.v1")]).toEqual([null, null]);
-    await tokenManager.finishLogout();
+    const late = tokenManager.finishLogout();
+    // Нова людина ввійшла, поки відповідь ішла: її сесії це не стосується.
+    tokenManager.setUserInfo({ id: "u2", role: "admin" });
+    await late;
+    expect(tokenManager.getUserInfo()?.id).toBe("u2");
     await tokenManager.finishLogout();
     expect(fetch).toHaveBeenCalledTimes(2);
   });

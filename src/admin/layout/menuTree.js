@@ -196,9 +196,12 @@ export const branchesTo = (nodes, pathname) => {
  */
 export const accessTree = (sections) => {
   const left = new Map(sections.map((section) => [section.key, section]));
+  // Дозвіл, що відкриває цілу гілку («Довідники»), належить їй, а не окремому пункту вище в меню («Типи локацій»).
+  const home = new Map();
+  for (const node of flatten(COMPANY_TREE)) if (node.children || !home.has(node.access)) home.set(node.access, node.key);
   const row = (node) => {
     const section = left.get(node.access);
-    if (!section) return [];
+    if (!section || home.get(node.access) !== node.key) return [];
     left.delete(node.access);
     const own = flatten([node]);
     const also = flatten(COMPANY_TREE).filter((other) => other.access === section.key && !own.includes(other));
@@ -210,8 +213,8 @@ export const accessTree = (sections) => {
       : row(node)[0]);
   for (const section of left.values()) {
     const extra = { ...section, label: `devaccess.item.${section.key}`, also: [] };
-    const home = rows.find((node) => node?.children && node.key === section.group);
-    if (home) home.children.push(extra);
+    const group = rows.find((node) => node?.children && node.key === section.group);
+    if (group) group.children.push(extra);
     else rows.push({ key: section.group, label: `devaccess.group.${section.group}`, children: [extra] });
   }
   return rows.filter((node) => node && node.children?.length !== 0);
