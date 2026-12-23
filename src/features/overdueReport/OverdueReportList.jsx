@@ -63,7 +63,8 @@ const OverdueDetails = () => {
   if (!record?.assignments?.length) return null;
 
   return (
-    <Box sx={{ display: "grid", gap: 1, py: 1 }}>
+    // На телефоні таблиця ширша за екран: подробиці тримаємо в його межах.
+    <Box sx={{ display: "grid", gap: 1, py: 1, maxWidth: { xs: "calc(100vw - 64px)", sm: "none" } }}>
       {record.assignments.map((item) => {
         const days = Math.floor((item.overdueMinutes ?? 0) / 1440);
 

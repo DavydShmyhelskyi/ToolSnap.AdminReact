@@ -107,7 +107,7 @@ const Timesheet = ({ stats, period }) => {
             const byDay = Object.fromEntries(worker.days.map((d) => [d.day, d.workedMinutes]));
             return (
               <TableRow key={worker.userId} hover>
-                <TableCell sx={{ position: "sticky", left: 0, bgcolor: "background.paper", whiteSpace: { sm: "nowrap" }, minWidth: 110, maxWidth: { xs: 130, sm: "none" }, overflowWrap: "anywhere" }}>
+                <TableCell sx={{ position: "sticky", left: 0, bgcolor: "background.paper", whiteSpace: { sm: "nowrap" }, minWidth: 124, maxWidth: { xs: 140, sm: "none" }, px: { xs: 1, sm: 2 }, fontSize: { xs: 13, sm: 14 }, overflowWrap: "anywhere" }}>
                   {worker.fullName}
                   {worker.needsReview > 0 && (
                     <Chip size="small" color="warning" label={tr("WorkTimePage.zabuta_zmina")} sx={{ ml: 1 }} />
