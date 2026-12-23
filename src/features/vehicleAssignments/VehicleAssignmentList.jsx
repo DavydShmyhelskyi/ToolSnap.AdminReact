@@ -32,6 +32,7 @@ import { StatusChip } from "../../components/StatusChips";
 import { ListPagination } from "../../components/ListPagination";
 import { AttentionField } from "../../components/Attention";
 import { col, dateTime } from "../../components/tableTokens";
+import { canEditHere } from "../developer/company";
 import { dateLocale, tr } from "../../i18n";
 import { HiddenLabel } from "../../components/ColumnLabel";
 import { ThumbField } from "../../components/Thumb";
@@ -136,7 +137,7 @@ const ReturnButton = () => {
   const record = useRecordContext();
   const [open, setOpen] = useState(false);
 
-  if (!record || record.returnedAt) return null;
+  if (!record || record.returnedAt || !canEditHere("fleet.assignments")) return null;
 
   return (
     <>

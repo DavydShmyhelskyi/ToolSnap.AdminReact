@@ -69,7 +69,7 @@ export const VehicleModelList = () => (
 
       <GenericFlagField label={<HiddenLabel id="marks" />} />
 
-      <CompanyEntryButtons label={<HiddenLabel id="actions" />} />
+      <CompanyEntryButtons label={<HiddenLabel id="actions" />} textAlign="right" />
     </Datagrid>
   </List>
 );

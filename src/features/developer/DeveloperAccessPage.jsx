@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Title, useDataProvider, useNotify } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Alert, Box, Button, Card, CardContent, Checkbox, Chip, Collapse, FormControlLabel, IconButton, MenuItem, Table, TableBody,
-  TableCell, TableHead, TableRow, TextField, Typography,
+  Alert, Box, Button, Card, CardContent, Checkbox, Chip, Collapse, FormControlLabel, IconButton, MenuItem, Paper, Table, TableBody,
+  TableCell, TableContainer, TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { accessTree } from "../../admin/layout/menuTree";
@@ -171,7 +171,7 @@ export const DeveloperAccessPage = () => {
       <Typography variant="h6">{tr("devaccess.grants")}</Typography>
       <QueryState query={access} />
       {access.data?.grants?.length === 0 && <Typography color="text.secondary">{tr("devaccess.no_grants")}</Typography>}
-      {access.data?.grants?.length > 0 && <Table size="small">
+      {access.data?.grants?.length > 0 && <TableContainer component={Paper}><Table size="small">
         <TableHead>
           <TableRow>
             <TableCell>{tr("devaccess.state")}</TableCell>
@@ -202,11 +202,11 @@ export const DeveloperAccessPage = () => {
             </TableRow>
           ))}
         </TableBody>
-      </Table>}
+      </Table></TableContainer>}
 
       <Typography variant="h6">{tr("devaccess.journal")}</Typography>
       {access.data?.journal?.length === 0 && <Typography color="text.secondary">{tr("devaccess.no_journal")}</Typography>}
-      <Table size="small">
+      {access.data?.journal?.length > 0 && <TableContainer component={Paper}><Table size="small">
         <TableBody>
           {(access.data?.journal ?? []).map((a, index) => (
             <TableRow key={index}>
@@ -219,7 +219,7 @@ export const DeveloperAccessPage = () => {
             </TableRow>
           ))}
         </TableBody>
-      </Table>
+      </Table></TableContainer>}
     </Box>
   );
 };

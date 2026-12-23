@@ -2,14 +2,15 @@ import { useState } from "react";
 import { Title, useDataProvider, useGetMany, useNotify } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Alert, Box, Button, Card, CardActionArea, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Table, TableBody,
-  TableCell, TableHead, TableRow, TextField, Typography,
+  Alert, Box, Button, Card, CardActionArea, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Table, TableBody,
+  TableCell, TableContainer, TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
 import { PhotoButton } from "../../components/PhotoButton";
 import { AuthImage } from "../../components/AuthImage";
 import { LoadMore } from "../../components/LoadMore";
 import { useChunked } from "../../components/useChunked";
-import { dateLocale, tr } from "../../i18n";
+import { formatMoment } from "../../utils/datetime";
+import { tr } from "../../i18n";
 import { MAINTENANCE_KIND_LABELS } from "../vehicleMaintenance/maintenanceKinds";
 import { PhotoCompare } from "./PhotoCompare";
 import { HiddenLabel } from "../../components/ColumnLabel";
@@ -21,7 +22,7 @@ import { useNarrowScreen } from "../../hooks/useNarrowScreen";
 const STATUSES = ["new", "checking", "repair", "closed", "rejected"];
 const PAYERS = ["worker", "company", "insurance"];
 const SEVERITY_COLOR = { minor: "default", partial: "warning", broken: "error" };
-const moment = (value) => (value ? new Date(value).toLocaleString(dateLocale()) : "—");
+const moment = formatMoment;
 const days = (from) => Math.floor((Date.now() - new Date(from).getTime()) / 86_400_000);
 
 // Усі фото сесії; дотик відкриває фото цілком.
@@ -240,6 +241,7 @@ export const DamageReportsPage = () => {
           </CardActionArea>
         </Card>
       )) : rows.length > 0 && (
+      <TableContainer component={Paper}>
       <Table size="small">
         <TableHead>
           <TableRow>
@@ -256,7 +258,7 @@ export const DamageReportsPage = () => {
         <TableBody>
           {rows.map((r) => (
             <TableRow key={r.id}>
-              <TableCell>{moment(r.occurredAt)}</TableCell>
+              <TableCell sx={{ whiteSpace: "nowrap" }}>{moment(r.occurredAt)}</TableCell>
               <TableCell>{names(r)}</TableCell>
               <TableCell>
                 <Chip size="small" color={SEVERITY_COLOR[r.severity]} label={tr(`damage.severity.${r.severity}`)} />
@@ -270,6 +272,7 @@ export const DamageReportsPage = () => {
           ))}
         </TableBody>
       </Table>
+      </TableContainer>
       )}
       <QueryState query={{ ...reports, isPending: reports.loading && reports.total == null }} />
       {reports.total === 0 && (

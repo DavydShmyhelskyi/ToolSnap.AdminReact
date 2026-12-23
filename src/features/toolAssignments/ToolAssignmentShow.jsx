@@ -27,6 +27,7 @@ import {
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
 import CancelRoundedIcon from "@mui/icons-material/CancelRounded";
 import { AssignmentStateField, LiabilityStatusField, StatusChip } from "../../components/StatusChips";
+import { canEditHere } from "../developer/company";
 import { hasAccess } from "../../utils/roles";
 import { AttentionPanel } from "../../components/Attention";
 import { toLocalInput } from "../../utils/datetime";
@@ -145,7 +146,7 @@ const AssignmentActions = () => {
   const [cancelling, setCancelling] = useState(false);
 
   if (!record) return null;
-  if (!hasAccess(permissions, "catalog")) return <TopToolbar />;
+  if (!hasAccess(permissions, "catalog") || !canEditHere("tools.assignments")) return <TopToolbar />;
 
   return (
     <TopToolbar>

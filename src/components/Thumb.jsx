@@ -24,7 +24,7 @@ const shrink = async (blob, size) => {
 // Сервер віддає фото сесії чи інструмента списком (base64): беремо саме те, що в рядку.
 const fromList = async (client, dataProvider, path, name) => {
   const files = await client.fetchQuery(filesQuery(dataProvider, path));
-  const file = files.find((f) => f.fileName === name) ?? files[0];
+  const file = name ? files.find((f) => f.fileName === name) : files[0];
   const base64 = base64Of(file);
   return new Blob(base64 ? [Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))] : []);
 };

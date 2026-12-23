@@ -203,6 +203,8 @@ export const CustomAppBar = () => (
           pl: { xs: 0, sm: 2 },
           minWidth: 0,
           "& .RaTitle-title, & h6": { fontWeight: 700 },
+          // Довга назва на телефоні закінчується трикрапкою, а не обривається посеред літери.
+          "& h1 .RaConfigurable-root": { display: "inline" },
         }}
       >
         <TitlePortal variant="h6" component="h1" noWrap />

@@ -22,6 +22,7 @@ import { TableDateField } from "../../components/TableDateField";
 import { StatusChip } from "../../components/StatusChips";
 
 import { ListPagination } from "../../components/ListPagination";
+import { canEditHere } from "../developer/company";
 import { tr } from "../../i18n";
 import { HiddenLabel } from "../../components/ColumnLabel";
 
@@ -93,9 +94,11 @@ const CouplingActions = () => {
 
   return (
     <TopToolbar>
-      <Button size="small" startIcon={<AddLinkRoundedIcon />} onClick={() => setOpen(true)}>
-        {tr("VehicleCouplingList.zchepyty")}
-      </Button>
+      {canEditHere("fleet.couplings") && (
+        <Button size="small" startIcon={<AddLinkRoundedIcon />} onClick={() => setOpen(true)}>
+          {tr("VehicleCouplingList.zchepyty")}
+        </Button>
+      )}
       <ExportButton filename="zchipky" />
       {open && <CoupleDialog onClose={() => setOpen(false)} />}
     </TopToolbar>
@@ -108,7 +111,7 @@ const UncoupleButton = () => {
   const notify = useNotify();
   const refresh = useRefresh();
 
-  if (!record || record.uncoupledAt) return null;
+  if (!record || record.uncoupledAt || !canEditHere("fleet.couplings")) return null;
 
   const uncouple = async () => {
     try {

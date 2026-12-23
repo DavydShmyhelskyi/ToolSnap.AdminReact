@@ -39,7 +39,7 @@ export const VehicleDocumentTypeList = () => (
     <Datagrid rowClick={useDictionaryRowClick()} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("VehicleDocumentTypeList.typ_dokumenta")} />
-      <CompanyEntryButtons label={<HiddenLabel id="actions" />} />
+      <CompanyEntryButtons label={<HiddenLabel id="actions" />} textAlign="right" />
     </Datagrid>
   </List>
 );

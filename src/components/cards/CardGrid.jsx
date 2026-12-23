@@ -45,11 +45,11 @@ export const CardGrid = ({ children, minWidth = 268 }) => {
 
 // Один короткий показник у картці: підпис + значення.
 export const CardMetric = ({ label, value, color = "text.primary" }) => (
-  <Box sx={{ display: "grid", gap: 0.125, minWidth: 0 }}>
-    <Typography variant="caption" color="text.secondary" noWrap>
+  <Box sx={{ display: "grid", gap: 0.125, minWidth: 0, alignContent: "space-between" }}>
+    <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.25, overflowWrap: "anywhere" }}>
       {label}
     </Typography>
-    <Typography variant="body2" sx={{ fontWeight: 700, color }} noWrap>
+    <Typography variant="body2" sx={{ fontWeight: 700, color, lineHeight: 1.25, overflowWrap: "anywhere" }}>
       {value}
     </Typography>
   </Box>

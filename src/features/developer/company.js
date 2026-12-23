@@ -14,12 +14,29 @@ export const developerCompany = () => {
   }
 };
 
-// Строк доступу вийшов, поки сторінка відкрита. Без заголовка компанії запит пішов би вже від імені
-// розробника (новий бренд став би спільним для всіх), тому зупиняємо його й повертаємося до свого розділу.
-export const leaveIfExpired = () => {
-  if (!window.localStorage.getItem(KEY) || developerCompany() || !isAppDeveloper(tokenManager.getUserInfo()?.role)) return;
-  leaveCompany();
+const storedId = () => {
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(KEY));
+    return stored && new Date(stored.expiresAt) > new Date() ? stored.companyId : null;
+  } catch {
+    return null;
+  }
+};
+// Чию компанію показує саме ця вкладка: сховище спільне, і в іншій вкладці з неї могли вийти чи зайти в іншу.
+const tabCompanyId = storedId();
+
+// Компанія вкладки вже не та, що у сховищі, або строк доступу вийшов. Без її заголовка запит пішов би від імені
+// розробника (новий бренд став би спільним для всіх), з чужим — в іншу компанію: зупиняємо його.
+export const leaveIfChanged = () => {
+  if (!isAppDeveloper(tokenManager.getUserInfo()?.role) || storedId() === tabCompanyId) return;
+  window.location.assign("/");
   throw new Error(tr("devaccess.expired"));
+};
+
+/** Чи може розробник-гість змінювати розділ (рівень «редагування»). Для своїх людей компанії — завжди так. */
+export const canEditHere = (access) => {
+  const company = developerCompany();
+  return !company || company.permissions[access] === "edit";
 };
 
 export const enterCompany = (company) => {

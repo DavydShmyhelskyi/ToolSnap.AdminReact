@@ -8,6 +8,8 @@ import {
   useRedirect,
   required,
 } from "react-admin";
+import { useQueryClient } from "@tanstack/react-query";
+import { forgetPhotos } from "../../components/fileQueries";
 import { Box } from "@mui/material";
 import { FileInput } from "../../components/FileInput";
 import { tr } from "../../i18n";
@@ -15,6 +17,7 @@ import { SessionSummary } from "../photoSessions/SessionFields";
 
 export const PhotoForDetectionCreate = () => {
   const [file, setFile] = useState(null);
+  const client = useQueryClient();
   const notify = useNotify();
   const redirect = useRedirect();
 
@@ -34,6 +37,7 @@ export const PhotoForDetectionCreate = () => {
   };
 
   const onSuccess = () => {
+    forgetPhotos(client);
     notify(tr("PhotoForDetectionCreate.foto_dodano_do_sesii"), { type: "success" });
     redirect("list", "photos-for-detection");
   };

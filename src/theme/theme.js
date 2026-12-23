@@ -111,7 +111,7 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
   const borderColor = isDark ? 'rgba(255, 255, 255, 0.10)' : alpha(tone.dark, 0.08);
 
   // Поверхня бічної панелі: фон, колір тексту й активний пункт описані разом,
-  // бо застосовуються двома шляхами (MuiDrawer + RaSidebar).
+  // бо мають змінюватися разом (RaSidebar).
   const sidebarSurface = {
     background: surfaceDark,
     color: isDark ? '#dbe3f7' : '#e5edff',
@@ -479,6 +479,12 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
           root: {
             alignItems: 'center',
             '& .RaFilterFormInput-spacer': { display: 'none' },
+            // «Усі працівники» й «Усі категорії» мають вміщатися разом із кнопкою списку.
+            '& .MuiAutocomplete-root': { minWidth: 200 },
+            // Телефон: поля на всю ширину, а не вузьким стовпчиком ліворуч.
+            '@media (max-width: 599.95px)': {
+              '& .filter-field, & .RaFilterFormInput-body, & .filter-field .MuiFormControl-root': { width: '100%', marginRight: 0 },
+            },
             '& .MuiFormControl-root': { marginTop: 0, marginBottom: 0 },
             '& .MuiInputBase-root': {
               height: 44,
@@ -511,7 +517,13 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
       MuiChip: {
         styleOverrides: {
           root: { fontWeight: 600 },
+          // Мітки пишуться з великої літери, навіть коли сервер чи словник дає малу.
+          label: { '&::first-letter': { textTransform: 'uppercase' } },
         },
+      },
+      // Типова темна тема робить сповіщення світлим, і світлий акцент кнопки на ньому не читався.
+      MuiSnackbarContent: {
+        styleOverrides: { root: isDark ? { backgroundColor: '#2b3554', color: textMain } : {} },
       },
       MuiAppBar: {
         styleOverrides: {
@@ -524,16 +536,9 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
           },
         },
       },
-      MuiDrawer: {
-        styleOverrides: {
-          paper: sidebarSurface,
-        },
-      },
-      // react-admin малює бічну панель власним стилем
-      // `.RaSidebar-root .MuiPaper-root { background-color: transparent }`.
-      // Він специфічніший за MuiDrawer.paper, тому фон звідти не доходив:
-      // лишався світлий фон сторінки, а світлий текст на ньому зникав.
-      // Повторюємо ту саму специфічність — і фон із текстом знову збігаються.
+      // Темна поверхня — лише в бічної панелі (на телефоні теж RaSidebar): довідка імпорту — така сама
+      // шухляда MUI, і вона має кольори сторінки. Специфічність та сама, що в react-admin
+      // (`.RaSidebar-root .MuiPaper-root { background-color: transparent }`), інакше фон не діяв би.
       RaSidebar: {
         styleOverrides: {
           root: {
@@ -571,7 +576,7 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
             transition: 'background-color 160ms ease, color 160ms ease',
             // Поза бічною панеллю (напр. історія на екрані деталей) фон
             // світлий, тому білий текст тут не нав'язуємо — колір лишається
-            // успадкованим. Білий діє лише всередині шухляди (MuiDrawer).
+            // успадкованим. Білий діє лише всередині бічної панелі.
             '&.Mui-selected': {
               backgroundColor: alpha(tone.main, isDark ? 0.28 : 0.14),
             },
@@ -586,8 +591,8 @@ export const buildTheme = ({ mode = 'light', accent = DEFAULT_ACCENT } = {}) => 
         styleOverrides: {
           root: {
             '&.Mui-selected': {
-              backgroundColor: alpha(tone.main, 0.14),
-              color: isDark ? tone.light : tone.main,
+              backgroundColor: alpha(tone.main, isDark ? 0.28 : 0.14),
+              color: textMain,
               fontWeight: 700,
             },
             '&.Mui-selected:hover': {
