@@ -79,6 +79,19 @@ describe("Меню", () => {
       .toBe("50");
   });
 
+  it("прокручування до пункту не ламає сторінку, коли браузер повертає з нього Promise", () => {
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = vi.fn(() => Promise.resolve());
+    const page = (path) => (
+      <MemoryRouter key={path} initialEntries={[path]}><CustomMenu /></MemoryRouter>
+    );
+    const { rerender } = render(page("/brands"));
+
+    expect(() => rerender(page("/tools"))).not.toThrow();
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    Element.prototype.scrollIntoView = original;
+  });
+
   it("гілка відкритої сторінки розгорнута, пункт підсвічено; перехід посиланням розгортає іншу", async () => {
     render(
       <MemoryRouter initialEntries={["/tool-types/create"]}>

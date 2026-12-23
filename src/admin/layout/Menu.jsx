@@ -83,7 +83,10 @@ const countOf = (node, counts) =>
   flatten([node]).reduce((sum, entry) => sum + (counts[entry.to] ?? 0), 0);
 
 // Після розкриття гілки відкритий пункт має бути видно, навіть якщо меню довше за вікно.
-const showActive = (root) => root?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: "nearest" });
+// Фігурні дужки обов'язкові: scrollIntoView у нових Chrome повертає Promise, а ефект React — лише функцію.
+const showActive = (root) => {
+  root?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: "nearest" });
+};
 
 /** Пункт другого й глибших рівнів; гілка з дітьми розкривається тут же. */
 const SubItem = ({ node, depth, menu }) => {
