@@ -70,7 +70,7 @@ export const VehicleCategoryList = () => (
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("VehicleCategoryList.katehoriia")} />
       <UsageUnitField label={tr("VehicleCategoryList.napratsiuvannia")} />
-      <CompanyEntryButtons label={<HiddenLabel id="actions" />} />
+      <CompanyEntryButtons label={<HiddenLabel id="actions" />} textAlign="right" />
     </Datagrid>
   </List>
 );

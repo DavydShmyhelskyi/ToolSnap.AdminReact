@@ -39,7 +39,7 @@ export const BrandList = () => (
     <Datagrid rowClick={useDictionaryRowClick()} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("BrandList.brend")} />
-      <CompanyEntryButtons label={<HiddenLabel id="actions" />} />
+      <CompanyEntryButtons label={<HiddenLabel id="actions" />} textAlign="right" />
     </Datagrid>
   </List>
 );
