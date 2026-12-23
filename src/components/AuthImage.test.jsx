@@ -31,3 +31,24 @@ it("порожня відповідь і відмова сервера пока�
   expect(await screen.findByText("без фото")).toBeInTheDocument();
   expect(await screen.findByText("помилка")).toBeInTheDocument();
 });
+
+it("адреса фото з'явилася пізніше: спостереження за видимістю однаково починається", async () => {
+  let reveal;
+  vi.stubGlobal("IntersectionObserver", class {
+    constructor(callback) { reveal = () => callback([{ isIntersecting: true }]); }
+    observe() {}
+    disconnect() {}
+  });
+  vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:1", revokeObjectURL: () => {} }));
+  getBlob.mockResolvedValue(new Blob(["x"]));
+  const client = new QueryClient();
+  const page = (path) => <QueryClientProvider client={client}><AuthImage path={path} alt="фото техніки" /></QueryClientProvider>;
+
+  const { rerender } = render(page(null));
+  expect(reveal).toBeUndefined();
+  rerender(page("vehicle-photos/1/file"));
+  reveal();
+
+  expect(await screen.findByAltText("фото техніки")).toBeInTheDocument();
+  vi.unstubAllGlobals();
+});

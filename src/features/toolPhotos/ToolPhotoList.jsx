@@ -42,7 +42,7 @@ export const ToolPhotoList = () => (
         <TextField source="serialNumber" />
       </ReferenceField>
       <TableDateField source="uploadDate" label={tr("ToolPhotoList.zavantazheno")} />
-      <ReferenceField source="photoTypeId" reference="photo-types" sortable={false} label={tr("ToolPhotoList.typ_foto")} link={false}>
+      <ReferenceField source="photoTypeId" reference="photo-types" sortable={false} label={tr("ToolPhotoList.typ_foto")} link={false} emptyText="—">
         <TextField source="title" />
       </ReferenceField>
       <RowDeleteButton label={<HiddenLabel id="actions" />} />
