@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { AdminContext, testDataProvider } from "react-admin";
 import { afterEach, expect, it, vi } from "vitest";
 
 const asked = vi.fn(() => ({}));
@@ -28,6 +28,10 @@ it("картка поза екраном не питає показників: �
       disconnect() {}
     },
   );
-  render(<VehicleCard />, { wrapper: MemoryRouter });
+  render(
+    <AdminContext dataProvider={testDataProvider({ getMany: async () => ({ data: [] }) })}>
+      <VehicleCard />
+    </AdminContext>,
+  );
   expect(asked).toHaveBeenLastCalledWith(undefined);
 });
