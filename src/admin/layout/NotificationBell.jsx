@@ -2,8 +2,9 @@ import { bellLabel } from "./bellLabel";
 import { useState } from "react";
 import { useStore } from "react-admin";
 import { useNavigate } from "react-router-dom";
-import { Badge, IconButton, ListItemText, Menu, MenuItem, Tooltip } from "@mui/material";
+import { IconButton, ListItemText, Menu, MenuItem, Tooltip } from "@mui/material";
 import NotificationsRoundedIcon from "@mui/icons-material/NotificationsRounded";
+import { CountBadge } from "../../components/CountBadge";
 import { useAttention } from "../../features/attention/useAttention";
 import { VALUATIONS_RESOURCE } from "../../features/toolValuations/liabilityApi";
 import { tr } from "../../i18n";
@@ -35,9 +36,9 @@ export const NotificationBell = () => {
     <>
       <Tooltip title={label}>
         <IconButton onClick={(e) => setAnchor(e.currentTarget)} sx={{ color: "#ffffff" }} aria-label={label}>
-          <Badge badgeContent={total} color="error">
+          <CountBadge count={total}>
             <NotificationsRoundedIcon />
-          </Badge>
+          </CountBadge>
         </IconButton>
       </Tooltip>
       <Menu

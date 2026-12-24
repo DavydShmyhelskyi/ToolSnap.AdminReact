@@ -2,7 +2,6 @@ import { createElement, useEffect, useMemo, useRef, useState } from "react";
 import { useSidebarState, usePermissions } from "react-admin";
 import { Link, useLocation } from "react-router-dom";
 import {
-  Badge,
   Box,
   ClickAwayListener,
   Collapse,
@@ -16,6 +15,7 @@ import {
   Typography,
 } from "@mui/material";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import { CountBadge } from "../../components/CountBadge";
 import { useModules } from "../../features/modules/useModules";
 import { useAttention } from "../../features/attention/useAttention";
 import { useNarrowScreen } from "../../hooks/useNarrowScreen";
@@ -31,20 +31,14 @@ import { readOpen, saveOpen } from "./menuOpen";
 
 // Лічильник на куті іконки — лише в згорнутому меню.
 const Count = ({ count, children }) => (
-  <Badge
-    badgeContent={count}
-    color="error"
-    max={99}
-    invisible={!count}
-    slotProps={{ badge: count ? { role: "img", "aria-label": tr("attention.count", { count }) } : {} }}
-  >
+  <CountBadge count={count} label={count ? tr("attention.count", { count }) : undefined}>
     {children}
-  </Badge>
+  </CountBadge>
 );
 
 // Окрема колонка праворуч у кожному рядку: назва переноситься й під лічильник не заходить.
 const Pill = ({ count }) => (
-  <Box sx={{ width: 24, flexShrink: 0, display: "flex", justifyContent: "flex-end" }}>
+  <Box sx={{ minWidth: 30, flexShrink: 0, display: "flex", justifyContent: "flex-end" }}>
     {count > 0 && (
       <Box
         component="span"
@@ -92,8 +86,10 @@ const textSx = {
   "& .MuiListItemText-primary": { whiteSpace: "normal", overflowWrap: "break-word" },
 };
 
-const rowSx = (highlighted) => ({
+// collapsed — згорнуте меню: іконка по центру, щоб лічильник на її куті вміщався в ширину панелі.
+const rowSx = (highlighted, collapsed = false) => ({
   borderRadius: 1,
+  pl: collapsed ? 0.75 : undefined,
   pr: 0.5,
   mx: 0.5,
   my: 0.25,
@@ -224,7 +220,7 @@ const MenuGroup = ({ node, sidebarOpen, expanded, menu, onToggle, onClose }) => 
         aria-expanded={expanded}
         aria-haspopup="menu"
         aria-label={sidebarOpen ? undefined : label}
-        sx={rowSx(highlighted)}
+        sx={rowSx(highlighted, !sidebarOpen)}
       >
         {/* Колір успадковується: в активному пункті він білий (тема, MuiDrawer). */}
         <ListItemIcon sx={{ minWidth: 34, color: "inherit" }}>
@@ -353,7 +349,7 @@ export const CustomMenu = () => {
         aria-current={selected ? "page" : undefined}
         aria-label={sidebarOpen ? undefined : label}
         onClick={() => onNavigate(node)}
-        sx={rowSx(selected)}
+        sx={rowSx(selected, !sidebarOpen)}
       >
         <ListItemIcon sx={{ minWidth: 34, color: "inherit" }}>
           {sidebarOpen ? icon : <Count count={counts[node.to]}>{icon}</Count>}
