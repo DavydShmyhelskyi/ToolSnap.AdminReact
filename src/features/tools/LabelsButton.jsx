@@ -17,16 +17,23 @@ import QrCode2RoundedIcon from "@mui/icons-material/QrCode2Rounded";
 import { tr } from "../../i18n";
 import { prettyModel, prettyTitle } from "../../utils/names";
 import { loadPdfMake } from "../../utils/exportUtils";
+import { MODULES, useModules } from "../modules/useModules";
 import { labelsDocument, PER_SHEET } from "./toolLabels";
 
 const LIMIT = 1000;
 const ALL = { pagination: { page: 1, perPage: LIMIT }, sort: { field: "title", order: "ASC" }, filter: {} };
 
+/** Кнопка є, лише коли компанія ввімкнула QR («Налаштування → Модулі»). */
+export const LabelsButton = (props) => {
+  const { isEnabled } = useModules();
+  return isEnabled(MODULES.toolQr) ? <PrintLabels {...props} /> : null;
+};
+
 /**
  * Друк QR-наліпок. tool — одна наліпка з картки; без нього — увесь список із тими самими
  * фільтрами, що й на екрані, а не лише завантажені рядки.
  */
-export const LabelsButton = ({ tool, filter = {}, total }) => {
+const PrintLabels = ({ tool, filter = {}, total }) => {
   const dataProvider = useDataProvider();
   const notify = useNotify();
   const [open, setOpen] = useState(false);

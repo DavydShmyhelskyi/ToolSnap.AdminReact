@@ -456,6 +456,7 @@
   "CompanyModuleDto": {
    "enabled": "boolean",
    "enabledAt": "string?",
+   "experimental": "boolean",
    "module": "string?"
   },
   "CompanyStatsDto": {
@@ -1297,7 +1298,8 @@
    "toolIds": "string[]?",
    "transferId": "string?",
    "usage": "number?",
-   "vehicleId": "string?"
+   "vehicleId": "string?",
+   "viaQr": "boolean"
   },
   "SyncActionDto": {
    "data": "SyncActionData?",
@@ -1336,6 +1338,40 @@
    "userId": "string",
    "userName": "string?"
   },
+  "SyncRentalDto": {
+   "balance": "number?",
+   "charge": "number?",
+   "closedAt": "string?",
+   "createdByName": "string?",
+   "deposit": "number?",
+   "depositHeld": "number?",
+   "dueAt": "string",
+   "id": "string",
+   "isOverdue": "boolean",
+   "items": "SyncRentalItemDto?[]?",
+   "note": "string?",
+   "paid": "number?",
+   "payments": "RentalPaymentDto?[]?",
+   "renterId": "string?",
+   "renterName": "string?",
+   "startsAt": "string?",
+   "status": "string?"
+  },
+  "SyncRentalItemDto": {
+   "charge": "number?",
+   "dailyPrice": "number?",
+   "damageNote": "string?",
+   "days": "number?",
+   "handedOverAt": "string?",
+   "hasHandoverPhoto": "boolean?",
+   "hasReturnPhoto": "boolean?",
+   "id": "string",
+   "isDamaged": "boolean?",
+   "returnedAt": "string?",
+   "serialNumber": "string?",
+   "toolId": "string",
+   "toolTitle": "string?"
+  },
   "SyncRequestDto": {
    "actions": "SyncActionDto?[]?",
    "cursor": "number?"
@@ -1362,7 +1398,7 @@
    "liabilities": "ToolLiabilityDto?[]?",
    "locations": "LocationDto?[]?",
    "models": "ModelDto?[]?",
-   "rentals": "RentalDto?[]?",
+   "rentals": "SyncRentalDto?[]?",
    "toolTypes": "ToolTypeDto?[]?",
    "tools": "SyncToolDto?[]?",
    "transfers": "ToolTransferDto?[]?",

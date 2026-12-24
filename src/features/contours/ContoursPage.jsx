@@ -18,6 +18,7 @@ import {
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import { isAppDeveloper } from "../../utils/roles";
 import { QueryState } from "../../components/QueryState";
+import { MODULES, useModules } from "../modules/useModules";
 import { developerCompany } from "../developer/company";
 import { dictName, tr } from "../../i18n";
 import { prettyTitle } from "../../utils/names";
@@ -212,6 +213,9 @@ const Nothing = ({ query }) => (
 
 // Компанія вибирає контури й обов'язкові сторони.
 const Company = ({ set, reload }) => {
+  const { isEnabled, query: modules } = useModules();
+  // Доки перемикач невідомий, не лякаємо попередженням.
+  const contoursOn = !modules.data || isEnabled(MODULES.cameraContours);
   const [query, setQuery] = useState("");
   const dataProvider = useDataProvider();
   const notify = useNotify();
@@ -276,6 +280,18 @@ const Company = ({ set, reload }) => {
       >
         {tr("contours.hint")}
       </Alert>
+      {!contoursOn && (
+        <Alert
+          severity="warning"
+          action={
+            <Button component={Link} to="/modules" color="inherit" size="small">
+              {tr("ModuleGate.open")}
+            </Button>
+          }
+        >
+          {tr("contours.off")}
+        </Alert>
+      )}
 
       <TextField
         type="search"

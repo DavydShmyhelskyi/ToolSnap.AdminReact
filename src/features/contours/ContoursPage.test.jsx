@@ -13,10 +13,13 @@ const set = {
   rules: [],
 };
 const sendJson = vi.fn(async () => ({ ok: true }));
+const state = { enabled: true };
 const dataProvider = {
   sendJson,
   getResource: async (path) => {
     if (path === "contours") return set;
+    if (path === "modules")
+      return [{ module: "camera_contours", enabled: state.enabled, experimental: true }];
     if (path === "tool-types") return [{ id: "t1", title: "перфоратор" }];
     return [{ id: "v1", title: "Легкові", usageUnit: "Km" }];
   },
@@ -69,6 +72,16 @@ describe("Контури камери", () => {
         contours: { front: "c-car" },
       }),
     );
+  });
+
+  it("вимкнені контури: попередження й дорога до перемикача, вибір лишається", async () => {
+    state.enabled = false;
+    await open();
+
+    expect(await screen.findByText(/Контури вимкнено: камера працює без рамки/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Налаштування модулів" })).toHaveAttribute("href", "/modules");
+    expect(screen.getByRole("combobox", { name: "Перфоратор" })).toBeInTheDocument();
+    state.enabled = true;
   });
 
   it("пошук залишає лише потрібні типи інструмента й категорії техніки", async () => {
