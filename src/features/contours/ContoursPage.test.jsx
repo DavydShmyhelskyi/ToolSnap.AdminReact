@@ -71,6 +71,24 @@ describe("Контури камери", () => {
     );
   });
 
+  it("пошук залишає лише потрібні типи інструмента й категорії техніки", async () => {
+    await open();
+    const search = screen.getByRole("searchbox", { name: "Тип інструмента або категорія техніки" });
+
+    fireEvent.change(search, { target: { value: " ПЕРФ" } });
+    expect(screen.getByText("Перфоратор")).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Легкові" })).toBeNull();
+    expect(screen.getByText("За запитом «ПЕРФ» нічого немає.")).toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: "легк" } });
+    expect(screen.queryByRole("combobox", { name: "Перфоратор" })).toBeNull();
+    expect(screen.getByRole("article", { name: "Легкові" })).toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: "" } });
+    expect(screen.getByRole("combobox", { name: "Перфоратор" })).toBeInTheDocument();
+    expect(screen.queryByText(/нічого немає/)).toBeNull();
+  });
+
   it("у бібліотеці видно всі контури", async () => {
     await open();
 

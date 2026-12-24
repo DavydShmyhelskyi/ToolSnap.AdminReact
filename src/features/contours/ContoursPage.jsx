@@ -10,10 +10,12 @@ import {
   CardContent,
   Checkbox,
   FormControlLabel,
+  InputAdornment,
   MenuItem,
   TextField,
   Typography,
 } from "@mui/material";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import { isAppDeveloper } from "../../utils/roles";
 import { QueryState } from "../../components/QueryState";
 import { developerCompany } from "../developer/company";
@@ -197,8 +199,20 @@ const Library = ({ set, reload }) => {
   );
 };
 
+const nameOf = (row) => prettyTitle(dictName(row.id, row.title));
+
+// Пошук без урахування регістру й апострофа: «кутова», «Екскаватор», «п'ята» з будь-якою рискою.
+const plain = (text) => text.toLocaleLowerCase().replace(/['’ʼ`]/g, "'");
+
+const Nothing = ({ query }) => (
+  <Typography variant="body2" color="text.secondary">
+    {tr("contours.nothing_found", { query })}
+  </Typography>
+);
+
 // Компанія вибирає контури й обов'язкові сторони.
 const Company = ({ set, reload }) => {
+  const [query, setQuery] = useState("");
   const dataProvider = useDataProvider();
   const notify = useNotify();
   const list = (path) => async () => {
@@ -217,6 +231,11 @@ const Company = ({ set, reload }) => {
   const requiredSides = (category) =>
     set.rules.find((r) => r.vehicleCategoryId === category.id)?.sides ??
     (category.usageUnit === "None" ? SIDES : RULE_SIDES);
+
+  const needle = plain(query.trim());
+  const matching = (rows) => (rows ?? []).filter((row) => plain(nameOf(row)).includes(needle));
+  const shownTypes = matching(toolTypes.data);
+  const shownCategories = matching(categories.data);
 
   // Вибране компанією й типове (isDefault) сервер віддає одним списком.
   const pick = (match) => {
@@ -258,15 +277,34 @@ const Company = ({ set, reload }) => {
         {tr("contours.hint")}
       </Alert>
 
+      <TextField
+        type="search"
+        size="small"
+        label={tr("contours.search")}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        sx={{ maxWidth: 420 }}
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchRoundedIcon fontSize="small" />
+              </InputAdornment>
+            ),
+          },
+        }}
+      />
+
       <Box component="section" sx={{ display: "grid", gap: 1.5 }}>
         <Typography variant="h6">{tr("damage.tool")}</Typography>
+        {needle && toolTypes.data && shownTypes.length === 0 && <Nothing query={query.trim()} />}
         <Box sx={GRID}>
-          {(toolTypes.data ?? []).map((type) => (
+          {shownTypes.map((type) => (
             <Card key={type.id}>
               <CardContent>
                 <Picker
                   kind="tool"
-                  label={prettyTitle(dictName(type.id, type.title))}
+                  label={nameOf(type)}
                   options={set.contours.filter((c) => c.kind === "tool")}
                   {...pick((c) => c.toolTypeId === type.id)}
                   onChange={(contourId) => put(`contours/tool-types/${type.id}`, { contourId })}
@@ -279,9 +317,10 @@ const Company = ({ set, reload }) => {
 
       <Box component="section" sx={{ display: "grid", gap: 1.5 }}>
         <Typography variant="h6">{tr("damage.vehicle")}</Typography>
+        {needle && categories.data && shownCategories.length === 0 && <Nothing query={query.trim()} />}
         <Box sx={GRID}>
-          {(categories.data ?? []).map((category) => {
-            const name = prettyTitle(dictName(category.id, category.title));
+          {shownCategories.map((category) => {
+            const name = nameOf(category);
             const rule = requiredSides(category);
             return (
               <Card key={category.id} component="article" aria-label={name}>
