@@ -42,6 +42,14 @@
 - стиль: `npm run lint`;
 - тести: `npm test, npm run test:a11y, npm run test:e2e`.
 
+## Реліз
+
+1. PR `chore: реліз X.Y.Z`: версія в `package.json` (`npm version X.Y.Z --no-git-tag-version`) і розділ
+   `## [X.Y.Z] - дата` в `CHANGELOG.md`.
+2. Після злиття — тег на `main`: `git tag -a vX.Y.Z -m "X.Y.Z"`, `git push origin vX.Y.Z`. Архів і сторінку релізу
+   створить `release.yml`.
+3. Панель випускаємо після сервера. Опублікований тег не переносимо: виправлення — нова версія.
+
 ## Рев'ю
 
 - **blocker** — не зливаємо, доки не виправлено;
