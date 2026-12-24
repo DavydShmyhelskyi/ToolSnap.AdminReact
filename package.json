@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:a11y": "vitest run --mode a11y",
-    "test:e2e": "vitest run --mode e2e"
+    "test:e2e": "vitest run --mode e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -46,6 +48,7 @@
     "globals": "^16.5.0",
     "jsdom": "^31.0.1",
     "playwright-core": "^1.66.1",
+    "prettier": "3.10.3",
     "vite": "^7.3.1",
     "vitest": "^5.1.2"
   },

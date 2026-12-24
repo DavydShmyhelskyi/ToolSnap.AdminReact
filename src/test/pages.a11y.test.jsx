@@ -39,33 +39,63 @@ const SERVER = {
   "auth/admin-login/methods": { password: true },
   "auth/profile": { userId: "u1", fullName: "Олена Ковальчук", email: "owner@example.test", role: "owner" },
   "users/u1/email-change": { pendingEmail: "new@example.test", expiresAt: day },
-  "developer-requests": [{ id: "r1", type: "urgent", status: "new", text: "Не відкривається камера", authorName: "Олена Ковальчук", createdAt: day, hasFile: true }],
-  "languages": [{ code: "uk", name: "Українська" }],
-  "modules": [{ module: "work_time", enabled: true }, { module: "tool_rental", enabled: false }],
-  "subscription": { state: "active", isOwner: true },
+  "developer-requests": [
+    {
+      id: "r1",
+      type: "urgent",
+      status: "new",
+      text: "Не відкривається камера",
+      authorName: "Олена Ковальчук",
+      createdAt: day,
+      hasFile: true,
+    },
+  ],
+  languages: [{ code: "uk", name: "Українська" }],
+  modules: [
+    { module: "work_time", enabled: true },
+    { module: "tool_rental", enabled: false },
+  ],
+  subscription: { state: "active", isOwner: true },
   "edit-policy": { workerEditHours: 1, adminEditHours: 24 },
-  "contours": { contours: [{ id: "c1", kind: "tool", title: "Дриль", side: "any", path: "M 20 20 L 40 20" }], choices: [], rules: [] },
+  contours: {
+    contours: [{ id: "c1", kind: "tool", title: "Дриль", side: "any", path: "M 20 20 L 40 20" }],
+    choices: [],
+    rules: [],
+  },
   "tool-types": [{ id: "tt1", title: "перфоратор" }],
   "vehicle-categories": [{ id: "vc1", title: "бус", usageUnit: "Kilometers" }],
-  "users": [{ id: "u1", fullName: "Андрій Мельник" }],
-  "tools": [{ id: "t1", serialNumber: "SN-1" }],
-  "vehicles": [{ id: "v1", plateNumber: "AA 1111 AA" }],
+  users: [{ id: "u1", fullName: "Андрій Мельник" }],
+  tools: [{ id: "t1", serialNumber: "SN-1" }],
+  vehicles: [{ id: "v1", plateNumber: "AA 1111 AA" }],
   "tool-valuations/liabilities": [
     { id: "l1", toolId: "t1", userId: "u1", status: "Damaged", priceAtAssignment: 1000, createdAt: day },
     { id: "l2", toolId: "t1", userId: "u1", status: "Open", priceAtAssignment: 1000, createdAt: day },
     { id: "l3", toolId: "t1", userId: "u1", status: "Lost", priceAtAssignment: 1000, createdAt: day },
   ],
-  "overdue-report": [{ userId: "u1", fullName: "Андрій Мельник", overdueCount: 2, items: [], totalValue: 100 }],
+  "overdue-report": [
+    { userId: "u1", fullName: "Андрій Мельник", overdueCount: 2, items: [], totalValue: 100 },
+  ],
   "damage-reports": [
     { id: "d1", toolId: "t1", severity: "Critical", status: "New", description: "тріщина", occurredAt: day },
-    { id: "d2", vehicleId: "v1", severity: "Minor", status: "Closed", description: "подряпина", occurredAt: day },
+    {
+      id: "d2",
+      vehicleId: "v1",
+      severity: "Minor",
+      status: "Closed",
+      description: "подряпина",
+      occurredAt: day,
+    },
   ],
 };
 
 const fakeFetch = (url) => {
-  const path = String(url).split("?")[0].replace(/^.*\/api\//, "");
+  const path = String(url)
+    .split("?")[0]
+    .replace(/^.*\/api\//, "");
   const body = SERVER[path];
-  return Promise.resolve(new Response(JSON.stringify(body ?? []), { status: body === undefined ? 404 : 200 }));
+  return Promise.resolve(
+    new Response(JSON.stringify(body ?? []), { status: body === undefined ? 404 : 200 }),
+  );
 };
 
 const authProvider = {
@@ -82,9 +112,10 @@ const violations = async () => {
     snapshot(),
     async (win) =>
       (await win.axe.run(win.document, { rules: { region: { enabled: false } } })).violations.map(
-        (v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 80) + (n.any[0]?.data?.contrastRatio ? ` ${n.any[0].data.contrastRatio}` : "")).join(" | ")}`
+        (v) =>
+          `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 80) + (n.any[0]?.data?.contrastRatio ? ` ${n.any[0].data.contrastRatio}` : "")).join(" | ")}`,
       ),
-    { script: axe.source }
+    { script: axe.source },
   );
   return result;
 };
@@ -97,9 +128,28 @@ const PAGES = [
   ["модулі", () => <ModulesPage />, () => screen.findByText("Робочий час")],
   ["запити розробнику", () => <RequestsPage />, () => screen.findByText("Не відкривається камера")],
   ["термін редагування", () => <EditPolicyPage />, () => screen.findAllByRole("spinbutton")],
-  ["меню з бейджами", () => <MenuSidebar><CustomMenu /></MenuSidebar>, () => screen.findAllByLabelText(/Потребує уваги/), { title: "Меню" }],
-  ["«Збитки»: борги працівників", () => <ToolValuationList />, () => screen.findAllByText("SN-1"), { resource: "tool-valuations" }],
-  ["«Збитки»: прострочення", () => <OverdueReportList />, () => screen.findByText("Андрій Мельник"), { resource: "overdue-report" }],
+  [
+    "меню з бейджами",
+    () => (
+      <MenuSidebar>
+        <CustomMenu />
+      </MenuSidebar>
+    ),
+    () => screen.findAllByLabelText(/Потребує уваги/),
+    { title: "Меню" },
+  ],
+  [
+    "«Збитки»: борги працівників",
+    () => <ToolValuationList />,
+    () => screen.findAllByText("SN-1"),
+    { resource: "tool-valuations" },
+  ],
+  [
+    "«Збитки»: прострочення",
+    () => <OverdueReportList />,
+    () => screen.findByText("Андрій Мельник"),
+    { resource: "overdue-report" },
+  ],
   ["«Збитки»: пошкодження", () => <DamageReportsPage />, () => screen.findByText("тріщина")],
 ];
 
@@ -125,32 +175,36 @@ describe.skipIf(noBrowser)("Доступність сторінок (axe у Chro
   });
 
   describe.each(["light", "dark"])("режим %s", (mode) => {
-    it.each(PAGES)("%s", async (_name, page, ready, options = {}) => {
-      window.localStorage.setItem("toolsnap.theme", JSON.stringify({ mode, accent: "indigo" }));
-      render(
-        <ThemeSettingsProvider>
-          <AdminContext
-            authProvider={authProvider}
-            dataProvider={dataProvider}
-            i18nProvider={polyglotI18nProvider(() => ukrainianMessages, "uk")}
-            theme={buildTheme({ mode })}
-          >
-            <CssBaseline />
-            {!options.own && (
-              <header>
-                <h1 id="react-admin-title">{options.title}</h1>
-              </header>
-            )}
-            <ResourceContextProvider value={options.resource}>
-              {options.own ? page() : <main>{page()}</main>}
-            </ResourceContextProvider>
-          </AdminContext>
-        </ThemeSettingsProvider>
-      );
-      await ready();
-      await waitFor(() => expect(screen.queryAllByRole("progressbar")).toHaveLength(0));
+    it.each(PAGES)(
+      "%s",
+      async (_name, page, ready, options = {}) => {
+        window.localStorage.setItem("toolsnap.theme", JSON.stringify({ mode, accent: "indigo" }));
+        render(
+          <ThemeSettingsProvider>
+            <AdminContext
+              authProvider={authProvider}
+              dataProvider={dataProvider}
+              i18nProvider={polyglotI18nProvider(() => ukrainianMessages, "uk")}
+              theme={buildTheme({ mode })}
+            >
+              <CssBaseline />
+              {!options.own && (
+                <header>
+                  <h1 id="react-admin-title">{options.title}</h1>
+                </header>
+              )}
+              <ResourceContextProvider value={options.resource}>
+                {options.own ? page() : <main>{page()}</main>}
+              </ResourceContextProvider>
+            </AdminContext>
+          </ThemeSettingsProvider>,
+        );
+        await ready();
+        await waitFor(() => expect(screen.queryAllByRole("progressbar")).toHaveLength(0));
 
-      expect(await violations()).toEqual([]);
-    }, 60_000);
+        expect(await violations()).toEqual([]);
+      },
+      60_000,
+    );
   });
 });

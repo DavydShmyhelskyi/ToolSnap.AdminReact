@@ -10,7 +10,7 @@ export const reverseGeocode = async (latitude, longitude) => {
   try {
     const response = await fetch(
       `${BASE_URL}/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
-      { headers: HEADERS }
+      { headers: HEADERS },
     );
     if (!response.ok) throw new Error("Geocoding failed");
     const data = await response.json();
@@ -73,7 +73,10 @@ const hasValue = (value) => value !== null && value !== undefined && String(valu
  * навантажувати сервер). Однакові адреси шукаємо один раз, знайдене кешуємо, між
  * запитами тримаємо паузу. Повертає нові рядки та перелік рядків без координат.
  */
-export const fillCoordinates = async (rows, { onProgress, lookup = searchAddress, pause = PAUSE_MS, limit = MAX_LOOKUPS } = {}) => {
+export const fillCoordinates = async (
+  rows,
+  { onProgress, lookup = searchAddress, pause = PAUSE_MS, limit = MAX_LOOKUPS } = {},
+) => {
   const cache = readCache();
   const pending = new Map(); // адреса → усі рядки з нею
   rows.forEach((row) => {
@@ -108,7 +111,9 @@ export const fillCoordinates = async (rows, { onProgress, lookup = searchAddress
         cache[key] = point;
         found.set(key, point);
       } else {
-        group.forEach((row) => notFound.push({ row: row.row, address: row.cells.address, reason: "notFound" }));
+        group.forEach((row) =>
+          notFound.push({ row: row.row, address: row.cells.address, reason: "notFound" }),
+        );
       }
     }
   } finally {
@@ -119,7 +124,10 @@ export const fillCoordinates = async (rows, { onProgress, lookup = searchAddress
   const filled = rows.map((row) => {
     const point = hasValue(row.cells.address) ? found.get(normalize(row.cells.address)) : null;
     if (!point || hasValue(row.cells.latitude) || hasValue(row.cells.longitude)) return row;
-    return { ...row, cells: { ...row.cells, latitude: String(point.latitude), longitude: String(point.longitude) } };
+    return {
+      ...row,
+      cells: { ...row.cells, latitude: String(point.latitude), longitude: String(point.longitude) },
+    };
   });
   return { rows: filled, notFound, lookups: requests };
 };

@@ -36,10 +36,12 @@ const RowNumberField = () => {
 RowNumberField.defaultProps = { label: "#" };
 
 export const ToolTypeList = () => (
-  <List pagination={<ListPagination />} actions={<ToolTypeListActions />} title={tr("ToolTypeList.katehorii_instrumentu")}>
-    <AutoHideAlert severity="info">
-      {tr("ToolTypeList.typ_instrumenta_shcho_tse")}
-    </AutoHideAlert>
+  <List
+    pagination={<ListPagination />}
+    actions={<ToolTypeListActions />}
+    title={tr("ToolTypeList.katehorii_instrumentu")}
+  >
+    <AutoHideAlert severity="info">{tr("ToolTypeList.typ_instrumenta_shcho_tse")}</AutoHideAlert>
     <Datagrid rowClick={useDictionaryRowClick()} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("ToolTypeList.katehoriia")} />

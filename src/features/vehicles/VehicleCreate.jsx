@@ -48,7 +48,12 @@ export const VehicleCreate = () => (
         </Alert>
 
         <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories">
-          <SearchSelect optionText="title" label={tr("VehicleCreate.katehoriia")} validate={[required()]} fullWidth />
+          <SearchSelect
+            optionText="title"
+            label={tr("VehicleCreate.katehoriia")}
+            validate={[required()]}
+            fullWidth
+          />
         </ReferenceInput>
 
         <ReferenceInput source="vehicleBrandId" reference="vehicle-brands">
@@ -58,7 +63,12 @@ export const VehicleCreate = () => (
         <VehicleModelInput />
 
         <ReferenceInput source="vehicleStatusId" reference="vehicle-statuses">
-          <SelectInput optionText="title" label={tr("VehicleCreate.status")} validate={[required()]} fullWidth />
+          <SelectInput
+            optionText="title"
+            label={tr("VehicleCreate.status")}
+            validate={[required()]}
+            fullWidth
+          />
         </ReferenceInput>
       </FormTab>
 
@@ -70,7 +80,13 @@ export const VehicleCreate = () => (
           fullWidth
         />
         <TextInput source="vin" label={tr("VehicleCreate.vin_zavodskyi_nomer")} fullWidth />
-        <NumberInput source="yearMade" label={tr("VehicleCreate.rik_vypusku")} min={1950} max={2100} fullWidth />
+        <NumberInput
+          source="yearMade"
+          label={tr("VehicleCreate.rik_vypusku")}
+          min={1950}
+          max={2100}
+          fullWidth
+        />
       </FormTab>
 
       <FormTab label={tr("VehicleCreate.vartist")}>

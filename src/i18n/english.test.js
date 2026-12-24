@@ -26,7 +26,9 @@ describe("переклади панелі", () => {
     const { actionLabel } = await import("../pages/sync/actionLabel");
 
     const [type] = localizeSchemas({
-      types: [{ type: "tools", title: "Інструменти", columns: [{ key: "brand", title: "Бренд", help: "…" }] }],
+      types: [
+        { type: "tools", title: "Інструменти", columns: [{ key: "brand", title: "Бренд", help: "…" }] },
+      ],
     }).types;
 
     expect([type.title, type.columns[0].title]).toEqual(["Tools", "Brand"]);

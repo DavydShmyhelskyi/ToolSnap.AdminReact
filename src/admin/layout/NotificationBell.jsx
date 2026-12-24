@@ -34,11 +34,7 @@ export const NotificationBell = () => {
   return (
     <>
       <Tooltip title={label}>
-        <IconButton
-          onClick={(e) => setAnchor(e.currentTarget)}
-          sx={{ color: "#ffffff" }}
-          aria-label={label}
-        >
+        <IconButton onClick={(e) => setAnchor(e.currentTarget)} sx={{ color: "#ffffff" }} aria-label={label}>
           <Badge badgeContent={total} color="error">
             <NotificationsRoundedIcon />
           </Badge>
@@ -50,8 +46,14 @@ export const NotificationBell = () => {
         onClose={() => setAnchor(null)}
         slotProps={{ paper: { sx: { maxWidth: 360, maxHeight: 420 } } }}
       >
-        {failed && <MenuItem disabled sx={{ whiteSpace: "normal" }}>{tr("overview.failed")}</MenuItem>}
-        {data.length === 0 && !failed && <MenuItem disabled>{tr("NotificationBell.novykh_spovishchen_nemaie")}</MenuItem>}
+        {failed && (
+          <MenuItem disabled sx={{ whiteSpace: "normal" }}>
+            {tr("overview.failed")}
+          </MenuItem>
+        )}
+        {data.length === 0 && !failed && (
+          <MenuItem disabled>{tr("NotificationBell.novykh_spovishchen_nemaie")}</MenuItem>
+        )}
         {data.map((item) => (
           <MenuItem key={item.id} onClick={() => open(item)} sx={{ whiteSpace: "normal" }}>
             <ListItemText primary={item.title} secondary={item.text} />

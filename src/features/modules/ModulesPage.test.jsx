@@ -16,7 +16,7 @@ const show = () =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <ModulesPage />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 
 describe("Модулі", () => {

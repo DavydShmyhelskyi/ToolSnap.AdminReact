@@ -19,22 +19,42 @@ import { SyncProblemsPage } from "../pages/sync/SyncProblemsPage";
 
 const show = (page, getResource, more) => {
   const fail = getResource;
-  const dataProvider = new Proxy({ getResource, getChunk: getResource, ...more }, { get: (target, key) => target[key] ?? fail });
-  const authProvider = { checkAuth: async () => {}, checkError: async () => {}, getPermissions: async () => "owner", getIdentity: async () => ({ id: 1 }) };
-  return render(<AdminContext dataProvider={dataProvider} authProvider={authProvider} theme={buildTheme()}>{page}</AdminContext>);
+  const dataProvider = new Proxy(
+    { getResource, getChunk: getResource, ...more },
+    { get: (target, key) => target[key] ?? fail },
+  );
+  const authProvider = {
+    checkAuth: async () => {},
+    checkError: async () => {},
+    getPermissions: async () => "owner",
+    getIdentity: async () => ({ id: 1 }),
+  };
+  return render(
+    <AdminContext dataProvider={dataProvider} authProvider={authProvider} theme={buildTheme()}>
+      {page}
+    </AdminContext>,
+  );
 };
 const refuse = () => vi.fn(() => Promise.reject(new Error("Збій сервера")));
 
 describe("відмова сервера", () => {
   it.each([
-    ["Репорти", <DamageReportsPage key="p" />], ["Компанія", <CompanyPage key="p" />], ["Термін редагування", <EditPolicyPage key="p" />],
-    ["Контури", <ContoursPage key="p" />], ["Запити", <RequestsPage key="p" />], ["Компанії розробника", <DeveloperCompaniesPage key="p" />],
-    ["Доступ розробника", <DeveloperAccessPage key="p" />], ["Переклади", <TranslationsPage key="p" />], ["Дії з телефонів", <SyncProblemsPage key="p" />],
+    ["Репорти", <DamageReportsPage key="p" />],
+    ["Компанія", <CompanyPage key="p" />],
+    ["Термін редагування", <EditPolicyPage key="p" />],
+    ["Контури", <ContoursPage key="p" />],
+    ["Запити", <RequestsPage key="p" />],
+    ["Компанії розробника", <DeveloperCompaniesPage key="p" />],
+    ["Доступ розробника", <DeveloperAccessPage key="p" />],
+    ["Переклади", <TranslationsPage key="p" />],
+    ["Дії з телефонів", <SyncProblemsPage key="p" />],
   ])("%s", async (_name, page) => {
     const getResource = refuse();
     show(page, getResource);
 
-    const alert = (await screen.findAllByRole("alert", {}, { timeout: 15_000 })).find((node) => node.textContent.includes("Збій сервера"));
+    const alert = (await screen.findAllByRole("alert", {}, { timeout: 15_000 })).find((node) =>
+      node.textContent.includes("Збій сервера"),
+    );
     expect(alert).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/немає|не оплачено/i);
     const before = getResource.mock.calls.length;
@@ -43,12 +63,21 @@ describe("відмова сервера", () => {
   });
 
   it.each([
-    ["таблиця", <Datagrid key="l"><TextField source="n" /></Datagrid>], ["картки", <CardGrid key="l" />], ["телефон", <NarrowCards key="l" />],
+    [
+      "таблиця",
+      <Datagrid key="l">
+        <TextField source="n" />
+      </Datagrid>,
+    ],
+    ["картки", <CardGrid key="l" />],
+    ["телефон", <NarrowCards key="l" />],
   ])("список (%s): відмова з повтором, а не «записів немає»", async (_name, content) => {
     const getList = refuse();
     show(<List resource="brands">{content}</List>, getList, { getList });
 
-    expect(await screen.findByText("Збій сервера", { selector: ".MuiAlert-message *, .MuiAlert-message" })).toBeInTheDocument();
+    expect(
+      await screen.findByText("Збій сервера", { selector: ".MuiAlert-message *, .MuiAlert-message" }),
+    ).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/немає|не знайдено/i);
     const before = getList.mock.calls.length;
     fireEvent.click(screen.getByRole("button", { name: "Спробувати ще раз" }));
@@ -58,7 +87,11 @@ describe("відмова сервера", () => {
   it("відмову за правами не повторюємо, а збій сервера — двічі", () => {
     const { retry } = createQueryClient().getDefaultOptions().queries;
     expect(retry(0, { httpStatus: 403 })).toBe(false);
-    expect([retry(0, { httpStatus: 500 }), retry(1, new Error()), retry(2, new Error())]).toEqual([true, true, false]);
+    expect([retry(0, { httpStatus: 500 }), retry(1, new Error()), retry(2, new Error())]).toEqual([
+      true,
+      true,
+      false,
+    ]);
   });
 
   it("«Потребує уваги»: коли розділ не відповів, не кажемо, що нічого не чекає", async () => {

@@ -43,14 +43,33 @@ export const PhotoForDetectionCreate = () => {
   };
 
   return (
-    <Create transform={transform} mutationOptions={{ onSuccess }} title={tr("PhotoForDetectionCreate.foto_dlia_rozpiznavannia")}>
+    <Create
+      transform={transform}
+      mutationOptions={{ onSuccess }}
+      title={tr("PhotoForDetectionCreate.foto_dlia_rozpiznavannia")}
+    >
       <SimpleForm>
-        <ReferenceInput source="photoSessionId" reference="photo-sessions" perPage={200} sort={{ field: "createdAt", order: "DESC" }}>
-          <SelectInput optionText={<SessionSummary />} label={tr("PhotoForDetectionCreate.sesiia_ziomky")} validate={[required()]} fullWidth />
+        <ReferenceInput
+          source="photoSessionId"
+          reference="photo-sessions"
+          perPage={200}
+          sort={{ field: "createdAt", order: "DESC" }}
+        >
+          <SelectInput
+            optionText={<SessionSummary />}
+            label={tr("PhotoForDetectionCreate.sesiia_ziomky")}
+            validate={[required()]}
+            fullWidth
+          />
         </ReferenceInput>
 
         <Box sx={{ width: "100%", mt: 2 }}>
-          <FileInput value={file} onChange={setFile} accept="image/*" label={tr("PhotoForDetectionCreate.fail_foto")} />
+          <FileInput
+            value={file}
+            onChange={setFile}
+            accept="image/*"
+            label={tr("PhotoForDetectionCreate.fail_foto")}
+          />
         </Box>
       </SimpleForm>
     </Create>

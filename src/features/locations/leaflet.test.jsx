@@ -17,7 +17,7 @@ describe("react-leaflet", () => {
         <TileLayer url="https://tile.invalid/{z}/{x}/{y}.png" />
         <Marker position={[50.45, 30.52]} />
         <Zoom onZoom={(value) => (zoom = value)} />
-      </MapContainer>
+      </MapContainer>,
     );
 
     expect(container.querySelector(".leaflet-container")).not.toBeNull();

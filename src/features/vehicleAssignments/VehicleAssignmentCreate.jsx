@@ -37,7 +37,9 @@ export const VehicleAssignmentCreate = () => {
       notify(tr("VehicleAssignmentCreate.tekhniku_zakripleno"), { type: "success" });
       redirect("list", "vehicle-assignments");
     } catch (error) {
-      notify(error.message || tr("VehicleAssignmentCreate.ne_vdalosia_zakripyty_tekhniku"), { type: "error" });
+      notify(error.message || tr("VehicleAssignmentCreate.ne_vdalosia_zakripyty_tekhniku"), {
+        type: "error",
+      });
     }
   };
 
@@ -52,17 +54,28 @@ export const VehicleAssignmentCreate = () => {
           <VehiclePlateSearch onSelect={setVehicle} />
           {vehicle && (
             <Typography variant="body2" sx={{ mt: 1 }}>
-              {tr("VehicleAssignmentCreate.obrano")}{" "}<b>{vehicle.plateNumber ?? tr("VehicleAssignmentCreate.bez_nomera")}</b>
+              {tr("VehicleAssignmentCreate.obrano")}{" "}
+              <b>{vehicle.plateNumber ?? tr("VehicleAssignmentCreate.bez_nomera")}</b>
             </Typography>
           )}
         </Box>
 
         <ReferenceInput source="userId" reference="users">
-          <SearchSelect optionText="fullName" label={tr("VehicleAssignmentCreate.vodii")} validate={[required()]} fullWidth />
+          <SearchSelect
+            optionText="fullName"
+            label={tr("VehicleAssignmentCreate.vodii")}
+            validate={[required()]}
+            fullWidth
+          />
         </ReferenceInput>
 
         <ReferenceInput source="takenLocationId" reference="locations">
-          <SearchSelect optionText="name" label={tr("VehicleAssignmentCreate.lokatsiia_vydachi")} validate={[required()]} fullWidth />
+          <SearchSelect
+            optionText="name"
+            label={tr("VehicleAssignmentCreate.lokatsiia_vydachi")}
+            validate={[required()]}
+            fullWidth
+          />
         </ReferenceInput>
 
         <DateTimeInput source="dueAt" label={tr("VehicleAssignmentCreate.povernuty_do")} fullWidth />

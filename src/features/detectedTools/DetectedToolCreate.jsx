@@ -46,8 +46,18 @@ export const DetectedToolCreate = () => (
         {tr("DetectedToolCreate.zazvychai_tsi_zapysy_stvoriuie")}
       </Alert>
 
-      <ReferenceInput source="photoSessionId" reference="photo-sessions" perPage={200} sort={{ field: "createdAt", order: "DESC" }}>
-        <SelectInput optionText={<SessionSummary />} label={tr("DetectedToolCreate.sesiia_ziomky")} validate={[required()]} fullWidth />
+      <ReferenceInput
+        source="photoSessionId"
+        reference="photo-sessions"
+        perPage={200}
+        sort={{ field: "createdAt", order: "DESC" }}
+      >
+        <SelectInput
+          optionText={<SessionSummary />}
+          label={tr("DetectedToolCreate.sesiia_ziomky")}
+          validate={[required()]}
+          fullWidth
+        />
       </ReferenceInput>
 
       <ReferenceInput source="toolTypeId" reference="tool-types">

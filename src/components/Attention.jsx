@@ -65,7 +65,7 @@ const FlagRow = ({ flag, onReviewed }) => {
       </Box>
       {flag.reviewedAt ? (
         <Typography variant="body2" color="text.secondary">
-          {tr("Attention.perevireno")}{" "}{formatMoment(flag.reviewedAt)}
+          {tr("Attention.perevireno")} {formatMoment(flag.reviewedAt)}
           {flag.reviewedByName ? `, ${flag.reviewedByName}` : ""}
           {flag.reviewComment ? `: ${flag.reviewComment}` : ""}
         </Typography>

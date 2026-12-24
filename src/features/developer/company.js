@@ -30,7 +30,8 @@ const tabCompanyId = storedId();
 // Компанія вкладки вже не та, що у сховищі, або строк доступу вийшов. Без її заголовка запит пішов би від імені
 // розробника (новий бренд став би спільним для всіх), з чужим — в іншу компанію: зупиняємо його.
 export const leaveIfChanged = () => {
-  if (!isAppDeveloper(tokenManager.getUserInfo()?.role) || showcaseUser() || storedId() === tabCompanyId) return;
+  if (!isAppDeveloper(tokenManager.getUserInfo()?.role) || showcaseUser() || storedId() === tabCompanyId)
+    return;
   window.location.assign("/");
   throw new Error(tr("devaccess.expired"));
 };

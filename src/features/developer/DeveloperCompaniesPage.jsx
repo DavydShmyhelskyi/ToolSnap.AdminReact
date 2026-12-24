@@ -34,16 +34,37 @@ export const DeveloperCompaniesPage = () => {
   };
 
   return (
-    <Box sx={{ py: 2, display: "grid", gap: 2, alignItems: "start",
-      gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))" }}>
+    <Box
+      sx={{
+        py: 2,
+        display: "grid",
+        gap: 2,
+        alignItems: "start",
+        gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))",
+      }}
+    >
       <Title title={tr("devaccess.companies")} />
       <Box component="form" onSubmit={redeem} sx={{ display: "flex", gap: 2, gridColumn: "1 / -1" }}>
-        <TextField size="small" name="code" autoComplete="off" label={tr("devaccess.code")} value={code}
-          onChange={(e) => setCode(e.target.value)} />
-        <Button type="submit" variant="contained" disabled={!code.trim()}>{tr("devaccess.redeem")}</Button>
+        <TextField
+          size="small"
+          name="code"
+          autoComplete="off"
+          label={tr("devaccess.code")}
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+        />
+        <Button type="submit" variant="contained" disabled={!code.trim()}>
+          {tr("devaccess.redeem")}
+        </Button>
       </Box>
       <QueryState query={companies} />
-      {companies.data?.length === 0 && <EmptyState icon={ApartmentRoundedIcon} title={tr("devaccess.no_companies")} hint={tr("devaccess.no_companies_hint")} />}
+      {companies.data?.length === 0 && (
+        <EmptyState
+          icon={ApartmentRoundedIcon}
+          title={tr("devaccess.no_companies")}
+          hint={tr("devaccess.no_companies_hint")}
+        />
+      )}
       {(companies.data ?? []).map((c) => (
         <Card key={c.companyId}>
           <CardContent sx={{ display: "flex", gap: 2, alignItems: "center" }}>

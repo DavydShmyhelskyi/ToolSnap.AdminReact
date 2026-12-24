@@ -38,12 +38,18 @@ describe("MapPicker: клік по карті", () => {
 
   const setup = () => {
     const answers = [];
-    vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise((resolve) => {
-      answers.push((address) => resolve({ ok: true, json: async () => ({ address }) }));
-    }));
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          answers.push((address) => resolve({ ok: true, json: async () => ({ address }) }));
+        }),
+    );
     const onAddressUpdate = vi.fn();
-    const { container } = render(<MapPicker onCoordinateSelect={vi.fn()} onAddressUpdate={onAddressUpdate} />);
-    const click = () => fireEvent.click(container.querySelector(".leaflet-container"), { clientX: 5, clientY: 5 });
+    const { container } = render(
+      <MapPicker onCoordinateSelect={vi.fn()} onAddressUpdate={onAddressUpdate} />,
+    );
+    const click = () =>
+      fireEvent.click(container.querySelector(".leaflet-container"), { clientX: 5, clientY: 5 });
     return { answers, onAddressUpdate, click };
   };
   const idle = () => waitFor(() => expect(screen.queryByRole("progressbar")).toBeNull());

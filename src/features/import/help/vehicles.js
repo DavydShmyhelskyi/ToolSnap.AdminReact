@@ -6,12 +6,12 @@ export const help = {
     tr("vehicles.kliuch_dlia_poshuku_naiavnoi"),
     tr("vehicles.vyd_marku_i_model"),
     tr("vehicles.oblik_napratsiuvannia_diie_lyshe"),
-    tr("vehicles.status_obyraietsia_zi_spysku")
-],
+    tr("vehicles.status_obyraietsia_zi_spysku"),
+  ],
   mistakes: [
     tr("vehicles.ne_vkazano_ni_derzhnomera"),
     tr("vehicles.model_ukazano_bez_marky"),
     tr("vehicles.rik_vypusku_ne_chotyrytsyfrovyi"),
-    tr("vehicles.te_same_avto_zapysano")
-],
+    tr("vehicles.te_same_avto_zapysano"),
+  ],
 };

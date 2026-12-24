@@ -16,10 +16,10 @@ describe("позначки «потребує уваги»", () => {
 
   it("текст називає дію, відстань і розпізнане", () => {
     expect(attentionText({ action: "take", code: "far_from_location", details: "222" })).toBe(
-      "Взяття: 222 м від локації"
+      "Взяття: 222 м від локації",
     );
     expect(attentionText({ action: "return", code: "wrong_tool", details: "пила makita" })).toBe(
-      "Повернення: розпізнано «пила makita»"
+      "Повернення: розпізнано «пила makita»",
     );
   });
 });

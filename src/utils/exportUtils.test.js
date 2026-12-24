@@ -28,15 +28,30 @@ describe("Експорт таблиці", () => {
   });
 
   it("CSV: текст, схожий на формулу, лишається текстом, а телефони й від'ємні числа — без змін", () => {
-    const csv = convertToCSV({ headers: ["Ім'я"], rows: [["=HYPERLINK(1)"], ["@cmd"], ["-1+cmd|x"], ["+38 (050) 123-45-67"], ["-12,5"]] });
+    const csv = convertToCSV({
+      headers: ["Ім'я"],
+      rows: [["=HYPERLINK(1)"], ["@cmd"], ["-1+cmd|x"], ["+38 (050) 123-45-67"], ["-12,5"]],
+    });
 
-    expect(csv.split("\n").slice(1)).toEqual([`"'=HYPERLINK(1)"`, `"'@cmd"`, `"'-1+cmd|x"`, '"+38 (050) 123-45-67"', '"-12,5"']);
+    expect(csv.split("\n").slice(1)).toEqual([
+      `"'=HYPERLINK(1)"`,
+      `"'@cmd"`,
+      `"'-1+cmd|x"`,
+      '"+38 (050) 123-45-67"',
+      '"-12,5"',
+    ]);
   });
 
   it("файл Excel відкривається: ті самі значення, закріплена шапка, дозволена назва аркуша", async () => {
     const buffer = await buildXLSX(
-      { headers: ["Номер", "Модель"], rows: [["BSH-1", "Bosch GBH 180"], ["=1+1", ""]] },
-      "Видачі: 12/2026 [усі] з дуже довгою назвою"
+      {
+        headers: ["Номер", "Модель"],
+        rows: [
+          ["BSH-1", "Bosch GBH 180"],
+          ["=1+1", ""],
+        ],
+      },
+      "Видачі: 12/2026 [усі] з дуже довгою назвою",
     );
     const book = new ExcelJS.Workbook();
     await book.xlsx.load(buffer);
@@ -52,7 +67,9 @@ describe("Експорт таблиці", () => {
 
   it("PDF збирається зі своїми шрифтами, зокрема жирним і кирилицею", async () => {
     const pdfMake = await loadPdfMake();
-    const buffer = await pdfMake.createPdf({ content: [{ text: "Видачі", bold: true }, "їжак ₴"] }).getBuffer();
+    const buffer = await pdfMake
+      .createPdf({ content: [{ text: "Видачі", bold: true }, "їжак ₴"] })
+      .getBuffer();
 
     expect(new TextDecoder().decode(buffer.slice(0, 5))).toBe("%PDF-");
   });

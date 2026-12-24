@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { tokenManager } from "./tokenManager";
 
-const refreshed = () => new Response(JSON.stringify({ id: "u1", accessToken: "new-token", role: "owner" }), { status: 200 });
+const refreshed = () =>
+  new Response(JSON.stringify({ id: "u1", accessToken: "new-token", role: "owner" }), { status: 200 });
 
 describe("токен панелі", () => {
   beforeEach(() => {
@@ -92,7 +93,10 @@ describe("токен панелі", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     tokenManager.setUserInfo({ id: "u1", role: "owner" });
     localStorage.setItem("toolsnap.geocode.v1", "{}");
-    globalThis.fetch = vi.fn().mockRejectedValueOnce(new TypeError("offline")).mockResolvedValue(new Response(null, { status: 204 }));
+    globalThis.fetch = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("offline"))
+      .mockResolvedValue(new Response(null, { status: 204 }));
 
     await tokenManager.revokeToken();
     expect([tokenManager.getUserInfo(), localStorage.getItem("toolsnap.geocode.v1")]).toEqual([null, null]);

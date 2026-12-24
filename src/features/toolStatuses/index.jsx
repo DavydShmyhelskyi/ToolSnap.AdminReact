@@ -4,10 +4,5 @@ import { ToolStatusEdit } from "./ToolStatusEdit";
 import { ToolStatusCreate } from "./ToolStatusCreate";
 
 export const ToolStatusResource = () => (
-  <Resource
-    name="tool-statuses"
-    list={ToolStatusList}
-    edit={ToolStatusEdit}
-    create={ToolStatusCreate}
-  />
+  <Resource name="tool-statuses" list={ToolStatusList} edit={ToolStatusEdit} create={ToolStatusCreate} />
 );

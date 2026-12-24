@@ -4,10 +4,5 @@ import { LocationEdit } from "./LocationEdit";
 import { LocationCreate } from "./LocationCreate";
 
 export const LocationResource = () => (
-  <Resource
-    name="locations"
-    list={LocationList}
-    edit={LocationEdit}
-    create={LocationCreate}
-  />
+  <Resource name="locations" list={LocationList} edit={LocationEdit} create={LocationCreate} />
 );

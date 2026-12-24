@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { useDataProvider, useNotify, useRefresh } from "react-admin";
 import {
-  Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, TextField,
+  Button,
+  Checkbox,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControlLabel,
+  TextField,
 } from "@mui/material";
 import { tr } from "../../i18n";
 
@@ -39,19 +46,37 @@ export const NicknameButton = ({ record }) => {
         <DialogTitle>{tr("nickname.title")}</DialogTitle>
         <form onSubmit={save}>
           <DialogContent sx={{ display: "grid", gap: 2 }}>
-            <TextField size="small" label={tr("nickname.name")} value={values.nickname}
+            <TextField
+              size="small"
+              label={tr("nickname.name")}
+              value={values.nickname}
               slotProps={{ htmlInput: { maxLength: 60 } }}
-              onChange={(e) => setValues({ ...values, nickname: e.target.value })} />
-            <TextField size="small" label={tr("nickname.note")} value={values.note}
+              onChange={(e) => setValues({ ...values, nickname: e.target.value })}
+            />
+            <TextField
+              size="small"
+              label={tr("nickname.note")}
+              value={values.note}
               slotProps={{ htmlInput: { maxLength: 300 } }}
-              onChange={(e) => setValues({ ...values, note: e.target.value })} />
-            <FormControlLabel label={tr("nickname.in_gemini")}
-              control={<Checkbox checked={values.inGemini}
-                onChange={(e) => setValues({ ...values, inGemini: e.target.checked })} />} />
+              onChange={(e) => setValues({ ...values, note: e.target.value })}
+            />
+            <FormControlLabel
+              label={tr("nickname.in_gemini")}
+              control={
+                <Checkbox
+                  checked={values.inGemini}
+                  onChange={(e) => setValues({ ...values, inGemini: e.target.checked })}
+                />
+              }
+            />
           </DialogContent>
           <DialogActions>
-            <Button type="button" onClick={() => setOpen(false)}>{tr("damage.close")}</Button>
-            <Button type="submit" variant="contained">{tr("common.save")}</Button>
+            <Button type="button" onClick={() => setOpen(false)}>
+              {tr("damage.close")}
+            </Button>
+            <Button type="submit" variant="contained">
+              {tr("common.save")}
+            </Button>
           </DialogActions>
         </form>
       </Dialog>

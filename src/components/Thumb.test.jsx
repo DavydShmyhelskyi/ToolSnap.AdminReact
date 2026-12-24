@@ -8,17 +8,26 @@ vi.mock("react-admin", () => ({ useDataProvider: () => ({ getBlob }), useRecordC
 import { Thumb } from "./Thumb";
 
 const show = () =>
-  render(<QueryClientProvider client={new QueryClient()}><Thumb kind="vehicle" id="v1" /></QueryClientProvider>);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Thumb kind="vehicle" id="v1" />
+    </QueryClientProvider>,
+  );
 
 afterEach(() => vi.unstubAllGlobals());
 
 it("фото просить лише тоді, коли рядок став видимим; без фото лишається значок", async () => {
   let reveal;
-  vi.stubGlobal("IntersectionObserver", class {
-    constructor(callback) { reveal = () => callback([{ isIntersecting: true }]); }
-    observe() {}
-    disconnect() {}
-  });
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(callback) {
+        reveal = () => callback([{ isIntersecting: true }]);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
   // 204 від сервера: фото немає.
   getBlob.mockResolvedValue(new Blob([]));
 

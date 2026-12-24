@@ -2,8 +2,26 @@ import { useState } from "react";
 import { Title, useDataProvider, useGetMany, useNotify } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Alert, Box, Button, Card, CardActionArea, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Table, TableBody,
-  TableCell, TableContainer, TableHead, TableRow, TextField, Typography,
+  Alert,
+  Box,
+  Button,
+  Card,
+  CardActionArea,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  MenuItem,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography,
 } from "@mui/material";
 import { PhotoButton } from "../../components/PhotoButton";
 import { AuthImage } from "../../components/AuthImage";
@@ -33,18 +51,42 @@ const Photos = ({ sessionId, label }) => {
   const path = `photos-for-detection/session/${sessionId}/files`;
   return (
     <Box>
-      <Typography variant="caption" color="text.secondary">{label}</Typography>
+      <Typography variant="caption" color="text.secondary">
+        {label}
+      </Typography>
       <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
         {Array.from({ length: count }, (_, index) => (
-          <PhotoButton key={index} width={128} label={`${label}: ${tr("damage.open_photo", { index: index + 1 })}`} onClick={() => setOpened(index)}>
-            <AuthImage path={path} mode="json" index={index} height={96} alt="" onLoaded={index === 0 ? setCount : undefined} />
+          <PhotoButton
+            key={index}
+            width={128}
+            label={`${label}: ${tr("damage.open_photo", { index: index + 1 })}`}
+            onClick={() => setOpened(index)}
+          >
+            <AuthImage
+              path={path}
+              mode="json"
+              index={index}
+              height={96}
+              alt=""
+              onLoaded={index === 0 ? setCount : undefined}
+            />
           </PhotoButton>
         ))}
       </Box>
       {opened !== null && (
-        <Dialog open onClose={() => setOpened(null)} maxWidth="md" fullWidth slotProps={{ paper: { "aria-label": label } }}>
-          <DialogContent sx={{ p: 1 }}><AuthImage path={path} mode="json" index={opened} height="70vh" fit="contain" alt={label} /></DialogContent>
-          <DialogActions><Button onClick={() => setOpened(null)}>{tr("damage.close")}</Button></DialogActions>
+        <Dialog
+          open
+          onClose={() => setOpened(null)}
+          maxWidth="md"
+          fullWidth
+          slotProps={{ paper: { "aria-label": label } }}
+        >
+          <DialogContent sx={{ p: 1 }}>
+            <AuthImage path={path} mode="json" index={opened} height="70vh" fit="contain" alt={label} />
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setOpened(null)}>{tr("damage.close")}</Button>
+          </DialogActions>
         </Dialog>
       )}
     </Box>
@@ -55,7 +97,10 @@ const Photos = ({ sessionId, label }) => {
 const DecideDialog = ({ id, names, maintenance, onClose }) => {
   const dataProvider = useDataProvider();
   const notify = useNotify();
-  const details = useQuery({ queryKey: ["damage", id], queryFn: () => dataProvider.getResource(`damage-reports/${id}`) });
+  const details = useQuery({
+    queryKey: ["damage", id],
+    queryFn: () => dataProvider.getResource(`damage-reports/${id}`),
+  });
   const [status, setStatus] = useState("");
   const [payer, setPayer] = useState("");
   const [amount, setAmount] = useState("");
@@ -69,8 +114,12 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
     return (
       <Dialog open onClose={() => onClose(false)} maxWidth="md" fullWidth>
         <DialogTitle>{tr("damage.title")}</DialogTitle>
-        <DialogContent><QueryState query={details} /></DialogContent>
-        <DialogActions><Button onClick={() => onClose(false)}>{tr("damage.close")}</Button></DialogActions>
+        <DialogContent>
+          <QueryState query={details} />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => onClose(false)}>{tr("damage.close")}</Button>
+        </DialogActions>
       </Dialog>
     );
   const report = data.report;
@@ -99,8 +148,15 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
       <DialogContent sx={{ display: "grid", gap: 1.5 }}>
         <Typography sx={{ whiteSpace: "pre-wrap" }}>{report.description}</Typography>
         <Typography variant="body2" color="text.secondary">
-          {[tr(`damage.severity.${report.severity}`), tr(`damage.type.${report.type}`), report.place, report.usage,
-            moment(report.occurredAt)].filter(Boolean).join(" · ")}
+          {[
+            tr(`damage.severity.${report.severity}`),
+            tr(`damage.type.${report.type}`),
+            report.place,
+            report.usage,
+            moment(report.occurredAt),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </Typography>
         <Typography variant="body2">
           {tr("damage.responsible", { name: data.responsibleName ?? "—" })} ·{" "}
@@ -130,50 +186,107 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
         ))}
 
         <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
-          <TextField select size="small" label={tr("damage.status")} value={status || report.status}
-            onChange={(e) => setStatus(e.target.value)}>
-            {STATUSES.map((s) => <MenuItem key={s} value={s}>{tr(`damage.status.${s}`)}</MenuItem>)}
+          <TextField
+            select
+            size="small"
+            label={tr("damage.status")}
+            value={status || report.status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
+            {STATUSES.map((s) => (
+              <MenuItem key={s} value={s}>
+                {tr(`damage.status.${s}`)}
+              </MenuItem>
+            ))}
           </TextField>
-          <TextField select size="small" label={tr("damage.payer")} value={payer || report.payer || ""}
-            helperText={status === "closed" && !payer && !report.payer && !decided ? tr("damage.payer_default") : ""}
-            disabled={decided} onChange={(e) => setPayer(e.target.value)}>
-            {PAYERS.map((p) => <MenuItem key={p} value={p}>{tr(`damage.payer.${p}`)}</MenuItem>)}
+          <TextField
+            select
+            size="small"
+            label={tr("damage.payer")}
+            value={payer || report.payer || ""}
+            helperText={
+              status === "closed" && !payer && !report.payer && !decided ? tr("damage.payer_default") : ""
+            }
+            disabled={decided}
+            onChange={(e) => setPayer(e.target.value)}
+          >
+            {PAYERS.map((p) => (
+              <MenuItem key={p} value={p}>
+                {tr(`damage.payer.${p}`)}
+              </MenuItem>
+            ))}
           </TextField>
           {payer === "worker" && !decided && (
             <Box sx={{ display: "flex", gap: 1 }}>
               {/* Сума порожня й обов'язкова: ціна — лише підказка. */}
-              <TextField size="small" type="number" required fullWidth label={tr("damage.amount")} value={amount}
-                helperText={data.itemPrice != null ? tr("damage.price_hint", { price: formatNumber(data.itemPrice) }) : ""}
-                onChange={(e) => setAmount(e.target.value)} />
+              <TextField
+                size="small"
+                type="number"
+                required
+                fullWidth
+                label={tr("damage.amount")}
+                value={amount}
+                helperText={
+                  data.itemPrice != null
+                    ? tr("damage.price_hint", { price: formatNumber(data.itemPrice) })
+                    : ""
+                }
+                onChange={(e) => setAmount(e.target.value)}
+              />
               {data.itemPrice != null && (
                 <Button onClick={() => setAmount(String(data.itemPrice))}>{tr("damage.full_price")}</Button>
               )}
             </Box>
           )}
-          <TextField size="small" type="number" label={tr("damage.repair_cost")}
+          <TextField
+            size="small"
+            type="number"
+            label={tr("damage.repair_cost")}
             value={repairCost === "" ? (report.repairCost ?? "") : repairCost}
-            onChange={(e) => setRepairCost(e.target.value)} />
+            onChange={(e) => setRepairCost(e.target.value)}
+          />
           {report.vehicleId && (
-            <TextField select size="small" label={tr("damage.maintenance")}
-              value={maintenanceId || report.maintenanceId || ""} onChange={(e) => setMaintenanceId(e.target.value)}>
+            <TextField
+              select
+              size="small"
+              label={tr("damage.maintenance")}
+              value={maintenanceId || report.maintenanceId || ""}
+              onChange={(e) => setMaintenanceId(e.target.value)}
+            >
               <MenuItem value="">—</MenuItem>
-              {maintenance.filter((m) => m.vehicleId === report.vehicleId).map((m) => (
-                <MenuItem key={m.id} value={m.id}>{moment(m.performedAt)} · {[MAINTENANCE_KIND_LABELS[m.kind] ?? m.kind, m.note].filter(Boolean).join(", ")}</MenuItem>
-              ))}
+              {maintenance
+                .filter((m) => m.vehicleId === report.vehicleId)
+                .map((m) => (
+                  <MenuItem key={m.id} value={m.id}>
+                    {moment(m.performedAt)} ·{" "}
+                    {[MAINTENANCE_KIND_LABELS[m.kind] ?? m.kind, m.note].filter(Boolean).join(", ")}
+                  </MenuItem>
+                ))}
             </TextField>
           )}
         </Box>
         {report.decisionNote && (
-          <Typography variant="body2" color="text.secondary">{tr("damage.note")}: {report.decisionNote}</Typography>
+          <Typography variant="body2" color="text.secondary">
+            {tr("damage.note")}: {report.decisionNote}
+          </Typography>
         )}
-        <TextField size="small" label={tr("damage.note")} value={note} onChange={(e) => setNote(e.target.value)} />
+        <TextField
+          size="small"
+          label={tr("damage.note")}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
         {decided && report.amount != null && (
           <Alert severity="info">{tr("damage.debt", { amount: formatNumber(report.amount) })}</Alert>
         )}
       </DialogContent>
       <DialogActions>
         <Button onClick={() => onClose(false)}>{tr("damage.close")}</Button>
-        <Button variant="contained" onClick={save} disabled={busy || (payer === "worker" && !decided && !(Number(amount) > 0))}>
+        <Button
+          variant="contained"
+          onClick={save}
+          disabled={busy || (payer === "worker" && !decided && !(Number(amount) > 0))}
+        >
           {tr("common.save")}
         </Button>
       </DialogActions>
@@ -189,7 +302,11 @@ export const DamageReportsPage = () => {
   };
   const [opened, setOpened] = useState(null);
   const vehicles = useQuery({ queryKey: ["vehicles-all"], queryFn: list("vehicles") });
-  const maintenance = useQuery({ queryKey: ["maintenance-all"], queryFn: list("vehicle-maintenance"), enabled: Boolean(opened) });
+  const maintenance = useQuery({
+    queryKey: ["maintenance-all"],
+    queryFn: list("vehicle-maintenance"),
+    enabled: Boolean(opened),
+  });
   const [status, setStatus] = useState("");
   const [kind, setKind] = useState("");
   const narrow = useNarrowScreen();
@@ -215,66 +332,104 @@ export const DamageReportsPage = () => {
     <Box sx={{ py: 2, display: "grid", gap: 2 }}>
       <Title title={tr("damage.title")} />
       <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-        <TextField select size="small" sx={{ minWidth: 180 }} label={tr("damage.status")} value={status}
-          onChange={(e) => setStatus(e.target.value)}>
+        <TextField
+          select
+          size="small"
+          sx={{ minWidth: 180 }}
+          label={tr("damage.status")}
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
           <MenuItem value="">{tr("damage.all")}</MenuItem>
-          {STATUSES.map((s) => <MenuItem key={s} value={s}>{tr(`damage.status.${s}`)}</MenuItem>)}
+          {STATUSES.map((s) => (
+            <MenuItem key={s} value={s}>
+              {tr(`damage.status.${s}`)}
+            </MenuItem>
+          ))}
         </TextField>
-        <TextField select size="small" sx={{ minWidth: 180 }} label={tr("damage.kind")} value={kind}
-          onChange={(e) => setKind(e.target.value)}>
+        <TextField
+          select
+          size="small"
+          sx={{ minWidth: 180 }}
+          label={tr("damage.kind")}
+          value={kind}
+          onChange={(e) => setKind(e.target.value)}
+        >
           <MenuItem value="">{tr("damage.all")}</MenuItem>
           <MenuItem value="tool">{tr("damage.tool")}</MenuItem>
           <MenuItem value="vehicle">{tr("damage.vehicle")}</MenuItem>
         </TextField>
       </Box>
-      {narrow ? rows.map((r) => (
-        // Телефон: картки замість таблиці, ширшої за екран.
-        <Card key={r.id}>
-          <CardActionArea onClick={() => setOpened(r.id)} sx={{ p: 2, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 0.5, justifyContent: "stretch", textAlign: "start" }}>
-            <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
-              <Typography sx={{ fontWeight: 700 }}>{names(r)}</Typography>
-              <Chip size="small" color={SEVERITY_COLOR[r.severity]} label={tr(`damage.severity.${r.severity}`)} />
-            </Box>
-            <Typography variant="body2">{r.description}</Typography>
-            <Typography variant="caption" color="text.secondary">
-              {moment(r.occurredAt)} · {tr(`damage.status.${r.status}`)}
-            </Typography>
-          </CardActionArea>
-        </Card>
-      )) : rows.length > 0 && (
-      <TableContainer component={Paper}>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>{tr("damage.date")}</TableCell>
-            <TableCell>{tr("damage.item")}</TableCell>
-            <TableCell>{tr("damage.severity")}</TableCell>
-            <TableCell>{tr("damage.description")}</TableCell>
-            <TableCell>{tr("damage.status")}</TableCell>
-            <TableCell>
-              <HiddenLabel id="actions" />
-            </TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {rows.map((r) => (
-            <TableRow key={r.id}>
-              <TableCell sx={{ whiteSpace: "nowrap" }}>{moment(r.occurredAt)}</TableCell>
-              <TableCell>{names(r)}</TableCell>
-              <TableCell>
-                <Chip size="small" color={SEVERITY_COLOR[r.severity]} label={tr(`damage.severity.${r.severity}`)} />
-              </TableCell>
-              <TableCell>{r.description}</TableCell>
-              <TableCell>{tr(`damage.status.${r.status}`)}</TableCell>
-              <TableCell>
-                <Button size="small" onClick={() => setOpened(r.id)}>{tr("damage.open")}</Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      </TableContainer>
-      )}
+      {narrow
+        ? rows.map((r) => (
+            // Телефон: картки замість таблиці, ширшої за екран.
+            <Card key={r.id}>
+              <CardActionArea
+                onClick={() => setOpened(r.id)}
+                sx={{
+                  p: 2,
+                  display: "grid",
+                  gridTemplateColumns: "minmax(0, 1fr)",
+                  gap: 0.5,
+                  justifyContent: "stretch",
+                  textAlign: "start",
+                }}
+              >
+                <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
+                  <Typography sx={{ fontWeight: 700 }}>{names(r)}</Typography>
+                  <Chip
+                    size="small"
+                    color={SEVERITY_COLOR[r.severity]}
+                    label={tr(`damage.severity.${r.severity}`)}
+                  />
+                </Box>
+                <Typography variant="body2">{r.description}</Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {moment(r.occurredAt)} · {tr(`damage.status.${r.status}`)}
+                </Typography>
+              </CardActionArea>
+            </Card>
+          ))
+        : rows.length > 0 && (
+            <TableContainer component={Paper}>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>{tr("damage.date")}</TableCell>
+                    <TableCell>{tr("damage.item")}</TableCell>
+                    <TableCell>{tr("damage.severity")}</TableCell>
+                    <TableCell>{tr("damage.description")}</TableCell>
+                    <TableCell>{tr("damage.status")}</TableCell>
+                    <TableCell>
+                      <HiddenLabel id="actions" />
+                    </TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {rows.map((r) => (
+                    <TableRow key={r.id}>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>{moment(r.occurredAt)}</TableCell>
+                      <TableCell>{names(r)}</TableCell>
+                      <TableCell>
+                        <Chip
+                          size="small"
+                          color={SEVERITY_COLOR[r.severity]}
+                          label={tr(`damage.severity.${r.severity}`)}
+                        />
+                      </TableCell>
+                      <TableCell>{r.description}</TableCell>
+                      <TableCell>{tr(`damage.status.${r.status}`)}</TableCell>
+                      <TableCell>
+                        <Button size="small" onClick={() => setOpened(r.id)}>
+                          {tr("damage.open")}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
       <QueryState query={{ ...reports, isPending: reports.loading && reports.total == null }} />
       {reports.total === 0 && (
         <EmptyState icon={ReportProblemRoundedIcon} title={tr("damage.none")} hint={tr("empty.damage")} />

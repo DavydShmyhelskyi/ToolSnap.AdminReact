@@ -22,7 +22,9 @@ describe("сторінка входу", () => {
     expect([name.name, name.autocomplete]).toEqual(["username", "username"]);
     expect([password.name, password.autocomplete]).toEqual(["password", "current-password"]);
     expect(screen.getByRole("button", { name: "Увійти" }).className).toContain("MuiButton-contained");
-    expect(screen.getByRole("button", { name: "Увійти через застосунок" }).className).toContain("MuiButton-outlined");
+    expect(screen.getByRole("button", { name: "Увійти через застосунок" }).className).toContain(
+      "MuiButton-outlined",
+    );
     expect(document.body.textContent).not.toContain("розробка");
 
     fireEvent.change(name, { target: { value: " owner@test " } });
@@ -42,7 +44,9 @@ describe("сторінка входу", () => {
   });
 
   it("якщо сервер не відповів про способи входу, форма пароля лишається", async () => {
-    globalThis.fetch = vi.fn(async () => { throw new Error("offline"); });
+    globalThis.fetch = vi.fn(async () => {
+      throw new Error("offline");
+    });
     render(<SignIn />);
 
     await waitFor(() => expect(globalThis.fetch).toHaveBeenCalled());
@@ -54,6 +58,8 @@ describe("сторінка входу", () => {
     render(<SignIn />);
 
     await waitFor(() => expect(document.getElementById("password")).toBeNull());
-    expect(screen.getByRole("button", { name: "Увійти через застосунок" }).className).toContain("MuiButton-contained");
+    expect(screen.getByRole("button", { name: "Увійти через застосунок" }).className).toContain(
+      "MuiButton-contained",
+    );
   });
 });

@@ -10,15 +10,21 @@ const Probe = () => {
   return (
     <>
       <output>{String(useWatch({ name: "modelId" }))}</output>
-      <button type="button" onClick={() => setValue("toolTypeId", "saw")}>тип</button>
+      <button type="button" onClick={() => setValue("toolTypeId", "saw")}>
+        тип
+      </button>
     </>
   );
 };
 const show = (record) =>
   render(
-    <AdminContext dataProvider={{ getOne: async () => ({ data: { id: "m1", toolTypeId: "drill", brandId: "b1" } }) }}>
-      <SimpleForm record={record} toolbar={false}><Probe /></SimpleForm>
-    </AdminContext>
+    <AdminContext
+      dataProvider={{ getOne: async () => ({ data: { id: "m1", toolTypeId: "drill", brandId: "b1" } }) }}
+    >
+      <SimpleForm record={record} toolbar={false}>
+        <Probe />
+      </SimpleForm>
+    </AdminContext>,
   );
 
 it("модель іншого типу прибирається, коли тип змінили", async () => {

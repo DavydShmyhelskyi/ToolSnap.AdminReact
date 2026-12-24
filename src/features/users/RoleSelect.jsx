@@ -1,10 +1,4 @@
-import {
-  SelectInput,
-  useGetIdentity,
-  useGetList,
-  useRecordContext,
-  required,
-} from "react-admin";
+import { SelectInput, useGetIdentity, useGetList, useRecordContext, required } from "react-admin";
 import { useAssignableRoles } from "./assignableRoles";
 import { roleLabel } from "../../utils/roles";
 import { tr } from "../../i18n";
@@ -21,8 +15,7 @@ export const RoleSelect = () => {
   const assignable = useAssignableRoles();
   const current = data.find((role) => role.id === record?.roleId);
   const locked =
-    Boolean(record?.id) &&
-    (record.id === identity?.id || (current && !assignable.includes(current.title)));
+    Boolean(record?.id) && (record.id === identity?.id || (current && !assignable.includes(current.title)));
 
   return (
     <SelectInput

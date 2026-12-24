@@ -7,9 +7,7 @@ const sendJson = vi.fn();
 const dataProvider = {
   sendJson,
   getResource: async (path) =>
-    path === "auth/profile"
-      ? { userId: "u1", fullName: "Олена", email: "old@test", role: "owner" }
-      : pending,
+    path === "auth/profile" ? { userId: "u1", fullName: "Олена", email: "old@test", role: "owner" } : pending,
 };
 
 vi.mock("react-admin", () => ({
@@ -21,7 +19,12 @@ vi.mock("react-admin", () => ({
   useTranslate: () => (key) => (key === "ra.action.cancel" ? "Скасувати" : key),
 }));
 vi.mock("../../features/translations/languageSettings", () => ({
-  useLanguageSettings: () => ({ company: "uk", change: vi.fn(), changeCompany: vi.fn(), isOwner: role === "owner" }),
+  useLanguageSettings: () => ({
+    company: "uk",
+    change: vi.fn(),
+    changeCompany: vi.fn(),
+    isOwner: role === "owner",
+  }),
   languageOptions: () => [],
 }));
 vi.mock("../../components/ThemeChoices", () => ({ ModeToggle: () => null, AccentPicker: () => null }));
@@ -87,7 +90,10 @@ describe("профіль", () => {
   });
 
   it("нова пошта вимагає пароля, а далі видно «очікує підтвердження» з повтором і скасуванням", async () => {
-    sendJson.mockResolvedValue({ ok: true, data: { pendingEmail: "new@test", expiresAt: "2030-01-01T10:00:00Z" } });
+    sendJson.mockResolvedValue({
+      ok: true,
+      data: { pendingEmail: "new@test", expiresAt: "2030-01-01T10:00:00Z" },
+    });
     render(<ProfilePage />);
     const dialog = await open("Пошта");
     const send = dialog.getByRole("button", { name: "Надіслати лист із підтвердженням" });
@@ -98,14 +104,20 @@ describe("профіль", () => {
     expect(document.querySelector('input[autocomplete="username"]').value).toBe("old@test");
     fireEvent.click(send);
 
-    await waitFor(() => expect(sendJson).toHaveBeenCalledWith("POST", "users/u1/email-change",
-      { newEmail: "new@test", currentPassword: "secret1" }));
+    await waitFor(() =>
+      expect(sendJson).toHaveBeenCalledWith("POST", "users/u1/email-change", {
+        newEmail: "new@test",
+        currentPassword: "secret1",
+      }),
+    );
     await closed();
     const account = await section("Обліковий запис");
     await account.findByText("Очікує підтвердження нової пошти: new@test");
 
     fireEvent.click(account.getByRole("button", { name: "Надіслати ще раз" }));
-    await waitFor(() => expect(sendJson).toHaveBeenCalledWith("POST", "users/u1/email-change/resend", undefined));
+    await waitFor(() =>
+      expect(sendJson).toHaveBeenCalledWith("POST", "users/u1/email-change/resend", undefined),
+    );
     fireEvent.click(account.getByRole("button", { name: "Скасувати зміну" }));
     await waitFor(() => expect(account.queryByText(/Очікує підтвердження/)).toBeNull());
     expect(sendJson).toHaveBeenLastCalledWith("DELETE", "users/u1/email-change", undefined);
@@ -146,8 +158,11 @@ describe("профіль", () => {
       dialog.getByLabelText(/Повторіть новий пароль/),
     ];
     const [current, next, repeat] = fields();
-    expect([current.autocomplete, next.autocomplete, repeat.autocomplete])
-      .toEqual(["current-password", "new-password", "new-password"]);
+    expect([current.autocomplete, next.autocomplete, repeat.autocomplete]).toEqual([
+      "current-password",
+      "new-password",
+      "new-password",
+    ]);
 
     type(current, "secret1");
     // Ті самі вимоги, що й при реєстрації: шести символів замало.
@@ -168,8 +183,10 @@ describe("профіль", () => {
     type(repeat, "Secret22");
     fireEvent.click(dialog.getByRole("button", { name: "Змінити пароль" }));
     await closed();
-    expect(sendJson).toHaveBeenCalledWith("PATCH", "users/u1/change-password",
-      { currentPassword: "secret1", newPassword: "Secret22" });
+    expect(sendJson).toHaveBeenCalledWith("PATCH", "users/u1/change-password", {
+      currentPassword: "secret1",
+      newPassword: "Secret22",
+    });
   });
 
   it("мову компанії бачить лише замовник", async () => {

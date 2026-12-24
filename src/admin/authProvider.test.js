@@ -4,14 +4,17 @@ import { tokenManager } from "../utils/tokenManager";
 
 describe("вхід паролем", () => {
   const refuse = (status, code, message) => {
-    globalThis.fetch = vi.fn(async () => new Response(JSON.stringify({ code, params: {}, message }), { status }));
+    globalThis.fetch = vi.fn(
+      async () => new Response(JSON.stringify({ code, params: {}, message }), { status }),
+    );
   };
 
   it("відмова сервера показується мовою панелі, а не текстом сервера", async () => {
     refuse(401, "invalid_credentials", "Invalid email or password.");
 
-    await expect(authProvider.login({ login: "a", password: "wrong-1" }))
-      .rejects.toThrow("Неправильний логін або пароль.");
+    await expect(authProvider.login({ login: "a", password: "wrong-1" })).rejects.toThrow(
+      "Неправильний логін або пароль.",
+    );
   });
 
   it("блокування після невдач пояснюється", async () => {
@@ -64,12 +67,22 @@ describe("сесія й права", () => {
 
   it("розробник із правом «перегляд» не бачить правки, а з «редагуванням» — бачить", async () => {
     signedIn("appdeveloper");
-    window.localStorage.setItem("toolsnap.developerCompany", JSON.stringify({
-      permissions: { "tools.catalog": "view", "settings.dictionaries": "edit" }, expiresAt: new Date(Date.now() + 1e6),
-    }));
+    window.localStorage.setItem(
+      "toolsnap.developerCompany",
+      JSON.stringify({
+        permissions: { "tools.catalog": "view", "settings.dictionaries": "edit" },
+        expiresAt: new Date(Date.now() + 1e6),
+      }),
+    );
 
     const can = (resource, action) => authProvider.canAccess({ resource, action });
-    expect(await Promise.all([can("tools", "list"), can("tools", "edit"), can("tools", "create"), can("brands", "create")]))
-      .toEqual([true, false, false, true]);
+    expect(
+      await Promise.all([
+        can("tools", "list"),
+        can("tools", "edit"),
+        can("tools", "create"),
+        can("brands", "create"),
+      ]),
+    ).toEqual([true, false, false, true]);
   });
 });

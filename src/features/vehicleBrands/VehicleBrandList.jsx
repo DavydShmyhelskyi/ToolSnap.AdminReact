@@ -35,7 +35,12 @@ RowNumberField.defaultProps = { label: "#" };
 const filters = [<SearchInput source="q" alwaysOn placeholder={tr("VehicleBrandList.poshuk")} key="q" />];
 
 export const VehicleBrandList = () => (
-  <List pagination={<ListPagination />} actions={<VehicleBrandListActions />} filters={filters} title={tr("VehicleBrandList.brendy_tekhniky")}>
+  <List
+    pagination={<ListPagination />}
+    actions={<VehicleBrandListActions />}
+    filters={filters}
+    title={tr("VehicleBrandList.brendy_tekhniky")}
+  >
     <Datagrid rowClick={useDictionaryRowClick()} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("VehicleBrandList.brend")} />

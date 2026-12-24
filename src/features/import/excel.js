@@ -64,7 +64,7 @@ export const buildTemplate = async (schema, limits) => {
   // Один рядок-приклад: сірий курсив, у першій колонці з позначкою «Приклад:»; імпорт його пропускає.
   const example = data.getRow(2);
   example.values = schema.columns.map((column, index) =>
-    index === 0 ? `${EXAMPLE_PREFIX}${column.example}` : column.example
+    index === 0 ? `${EXAMPLE_PREFIX}${column.example}` : column.example,
   );
   example.font = { italic: true, color: { argb: "FF94A3B8" } };
 
@@ -80,7 +80,9 @@ export const buildTemplate = async (schema, limits) => {
       column.choices.forEach((choice, i) => {
         lists.getCell(i + 1, index + 1).value = choice;
       });
-      formulae = [`'${LISTS_SHEET}'!$${columnLetter(index)}$1:$${columnLetter(index)}$${column.choices.length}`];
+      formulae = [
+        `'${LISTS_SHEET}'!$${columnLetter(index)}$1:$${columnLetter(index)}$${column.choices.length}`,
+      ];
     } else if (column.kind === "bool") {
       formulae = [tr("excel.tak_ni")];
     }
@@ -105,7 +107,13 @@ export const buildTemplate = async (schema, limits) => {
 
   hints.addRow([schema.title]).font = { bold: true, size: 14 };
   hints.addRow([]);
-  hints.addRow([tr("excel.kolonka"), tr("excel.obov_iazkova"), tr("excel.format"), tr("excel.pryklad_2"), tr("excel.pidkazka")]).font = { bold: true };
+  hints.addRow([
+    tr("excel.kolonka"),
+    tr("excel.obov_iazkova"),
+    tr("excel.format"),
+    tr("excel.pryklad_2"),
+    tr("excel.pidkazka"),
+  ]).font = { bold: true };
   schema.columns.forEach((column) => {
     hints.addRow([
       column.title,
@@ -117,13 +125,18 @@ export const buildTemplate = async (schema, limits) => {
   });
   hints.addRow([]);
   hints.addRow([
-    tr("excel.kliuch_dlia_poshuku_naiavnykh", { v1: schema.columns.find((c) => c.key === schema.keyColumn)?.title ?? schema.keyColumn }),
+    tr("excel.kliuch_dlia_poshuku_naiavnykh", {
+      v1: schema.columns.find((c) => c.key === schema.keyColumn)?.title ?? schema.keyColumn,
+    }),
   ]);
-  hints.addRow([
-    tr("excel.riadok_iz_poznachkoiu_pryklad"),
-  ]);
+  hints.addRow([tr("excel.riadok_iz_poznachkoiu_pryklad")]);
   if (limits) {
-    hints.addRow([tr("excel.ne_bilshe_riadkiv_fail", { maxRows: limits.maxRows, maxFileMegabytes: limits.maxFileMegabytes })]);
+    hints.addRow([
+      tr("excel.ne_bilshe_riadkiv_fail", {
+        maxRows: limits.maxRows,
+        maxFileMegabytes: limits.maxFileMegabytes,
+      }),
+    ]);
   }
   hints.addRow([tr("excel.klitynka_ne_mozhe_pochynatysia")]);
   [24, 14, 24, 28, 70].forEach((width, i) => {
@@ -192,7 +205,7 @@ export const readWorkbook = async (buffer, schema, limits) => {
   });
 
   const missing = schema.columns.filter(
-    (column) => column.required && ![...columns.values()].includes(column)
+    (column) => column.required && ![...columns.values()].includes(column),
   );
   if (missing.length) {
     return {
@@ -210,12 +223,18 @@ export const readWorkbook = async (buffer, schema, limits) => {
     columns.forEach((column, index) => {
       const cell = row.getCell(index);
       if (cell.formula || cell.sharedFormula || cell.value?.formula) {
-        cellErrors.push({ row: number, column: column.key, message: tr("excel.klitynka_mistyt_formulu_vstavte") });
+        cellErrors.push({
+          row: number,
+          column: column.key,
+          message: tr("excel.klitynka_mistyt_formulu_vstavte"),
+        });
         any = true;
         return;
       }
       // «+380 50 …» — телефон, а не формула; сервер приймає його лише без «+».
-      const text = String(cell.text ?? "").trim().replace(/^\+(?=[\d\s().-]{9,}$)/, "");
+      const text = String(cell.text ?? "")
+        .trim()
+        .replace(/^\+(?=[\d\s().-]{9,}$)/, "");
       cells[column.key] = text === "" ? null : text;
       if (text !== "") any = true;
     });

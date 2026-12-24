@@ -68,7 +68,13 @@ const AttentionDot = () => {
   const record = useRecordContext();
   if (!record?.needsAttention) return null;
   return (
-    <Tooltip title={record.hasPendingClaim ? tr("ToolValuationList.nadislano_kvytantsiiu") : tr("ToolValuationList.poshkodzhennia_chekaie_na_pidtverdzhennia")}>
+    <Tooltip
+      title={
+        record.hasPendingClaim
+          ? tr("ToolValuationList.nadislano_kvytantsiiu")
+          : tr("ToolValuationList.poshkodzhennia_chekaie_na_pidtverdzhennia")
+      }
+    >
       <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: "error.main" }} />
     </Tooltip>
   );
@@ -85,14 +91,52 @@ const ActionButton = ({ title, color, icon, onClick }) => (
 
 // Набір кнопок залежить від стану запису: показуємо лише те, що сервер дозволить.
 const actionsFor = (record, canFinance) => {
-  const approve = { key: "approve", title: tr("ToolValuationList.pidtverdyty_poshkodzhennia"), color: "success", icon: <CheckCircleRoundedIcon fontSize="small" /> };
-  const rejectDamage = { key: "reject-damage", title: tr("ToolValuationList.vidkhylyty_poshkodzhennia"), color: "error", icon: <CancelRoundedIcon fontSize="small" /> };
-  const lost = { key: "lost", title: tr("ToolValuationList.vtracheno"), color: "error", icon: <SearchOffRoundedIcon fontSize="small" /> };
-  const damaged = { key: "damaged", title: tr("ToolValuationList.poshkodzheno"), color: "warning", icon: <ReportProblemRoundedIcon fontSize="small" /> };
-  const compensate = { key: "compensate", title: tr("ToolValuationList.vidshkodovano"), color: "success", icon: <PaidRoundedIcon fontSize="small" /> };
-  const writeOff = { key: "write-off", title: tr("ToolValuationList.spysaty"), icon: <DeleteSweepRoundedIcon fontSize="small" /> };
-  const edit = { key: "edit", title: tr("ToolValuationList.redahuvaty"), icon: <EditRoundedIcon fontSize="small" /> };
-  const remove = { key: "delete", title: tr("ToolValuationList.vydalyty"), color: "error", icon: <DeleteRoundedIcon fontSize="small" /> };
+  const approve = {
+    key: "approve",
+    title: tr("ToolValuationList.pidtverdyty_poshkodzhennia"),
+    color: "success",
+    icon: <CheckCircleRoundedIcon fontSize="small" />,
+  };
+  const rejectDamage = {
+    key: "reject-damage",
+    title: tr("ToolValuationList.vidkhylyty_poshkodzhennia"),
+    color: "error",
+    icon: <CancelRoundedIcon fontSize="small" />,
+  };
+  const lost = {
+    key: "lost",
+    title: tr("ToolValuationList.vtracheno"),
+    color: "error",
+    icon: <SearchOffRoundedIcon fontSize="small" />,
+  };
+  const damaged = {
+    key: "damaged",
+    title: tr("ToolValuationList.poshkodzheno"),
+    color: "warning",
+    icon: <ReportProblemRoundedIcon fontSize="small" />,
+  };
+  const compensate = {
+    key: "compensate",
+    title: tr("ToolValuationList.vidshkodovano"),
+    color: "success",
+    icon: <PaidRoundedIcon fontSize="small" />,
+  };
+  const writeOff = {
+    key: "write-off",
+    title: tr("ToolValuationList.spysaty"),
+    icon: <DeleteSweepRoundedIcon fontSize="small" />,
+  };
+  const edit = {
+    key: "edit",
+    title: tr("ToolValuationList.redahuvaty"),
+    icon: <EditRoundedIcon fontSize="small" />,
+  };
+  const remove = {
+    key: "delete",
+    title: tr("ToolValuationList.vydalyty"),
+    color: "error",
+    icon: <DeleteRoundedIcon fontSize="small" />,
+  };
 
   switch (record.status) {
     case "DamageReported":
@@ -163,69 +207,110 @@ const valuationFilters = [
     key="status"
     alwaysOn
   />,
-  <NullableBooleanInput source="needsAttention" label={tr("ToolValuationList.potrebuie_uvahy")} key="needsAttention" alwaysOn />,
+  <NullableBooleanInput
+    source="needsAttention"
+    label={tr("ToolValuationList.potrebuie_uvahy")}
+    key="needsAttention"
+    alwaysOn
+  />,
 ];
 
 export const ToolValuationList = () => {
   const narrow = useNarrowScreen();
   return (
-  <List pagination={<ListPagination />}
-    resource={VALUATIONS_RESOURCE}
-    actions={<ValuationActions />}
-    filters={valuationFilters}
-    sort={{ field: "createdAt", order: "DESC" }}
-    title={tr("ToolValuationList.materialna_vidpovidalnist")}
-    hasCreate={false}
-  >
-{narrow ? (
-      <NarrowCards
-        photo={<ThumbField kind="tool" source="toolId" />}
-        title={<ReferenceField source="toolId" reference="tools" link="show" emptyText="—"><TextField source="serialNumber" /></ReferenceField>}
-        state={<LiabilityStatusField source="status" />}
-        actions={<LiabilityActions />}
-        details={<LiabilityDetails />}
-      >
-        <ReferenceField source="userId" reference="users" link={false}><TextField source="fullName" /></ReferenceField>
-        {" · "}<DateField source="createdAt" {...dateTime(dateLocale())} />
-        <DebtAmount />
-      </NarrowCards>
-    ) : (
-    <NamedExpandColumn>
-    <Datagrid bulkActionButtons={false} size="small" rowClick={false} expand={<LiabilityDetails />}>
-      <AttentionDot label={<HiddenLabel id="marks" />} />
-      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
+    <List
+      pagination={<ListPagination />}
+      resource={VALUATIONS_RESOURCE}
+      actions={<ValuationActions />}
+      filters={valuationFilters}
+      sort={{ field: "createdAt", order: "DESC" }}
+      title={tr("ToolValuationList.materialna_vidpovidalnist")}
+      hasCreate={false}
+    >
+      {narrow ? (
+        <NarrowCards
+          photo={<ThumbField kind="tool" source="toolId" />}
+          title={
+            <ReferenceField source="toolId" reference="tools" link="show" emptyText="—">
+              <TextField source="serialNumber" />
+            </ReferenceField>
+          }
+          state={<LiabilityStatusField source="status" />}
+          actions={<LiabilityActions />}
+          details={<LiabilityDetails />}
+        >
+          <ReferenceField source="userId" reference="users" link={false}>
+            <TextField source="fullName" />
+          </ReferenceField>
+          {" · "}
+          <DateField source="createdAt" {...dateTime(dateLocale())} />
+          <DebtAmount />
+        </NarrowCards>
+      ) : (
+        <NamedExpandColumn>
+          <Datagrid bulkActionButtons={false} size="small" rowClick={false} expand={<LiabilityDetails />}>
+            <AttentionDot label={<HiddenLabel id="marks" />} />
+            <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
-      <ReferenceField source="toolId" reference="tools" sortable={false} label={tr("ToolValuationList.instrument")} link="edit" emptyText="—" {...col("fit", "key")}>
-        <TextField source="serialNumber" />
-      </ReferenceField>
+            <ReferenceField
+              source="toolId"
+              reference="tools"
+              sortable={false}
+              label={tr("ToolValuationList.instrument")}
+              link="edit"
+              emptyText="—"
+              {...col("fit", "key")}
+            >
+              <TextField source="serialNumber" />
+            </ReferenceField>
 
-      <ReferenceField source="userId" reference="users" sortable={false} label={tr("ToolValuationList.vidpovidalnyi")} link={false}>
-        <TextField source="fullName" />
-      </ReferenceField>
+            <ReferenceField
+              source="userId"
+              reference="users"
+              sortable={false}
+              label={tr("ToolValuationList.vidpovidalnyi")}
+              link={false}
+            >
+              <TextField source="fullName" />
+            </ReferenceField>
 
-      <LiabilityStatusField source="status" label={tr("ToolValuationList.status")} />
+            <LiabilityStatusField source="status" label={tr("ToolValuationList.status")} />
 
-      <NumberField
-        source="priceAtAssignment"
-        label={tr("ToolValuationList.tsina_pry_vydachi")}
-        options={{ maximumFractionDigits: 0 }}
-        {...col("num", "minor")}
-      />
-      <DepreciatedValueField label={tr("ToolValuationList.otsinka_z_urakhuvanniam_znosu_2")} {...col("fit", "minor")} />
-      <NumberField
-        source="compensationAmount"
-        label={tr("ToolValuationList.do_vidshkoduvannia")}
-        emptyText="—"
-        options={{ maximumFractionDigits: 0 }}
-      />
+            <NumberField
+              source="priceAtAssignment"
+              label={tr("ToolValuationList.tsina_pry_vydachi")}
+              options={{ maximumFractionDigits: 0 }}
+              {...col("num", "minor")}
+            />
+            <DepreciatedValueField
+              label={tr("ToolValuationList.otsinka_z_urakhuvanniam_znosu_2")}
+              {...col("fit", "minor")}
+            />
+            <NumberField
+              source="compensationAmount"
+              label={tr("ToolValuationList.do_vidshkoduvannia")}
+              emptyText="—"
+              options={{ maximumFractionDigits: 0 }}
+            />
 
-      <DateField source="createdAt" label={tr("ToolValuationList.vidkryto")} {...dateTime(dateLocale())} {...col("fit", "minor")} />
-      <DateField source="closedAt" label={tr("ToolValuationList.zakryto")} {...dateTime(dateLocale())} emptyText="—" {...col("fit", "minor")} />
+            <DateField
+              source="createdAt"
+              label={tr("ToolValuationList.vidkryto")}
+              {...dateTime(dateLocale())}
+              {...col("fit", "minor")}
+            />
+            <DateField
+              source="closedAt"
+              label={tr("ToolValuationList.zakryto")}
+              {...dateTime(dateLocale())}
+              emptyText="—"
+              {...col("fit", "minor")}
+            />
 
-      <LiabilityActions label={tr("ToolValuationList.dii")} />
-    </Datagrid>
-    </NamedExpandColumn>
-    )}
-  </List>
-);
+            <LiabilityActions label={tr("ToolValuationList.dii")} />
+          </Datagrid>
+        </NamedExpandColumn>
+      )}
+    </List>
+  );
 };

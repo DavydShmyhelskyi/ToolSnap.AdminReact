@@ -3,8 +3,7 @@ import { tr } from "../../../i18n";
 export const generalHelp = {
   title: tr("general.import_z_excel"),
   intro:
-    tr("general.import_dozvoliaie_zavantazhyty_bahato") +
-    tr("general.importuvaty_mozhut_lyshe_zamovnyk"),
+    tr("general.import_dozvoliaie_zavantazhyty_bahato") + tr("general.importuvaty_mozhut_lyshe_zamovnyk"),
   steps: [
     tr("general.oberit_vkladku_z_potribnym"),
     tr("general.zapovnit_shablon_u_excel"),
@@ -25,6 +24,5 @@ export const generalHelp = {
     tr("general.pryimaietsia_lyshe_format_xlsx"),
     tr("general.klitynka_ne_mozhe_pochynatysia"),
   ],
-  notImported:
-    tr("general.foto_i_inshi_faily"),
+  notImported: tr("general.foto_i_inshi_faily"),
 };

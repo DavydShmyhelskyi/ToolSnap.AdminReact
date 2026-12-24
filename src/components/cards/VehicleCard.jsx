@@ -132,9 +132,7 @@ export const VehicleCard = () => {
           </CardMetrics>
 
           <Typography variant="body2" sx={{ mt: 1, fontWeight: 700, color: "secondary.main" }}>
-            {record.price != null
-              ? `${Math.round(record.price).toLocaleString(dateLocale())} ₴`
-              : "—"}
+            {record.price != null ? `${Math.round(record.price).toLocaleString(dateLocale())} ₴` : "—"}
           </Typography>
 
           {usageUnit && (

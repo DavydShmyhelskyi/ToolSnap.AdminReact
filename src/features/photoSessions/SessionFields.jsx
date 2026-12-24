@@ -32,7 +32,9 @@ export const SubjectName = () => {
   if (record?.toolId)
     return (
       <ReferenceField source="toolId" reference="tools" link="show">
-        <FunctionField render={(tool) => [tool.nickname, tool.serialNumber].filter(Boolean).join(" · ") || "—"} />
+        <FunctionField
+          render={(tool) => [tool.nickname, tool.serialNumber].filter(Boolean).join(" · ") || "—"}
+        />
       </ReferenceField>
     );
   if (record?.vehicleId)

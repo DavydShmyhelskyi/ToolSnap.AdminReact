@@ -59,7 +59,7 @@ export const LiabilityDetails = () => {
         )}
         {record.note && record.note !== record.damageNote && (
           <Typography variant="body2" color="text.secondary">
-            {tr("LiabilityDetails.prymitka")}{" "}{record.note}
+            {tr("LiabilityDetails.prymitka")} {record.note}
           </Typography>
         )}
       </Section>
@@ -97,7 +97,7 @@ export const LiabilityDetails = () => {
             </Button>
             {claim.resolutionNote && (
               <Typography variant="body2" color="text.secondary">
-                {tr("LiabilityDetails.vidpovid")}{" "}{claim.resolutionNote}
+                {tr("LiabilityDetails.vidpovid")} {claim.resolutionNote}
               </Typography>
             )}
             {claim.status === "Pending" && canEditHere("damage.liabilities") && (

@@ -50,7 +50,9 @@ export const DetectionSelect = ({ source, toolSource = "toolId", ...props }) => 
   const typeId = (tools ?? []).find((tool) => tool.id === toolId)?.toolTypeId;
   // За типом фільтрує сервер: інакше потрібне розпізнавання могло не потрапити в межу списку.
   const { data, isPending } = useGetList("detected-tools", {
-    pagination: { page: 1, perPage: 5000 }, sort: { field: "id", order: "ASC" }, filter: typeId ? { toolTypeId: typeId } : {},
+    pagination: { page: 1, perPage: 5000 },
+    sort: { field: "id", order: "ASC" },
+    filter: typeId ? { toolTypeId: typeId } : {},
   });
 
   const choices = (data ?? [])

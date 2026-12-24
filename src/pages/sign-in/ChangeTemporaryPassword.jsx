@@ -14,9 +14,11 @@ export const ChangeTemporaryPassword = ({ session, currentPassword, onChanged })
 
   const submit = async (event) => {
     event.preventDefault();
-    if (!isStrongPassword(password)) return setError(tr("ChangeTemporaryPassword.parol_maie_mistyty_shchonaimenshe"));
+    if (!isStrongPassword(password))
+      return setError(tr("ChangeTemporaryPassword.parol_maie_mistyty_shchonaimenshe"));
     if (password !== repeat) return setError(tr("ChangeTemporaryPassword.paroli_ne_zbihaiutsia"));
-    if (password === currentPassword) return setError(tr("ChangeTemporaryPassword.novyi_parol_maie_vidrizniatysia"));
+    if (password === currentPassword)
+      return setError(tr("ChangeTemporaryPassword.novyi_parol_maie_vidrizniatysia"));
 
     setSaving(true);
     setError("");
@@ -38,10 +40,13 @@ export const ChangeTemporaryPassword = ({ session, currentPassword, onChanged })
   };
 
   return (
-    <Box component="form" onSubmit={submit} noValidate sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <Typography variant="body2">
-        {tr("ChangeTemporaryPassword.vy_uviishly_z_tymchasovym")}
-      </Typography>
+    <Box
+      component="form"
+      onSubmit={submit}
+      noValidate
+      sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+    >
+      <Typography variant="body2">{tr("ChangeTemporaryPassword.vy_uviishly_z_tymchasovym")}</Typography>
       {error && <Alert severity="error">{error}</Alert>}
       <TextField
         label={tr("ChangeTemporaryPassword.novyi_parol")}

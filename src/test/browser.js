@@ -60,8 +60,15 @@ export const inBrowser = async (html, measure, { widths = [1280], height = 800, 
     const { stdout } = await promisify(execFile)(
       chromePath,
       [
-        "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run", `--user-data-dir=${join(dir, "profile")}`,
-        "--window-size=2000,1200", "--virtual-time-budget=30000", "--dump-dom", pathToFileURL(file).href,
+        "--headless=new",
+        "--disable-gpu",
+        "--no-sandbox",
+        "--no-first-run",
+        `--user-data-dir=${join(dir, "profile")}`,
+        "--window-size=2000,1200",
+        "--virtual-time-budget=30000",
+        "--dump-dom",
+        pathToFileURL(file).href,
       ],
       { maxBuffer: 64 * 1024 * 1024, timeout: 60_000 },
     );

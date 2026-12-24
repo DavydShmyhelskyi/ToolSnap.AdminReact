@@ -16,7 +16,7 @@ import { savePreferences } from "../i18n/preferences";
 const polyglot = polyglotI18nProvider(
   (locale) => (locale === "en" ? englishAdminMessages : ukrainianMessages),
   currentLanguage(),
-  LANGUAGES.map(({ code, name }) => ({ locale: code, name }))
+  LANGUAGES.map(({ code, name }) => ({ locale: code, name })),
 );
 
 // Зміна мови зберігається в профілі на сервері; сторінка перезавантажується, щоб
@@ -36,7 +36,12 @@ import { useThemeSettings } from "../theme/themeSettingsContext";
 const queryClient = createQueryClient();
 
 // Типова сторінка не має назви, і шапка лишалась порожньою.
-const AccessDeniedPage = () => <><Title title="ra.page.access_denied" /><AccessDenied /></>;
+const AccessDeniedPage = () => (
+  <>
+    <Title title="ra.page.access_denied" />
+    <AccessDenied />
+  </>
+);
 
 // Набір ресурсів залежить від ролі (utils/roles.js). Робітник бачить лише
 // облікові операції, адміністратор — ще довідники та звіти, власник — усе.
@@ -47,19 +52,19 @@ export const AdminApp = () => {
   const { theme } = useThemeSettings();
 
   return (
-  <Admin
-    dataProvider={dataProvider}
-    queryClient={queryClient}
-    authProvider={authProvider}
-    loginPage={SignIn}
-    accessDenied={AccessDeniedPage}
-    layout={MyLayout}
-    dashboard={Dashboard}
-    i18nProvider={i18nProvider}
-    theme={theme}
-    title="ToolSnap"
-  >
-    {panelRoutes}
-  </Admin>
+    <Admin
+      dataProvider={dataProvider}
+      queryClient={queryClient}
+      authProvider={authProvider}
+      loginPage={SignIn}
+      accessDenied={AccessDeniedPage}
+      layout={MyLayout}
+      dashboard={Dashboard}
+      i18nProvider={i18nProvider}
+      theme={theme}
+      title="ToolSnap"
+    >
+      {panelRoutes}
+    </Admin>
   );
 };

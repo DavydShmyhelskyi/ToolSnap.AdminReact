@@ -18,7 +18,9 @@ const CancelButton = () => {
 export const FormToolbar = (props) => (
   <Toolbar {...props}>
     <SaveButton />
-    <Box sx={{ ml: 1 }}><CancelButton /></Box>
+    <Box sx={{ ml: 1 }}>
+      <CancelButton />
+    </Box>
     <Box sx={{ flexGrow: 1 }} />
     <DeleteButton />
   </Toolbar>

@@ -32,19 +32,9 @@ import { ToolStatusCreate } from "../../features/toolStatuses/ToolStatusCreate";
 
 export const AdminResources = () => (
   <>
-    <Resource
-      name="tools"
-      list={ToolList}
-      edit={ToolEdit}
-      create={ToolCreate}
-    />
+    <Resource name="tools" list={ToolList} edit={ToolEdit} create={ToolCreate} />
 
-    <Resource
-      name="action-types"
-      list={ActionTypeList}
-      edit={ActionTypeEdit}
-      create={ActionTypeCreate}
-    />
+    <Resource name="action-types" list={ActionTypeList} edit={ActionTypeEdit} create={ActionTypeCreate} />
 
     <Resource
       name="location-types"
@@ -53,25 +43,10 @@ export const AdminResources = () => (
       create={LocationTypeCreate}
     />
 
-    <Resource
-      name="roles"
-      list={RoleList}
-      edit={RoleEdit}
-      create={RoleCreate}
-    />
+    <Resource name="roles" list={RoleList} edit={RoleEdit} create={RoleCreate} />
 
-    <Resource
-      name="photo-types"
-      list={PhotoTypeList}
-      edit={PhotoTypeEdit}
-      create={PhotoTypeCreate}
-    />
+    <Resource name="photo-types" list={PhotoTypeList} edit={PhotoTypeEdit} create={PhotoTypeCreate} />
 
-    <Resource
-      name="tool-statuses"
-      list={ToolStatusList}
-      edit={ToolStatusEdit}
-      create={ToolStatusCreate}
-    />
+    <Resource name="tool-statuses" list={ToolStatusList} edit={ToolStatusEdit} create={ToolStatusCreate} />
   </>
 );

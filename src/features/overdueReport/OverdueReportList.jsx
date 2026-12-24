@@ -51,9 +51,10 @@ SeverityField.defaultProps = { label: tr("OverdueReportList.riven") };
 
 const OverdueTool = ({ id }) => (
   <ReferenceField record={{ id, toolId: id }} source="toolId" reference="tools" link="show" emptyText="—">
-    <TextField source="serialNumber" sx={{ fontWeight: 600 }} />
-    {" "}
-    <ReferenceField source="modelId" reference="models" link={false}><TextField source="title" color="text.secondary" /></ReferenceField>
+    <TextField source="serialNumber" sx={{ fontWeight: 600 }} />{" "}
+    <ReferenceField source="modelId" reference="models" link={false}>
+      <TextField source="title" color="text.secondary" />
+    </ReferenceField>
   </ReferenceField>
 );
 
@@ -84,15 +85,19 @@ const OverdueDetails = () => {
               borderRadius: 1,
             }}
           >
-            <Chip size="small" label={days >= 1 ? tr("OverdueReportList.dn", { days }) : tr("OverdueReportList.menshe_doby")} color="error" />
+            <Chip
+              size="small"
+              label={days >= 1 ? tr("OverdueReportList.dn", { days }) : tr("OverdueReportList.menshe_doby")}
+              color="error"
+            />
             <OverdueTool id={item.toolId} />
 
             <Typography variant="body2" sx={{ minWidth: { sm: 220 } }}>
-              {tr("OverdueReportList.termin")}{" "}{item.dueAt ? formatMoment(item.dueAt) : "—"}
+              {tr("OverdueReportList.termin")} {item.dueAt ? formatMoment(item.dueAt) : "—"}
             </Typography>
 
             <Typography variant="body2">
-              {tr("OverdueReportList.pid_ryzykom")}{" "}<b>{formatMoney(item.valueAtRisk)}</b>
+              {tr("OverdueReportList.pid_ryzykom")} <b>{formatMoney(item.valueAtRisk)}</b>
             </Typography>
           </Box>
         );
@@ -102,13 +107,24 @@ const OverdueDetails = () => {
 };
 
 const overdueFilters = [
-  <ReferenceInput source="userId" reference="users" label={tr("OverdueReportList.pratsivnyk")} key="user" alwaysOn>
-    <SearchSelect optionText="fullName" label={tr("OverdueReportList.pratsivnyk")} emptyText={tr("OverdueReportList.usi_pratsivnyky")} />
+  <ReferenceInput
+    source="userId"
+    reference="users"
+    label={tr("OverdueReportList.pratsivnyk")}
+    key="user"
+    alwaysOn
+  >
+    <SearchSelect
+      optionText="fullName"
+      label={tr("OverdueReportList.pratsivnyk")}
+      emptyText={tr("OverdueReportList.usi_pratsivnyky")}
+    />
   </ReferenceInput>,
 ];
 
 export const OverdueReportList = () => (
-  <List pagination={<ListPagination />}
+  <List
+    pagination={<ListPagination />}
     actions={<OverdueReportActions />}
     filters={overdueFilters}
     sort={{ field: "totalValueAtRisk", order: "DESC" }}
@@ -117,21 +133,27 @@ export const OverdueReportList = () => (
     empty={false}
   >
     <NamedExpandColumn>
-    <Datagrid bulkActionButtons={false} size="small" rowClick="expand" expand={<OverdueDetails />}>
-      <RowNumberField label={<HiddenLabel id="number" />} />
+      <Datagrid bulkActionButtons={false} size="small" rowClick="expand" expand={<OverdueDetails />}>
+        <RowNumberField label={<HiddenLabel id="number" />} />
 
-      <ReferenceField source="userId" reference="users" sortable={false} label={tr("OverdueReportList.pratsivnyk")} link={false}>
-        <TextField source="fullName" />
-      </ReferenceField>
+        <ReferenceField
+          source="userId"
+          reference="users"
+          sortable={false}
+          label={tr("OverdueReportList.pratsivnyk")}
+          link={false}
+        >
+          <TextField source="fullName" />
+        </ReferenceField>
 
-      <SeverityField label={tr("OverdueReportList.riven")} />
-      <NumberField source="overdueCount" label={tr("OverdueReportList.prostrochenykh_vydach")} />
-      <NumberField
-        source="totalValueAtRisk"
-        label={tr("OverdueReportList.suma_pid_ryzykom")}
-        options={{ maximumFractionDigits: 0 }}
-      />
-    </Datagrid>
+        <SeverityField label={tr("OverdueReportList.riven")} />
+        <NumberField source="overdueCount" label={tr("OverdueReportList.prostrochenykh_vydach")} />
+        <NumberField
+          source="totalValueAtRisk"
+          label={tr("OverdueReportList.suma_pid_ryzykom")}
+          options={{ maximumFractionDigits: 0 }}
+        />
+      </Datagrid>
     </NamedExpandColumn>
   </List>
 );

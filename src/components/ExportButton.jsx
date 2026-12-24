@@ -40,7 +40,10 @@ export const ExportButton = ({ filename = "export", title = tr("ExportButton.eks
       else await downloadPDF(table, `${filename}_${timestamp}.pdf`, title);
       // У файл іде те, що показано: про решту записів кажемо прямо.
       if (total > table.rows.length)
-        notify(tr("ExportButton.lyshe_pokazani", { shown: table.rows.length, total }), { type: "warning", autoHideDuration: 8000 });
+        notify(tr("ExportButton.lyshe_pokazani", { shown: table.rows.length, total }), {
+          type: "warning",
+          autoHideDuration: 8000,
+        });
     } catch (error) {
       console.error("Export error:", error);
       notify(tr("ExportButton.ne_vdalosia_sformuvaty_fail"), { type: "error" });

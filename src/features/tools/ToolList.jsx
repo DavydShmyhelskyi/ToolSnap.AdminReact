@@ -65,7 +65,13 @@ const toolFilters = [
     />
   </ReferenceInput>,
   // Підтип — чим працює: електричний / бензиновий / ручний.
-  <ReferenceInput source="toolSubtypeId" reference="tool-subtypes" label={tr("ToolList.pidtyp")} key="subtype" alwaysOn>
+  <ReferenceInput
+    source="toolSubtypeId"
+    reference="tool-subtypes"
+    label={tr("ToolList.pidtyp")}
+    key="subtype"
+    alwaysOn
+  >
     <SelectInput optionText="title" label={tr("ToolList.pidtyp")} emptyText={tr("ToolList.usi_pidtypy")} />
   </ReferenceInput>,
   <ToolMarkFilter source="toolStatusId" key="status" alwaysOn />,
@@ -93,12 +99,26 @@ const ToolDatagrid = () => (
     <TextField source="serialNumber" label={tr("ToolList.seriinyi_nomer")} {...col("fit", "key")} />
 
     {/* Модель і категорія — гнучкі текстові колонки: ділять залишок ширини. */}
-    <ReferenceField source="modelId" reference="models" sortable={false} label={tr("ToolList.model")} link={false} {...COL.growLg}>
+    <ReferenceField
+      source="modelId"
+      reference="models"
+      sortable={false}
+      label={tr("ToolList.model")}
+      link={false}
+      {...COL.growLg}
+    >
       <TruncatedTextField source="title" />
     </ReferenceField>
 
     {/* Категорія інструмента = довідник tool-types */}
-    <ReferenceField source="toolTypeId" reference="tool-types" sortable={false} label={tr("ToolList.typ")} link={false} {...col("grow", "minor")}>
+    <ReferenceField
+      source="toolTypeId"
+      reference="tool-types"
+      sortable={false}
+      label={tr("ToolList.typ")}
+      link={false}
+      {...col("grow", "minor")}
+    >
       <TruncatedTextField source="title" />
     </ReferenceField>
 
@@ -121,7 +141,9 @@ export const ToolList = () => {
   const [view, setView] = useViewMode("tools");
 
   return (
-    <InfiniteList perPage={50} pagination={<InfiniteListFooter />}
+    <InfiniteList
+      perPage={50}
+      pagination={<InfiniteListFooter />}
       actions={<ToolListActions view={view} onViewChange={setView} />}
       filters={toolFilters}
       sx={narrowFilters}
@@ -130,7 +152,15 @@ export const ToolList = () => {
     >
       {/* key змушує Fade перезапуститись при зміні вигляду */}
       <Fade in key={view} timeout={220}>
-        <div>{view === VIEW_CARDS ? <CardGrid><ToolCard /></CardGrid> : <ToolDatagrid />}</div>
+        <div>
+          {view === VIEW_CARDS ? (
+            <CardGrid>
+              <ToolCard />
+            </CardGrid>
+          ) : (
+            <ToolDatagrid />
+          )}
+        </div>
       </Fade>
     </InfiniteList>
   );

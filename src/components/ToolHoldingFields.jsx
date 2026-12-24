@@ -9,7 +9,9 @@ export const CurrentHolderField = (props) => {
   const { assignment } = useActiveAssignment(record?.id);
   // Імена всіх рядків — одним запитом.
   const { referenceRecord: user } = useReference({
-    reference: "users", id: assignment?.userId, options: { enabled: Boolean(assignment?.userId) },
+    reference: "users",
+    id: assignment?.userId,
+    options: { enabled: Boolean(assignment?.userId) },
   });
 
   if (!record) return null;

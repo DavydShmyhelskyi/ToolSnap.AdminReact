@@ -88,54 +88,108 @@ const assignmentFilters = [
     key="state"
     alwaysOn
   />,
-  <ReferenceInput source="userId" reference="users" label={tr("ToolAssignmentList.pratsivnyk")} key="user" alwaysOn>
-    <SearchSelect optionText="fullName" label={tr("ToolAssignmentList.pratsivnyk")} emptyText={tr("ToolAssignmentList.usi_pratsivnyky")} />
+  <ReferenceInput
+    source="userId"
+    reference="users"
+    label={tr("ToolAssignmentList.pratsivnyk")}
+    key="user"
+    alwaysOn
+  >
+    <SearchSelect
+      optionText="fullName"
+      label={tr("ToolAssignmentList.pratsivnyk")}
+      emptyText={tr("ToolAssignmentList.usi_pratsivnyky")}
+    />
   </ReferenceInput>,
-  <ToolSelect source="toolId" key="tool" label={tr("ToolAssignmentList.instrument")} emptyText={tr("ToolAssignmentList.bud_iakyi")} />,
+  <ToolSelect
+    source="toolId"
+    key="tool"
+    label={tr("ToolAssignmentList.instrument")}
+    emptyText={tr("ToolAssignmentList.bud_iakyi")}
+  />,
 ];
 
 export const ToolAssignmentList = () => {
   const narrow = useNarrowScreen();
   return (
-  <InfiniteList perPage={50} pagination={<InfiniteListFooter />}
-    actions={<ToolAssignmentListActions />}
-    filters={assignmentFilters}
-    sort={{ field: "takenAt", order: "DESC" }}
-    title={tr("ToolAssignmentList.vydachi_ta_povernennia")}
-  >
-{narrow ? (
-      <NarrowCards
-        photo={<ThumbField kind="tool" source="toolId" />}
-        title={<ReferenceField source="toolId" reference="tools" link="show"><TextField source="serialNumber" /></ReferenceField>}
-        state={<AssignmentStateField />}
-        actions={<RowShowButton />}
-      >
-        <ReferenceField source="userId" reference="users" link={false}><TextField source="fullName" /></ReferenceField>
-        {" · "}<DateField source="takenAt" {...dateTime(dateLocale())} />
-      </NarrowCards>
-    ) : (
-    <Datagrid rowClick="show" bulkActionButtons={false} size="small">
-      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
+    <InfiniteList
+      perPage={50}
+      pagination={<InfiniteListFooter />}
+      actions={<ToolAssignmentListActions />}
+      filters={assignmentFilters}
+      sort={{ field: "takenAt", order: "DESC" }}
+      title={tr("ToolAssignmentList.vydachi_ta_povernennia")}
+    >
+      {narrow ? (
+        <NarrowCards
+          photo={<ThumbField kind="tool" source="toolId" />}
+          title={
+            <ReferenceField source="toolId" reference="tools" link="show">
+              <TextField source="serialNumber" />
+            </ReferenceField>
+          }
+          state={<AssignmentStateField />}
+          actions={<RowShowButton />}
+        >
+          <ReferenceField source="userId" reference="users" link={false}>
+            <TextField source="fullName" />
+          </ReferenceField>
+          {" · "}
+          <DateField source="takenAt" {...dateTime(dateLocale())} />
+        </NarrowCards>
+      ) : (
+        <Datagrid rowClick="show" bulkActionButtons={false} size="small">
+          <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
-      <ThumbField kind="tool" source="toolId" label={<HiddenLabel id="photo" />} sortable={false} {...col("fit")} />
-      <ReferenceField source="toolId" reference="tools" sortable={false} label={tr("ToolAssignmentList.instrument")} link="edit" {...col("fit", "key")}>
-        <TextField source="serialNumber" />
-      </ReferenceField>
+          <ThumbField
+            kind="tool"
+            source="toolId"
+            label={<HiddenLabel id="photo" />}
+            sortable={false}
+            {...col("fit")}
+          />
+          <ReferenceField
+            source="toolId"
+            reference="tools"
+            sortable={false}
+            label={tr("ToolAssignmentList.instrument")}
+            link="edit"
+            {...col("fit", "key")}
+          >
+            <TextField source="serialNumber" />
+          </ReferenceField>
 
-      <ReferenceField source="userId" reference="users" sortable={false} label={tr("ToolAssignmentList.pratsivnyk")} link={false}>
-        <TextField source="fullName" />
-      </ReferenceField>
+          <ReferenceField
+            source="userId"
+            reference="users"
+            sortable={false}
+            label={tr("ToolAssignmentList.pratsivnyk")}
+            link={false}
+          >
+            <TextField source="fullName" />
+          </ReferenceField>
 
-      <AssignmentStateField label={tr("ToolAssignmentList.stan")} />
-      <DateField source="takenAt" label={tr("ToolAssignmentList.vydano")} {...dateTime(dateLocale())} />
-      <DateField source="dueAt" label={tr("ToolAssignmentList.povernuty_do")} {...dateTime(dateLocale())} emptyText="—" />
-      <OverdueForField label={tr("ToolAssignmentList.prostrocheno_na")} {...col("fit", "minor")} />
-      <DateField source="returnedAt" label={tr("ToolAssignmentList.povernuto")} {...dateTime(dateLocale())} emptyText="—" {...col("fit", "minor")} />
+          <AssignmentStateField label={tr("ToolAssignmentList.stan")} />
+          <DateField source="takenAt" label={tr("ToolAssignmentList.vydano")} {...dateTime(dateLocale())} />
+          <DateField
+            source="dueAt"
+            label={tr("ToolAssignmentList.povernuty_do")}
+            {...dateTime(dateLocale())}
+            emptyText="—"
+          />
+          <OverdueForField label={tr("ToolAssignmentList.prostrocheno_na")} {...col("fit", "minor")} />
+          <DateField
+            source="returnedAt"
+            label={tr("ToolAssignmentList.povernuto")}
+            {...dateTime(dateLocale())}
+            emptyText="—"
+            {...col("fit", "minor")}
+          />
 
-      <RowShowButton label={<HiddenLabel id="actions" />} />
-      <AttentionField subjectType="tool_assignment" label={tr("ToolAssignmentList.poznachky")} />
-    </Datagrid>
-    )}
-  </InfiniteList>
-);
+          <RowShowButton label={<HiddenLabel id="actions" />} />
+          <AttentionField subjectType="tool_assignment" label={tr("ToolAssignmentList.poznachky")} />
+        </Datagrid>
+      )}
+    </InfiniteList>
+  );
 };

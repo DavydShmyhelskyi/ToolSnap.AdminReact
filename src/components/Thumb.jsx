@@ -45,7 +45,9 @@ export const Thumb = ({ kind = "tool", id, name, size = 36 }) => {
   const { data } = useQuery({
     queryKey: ["cover", kind, id, name],
     queryFn: async () => {
-      const blob = list ? await fromList(client, dataProvider, list(id), name) : await dataProvider.getBlob(path(id));
+      const blob = list
+        ? await fromList(client, dataProvider, list(id), name)
+        : await dataProvider.getBlob(path(id));
       return blob.size > 0 ? shrink(blob, size * 2) : null;
     },
     enabled: visible && Boolean(id),
@@ -54,13 +56,25 @@ export const Thumb = ({ kind = "tool", id, name, size = 36 }) => {
   });
 
   return (
-    <Box ref={ref} sx={{
-      width: size, height: size, borderRadius: "8px", overflow: "hidden", flexShrink: 0,
-      display: "grid", placeItems: "center", bgcolor: "action.hover", color: "text.secondary",
-    }}>
-      {data
-        ? <img src={data} alt="" width={size} height={size} style={{ display: "block" }} />
-        : <Icon aria-hidden sx={{ fontSize: size * 0.55 }} />}
+    <Box
+      ref={ref}
+      sx={{
+        width: size,
+        height: size,
+        borderRadius: "8px",
+        overflow: "hidden",
+        flexShrink: 0,
+        display: "grid",
+        placeItems: "center",
+        bgcolor: "action.hover",
+        color: "text.secondary",
+      }}
+    >
+      {data ? (
+        <img src={data} alt="" width={size} height={size} style={{ display: "block" }} />
+      ) : (
+        <Icon aria-hidden sx={{ fontSize: size * 0.55 }} />
+      )}
     </Box>
   );
 };
@@ -72,17 +86,38 @@ export const ThumbField = ({ kind, source = "id", size }) => {
 };
 
 // Кольори аватарів: білий текст на кожному має контраст понад 4.5.
-const AVATAR_COLORS = ["#b45309", "#0e6b85", "#6d28d9", "#15803d", "#be185d", "#4338ca", "#9f1239", "#475569"];
+const AVATAR_COLORS = [
+  "#b45309",
+  "#0e6b85",
+  "#6d28d9",
+  "#15803d",
+  "#be185d",
+  "#4338ca",
+  "#9f1239",
+  "#475569",
+];
 
 const hash = (text) => [...text].reduce((sum, ch) => (sum * 31 + ch.codePointAt(0)) >>> 0, 7);
 
 /** Ініціали працівника; колір сталий для кожної людини. */
 export const UserAvatar = ({ id, name = "", size = 32 }) => (
-  <Avatar aria-hidden sx={{
-    width: size, height: size, fontSize: size * 0.4, fontWeight: 700, color: "#fff",
-    bgcolor: AVATAR_COLORS[hash(String(id ?? name)) % AVATAR_COLORS.length],
-  }}>
-    {name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]?.toUpperCase()).join("")}
+  <Avatar
+    aria-hidden
+    sx={{
+      width: size,
+      height: size,
+      fontSize: size * 0.4,
+      fontWeight: 700,
+      color: "#fff",
+      bgcolor: AVATAR_COLORS[hash(String(id ?? name)) % AVATAR_COLORS.length],
+    }}
+  >
+    {name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word[0]?.toUpperCase())
+      .join("")}
   </Avatar>
 );
 
@@ -92,7 +127,14 @@ export const UserNameField = () => {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
       <UserAvatar id={record.id} name={record.fullName} size={28} />
-      <Box component="span" title={record.fullName} data-export-value={record.fullName} sx={{ overflow: "hidden", textOverflow: "ellipsis" }}>{record.fullName}</Box>
+      <Box
+        component="span"
+        title={record.fullName}
+        data-export-value={record.fullName}
+        sx={{ overflow: "hidden", textOverflow: "ellipsis" }}
+      >
+        {record.fullName}
+      </Box>
     </Box>
   );
 };

@@ -1,22 +1,7 @@
 import { useState } from "react";
-import {
-  useDataProvider,
-  useGetIdentity,
-  useNotify,
-  useRecordContext,
-  useRefresh,
-} from "react-admin";
+import { useDataProvider, useGetIdentity, useNotify, useRecordContext, useRefresh } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Box,
-  Button,
-  Divider,
-  List,
-  ListItem,
-  ListItemText,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Divider, List, ListItem, ListItemText, Stack, Typography } from "@mui/material";
 import { TemporaryPasswordDialog } from "./TemporaryPasswordDialog";
 import { QueryState } from "../../components/QueryState";
 import { formatMoment } from "../../utils/datetime";
@@ -65,17 +50,19 @@ export const UserSecurity = () => {
   };
 
   const toggleActive = () => {
-    if (record.isActive && !window.confirm(tr("UserSecurity.vymknuty_pratsivnyka_usi_ioho")))
-      return;
+    if (record.isActive && !window.confirm(tr("UserSecurity.vymknuty_pratsivnyka_usi_ioho"))) return;
     run(
       () => dataProvider.patchAction(`users/${userId}/${record.isActive ? "deactivate" : "activate"}`),
-      record.isActive ? tr("UserSecurity.pratsivnyka_vymkneno") : tr("UserSecurity.pratsivnyka_uvimkneno")
+      record.isActive ? tr("UserSecurity.pratsivnyka_vymkneno") : tr("UserSecurity.pratsivnyka_uvimkneno"),
     );
   };
 
   const revoke = (sessionId) => {
     if (!window.confirm(tr("UserSecurity.vymknuty_tsei_prystrii"))) return;
-    run(() => dataProvider.deleteAction(`users/${userId}/sessions/${sessionId}`), tr("UserSecurity.prystrii_vymkneno"));
+    run(
+      () => dataProvider.deleteAction(`users/${userId}/sessions/${sessionId}`),
+      tr("UserSecurity.prystrii_vymkneno"),
+    );
   };
 
   return (
@@ -91,13 +78,17 @@ export const UserSecurity = () => {
             {tr("UserSecurity.skynuty_parol")}
           </Button>
           <Button variant="outlined" color={record.isActive ? "error" : "success"} onClick={toggleActive}>
-            {record.isActive ? tr("UserSecurity.vymknuty_pratsivnyka") : tr("UserSecurity.uvimknuty_pratsivnyka")}
+            {record.isActive
+              ? tr("UserSecurity.vymknuty_pratsivnyka")
+              : tr("UserSecurity.uvimknuty_pratsivnyka")}
           </Button>
         </Stack>
       )}
 
       <Typography variant="subtitle2">{tr("UserSecurity.prystroi_z_aktyvnym_vkhodom")}</Typography>
-      {!devices.data ? <QueryState query={devices} /> : sessions.length === 0 ? (
+      {!devices.data ? (
+        <QueryState query={devices} />
+      ) : sessions.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
           {tr("UserSecurity.nemaie")}
         </Typography>
@@ -108,8 +99,18 @@ export const UserSecurity = () => {
               key={session.id}
               disableGutters
               // Телефон: кнопка під назвою пристрою, а не поверх неї.
-              sx={(theme) => ({ pr: 12, [theme.breakpoints.down("sm")]: { pr: 0, flexWrap: "wrap",
-                "& .MuiListItemSecondaryAction-root": { position: "static", transform: "none", width: "100%" } } })}
+              sx={(theme) => ({
+                pr: 12,
+                [theme.breakpoints.down("sm")]: {
+                  pr: 0,
+                  flexWrap: "wrap",
+                  "& .MuiListItemSecondaryAction-root": {
+                    position: "static",
+                    transform: "none",
+                    width: "100%",
+                  },
+                },
+              })}
               secondaryAction={
                 session.isCurrent ? (
                   <Typography variant="body2" color="text.secondary">

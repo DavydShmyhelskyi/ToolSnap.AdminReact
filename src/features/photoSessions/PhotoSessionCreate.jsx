@@ -1,11 +1,4 @@
-import {
-  Create,
-  SimpleForm,
-  NumberInput,
-  ReferenceInput,
-  SelectInput,
-  required,
-} from "react-admin";
+import { Create, SimpleForm, NumberInput, ReferenceInput, SelectInput, required } from "react-admin";
 import { Alert } from "@mui/material";
 import { tr } from "../../i18n";
 
@@ -16,11 +9,26 @@ export const PhotoSessionCreate = () => (
         {tr("PhotoSessionCreate.sesiiu_zazvychai_stvoriuie_zastosunok")}
       </Alert>
 
-      <NumberInput source="latitude" label={tr("PhotoSessionCreate.shyrota")} validate={[required()]} fullWidth />
-      <NumberInput source="longitude" label={tr("PhotoSessionCreate.dovhota")} validate={[required()]} fullWidth />
+      <NumberInput
+        source="latitude"
+        label={tr("PhotoSessionCreate.shyrota")}
+        validate={[required()]}
+        fullWidth
+      />
+      <NumberInput
+        source="longitude"
+        label={tr("PhotoSessionCreate.dovhota")}
+        validate={[required()]}
+        fullWidth
+      />
 
       <ReferenceInput source="actionTypeId" reference="action-types">
-        <SelectInput optionText="title" label={tr("PhotoSessionCreate.typ_dii")} validate={[required()]} fullWidth />
+        <SelectInput
+          optionText="title"
+          label={tr("PhotoSessionCreate.typ_dii")}
+          validate={[required()]}
+          fullWidth
+        />
       </ReferenceInput>
     </SimpleForm>
   </Create>

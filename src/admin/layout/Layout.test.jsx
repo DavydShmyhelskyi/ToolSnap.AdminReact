@@ -20,18 +20,23 @@ const authProvider = {
 const i18nProvider = polyglotI18nProvider(
   () => ukrainianMessages,
   "uk",
-  LANGUAGES.map(({ code, name }) => ({ locale: code, name }))
+  LANGUAGES.map(({ code, name }) => ({ locale: code, name })),
 );
 const dataProvider = new Proxy({}, { get: () => () => Promise.resolve({ data: [], total: 0 }) });
 
 const renderHeader = async () => {
   render(
     <ThemeSettingsProvider>
-      <AdminContext authProvider={authProvider} i18nProvider={i18nProvider} dataProvider={dataProvider} theme={buildTheme()}>
+      <AdminContext
+        authProvider={authProvider}
+        i18nProvider={i18nProvider}
+        dataProvider={dataProvider}
+        theme={buildTheme()}
+      >
         <CustomAppBar />
         <Title title="Матеріальна відповідальність і компенсації працівників" />
       </AdminContext>
-    </ThemeSettingsProvider>
+    </ThemeSettingsProvider>,
   );
   return waitFor(() => {
     const button = document.querySelector(".RaUserMenu-userButton");
@@ -62,36 +67,40 @@ describe("Шапка", () => {
     expect(await screen.findByRole("menuitem", { name: "Вийти" })).toBeInTheDocument();
   });
 
-  it.skipIf(noBrowser)("кнопки праворуч не виштовхуються за край на 700, 1280 і 1920", async () => {
-    await renderHeader();
-    await screen.findByText("Матеріальна відповідальність і компенсації працівників");
+  it.skipIf(noBrowser)(
+    "кнопки праворуч не виштовхуються за край на 700, 1280 і 1920",
+    async () => {
+      await renderHeader();
+      await screen.findByText("Матеріальна відповідальність і компенсації працівників");
 
-    const widths = await inBrowser(
-      snapshot(),
-      (win) => {
-        const box = (element) => {
-          const { left, right, width } = element.getBoundingClientRect();
-          return { left, right, width };
-        };
-        const header = win.document.querySelector("header");
-        return {
-          window: win.innerWidth,
-          profile: box(header.querySelector('[aria-label="Мій профіль"]')),
-          user: box(header.querySelector(".RaUserMenu-userButton")),
-          buttons: [...header.querySelectorAll("button")].map(box).filter((b) => b.width > 0),
-        };
-      },
-      { widths: [700, 1280, 1920] }
-    );
+      const widths = await inBrowser(
+        snapshot(),
+        (win) => {
+          const box = (element) => {
+            const { left, right, width } = element.getBoundingClientRect();
+            return { left, right, width };
+          };
+          const header = win.document.querySelector("header");
+          return {
+            window: win.innerWidth,
+            profile: box(header.querySelector('[aria-label="Мій профіль"]')),
+            user: box(header.querySelector(".RaUserMenu-userButton")),
+            buttons: [...header.querySelectorAll("button")].map(box).filter((b) => b.width > 0),
+          };
+        },
+        { widths: [700, 1280, 1920] },
+      );
 
-    for (const width of [700, 1280, 1920]) {
-      const { window: inner, profile, user, buttons } = widths[width];
-      expect(inner).toBe(width);
-      for (const button of [profile, user, ...buttons]) {
-        expect(button.width).toBeGreaterThan(20);
-        expect(button.left).toBeGreaterThanOrEqual(0);
-        expect(button.right).toBeLessThanOrEqual(width);
+      for (const width of [700, 1280, 1920]) {
+        const { window: inner, profile, user, buttons } = widths[width];
+        expect(inner).toBe(width);
+        for (const button of [profile, user, ...buttons]) {
+          expect(button.width).toBeGreaterThan(20);
+          expect(button.left).toBeGreaterThanOrEqual(0);
+          expect(button.right).toBeLessThanOrEqual(width);
+        }
       }
-    }
-  }, 60_000);
+    },
+    60_000,
+  );
 });

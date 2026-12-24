@@ -11,7 +11,13 @@ export const DictionariesPage = () => {
       {DICTIONARY_SECTIONS.map(([title, links]) => (
         <Box key={title} sx={{ display: "grid", gap: 1 }}>
           <Typography variant="h6">{tr(title)}</Typography>
-          <Box sx={{ display: "grid", gap: 1, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "1fr 1fr 1fr" } }}>
+          <Box
+            sx={{
+              display: "grid",
+              gap: 1,
+              gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "1fr 1fr 1fr" },
+            }}
+          >
             {links.map(({ to, label }) => (
               <Card key={to}>
                 <CardActionArea component={Link} to={to}>

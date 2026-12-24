@@ -4,10 +4,5 @@ import { UserEdit } from "./UserEdit";
 import { UserCreate } from "./UserCreate";
 
 export const UserResource = () => (
-  <Resource
-    name="users"
-    list={UserList}
-    edit={UserEdit}
-    create={UserCreate}
-  />
+  <Resource name="users" list={UserList} edit={UserEdit} create={UserCreate} />
 );

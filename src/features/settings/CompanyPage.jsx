@@ -15,16 +15,27 @@ export const CompanyPage = () => {
   const until = subscription.data?.activeUntil;
 
   return (
-    <Box sx={{ py: 2, display: "grid", gap: 2, alignItems: "start",
-      gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))" }}>
+    <Box
+      sx={{
+        py: 2,
+        display: "grid",
+        gap: 2,
+        alignItems: "start",
+        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))",
+      }}
+    >
       <Title title={tr("company.title")} />
       <Card>
         <CardContent>
-          {subscription.data ? <Typography>
-            {until
-              ? tr("company.paid_until", { date: new Date(until).toLocaleDateString(dateLocale()) })
-              : tr("company.no_subscription")}
-          </Typography> : <QueryState query={subscription} sx={{ mb: 1 }} />}
+          {subscription.data ? (
+            <Typography>
+              {until
+                ? tr("company.paid_until", { date: new Date(until).toLocaleDateString(dateLocale()) })
+                : tr("company.no_subscription")}
+            </Typography>
+          ) : (
+            <QueryState query={subscription} sx={{ mb: 1 }} />
+          )}
           <Typography variant="body2" color="text.secondary">
             {tr("company.pay_hint")}
           </Typography>

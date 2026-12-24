@@ -15,7 +15,10 @@ const FIELDS = [
 export const EditPolicyPage = () => {
   const dataProvider = useDataProvider();
   const notify = useNotify();
-  const policy = useQuery({ queryKey: ["edit-policy"], queryFn: () => dataProvider.getResource("edit-policy") });
+  const policy = useQuery({
+    queryKey: ["edit-policy"],
+    queryFn: () => dataProvider.getResource("edit-policy"),
+  });
   // Лише те, що людина змінила: решта — як на сервері.
   const [edited, setEdited] = useState({});
   const values = policy.data && { ...policy.data, ...edited };
@@ -36,15 +39,33 @@ export const EditPolicyPage = () => {
       <QueryState query={policy} />
       {values && (
         <Card>
-          <CardContent component="form" onSubmit={save} sx={{ display: "grid", gap: 2,
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))" }}>
-            <Typography variant="body2" sx={{ gridColumn: "1 / -1" }}>{tr("editpolicy.hint")}</Typography>
+          <CardContent
+            component="form"
+            onSubmit={save}
+            sx={{
+              display: "grid",
+              gap: 2,
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))",
+            }}
+          >
+            <Typography variant="body2" sx={{ gridColumn: "1 / -1" }}>
+              {tr("editpolicy.hint")}
+            </Typography>
             {FIELDS.map(([name, min, max]) => (
-              <TextField key={name} size="small" type="number" name={name} label={tr(`editpolicy.${name}`)}
-                value={values[name]} slotProps={{ htmlInput: { min, max } }}
-                onChange={(e) => setEdited({ ...edited, [name]: e.target.value })} />
+              <TextField
+                key={name}
+                size="small"
+                type="number"
+                name={name}
+                label={tr(`editpolicy.${name}`)}
+                value={values[name]}
+                slotProps={{ htmlInput: { min, max } }}
+                onChange={(e) => setEdited({ ...edited, [name]: e.target.value })}
+              />
             ))}
-            <Button type="submit" variant="contained" sx={{ justifySelf: "start", gridColumn: "1 / -1" }}>{tr("common.save")}</Button>
+            <Button type="submit" variant="contained" sx={{ justifySelf: "start", gridColumn: "1 / -1" }}>
+              {tr("common.save")}
+            </Button>
           </CardContent>
         </Card>
       )}

@@ -22,7 +22,7 @@ const show = () =>
           <p>табель</p>
         </ModuleGate>
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 
 describe("Сторінка вимкненого модуля", () => {

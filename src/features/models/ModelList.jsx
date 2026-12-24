@@ -57,7 +57,13 @@ const modelFilters = [
       noOptionsText={tr("ModelList.nichoho_ne_znaideno")}
     />
   </ReferenceInput>,
-  <ReferenceInput source="toolSubtypeId" reference="tool-subtypes" label={tr("ModelList.pidtyp")} key="subtype" alwaysOn>
+  <ReferenceInput
+    source="toolSubtypeId"
+    reference="tool-subtypes"
+    label={tr("ModelList.pidtyp")}
+    key="subtype"
+    alwaysOn
+  >
     <SelectInput optionText="title" label={tr("ModelList.pidtyp")} emptyText={tr("ModelList.usi_pidtypy")} />
   </ReferenceInput>,
   <ReferenceInput source="brandId" reference="brands" label={tr("ModelList.brend")} key="brand" alwaysOn>
@@ -66,16 +72,33 @@ const modelFilters = [
 ];
 
 export const ModelList = () => (
-  <List pagination={<ListPagination />} actions={<ModelListActions />} filters={modelFilters} title={tr("ModelList.modeli")}>
+  <List
+    pagination={<ListPagination />}
+    actions={<ModelListActions />}
+    filters={modelFilters}
+    title={tr("ModelList.modeli")}
+  >
     <Datagrid rowClick={useDictionaryRowClick()} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("ModelList.model")} />
 
-      <ReferenceField source="brandId" reference="brands" sortable={false} label={tr("ModelList.brend")} link={false}>
+      <ReferenceField
+        source="brandId"
+        reference="brands"
+        sortable={false}
+        label={tr("ModelList.brend")}
+        link={false}
+      >
         <TextField source="title" />
       </ReferenceField>
 
-      <ReferenceField source="toolTypeId" reference="tool-types" sortable={false} label={tr("ModelList.typ")} link={false}>
+      <ReferenceField
+        source="toolTypeId"
+        reference="tool-types"
+        sortable={false}
+        label={tr("ModelList.typ")}
+        link={false}
+      >
         <TextField source="title" />
       </ReferenceField>
 
@@ -83,7 +106,8 @@ export const ModelList = () => (
       <ReferenceField
         source="toolSubtypeId"
         reference="tool-subtypes"
-        sortable={false} label={tr("ModelList.pidtyp")}
+        sortable={false}
+        label={tr("ModelList.pidtyp")}
         link={false}
         emptyText="—"
       >

@@ -7,11 +7,11 @@ export const help = {
     tr("workers.tymchasovi_paroli_pokazuiutsia_lyshe"),
     tr("workers.pratsivnyk_zminyt_parol_pry"),
     tr("workers.rol_pratsivnyk_typovo_mozhna"),
-    tr("workers.pry_onovlenni_zminiuiutsia_pib")
-],
+    tr("workers.pry_onovlenni_zminiuiutsia_pib"),
+  ],
   mistakes: [
     tr("workers.lohin_uzhe_zainiatyi_inshoiu"),
     tr("workers.telefon_chy_poshta_vzhe"),
-    tr("workers.lohin_iz_kyrylytseiu_chy")
-],
+    tr("workers.lohin_iz_kyrylytseiu_chy"),
+  ],
 };

@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SHOWCASE_KEY, tokenManager } from "../../utils/tokenManager";
 import { developerCompany } from "./company";
 
-const visit = { companyId: "c1", name: "Демо", permissions: {}, expiresAt: new Date(Date.now() + 3_600_000).toISOString() };
+const visit = {
+  companyId: "c1",
+  name: "Демо",
+  permissions: {},
+  expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+};
 
 describe("компанія, у яку зайшов розробник", () => {
   beforeEach(() => {

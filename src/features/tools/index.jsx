@@ -4,10 +4,5 @@ import { ToolEdit } from "./ToolEdit";
 import { ToolCreate } from "./ToolCreate";
 
 export const ToolResource = () => (
-  <Resource
-    name="tools"
-    list={ToolList}
-    edit={ToolEdit}
-    create={ToolCreate}
-  />
+  <Resource name="tools" list={ToolList} edit={ToolEdit} create={ToolCreate} />
 );

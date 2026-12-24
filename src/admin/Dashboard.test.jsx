@@ -12,7 +12,11 @@ vi.mock("react-admin", () => ({
   useRecordContext: () => null,
   usePermissions: () => ({ permissions: permissions.value }),
   useDataProvider: () => ({ getResource }),
-  Link: forwardRef(({ children, to }, ref) => <a ref={ref} href={String(to)}>{children}</a>),
+  Link: forwardRef(({ children, to }, ref) => (
+    <a ref={ref} href={String(to)}>
+      {children}
+    </a>
+  )),
 }));
 
 const enabledModules = new Set();
@@ -44,17 +48,39 @@ const company = {
 };
 
 const events = [
-  { assignmentId: "a1", kind: "damage", at: "2026-12-10T08:00:00Z", toolId: "t1", brand: "dewalt", model: "dewalt dcd778", toolType: "дриль", worker: "Олена Коваль", location: "Склад" },
+  {
+    assignmentId: "a1",
+    kind: "damage",
+    at: "2026-12-10T08:00:00Z",
+    toolId: "t1",
+    brand: "dewalt",
+    model: "dewalt dcd778",
+    toolType: "дриль",
+    worker: "Олена Коваль",
+    location: "Склад",
+  },
 ];
 
 const renderDashboard = () =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <Dashboard />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 
-const workerRow = { userId: "u1", fullName: "Олена Коваль", takes: 4, returns: 3, onHands: 1, overdue: 0, damagedReturns: 0, averageHoldHours: 1, debtCount: 0, debtAmount: 0, lastActionAt: null };
+const workerRow = {
+  userId: "u1",
+  fullName: "Олена Коваль",
+  takes: 4,
+  returns: 3,
+  onHands: 1,
+  overdue: 0,
+  damagedReturns: 0,
+  averageHoldHours: 1,
+  debtCount: 0,
+  debtAmount: 0,
+  lastActionAt: null,
+};
 
 describe("Огляд", () => {
   beforeEach(() => {
@@ -68,16 +94,41 @@ describe("Огляд", () => {
           ? company
           : path.startsWith("statistics/events")
             ? events
-          : path.startsWith("statistics/locations")
-            ? [{ locationId: "l1", name: "Склад", takes: 3, returns: 2, onHands: 1, overdue: 0, damagedReturns: 0, averageHoldHours: 2 }]
-            : path.startsWith("statistics/workers/")
-              ? { worker: workerRow, perDay: [] }
-            : path.startsWith("tool-valuations/inventory")
-              ? { totalValue: 12345, toolCount: 5 }
-            : path.startsWith("statistics/workers")
-              ? [{ userId: "u1", fullName: "Олена Коваль", takes: 4, returns: 3, onHands: 1, overdue: 0, damagedReturns: 0, averageHoldHours: 1, debtCount: 0, debtAmount: 0, lastActionAt: null }]
-              : { totalVehicles: 2, assignedVehicles: 1 }
-      )
+            : path.startsWith("statistics/locations")
+              ? [
+                  {
+                    locationId: "l1",
+                    name: "Склад",
+                    takes: 3,
+                    returns: 2,
+                    onHands: 1,
+                    overdue: 0,
+                    damagedReturns: 0,
+                    averageHoldHours: 2,
+                  },
+                ]
+              : path.startsWith("statistics/workers/")
+                ? { worker: workerRow, perDay: [] }
+                : path.startsWith("tool-valuations/inventory")
+                  ? { totalValue: 12345, toolCount: 5 }
+                  : path.startsWith("statistics/workers")
+                    ? [
+                        {
+                          userId: "u1",
+                          fullName: "Олена Коваль",
+                          takes: 4,
+                          returns: 3,
+                          onHands: 1,
+                          overdue: 0,
+                          damagedReturns: 0,
+                          averageHoldHours: 1,
+                          debtCount: 0,
+                          debtAmount: 0,
+                          lastActionAt: null,
+                        },
+                      ]
+                    : { totalVehicles: 2, assignedVehicles: 1 },
+      ),
     );
   });
 
@@ -109,7 +160,9 @@ describe("Огляд", () => {
     expect(await screen.findByText("Видач за період")).toBeInTheDocument();
     expect(screen.queryByText("Інструментів")).toBeNull();
     expect(screen.queryByText("На руках зараз")).toBeNull();
-    expect(getResource).toHaveBeenCalledWith(expect.stringMatching(/^statistics\/company\?from=\d{4}-\d{2}-\d{2}&to=/));
+    expect(getResource).toHaveBeenCalledWith(
+      expect.stringMatching(/^statistics\/company\?from=\d{4}-\d{2}-\d{2}&to=/),
+    );
   });
 
   it("показує об'єкти й картку працівника", async () => {
@@ -145,7 +198,9 @@ describe("Огляд", () => {
 
   it("помилку зведення автопарку показує як помилку, а не нулі «усе гаразд»", async () => {
     getResource.mockImplementation((path) =>
-      path === "fleet-stats" ? Promise.reject(new Error("500")) : Promise.resolve(/workers|events/.test(path) ? [] : company)
+      path === "fleet-stats"
+        ? Promise.reject(new Error("500"))
+        : Promise.resolve(/workers|events/.test(path) ? [] : company),
     );
 
     renderDashboard();
@@ -160,7 +215,7 @@ describe("Огляд", () => {
     getResource.mockImplementation((path) =>
       path === "statistics/company"
         ? Promise.reject(new Error("500"))
-        : Promise.resolve(/workers|events/.test(path) ? [] : { totalValue: 0 })
+        : Promise.resolve(/workers|events/.test(path) ? [] : { totalValue: 0 }),
     );
 
     renderDashboard();

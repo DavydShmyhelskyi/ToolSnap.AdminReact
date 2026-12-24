@@ -15,8 +15,7 @@ const MIME_BY_EXTENSION = {
   bmp: "image/bmp",
 };
 
-const mimeFromName = (name = "") =>
-  MIME_BY_EXTENSION[name.split(".").pop()?.toLowerCase()] ?? "image/jpeg";
+const mimeFromName = (name = "") => MIME_BY_EXTENSION[name.split(".").pop()?.toLowerCase()] ?? "image/jpeg";
 
 // Адреса blob живе, доки фото на екрані.
 const useObjectUrl = (blob) => {
@@ -97,7 +96,8 @@ export const AuthImage = ({
     );
   }
 
-  if (!url) return <Skeleton ref={ref} variant="rectangular" height={height} sx={{ borderRadius: `${radius}px` }} />;
+  if (!url)
+    return <Skeleton ref={ref} variant="rectangular" height={height} sx={{ borderRadius: `${radius}px` }} />;
 
   return (
     <Box

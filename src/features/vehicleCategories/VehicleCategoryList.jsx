@@ -62,7 +62,12 @@ const filters = [
 ];
 
 export const VehicleCategoryList = () => (
-  <List pagination={<ListPagination />} actions={<VehicleCategoryListActions />} filters={filters} title={tr("VehicleCategoryList.katehorii_tekhniky")}>
+  <List
+    pagination={<ListPagination />}
+    actions={<VehicleCategoryListActions />}
+    filters={filters}
+    title={tr("VehicleCategoryList.katehorii_tekhniky")}
+  >
     <AutoHideAlert severity="info" sx={{ mb: 2 }}>
       {tr("VehicleCategoryList.dorozhnia_tekhnika_miriaietsia_kilometramy")}
     </AutoHideAlert>

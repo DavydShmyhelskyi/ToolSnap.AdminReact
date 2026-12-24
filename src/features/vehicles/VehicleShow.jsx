@@ -35,7 +35,11 @@ const BIG_PAGE = { pagination: { page: 1, perPage: 5000 } };
 
 const VehicleShowActions = () => {
   const { permissions } = usePermissions();
-  return <TopToolbar>{hasAccess(permissions, "catalog") && <EditButton label={tr("VehicleShow.redahuvaty")} />}</TopToolbar>;
+  return (
+    <TopToolbar>
+      {hasAccess(permissions, "catalog") && <EditButton label={tr("VehicleShow.redahuvaty")} />}
+    </TopToolbar>
+  );
 };
 
 /**
@@ -107,9 +111,7 @@ const useVehicleHistory = (vehicleId) => {
       .filter((c) => c.tractorVehicleId === vehicleId || c.trailerVehicleId === vehicleId)
       .forEach((coupling) => {
         const isTractor = coupling.tractorVehicleId === vehicleId;
-        const partner = vehicleById.get(
-          isTractor ? coupling.trailerVehicleId : coupling.tractorVehicleId
-        );
+        const partner = vehicleById.get(isTractor ? coupling.trailerVehicleId : coupling.tractorVehicleId);
 
         rows.push({
           key: `coupling-${coupling.id}`,
@@ -173,7 +175,18 @@ const useVehicleHistory = (vehicleId) => {
       .filter((row) => row.at)
       .sort((a, b) => new Date(b.at) - new Date(a.at))
       .map((row) => ({ ...row, hasPoint: Boolean(row.location) }));
-  }, [assignments, transfers, couplings, maintenance, fuelLogs, locations, users, vehicles, vehicleId, translate]);
+  }, [
+    assignments,
+    transfers,
+    couplings,
+    maintenance,
+    fuelLogs,
+    locations,
+    users,
+    vehicles,
+    vehicleId,
+    translate,
+  ]);
 
   return events;
 };
@@ -253,9 +266,7 @@ const VehicleTrace = () => {
           </Typography>
 
           <Typography variant="body2" color="text.secondary">
-            {[model?.title, category?.title, record.vin, record.yearMade]
-              .filter(Boolean)
-              .join(" · ") || "—"}
+            {[model?.title, category?.title, record.vin, record.yearMade].filter(Boolean).join(" · ") || "—"}
           </Typography>
 
           <Box sx={{ display: "flex", gap: 0.75, flexWrap: "wrap" }}>
@@ -356,9 +367,7 @@ const VehicleTrace = () => {
     <TraceLayout
       header={header}
       map={map}
-      history={
-        <HistoryTimeline events={events} selectedKey={selectedKey} onSelect={setSelectedKey} />
-      }
+      history={<HistoryTimeline events={events} selectedKey={selectedKey} onSelect={setSelectedKey} />}
     />
   );
 };

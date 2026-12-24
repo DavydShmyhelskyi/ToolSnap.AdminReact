@@ -13,7 +13,8 @@ import { dateLocale, tr } from "../../i18n";
 
 // Карта важка, а вкладка відкривається першою: вантажимо її окремо.
 const LocationMapView = lazy(() =>
-  import("../locations/LocationMap").then((m) => ({ default: m.LocationMapView })));
+  import("../locations/LocationMap").then((m) => ({ default: m.LocationMapView })),
+);
 
 const money = (value) => `${Math.round(value).toLocaleString(dateLocale())} ₴`;
 const compact = (value) => new Intl.NumberFormat(dateLocale(), { notation: "compact" }).format(value);
@@ -27,16 +28,26 @@ const lastWeeks = () => {
 };
 
 const shortDay = (iso) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", timeZone: "UTC" });
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString(dateLocale(), {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
 const monthName = (iso, month) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString(dateLocale(), { month, timeZone: "UTC" });
 
-const EVENT_TEXT = { take: "charts.event_take", return: "charts.event_return", damage: "charts.event_damage" };
+const EVENT_TEXT = {
+  take: "charts.event_take",
+  return: "charts.event_return",
+  damage: "charts.event_damage",
+};
 
 const EventFeed = ({ query }) => (
   <Card sx={{ height: "100%" }}>
     <CardContent>
-      <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, mb: 1.5 }}>{tr("charts.events")}</Typography>
+      <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, mb: 1.5 }}>
+        {tr("charts.events")}
+      </Typography>
       {query.isError ? (
         <Typography color="text.secondary">{tr("Dashboard.ne_vdalosia_zavantazhyty_onovit")}</Typography>
       ) : !query.data ? (
@@ -46,7 +57,11 @@ const EventFeed = ({ query }) => (
       ) : (
         <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0, display: "grid", gap: 1.5 }}>
           {query.data.map((e) => (
-            <Box component="li" key={`${e.assignmentId}-${e.kind}`} sx={{ display: "flex", gap: 1.5, alignItems: "center" }}>
+            <Box
+              component="li"
+              key={`${e.assignmentId}-${e.kind}`}
+              sx={{ display: "flex", gap: 1.5, alignItems: "center" }}
+            >
               <Thumb id={e.toolId} size={40} />
               <Box sx={{ minWidth: 0 }}>
                 <Typography variant="body2" noWrap>
@@ -90,11 +105,17 @@ export const MainCharts = ({ visiting = false, summary, fleet, fleetLoading, fle
   }));
   const states = summary.data?.states;
   const stateRows = [
-    ["free", "charts.state_free"], ["onHands", "charts.state_on_hands"], ["rented", "charts.state_rented"],
-    ["service", "charts.state_service"], ["lost", "charts.state_lost"], ["writtenOff", "charts.state_written_off"],
+    ["free", "charts.state_free"],
+    ["onHands", "charts.state_on_hands"],
+    ["rented", "charts.state_rented"],
+    ["service", "charts.state_service"],
+    ["lost", "charts.state_lost"],
+    ["writtenOff", "charts.state_written_off"],
   ].map(([key, label]) => ({ label: tr(label), value: states?.[key] ?? 0 }));
   const fuel = (fleet?.fuelByMonth ?? []).map((m) => ({
-    tick: monthName(m.month, "short"), label: monthName(m.month, "long"), values: { takes: m.amount },
+    tick: monthName(m.month, "short"),
+    label: monthName(m.month, "long"),
+    values: { takes: m.amount },
   }));
   const debtors = (workers.data ?? [])
     .filter((w) => w.debtAmount > 0)
@@ -103,24 +124,37 @@ export const MainCharts = ({ visiting = false, summary, fleet, fleetLoading, fle
     .map((w) => ({ label: w.fullName, value: w.debtAmount }));
 
   return (
-    <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "repeat(12, minmax(0, 1fr))" } }}>
+    <Box
+      sx={{
+        display: "grid",
+        gap: 2,
+        gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "repeat(12, minmax(0, 1fr))" },
+      }}
+    >
       <Box sx={{ gridColumn: { lg: "span 8" } }}>
         <ChartCard
-          title={tr("charts.movement")} hint={tr("charts.movement_hint")}
-          loading={company.isPending} error={company.isError}
+          title={tr("charts.movement")}
+          hint={tr("charts.movement_hint")}
+          loading={company.isPending}
+          error={company.isError}
           empty={weeks.every((w) => !w.values.takes && !w.values.returns) && tr("charts.no_movement")}
           columns={[tr("charts.week"), tr("StatisticsTabs.vydano"), tr("StatisticsTabs.povernuto")]}
           rows={weeks.map((w) => [w.tick, w.values.takes, w.values.returns])}
         >
-          <ColumnChart data={weeks} series={[
-            { key: "takes", label: tr("StatisticsTabs.vydano") },
-            { key: "returns", label: tr("StatisticsTabs.povernuto") },
-          ]} />
+          <ColumnChart
+            data={weeks}
+            series={[
+              { key: "takes", label: tr("StatisticsTabs.vydano") },
+              { key: "returns", label: tr("StatisticsTabs.povernuto") },
+            ]}
+          />
         </ChartCard>
       </Box>
       <Box sx={{ gridColumn: { lg: "span 4" } }}>
         <ChartCard
-          title={tr("charts.states")} loading={summary.isLoading} error={summary.isError}
+          title={tr("charts.states")}
+          loading={summary.isLoading}
+          error={summary.isError}
           empty={!summary.data?.toolsTotal && tr("charts.no_tools")}
           columns={[tr("StatusChips.stan"), tr("Dashboard.instrumentiv")]}
           rows={stateRows.map((r) => [r.label, r.value])}
@@ -130,37 +164,58 @@ export const MainCharts = ({ visiting = false, summary, fleet, fleetLoading, fle
       </Box>
       <Box sx={{ gridColumn: { lg: "span 6" } }}>
         <ChartCard
-          title={tr("charts.fuel")} hint={tr("charts.fuel_hint")} loading={fleetLoading} error={fleetError}
+          title={tr("charts.fuel")}
+          hint={tr("charts.fuel_hint")}
+          loading={fleetLoading}
+          error={fleetError}
           empty={fuel.every((m) => !m.values.takes) && tr("charts.no_fuel")}
           columns={[tr("charts.month"), tr("charts.amount")]}
           rows={fuel.map((m) => [m.label, money(m.values.takes)])}
         >
-          <ColumnChart data={fuel} series={[{ key: "takes", label: tr("charts.fuel") }]} format={money} axis={compact} />
+          <ColumnChart
+            data={fuel}
+            series={[{ key: "takes", label: tr("charts.fuel") }]}
+            format={money}
+            axis={compact}
+          />
         </ChartCard>
       </Box>
-      {!visiting && <>
-      <Box sx={{ gridColumn: { lg: "span 6" } }}>
-        <ChartCard
-          title={tr("charts.debtors")} hint={tr("charts.debtors_hint")} loading={workers.isPending} error={workers.isError}
-          empty={debtors.length === 0 && tr("charts.no_debts")}
-          columns={[tr("StatisticsTabs.pratsivnyk"), tr("StatisticsTabs.borh")]}
-          rows={debtors.map((d) => [d.label, money(d.value)])}
-        >
-          <BarList rows={debtors} format={money} />
-        </ChartCard>
-      </Box>
-      <Box sx={{ gridColumn: { lg: "span 7" } }}>
-        <Card sx={{ height: "100%" }}>
-          <CardContent>
-            <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, mb: 1.5 }}>{tr("charts.places")}</Typography>
-            <Suspense fallback={<Skeleton variant="rounded" height={380} />}>
-              <LocationMapView locations={places.data?.filter((p) => p.isActive !== false)} height={380} mb={0} />
-            </Suspense>
-          </CardContent>
-        </Card>
-      </Box>
-      <Box sx={{ gridColumn: { lg: "span 5" } }}><EventFeed query={events} /></Box>
-      </>}
+      {!visiting && (
+        <>
+          <Box sx={{ gridColumn: { lg: "span 6" } }}>
+            <ChartCard
+              title={tr("charts.debtors")}
+              hint={tr("charts.debtors_hint")}
+              loading={workers.isPending}
+              error={workers.isError}
+              empty={debtors.length === 0 && tr("charts.no_debts")}
+              columns={[tr("StatisticsTabs.pratsivnyk"), tr("StatisticsTabs.borh")]}
+              rows={debtors.map((d) => [d.label, money(d.value)])}
+            >
+              <BarList rows={debtors} format={money} />
+            </ChartCard>
+          </Box>
+          <Box sx={{ gridColumn: { lg: "span 7" } }}>
+            <Card sx={{ height: "100%" }}>
+              <CardContent>
+                <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, mb: 1.5 }}>
+                  {tr("charts.places")}
+                </Typography>
+                <Suspense fallback={<Skeleton variant="rounded" height={380} />}>
+                  <LocationMapView
+                    locations={places.data?.filter((p) => p.isActive !== false)}
+                    height={380}
+                    mb={0}
+                  />
+                </Suspense>
+              </CardContent>
+            </Card>
+          </Box>
+          <Box sx={{ gridColumn: { lg: "span 5" } }}>
+            <EventFeed query={events} />
+          </Box>
+        </>
+      )}
     </Box>
   );
 };

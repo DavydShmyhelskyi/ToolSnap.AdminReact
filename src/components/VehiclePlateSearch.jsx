@@ -13,7 +13,7 @@ const VehicleCard = ({ vehicle, onSelect }) => {
   const { data: category } = useGetOne(
     "vehicle-categories",
     { id: vehicle.vehicleCategoryId },
-    { enabled: Boolean(vehicle.vehicleCategoryId) }
+    { enabled: Boolean(vehicle.vehicleCategoryId) },
   );
 
   return (
@@ -48,7 +48,7 @@ export const VehiclePlateSearch = ({ onSelect, label = tr("VehiclePlateSearch.no
   const { data, isLoading, error } = useGetList(
     "vehicles/search",
     { pagination: { page: 1, perPage: 20 }, filter: { plate: query.trim() } },
-    { enabled }
+    { enabled },
   );
 
   return (

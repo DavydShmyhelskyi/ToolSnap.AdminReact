@@ -2,7 +2,18 @@ import { useState } from "react";
 import { Title, useDataProvider, useNotify, usePermissions } from "react-admin";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Alert, Box, Button, Card, CardContent, Checkbox, FormControlLabel, MenuItem, TextField, Typography } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Checkbox,
+  FormControlLabel,
+  MenuItem,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { isAppDeveloper } from "../../utils/roles";
 import { QueryState } from "../../components/QueryState";
 import { developerCompany } from "../developer/company";
@@ -11,7 +22,11 @@ import { prettyTitle } from "../../utils/names";
 
 const SIDES = ["front", "back", "left", "right"];
 const RULE_SIDES = [...SIDES, "dashboard"];
-const GRID = { display: "grid", gap: 1.5, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))" };
+const GRID = {
+  display: "grid",
+  gap: 1.5,
+  gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 420px), 1fr))",
+};
 
 // Те, що телефон малює, доки компанія нічого не вибрала (genericToolOutline і
 // genericVehicleOutline у застосунку, «Загальний» і «Загальна рамка» в бібліотеці).
@@ -21,9 +36,22 @@ const GENERIC = {
 };
 
 const Preview = ({ path, label, muted }) => (
-  <Box component="svg" viewBox="0 0 100 60" role="img" aria-label={label ?? tr("contours.preview")}
-    sx={{ width: 84, height: 50, flexShrink: 0, color: muted ? "text.secondary" : "primary.main",
-      border: 1, borderColor: "divider", borderRadius: 1, bgcolor: "background.paper" }}>
+  <Box
+    component="svg"
+    viewBox="0 0 100 60"
+    role="img"
+    aria-label={label ?? tr("contours.preview")}
+    sx={{
+      width: 84,
+      height: 50,
+      flexShrink: 0,
+      color: muted ? "text.secondary" : "primary.main",
+      border: 1,
+      borderColor: "divider",
+      borderRadius: 1,
+      bgcolor: "background.paper",
+    }}
+  >
     {path && <path d={path} fill="none" stroke="currentColor" strokeWidth="1.4" />}
   </Box>
 );
@@ -38,18 +66,33 @@ const Picker = ({ label, kind, value, fallback, options, onChange }) => {
     : tr("contours.default");
   return (
     <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1.5, rowGap: 0.5 }}>
-      <Typography variant="body2" sx={{ flex: "1 1 96px", minWidth: 0, fontWeight: 600, overflowWrap: "anywhere" }}>
+      <Typography
+        variant="body2"
+        sx={{ flex: "1 1 96px", minWidth: 0, fontWeight: 600, overflowWrap: "anywhere" }}
+      >
         {label}
       </Typography>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, flex: "0 1 auto" }}>
-        <TextField select size="small" sx={{ width: 244, "& .MuiSelect-select": { fontSize: 13 } }} value={chosen ? value : ""}
+        <TextField
+          select
+          size="small"
+          sx={{ width: 244, "& .MuiSelect-select": { fontSize: 13 } }}
+          value={chosen ? value : ""}
           onChange={(e) => onChange(e.target.value || null)}
-          slotProps={{ select: { displayEmpty: true, SelectDisplayProps: { "aria-label": label } } }}>
+          slotProps={{ select: { displayEmpty: true, SelectDisplayProps: { "aria-label": label } } }}
+        >
           <MenuItem value="">{standardName}</MenuItem>
-          {options.map((c) => <MenuItem key={c.id} value={c.id}>{dictName(c.id, c.title)}</MenuItem>)}
+          {options.map((c) => (
+            <MenuItem key={c.id} value={c.id}>
+              {dictName(c.id, c.title)}
+            </MenuItem>
+          ))}
         </TextField>
-        <Preview path={chosen?.path ?? standard?.path ?? GENERIC[kind]} muted={!chosen}
-          label={`${label}: ${chosen ? dictName(chosen.id, chosen.title) : standardName}`} />
+        <Preview
+          path={chosen?.path ?? standard?.path ?? GENERIC[kind]}
+          muted={!chosen}
+          label={`${label}: ${chosen ? dictName(chosen.id, chosen.title) : standardName}`}
+        />
       </Box>
     </Box>
   );
@@ -67,7 +110,9 @@ const Gallery = ({ contours, onRemove }) => (
           <Preview path={c.path} label={contourTitle(c)} />
           <Typography variant="body2">{contourTitle(c)}</Typography>
           {onRemove && (
-            <Button size="small" color="error" onClick={() => onRemove(c.id)}>{tr("contours.remove")}</Button>
+            <Button size="small" color="error" onClick={() => onRemove(c.id)}>
+              {tr("contours.remove")}
+            </Button>
           )}
         </CardContent>
       </Card>
@@ -91,27 +136,54 @@ const Library = ({ set, reload }) => {
   return (
     <Box sx={{ display: "grid", gap: 2 }}>
       <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
-        <TextField select size="small" label={tr("contours.kind")} value={draft.kind}
-          onChange={(e) => setDraft({ ...draft, kind: e.target.value, side: e.target.value === "tool" ? "any" : "front" })}>
+        <TextField
+          select
+          size="small"
+          label={tr("contours.kind")}
+          value={draft.kind}
+          onChange={(e) =>
+            setDraft({ ...draft, kind: e.target.value, side: e.target.value === "tool" ? "any" : "front" })
+          }
+        >
           <MenuItem value="tool">{tr("damage.tool")}</MenuItem>
           <MenuItem value="vehicle">{tr("damage.vehicle")}</MenuItem>
         </TextField>
         {draft.kind === "vehicle" && (
-          <TextField select size="small" label={tr("contours.side")} value={draft.side}
-            onChange={(e) => setDraft({ ...draft, side: e.target.value })}>
-            {SIDES.map((s) => <MenuItem key={s} value={s}>{tr(`contours.side.${s}`)}</MenuItem>)}
+          <TextField
+            select
+            size="small"
+            label={tr("contours.side")}
+            value={draft.side}
+            onChange={(e) => setDraft({ ...draft, side: e.target.value })}
+          >
+            {SIDES.map((s) => (
+              <MenuItem key={s} value={s}>
+                {tr(`contours.side.${s}`)}
+              </MenuItem>
+            ))}
           </TextField>
         )}
-        <TextField size="small" label={tr("contours.name")} value={draft.title}
-          onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
-        <TextField size="small" sx={{ minWidth: 300 }} label={tr("contours.path")} value={draft.path}
-          onChange={(e) => setDraft({ ...draft, path: e.target.value })} helperText={tr("contours.path_hint")} />
+        <TextField
+          size="small"
+          label={tr("contours.name")}
+          value={draft.title}
+          onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+        />
+        <TextField
+          size="small"
+          sx={{ minWidth: 300 }}
+          label={tr("contours.path")}
+          value={draft.path}
+          onChange={(e) => setDraft({ ...draft, path: e.target.value })}
+          helperText={tr("contours.path_hint")}
+        />
         <Preview path={draft.path} />
         <Button variant="contained" onClick={add} disabled={!draft.title.trim() || !draft.path.trim()}>
           {tr("contours.add")}
         </Button>
       </Box>
-      <Gallery contours={set.contours}
+      <Gallery
+        contours={set.contours}
         onRemove={async (id) => {
           try {
             await dataProvider.deleteAction(`contours/${id}`);
@@ -119,7 +191,8 @@ const Library = ({ set, reload }) => {
           } catch (error) {
             notify(error.message, { type: "error" });
           }
-        }} />
+        }}
+      />
     </Box>
   );
 };
@@ -142,8 +215,8 @@ const Company = ({ set, reload }) => {
   };
 
   const requiredSides = (category) =>
-    set.rules.find((r) => r.vehicleCategoryId === category.id)?.sides
-      ?? (category.usageUnit === "None" ? SIDES : RULE_SIDES);
+    set.rules.find((r) => r.vehicleCategoryId === category.id)?.sides ??
+    (category.usageUnit === "None" ? SIDES : RULE_SIDES);
 
   // Вибране компанією й типове (isDefault) сервер віддає одним списком.
   const pick = (match) => {
@@ -156,10 +229,32 @@ const Company = ({ set, reload }) => {
 
   return (
     <Box sx={{ display: "grid", gap: 4 }}>
-      <Alert severity="info" sx={{ flexWrap: { xs: "wrap", sm: "nowrap" }, "& .MuiAlert-message": { flex: 1, minWidth: 0 },
-        "& .MuiAlert-action": { flexBasis: { xs: "100%", sm: "auto" }, ml: { sm: "auto" }, pl: { xs: 3, sm: 2 } } }}
+      <Alert
+        severity="info"
+        sx={{
+          flexWrap: { xs: "wrap", sm: "nowrap" },
+          "& .MuiAlert-message": { flex: 1, minWidth: 0 },
+          "& .MuiAlert-action": {
+            flexBasis: { xs: "100%", sm: "auto" },
+            ml: { sm: "auto" },
+            pl: { xs: 3, sm: 2 },
+          },
+        }}
         // Гостю компанії її запити недоступні.
-        action={!developerCompany() && <Button component={Link} to="/requests" color="inherit" size="small" sx={{ whiteSpace: "nowrap" }}>{tr("requests.title")}</Button>}>
+        action={
+          !developerCompany() && (
+            <Button
+              component={Link}
+              to="/requests"
+              color="inherit"
+              size="small"
+              sx={{ whiteSpace: "nowrap" }}
+            >
+              {tr("requests.title")}
+            </Button>
+          )
+        }
+      >
         {tr("contours.hint")}
       </Alert>
 
@@ -169,10 +264,13 @@ const Company = ({ set, reload }) => {
           {(toolTypes.data ?? []).map((type) => (
             <Card key={type.id}>
               <CardContent>
-                <Picker kind="tool" label={prettyTitle(dictName(type.id, type.title))}
+                <Picker
+                  kind="tool"
+                  label={prettyTitle(dictName(type.id, type.title))}
                   options={set.contours.filter((c) => c.kind === "tool")}
                   {...pick((c) => c.toolTypeId === type.id)}
-                  onChange={(contourId) => put(`contours/tool-types/${type.id}`, { contourId })} />
+                  onChange={(contourId) => put(`contours/tool-types/${type.id}`, { contourId })}
+                />
               </CardContent>
             </Card>
           ))}
@@ -188,25 +286,42 @@ const Company = ({ set, reload }) => {
             return (
               <Card key={category.id} component="article" aria-label={name}>
                 <CardContent sx={{ display: "grid", gap: 1.5 }}>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{name}</Typography>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                    {name}
+                  </Typography>
                   {SIDES.map((side) => (
-                    <Picker key={side} kind="vehicle" label={tr(`contours.side.${side}`)}
+                    <Picker
+                      key={side}
+                      kind="vehicle"
+                      label={tr(`contours.side.${side}`)}
                       options={set.contours.filter((c) => c.kind === "vehicle" && c.side === side)}
                       {...pick((c) => c.vehicleCategoryId === category.id && c.side === side)}
                       onChange={(contourId) =>
-                        put(`contours/vehicle-categories/${category.id}`, { contours: { [side]: contourId } })} />
+                        put(`contours/vehicle-categories/${category.id}`, { contours: { [side]: contourId } })
+                      }
+                    />
                   ))}
                   <Box>
-                    <Typography variant="body2" color="text.secondary">{tr("contours.required")}</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {tr("contours.required")}
+                    </Typography>
                     <Box sx={{ display: "flex", flexWrap: "wrap" }}>
                       {RULE_SIDES.map((side) => (
-                        <FormControlLabel key={side} label={tr(`contours.side.${side}`)}
+                        <FormControlLabel
+                          key={side}
+                          label={tr(`contours.side.${side}`)}
                           control={
-                            <Checkbox size="small" checked={rule.includes(side)}
-                              onChange={(e) => put(`contours/vehicle-categories/${category.id}`, {
-                                sides: e.target.checked ? [...rule, side] : rule.filter((x) => x !== side),
-                              })} />
-                          } />
+                            <Checkbox
+                              size="small"
+                              checked={rule.includes(side)}
+                              onChange={(e) =>
+                                put(`contours/vehicle-categories/${category.id}`, {
+                                  sides: e.target.checked ? [...rule, side] : rule.filter((x) => x !== side),
+                                })
+                              }
+                            />
+                          }
+                        />
                       ))}
                     </Box>
                   </Box>
@@ -235,9 +350,11 @@ export const ContoursPage = () => {
       <Title title={tr("contours.title")} />
       <QueryState query={set} />
       {set.data?.contours &&
-        (isAppDeveloper(permissions)
-          ? <Library set={set.data} reload={set.refetch} />
-          : <Company set={set.data} reload={set.refetch} />)}
+        (isAppDeveloper(permissions) ? (
+          <Library set={set.data} reload={set.refetch} />
+        ) : (
+          <Company set={set.data} reload={set.refetch} />
+        ))}
     </Box>
   );
 };

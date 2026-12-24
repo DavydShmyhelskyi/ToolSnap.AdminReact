@@ -29,13 +29,18 @@ const RowNumberField = () => {
   const record = useRecordContext();
   const { data } = useListContext();
   if (!record || !data) return null;
-  const index = data.findIndex(r => r.id === record.id);
+  const index = data.findIndex((r) => r.id === record.id);
   return <span>{index + 1}</span>;
 };
 RowNumberField.defaultProps = { label: "#" };
 
 export const PhotoSessionList = () => (
-  <List pagination={<ListPagination />} actions={<PhotoSessionListActions />} sort={{ field: "createdAt", order: "DESC" }} title={tr("PhotoSessionList.sesii_ziomky")}>
+  <List
+    pagination={<ListPagination />}
+    actions={<PhotoSessionListActions />}
+    sort={{ field: "createdAt", order: "DESC" }}
+    title={tr("PhotoSessionList.sesii_ziomky")}
+  >
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <FunctionField

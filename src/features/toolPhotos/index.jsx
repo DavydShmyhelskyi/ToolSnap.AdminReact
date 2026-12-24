@@ -4,10 +4,5 @@ import { ToolPhotoEdit } from "./ToolPhotoEdit";
 import { ToolPhotoCreate } from "./ToolPhotoCreate";
 
 export const ToolPhotoResource = () => (
-  <Resource
-    name="tool-photos"
-    list={ToolPhotoList}
-    edit={ToolPhotoEdit}
-    create={ToolPhotoCreate}
-  />
+  <Resource name="tool-photos" list={ToolPhotoList} edit={ToolPhotoEdit} create={ToolPhotoCreate} />
 );

@@ -1,6 +1,13 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { SelectInput, required, useDataProvider, useGetList, usePermissions, useRecordContext } from "react-admin";
+import {
+  SelectInput,
+  required,
+  useDataProvider,
+  useGetList,
+  usePermissions,
+  useRecordContext,
+} from "react-admin";
 import { developerCompany } from "../features/developer/company";
 import { MODULES, useModules } from "../features/modules/useModules";
 import { hasAccess } from "../utils/roles";
@@ -39,10 +46,15 @@ const useRented = (toolId) => {
   const { data, isLoading } = useQuery({
     queryKey: ["rentals", "open"],
     queryFn: () => dataProvider.getResource("rentals?status=open"),
-    enabled: isEnabled(MODULES.toolRental) && hasAccess(permissions, "people") && (!guest || Boolean(guest.permissions["work.rentals"])),
+    enabled:
+      isEnabled(MODULES.toolRental) &&
+      hasAccess(permissions, "people") &&
+      (!guest || Boolean(guest.permissions["work.rentals"])),
     staleTime: 60_000,
   });
-  const rented = (data ?? []).some((rental) => rental.items.some((item) => item.toolId === toolId && !item.returnedAt));
+  const rented = (data ?? []).some((rental) =>
+    rental.items.some((item) => item.toolId === toolId && !item.returnedAt),
+  );
   return { rented, isLoading };
 };
 

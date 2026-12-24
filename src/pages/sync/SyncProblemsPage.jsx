@@ -69,7 +69,11 @@ export const SyncProblemsPage = () => {
 
       <QueryState query={query} />
       {!isPending && !error && data.length === 0 && (
-        <EmptyState icon={TaskAltRoundedIcon} title={tr("SyncProblemsPage.usi_dii_proishly")} hint={tr("empty.sync")} />
+        <EmptyState
+          icon={TaskAltRoundedIcon}
+          title={tr("SyncProblemsPage.usi_dii_proishly")}
+          hint={tr("empty.sync")}
+        />
       )}
 
       {data.length > 0 && (
@@ -83,8 +87,8 @@ export const SyncProblemsPage = () => {
                 <TableCell>{tr("SyncProblemsPage.zrobleno_na_telefoni")}</TableCell>
                 <TableCell>{tr("SyncProblemsPage.otrymano_serverom")}</TableCell>
                 <TableCell>
-              <HiddenLabel id="actions" />
-            </TableCell>
+                  <HiddenLabel id="actions" />
+                </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

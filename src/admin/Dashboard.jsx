@@ -14,12 +14,7 @@ import VisibilityOffRoundedIcon from "@mui/icons-material/VisibilityOffRounded";
 import { EmptyState } from "../components/EmptyState";
 import { developerCompany } from "../features/developer/company";
 import { hasAccess, isAppDeveloper } from "../utils/roles";
-import {
-  CompanyTab,
-  LocationsTab,
-  PeriodBar,
-  WorkersTab,
-} from "../features/statistics/StatisticsTabs";
+import { CompanyTab, LocationsTab, PeriodBar, WorkersTab } from "../features/statistics/StatisticsTabs";
 import { MainCharts } from "../features/statistics/MainCharts";
 import { defaultPeriod } from "../features/statistics/period";
 import { dateLocale, tr } from "../i18n";
@@ -137,7 +132,11 @@ export const Dashboard = () => {
     return (
       <>
         <Title title={tr("Menu.ohliad")} />
-        <EmptyState icon={VisibilityOffRoundedIcon} title={tr("devaccess.no_overview")} hint={tr("devaccess.no_overview_hint")} />
+        <EmptyState
+          icon={VisibilityOffRoundedIcon}
+          title={tr("devaccess.no_overview")}
+          hint={tr("devaccess.no_overview_hint")}
+        />
       </>
     );
   return <CompanyDashboard />;
@@ -187,7 +186,11 @@ const CompanyDashboard = () => {
     ...(canStatistics ? [["tools", "charts.main_tab"]] : []),
     ["fleet", "Dashboard.avtopark"],
     ...(canStatistics
-      ? [["company", "Dashboard.kompaniia"], ["locations", "Dashboard.ob_iekty"], ...(visiting ? [] : [["workers", "Dashboard.pratsivnyky"]])]
+      ? [
+          ["company", "Dashboard.kompaniia"],
+          ["locations", "Dashboard.ob_iekty"],
+          ...(visiting ? [] : [["workers", "Dashboard.pratsivnyky"]]),
+        ]
       : []),
     ...(rentalOn ? [["rentals", "Menu.orenda"]] : []),
     ...(shiftsOn ? [["shifts", "Menu.robochyi_chas"]] : []),
@@ -217,42 +220,45 @@ const CompanyDashboard = () => {
           <Tab key={key} value={key} label={tr(label)} />
         ))}
       </Tabs>
-      {["company", "locations", "workers"].includes(tab) && <PeriodBar period={period} onChange={setPeriod} />}
+      {["company", "locations", "workers"].includes(tab) && (
+        <PeriodBar period={period} onChange={setPeriod} />
+      )}
       {tab === "tools" && (
-          <KpiGrid>
+        <KpiGrid>
+          <KpiCard
+            icon={<BuildRoundedIcon fontSize="small" />}
+            delay={0}
+            label={tr("Dashboard.instrumentiv")}
+            value={toolCount}
+            hint={tr("Dashboard.vilnykh", { v1: summary.data?.states?.free ?? 0 })}
+            to="/tools"
+            loading={summary.isLoading}
+            error={summary.isError}
+          />
+          <KpiCard
+            icon={<AssignmentRoundedIcon fontSize="small" />}
+            delay={70}
+            label={tr("Dashboard.na_rukakh")}
+            value={onHands}
+            hint={tr("Dashboard.nezakryti_vydachi")}
+            to="/tool-assignments"
+            color="info.main"
+            loading={summary.isLoading}
+            error={summary.isError}
+          />
+          <KpiCard
+            icon={<ReportProblemRoundedIcon fontSize="small" />}
+            delay={140}
+            label={tr("Dashboard.prostrochen")}
+            value={overdue}
+            hint={overdue ? tr("Dashboard.potribna_uvaha") : tr("Dashboard.use_v_mezhakh_terminu")}
+            to={hasAccess(permissions, "reports") ? "/overdue-report" : undefined}
+            color={overdue ? "error.main" : "success.main"}
+            loading={summary.isLoading}
+            error={summary.isError}
+          />
+          {canInventory && (
             <KpiCard
-              icon={<BuildRoundedIcon fontSize="small" />}
-              delay={0}
-              label={tr("Dashboard.instrumentiv")}
-              value={toolCount}
-              hint={tr("Dashboard.vilnykh", { v1: summary.data?.states?.free ?? 0 })}
-              to="/tools"
-              loading={summary.isLoading}
-              error={summary.isError}
-            />
-            <KpiCard
-              icon={<AssignmentRoundedIcon fontSize="small" />}
-              delay={70}
-              label={tr("Dashboard.na_rukakh")}
-              value={onHands}
-              hint={tr("Dashboard.nezakryti_vydachi")}
-              to="/tool-assignments"
-              color="info.main"
-              loading={summary.isLoading}
-              error={summary.isError}
-            />
-            <KpiCard
-              icon={<ReportProblemRoundedIcon fontSize="small" />}
-              delay={140}
-              label={tr("Dashboard.prostrochen")}
-              value={overdue}
-              hint={overdue ? tr("Dashboard.potribna_uvaha") : tr("Dashboard.use_v_mezhakh_terminu")}
-              to={hasAccess(permissions, "reports") ? "/overdue-report" : undefined}
-              color={overdue ? "error.main" : "success.main"}
-              loading={summary.isLoading}
-              error={summary.isError}
-            />
-            {canInventory && <KpiCard
               icon={<PaidRoundedIcon fontSize="small" />}
               delay={210}
               label={tr("Dashboard.vartist_inventariu")}
@@ -262,66 +268,73 @@ const CompanyDashboard = () => {
               color="secondary.main"
               loading={inventory.isLoading}
               error={inventory.isError}
-            />}
-          </KpiGrid>
+            />
+          )}
+        </KpiGrid>
       )}
       {tab === "tools" && (
-        <MainCharts visiting={Boolean(visiting)} summary={summary} fleet={fleet} fleetLoading={fleetLoading} fleetError={fleetError} />
+        <MainCharts
+          visiting={Boolean(visiting)}
+          summary={summary}
+          fleet={fleet}
+          fleetLoading={fleetLoading}
+          fleetError={fleetError}
+        />
       )}
       {tab === "fleet" && (
         <KpiGrid>
-            <KpiCard
-              icon={<LocalShippingRoundedIcon fontSize="small" />}
-              delay={0}
-              label={tr("Dashboard.odynyts_tekhniky")}
-              value={fleet?.totalVehicles ?? 0}
-              hint={tr("Dashboard.zakripleno", { v1: fleet?.assignedVehicles ?? 0 })}
-              to="/vehicles"
-              loading={fleetLoading}
-              error={fleetError}
-            />
-            <KpiCard
-              icon={<LocalGasStationRoundedIcon fontSize="small" />}
-              delay={70}
-              label={tr("Dashboard.palne_za_misiats")}
-              value={money(fleet?.fuelCostThisMonth)}
-              hint={
-                fleet?.pendingFuelLogs
-                  ? tr("Dashboard.chekaiut_pidtverdzhennia", { pendingFuelLogs: fleet.pendingFuelLogs })
-                  : tr("Dashboard.usi_zapravky_pidtverdzheno")
-              }
-              to="/fuel-logs"
-              color={fleet?.pendingFuelLogs ? "warning.main" : "info.main"}
-              loading={fleetLoading}
-              error={fleetError}
-            />
-            <KpiCard
-              icon={<DescriptionRoundedIcon fontSize="small" />}
-              delay={140}
-              label={tr("Dashboard.dokumenty")}
-              value={fleet?.expiringDocuments ?? 0}
-              hint={tr("Dashboard.splyvaiut_u_naiblyzhchi_30")}
-              to="/vehicle-documents"
-              color={fleet?.expiringDocuments ? "error.main" : "success.main"}
-              loading={fleetLoading}
-              error={fleetError}
-            />
-            <KpiCard
-              icon={<BuildCircleRoundedIcon fontSize="small" />}
-              delay={210}
-              label={tr("Dashboard.to_na_pidkhodi")}
-              value={fleet?.maintenanceDueSoon ?? 0}
-              hint={
-                fleet?.overdueAssignments
-                  ? tr("Dashboard.prostrochenykh_zakriplen", { overdueAssignments: fleet.overdueAssignments })
-                  : tr("Dashboard.planovykh_robit_u_mezhakh")
-              }
-              to="/vehicle-maintenance"
-              color="secondary.main"
-              loading={fleetLoading}
-              error={fleetError}
-            />
-          </KpiGrid>
+          <KpiCard
+            icon={<LocalShippingRoundedIcon fontSize="small" />}
+            delay={0}
+            label={tr("Dashboard.odynyts_tekhniky")}
+            value={fleet?.totalVehicles ?? 0}
+            hint={tr("Dashboard.zakripleno", { v1: fleet?.assignedVehicles ?? 0 })}
+            to="/vehicles"
+            loading={fleetLoading}
+            error={fleetError}
+          />
+          <KpiCard
+            icon={<LocalGasStationRoundedIcon fontSize="small" />}
+            delay={70}
+            label={tr("Dashboard.palne_za_misiats")}
+            value={money(fleet?.fuelCostThisMonth)}
+            hint={
+              fleet?.pendingFuelLogs
+                ? tr("Dashboard.chekaiut_pidtverdzhennia", { pendingFuelLogs: fleet.pendingFuelLogs })
+                : tr("Dashboard.usi_zapravky_pidtverdzheno")
+            }
+            to="/fuel-logs"
+            color={fleet?.pendingFuelLogs ? "warning.main" : "info.main"}
+            loading={fleetLoading}
+            error={fleetError}
+          />
+          <KpiCard
+            icon={<DescriptionRoundedIcon fontSize="small" />}
+            delay={140}
+            label={tr("Dashboard.dokumenty")}
+            value={fleet?.expiringDocuments ?? 0}
+            hint={tr("Dashboard.splyvaiut_u_naiblyzhchi_30")}
+            to="/vehicle-documents"
+            color={fleet?.expiringDocuments ? "error.main" : "success.main"}
+            loading={fleetLoading}
+            error={fleetError}
+          />
+          <KpiCard
+            icon={<BuildCircleRoundedIcon fontSize="small" />}
+            delay={210}
+            label={tr("Dashboard.to_na_pidkhodi")}
+            value={fleet?.maintenanceDueSoon ?? 0}
+            hint={
+              fleet?.overdueAssignments
+                ? tr("Dashboard.prostrochenykh_zakriplen", { overdueAssignments: fleet.overdueAssignments })
+                : tr("Dashboard.planovykh_robit_u_mezhakh")
+            }
+            to="/vehicle-maintenance"
+            color="secondary.main"
+            loading={fleetLoading}
+            error={fleetError}
+          />
+        </KpiGrid>
       )}
       {tab === "company" && <CompanyTab period={period} />}
       {tab === "locations" && <LocationsTab period={period} />}

@@ -14,7 +14,7 @@ const loadBook = async (buffer) => {
 const filled = async (rows, edit) => {
   const workbook = await loadBook(await buildTemplate(toolsSchema, limits));
   const sheet = workbook.getWorksheet("Дані");
-  rows.forEach((values, index) => sheet.getRow(index + 3).values = values);
+  rows.forEach((values, index) => (sheet.getRow(index + 3).values = values));
   edit?.(sheet);
   return workbook.xlsx.writeBuffer();
 };
@@ -90,10 +90,14 @@ describe("читання файлу", () => {
     const empty = await filled([]);
     const many = await filled(Array.from({ length: 6 }, () => ["дриль", "доступний"]));
 
-    expect((await readWorkbook(await missing.xlsx.writeBuffer(), toolsSchema, limits)).problem).toContain("«Статус»");
+    expect((await readWorkbook(await missing.xlsx.writeBuffer(), toolsSchema, limits)).problem).toContain(
+      "«Статус»",
+    );
     expect((await readWorkbook(empty, toolsSchema, limits)).problem).toContain("немає рядків");
     expect((await readWorkbook(many, toolsSchema, limits)).problem).toContain("не більше 5");
-    expect((await readWorkbook(new Uint8Array([1, 2, 3]).buffer, toolsSchema, limits)).problem).toContain("Не вдалося прочитати");
+    expect((await readWorkbook(new Uint8Array([1, 2, 3]).buffer, toolsSchema, limits)).problem).toContain(
+      "Не вдалося прочитати",
+    );
   });
 });
 

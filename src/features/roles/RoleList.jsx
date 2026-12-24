@@ -40,7 +40,13 @@ const withoutLegacy = (result) => {
 };
 
 export const RoleList = () => (
-  <List queryOptions={{ select: withoutLegacy }} pagination={<ListPagination />} actions={<RoleListActions />} filters={filters} title={tr("RoleList.roli")}>
+  <List
+    queryOptions={{ select: withoutLegacy }}
+    pagination={<ListPagination />}
+    actions={<RoleListActions />}
+    filters={filters}
+    title={tr("RoleList.roli")}
+  >
     <AutoHideAlert severity="info" sx={{ mb: 2 }}>
       {tr("RoleList.panel_rozrizniaie_vlasnyka_administratora")}
     </AutoHideAlert>

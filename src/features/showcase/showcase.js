@@ -31,7 +31,10 @@ const restart = () => window.location.assign("/");
 
 export const enterShowcase = ({ users }) => {
   const owner = users.find((u) => u.role === "owner") ?? users[0];
-  window.sessionStorage.setItem(SHOWCASE_KEY, JSON.stringify({ id: owner.id, name: owner.fullName, role: owner.role }));
+  window.sessionStorage.setItem(
+    SHOWCASE_KEY,
+    JSON.stringify({ id: owner.id, name: owner.fullName, role: owner.role }),
+  );
   // Показ і доступ до справжньої компанії сервер не поєднує.
   window.localStorage.removeItem(DEVELOPER_COMPANY_KEY);
   restart();
@@ -45,6 +48,9 @@ export const leaveShowcase = () => {
 /** Презентацію скинули чи вимкнули деінде: сервер каже про це, і панель вертається до справжніх даних. */
 export const leaveIfEnded = async (response) => {
   if (response.status !== 409 || !showcaseUser()) return;
-  const body = await response.clone().json().catch(() => null);
+  const body = await response
+    .clone()
+    .json()
+    .catch(() => null);
   if (body?.code === "showcase_ended") leaveShowcase();
 };
