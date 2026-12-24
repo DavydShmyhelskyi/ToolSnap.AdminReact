@@ -14,6 +14,23 @@ import { Alert, Box, Typography } from "@mui/material";
 import { VehiclePlateSearch } from "../../components/VehiclePlateSearch";
 import { tr } from "../../i18n";
 
+// Списану сервер не дасть узяти нікому; решту — дасть, але адміністратор має про це знати.
+const WARNINGS = {
+  written_off: ["error", "VehicleAssignmentCreate.written_off"],
+  repair: ["warning", "VehicleAssignmentCreate.in_repair"],
+  service: ["warning", "VehicleAssignmentCreate.in_service"],
+};
+
+const ConditionAlert = ({ mark }) => {
+  const warning = WARNINGS[mark];
+  if (!warning) return null;
+  return (
+    <Alert severity={warning[0]} sx={{ mt: 1 }}>
+      {tr(warning[1])}
+    </Alert>
+  );
+};
+
 /**
  * Закріплення техніки за водієм. Техніку обираємо пошуком за номером —
  * так само, як це робить водій у застосунку.
@@ -58,6 +75,7 @@ export const VehicleAssignmentCreate = () => {
               <b>{vehicle.plateNumber ?? tr("VehicleAssignmentCreate.bez_nomera")}</b>
             </Typography>
           )}
+          {vehicle && <ConditionAlert mark={vehicle.mark} />}
         </Box>
 
         <ReferenceInput source="userId" reference="users">
