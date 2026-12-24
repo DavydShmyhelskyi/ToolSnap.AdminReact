@@ -19,6 +19,7 @@ const DetectionLimitPage = page(
   "DetectionLimitPage",
 );
 const EditPolicyPage = page(() => import("../features/settings/EditPolicyPage"), "EditPolicyPage");
+const PhotoChecksPage = page(() => import("../features/photoChecks/PhotoChecksPage"), "PhotoChecksPage");
 const DamageReportsPage = page(() => import("../features/damage/DamageReportsPage"), "DamageReportsPage");
 const ContoursPage = page(() => import("../features/contours/ContoursPage"), "ContoursPage");
 const RequestsPage = page(() => import("../features/developer/RequestsPage"), "RequestsPage");
@@ -219,6 +220,7 @@ export const panelRoutes = (permissions) => {
         {hasAccess(permissions, "reports") && (
           <Route path="/damage-reports" element={<DamageReportsPage />} />
         )}
+        {hasAccess(permissions, "reports") && <Route path="/photo-checks" element={<PhotoChecksPage />} />}
         {hasAccess(permissions, "system") && <Route path="/showcase" element={<ShowcasePage />} />}
         <Route path="/contours" element={<ContoursPage />} />
         {permissions === ROLE_OWNER && <Route path="/developer-access" element={<DeveloperAccessPage />} />}

@@ -12,6 +12,7 @@ import { CustomMenu } from "../admin/layout/Menu";
 import { MenuSidebar } from "../admin/layout/MenuSidebar";
 import { ContoursPage } from "../features/contours/ContoursPage";
 import { DamageReportsPage } from "../features/damage/DamageReportsPage";
+import { PhotoChecksPage } from "../features/photoChecks/PhotoChecksPage";
 import { RequestsPage } from "../features/developer/RequestsPage";
 import { ModulesPage } from "../features/modules/ModulesPage";
 import { OverdueReportList } from "../features/overdueReport/OverdueReportList";
@@ -73,6 +74,12 @@ const SERVER = {
     { id: "l2", toolId: "t1", userId: "u1", status: "Open", priceAtAssignment: 1000, createdAt: day },
     { id: "l3", toolId: "t1", userId: "u1", status: "Lost", priceAtAssignment: 1000, createdAt: day },
   ],
+  "photo-checks": [
+    { id: "pc1", action: "return", toolTitle: "Дриль Bosch", serialNumber: "SN-1", mismatch: true },
+    { id: "pc2", action: "take", toolTitle: "Дриль Bosch", serialNumber: "SN-2", damaged: true },
+    { id: "pc3", action: "take", toolTitle: "Дриль Bosch", status: "waiting", waitReason: "limit" },
+    { id: "pc4", action: "take", toolTitle: "Дриль Bosch", status: "clean", userName: "Андрій Мельник" },
+  ].map((c) => ({ createdAt: day, toolId: "t1", userId: "u1", findings: [], ...c })),
   "overdue-report": [{ userId: "u1", overdueCount: 2, assignments: [], totalValueAtRisk: 100 }],
   "damage-reports": [
     { id: "d1", toolId: "t1", severity: "Critical", status: "New", description: "тріщина", occurredAt: day },
@@ -125,6 +132,7 @@ const PAGES = [
   ["мій профіль", () => <ProfilePage />, () => screen.findByText(/new@example.test/)],
   ["контури камери", () => <ContoursPage />, () => screen.findByText("Перфоратор")],
   ["компанія", () => <CompanyPage />, () => screen.findByRole("heading", { level: 1 })],
+  ["перевірки фото", () => <PhotoChecksPage />, () => screen.findByText("Інший інструмент")],
   ["модулі", () => <ModulesPage />, () => screen.findByText("Робочий час")],
   ["запити розробнику", () => <RequestsPage />, () => screen.findByText("Не відкривається камера")],
   ["термін редагування", () => <EditPolicyPage />, () => screen.findAllByRole("spinbutton")],

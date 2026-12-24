@@ -17,6 +17,7 @@ import CategoryRoundedIcon from "@mui/icons-material/CategoryRounded";
 import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
 import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
 import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
+import FactCheckRoundedIcon from "@mui/icons-material/FactCheckRounded";
 import HandshakeRoundedIcon from "@mui/icons-material/HandshakeRounded";
 import ImageRoundedIcon from "@mui/icons-material/ImageRounded";
 import ImageSearchRoundedIcon from "@mui/icons-material/ImageSearchRounded";
@@ -99,6 +100,10 @@ export const COMPANY_TREE = [
       access: "tools.assignments",
     }),
     item("/tool-transfers", "Menu.peredachi", SwapHorizRoundedIcon, { access: "tools.transfers" }),
+    item("/photo-checks", "photoCheck.title", FactCheckRoundedIcon, {
+      access: "tools.assignments",
+      area: "reports",
+    }),
     item("/tool-photos", "menu.photos", ImageRoundedIcon, { access: "tools.photos" }),
     item("/detected-tools", "Menu.rozpiznane", AutoAwesomeRoundedIcon, { access: "tools.detected" }),
     item("/photo-sessions", "PhotoSessionList.sesii_ziomky", BurstModeRoundedIcon, {
