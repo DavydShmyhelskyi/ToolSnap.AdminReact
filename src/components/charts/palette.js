@@ -1,11 +1,5 @@
-// Кольори графіків перевірено на розрізнення за дальтонізму й контраст із карткою в обох темах.
-// Вони не залежать від акценту панелі: «видано» всюди помаранчеве, «повернуто» — бірюзове.
-const SERIES = {
-  light: { takes: "#c2410c", returns: "#0e7f9e" },
-  dark: { takes: "#e8703a", returns: "#1b97ba" },
-};
-
-export const seriesColor = (theme, key) => SERIES[theme.palette.mode === "dark" ? "dark" : "light"][key];
+// Кольори рахує тема з вибраного акценту (theme/tones.js): «видано» — акцент, «повернуто» — другий колір.
+export const seriesColor = (theme, key) => theme.palette.series?.[key] ?? theme.palette.primary.main;
 
 // Кругла верхня межа осі без зайвого порожнього місця над стовпчиками.
 export const niceMax = (value) => {

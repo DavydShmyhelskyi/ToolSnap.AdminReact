@@ -3,6 +3,7 @@ import { FormToolbar } from "../components/FormToolbar";
 import { ListEmpty } from "../components/ListEmpty";
 import { createTheme } from "@mui/material/styles";
 import { dateLocale, tr } from "../i18n";
+import { seriesTones, stateTones } from "./tones";
 
 // Тема збирається з двох параметрів: режим (світлий/темний) і акцент.
 // Акцент задає одразу primary (кнопки, активне меню, посилання) і secondary
@@ -130,6 +131,8 @@ export const buildTheme = ({ mode = "light", accent = DEFAULT_ACCENT } = {}) => 
     },
   };
 
+  const states = stateTones(tone.main, [pageBg, paperBg], isDark);
+
   return createTheme({
     palette: {
       mode,
@@ -147,18 +150,8 @@ export const buildTheme = ({ mode = "light", accent = DEFAULT_ACCENT } = {}) => 
         light: tone.secondary.light,
         contrastText: isDark ? "#0b1020" : "#ffffff",
       },
-      // Типові відтінки MUI на мітках і плитках не дотягували до 4,5:1 (WCAG AA).
-      ...(isDark
-        ? {
-            error: { main: "#f44336", light: "#ef9a9a", dark: "#d32f2f", contrastText: "#0b1020" },
-            success: { main: "#66bb6a", light: "#a5d6a7", dark: "#388e3c" },
-            info: { main: "#29b6f6", light: "#81d4fa", dark: "#0288d1" },
-          }
-        : {
-            warning: { main: "#b45309", light: "#f59e0b", dark: "#8a3d06", contrastText: "#ffffff" },
-            error: { main: "#c62828", light: "#ef5350", dark: "#b71c1c", contrastText: "#ffffff" },
-            info: { main: "#0277bd", light: "#03a9f4", dark: "#01579b", contrastText: "#ffffff" },
-          }),
+      ...states,
+      series: seriesTones(tone.main, tone.secondary.main, paperBg, isDark),
       background: { default: pageBg, paper: paperBg },
       text: { primary: textMain, secondary: textSecondary },
       divider: borderColor,
@@ -572,6 +565,17 @@ export const buildTheme = ({ mode = "light", accent = DEFAULT_ACCENT } = {}) => 
           // Мітки пишуться з великої літери, навіть коли сервер чи словник дає малу.
           label: { "&::first-letter": { textTransform: "uppercase" } },
         },
+        // Залита мітка стану — м'яке тло й темніший текст того самого відтінку, як у таблицях.
+        variants: Object.entries(states).map(([color, { soft, onSoft, line }]) => ({
+          props: { color, variant: "filled" },
+          style: {
+            backgroundColor: soft,
+            color: onSoft,
+            border: `1px solid ${line}`,
+            "&.MuiChip-clickable:hover, &.Mui-focusVisible": { backgroundColor: line },
+            "& .MuiChip-deleteIcon, & .MuiChip-icon": { color: onSoft },
+          },
+        })),
       },
       // Типова темна тема робить сповіщення світлим, і світлий акцент кнопки на ньому не читався.
       // Телефон: повідомлення над панеллю «Зберегти / Скасувати», а не поверх неї.
