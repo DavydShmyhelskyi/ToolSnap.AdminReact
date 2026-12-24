@@ -41,4 +41,21 @@ describe("словники панелі", () => {
     expect(errorText("звичайний текст")).toBe("звичайний текст");
     expect(errorText(JSON.stringify({ message: "Без коду" }))).toBe("Без коду");
   });
+
+  it("відмова через поля називає кожне поле й причину", () => {
+    const refusal = (fields) =>
+      errorText(JSON.stringify({ code: "validation_failed", message: "Invalid", fields }));
+    expect(
+      refusal([
+        { field: "title", rule: "too_long", params: { max: "100" } },
+        { field: "latitude", rule: "range", params: { min: "-90", max: "90" } },
+        { field: "price", rule: "range", params: { min: "0" } },
+        { field: "takenDetectedToolId", rule: "required", params: {} },
+      ]),
+    ).toBe("«Назва» — не більше 100 символів; «Широта» — від -90 до 90; «Ціна» — не менше 0");
+    expect(refusal([{ field: "takenDetectedToolId", rule: "required", params: {} }])).toBe(
+      "Перевірте введені дані.",
+    );
+    expect(refusal(undefined)).toBe("Перевірте введені дані.");
+  });
 });

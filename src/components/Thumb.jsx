@@ -30,10 +30,13 @@ const fromList = async (client, dataProvider, path, name) => {
 };
 
 const KINDS = {
-  sessionPhoto: { list: (id) => `photos-for-detection/session/${id}/files`, Icon: ImageRoundedIcon },
-  toolPhoto: { list: (id) => `tool-photos/tool/${id}/files`, Icon: ImageRoundedIcon },
-  tool: { path: (id) => `tool-photos/tool/${id}/cover`, Icon: BuildRoundedIcon },
-  vehicle: { path: (id) => `vehicle-photos/vehicle/${id}/cover`, Icon: LocalShippingRoundedIcon },
+  sessionPhoto: {
+    list: (id) => `photos-for-detection/session/${id}/files?thumb=true`,
+    Icon: ImageRoundedIcon,
+  },
+  toolPhoto: { list: (id) => `tool-photos/tool/${id}/files?thumb=true`, Icon: ImageRoundedIcon },
+  tool: { path: (id) => `tool-photos/tool/${id}/cover?thumb=true`, Icon: BuildRoundedIcon },
+  vehicle: { path: (id) => `vehicle-photos/vehicle/${id}/cover?thumb=true`, Icon: LocalShippingRoundedIcon },
 };
 
 /** Мініатюра інструмента чи техніки; без фото — значок. Назва поруч у рядку, тож alt порожній. */

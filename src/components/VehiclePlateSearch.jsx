@@ -21,7 +21,7 @@ const VehicleCard = ({ vehicle, onSelect }) => {
       <CardActionArea onClick={() => onSelect?.(vehicle)}>
         <Box sx={{ p: 1, pb: 0 }}>
           <AuthImage
-            path={vehicle.photoId ? `vehicle-photos/${vehicle.photoId}/file` : null}
+            path={vehicle.photoId ? `vehicle-photos/${vehicle.photoId}/file?thumb=true` : null}
             alt={vehicle.plateNumber ?? ""}
             height={110}
           />

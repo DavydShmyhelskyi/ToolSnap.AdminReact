@@ -58,7 +58,7 @@ export const ToolCard = () => {
       >
         <Box sx={{ p: 1, pb: 0 }}>
           <AuthImage
-            path={`tool-photos/tool/${record.id}/cover`}
+            path={`tool-photos/tool/${record.id}/cover?thumb=true`}
             alt={record.serialNumber ?? ""}
             height={132}
             emptyLabel={translate("toolsnap.cards.noPhoto")}
