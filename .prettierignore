@@ -3,3 +3,4 @@ coverage
 package-lock.json
 *.md
 src/i18n/*.json
+src/test/api-schema.json

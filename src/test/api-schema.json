@@ -1,0 +1,1910 @@
+{
+ "routes": {
+  "GET /action-types": "ActionTypeDto?[]",
+  "POST /action-types": "ActionTypeDto?",
+  "GET /action-types/by-title/{title}": "ActionTypeDto?",
+  "DELETE /action-types/{id}": "any",
+  "GET /action-types/{id}": "ActionTypeDto?",
+  "PUT /action-types/{id}": "ActionTypeDto?",
+  "GET /attention-flags": "AttentionFlagDto?[]",
+  "GET /attention-flags/evidence/{subjectType}/{subjectId}": "ActionEvidenceDto?[]",
+  "PATCH /attention-flags/{id}/review": "any",
+  "POST /auth/admin-login/complete": "AuthenticationResponseDto?",
+  "POST /auth/admin-login/lookup": "AdminLoginInfoDto?",
+  "GET /auth/admin-login/methods": "AdminLoginMethodsDto?",
+  "POST /auth/admin-login/request": "AdminLoginStartedDto?",
+  "POST /auth/admin-login/{id}/approve": "any",
+  "POST /auth/admin-login/{id}/deny": "any",
+  "PUT /auth/company-language": "any",
+  "POST /auth/login": "AuthenticationResponseDto?",
+  "GET /auth/preferences": "PreferencesDto?",
+  "PUT /auth/preferences": "any",
+  "GET /auth/profile": "any",
+  "DELETE /auth/profile/photo": "any",
+  "GET /auth/profile/photo": "any",
+  "POST /auth/profile/photo": "any",
+  "POST /auth/refresh": "AuthenticationResponseDto?",
+  "POST /auth/register": "AuthenticationResponseDto?",
+  "POST /auth/revoke": "any",
+  "GET /brands": "BrandDto?[]",
+  "POST /brands": "BrandDto?",
+  "DELETE /brands/{id}": "any",
+  "GET /brands/{id}": "BrandDto?",
+  "PUT /brands/{id}": "BrandDto?",
+  "GET /contours": "ContourSetDto?",
+  "POST /contours": "ContourDto?",
+  "PUT /contours/tool-types/{toolTypeId}": "any",
+  "PUT /contours/vehicle-categories/{categoryId}": "any",
+  "DELETE /contours/{id}": "any",
+  "GET /damage-reports": "DamageReportDto?[]",
+  "POST /damage-reports": "DamageReportDto?",
+  "GET /damage-reports/open": "DamageReportDto?[]",
+  "GET /damage-reports/{id}": "DamageReportDetailsDto?",
+  "POST /damage-reports/{id}/acknowledge": "any",
+  "GET /damage-reports/{id}/comparisons": "PhotoComparisonDto?[]",
+  "POST /damage-reports/{id}/comparisons": "PhotoComparisonDto?",
+  "PATCH /damage-reports/{id}/decide": "DamageReportDto?",
+  "GET /damage-reports/{id}/invoice": "any",
+  "POST /damage-reports/{id}/invoice": "any",
+  "GET /detected-tools": "DetectedToolDto?[]",
+  "POST /detected-tools": "DetectedToolDto?",
+  "POST /detected-tools/batch": "DetectedToolDto?[]",
+  "DELETE /detected-tools/{id}": "any",
+  "GET /detected-tools/{id}": "DetectedToolDto?",
+  "GET /detection-jobs/{id}": "any",
+  "PATCH /detection-jobs/{id}/cancel": "any",
+  "GET /developer-access": "DeveloperAccessDto?",
+  "POST /developer-access": "CreatedDeveloperGrantDto?",
+  "GET /developer-access/tree": "DeveloperSectionDto?[]",
+  "DELETE /developer-access/{id}": "any",
+  "GET /developer-requests": "DeveloperRequestDto?[]",
+  "POST /developer-requests": "DeveloperRequestDto?",
+  "GET /developer-requests/{id}/file": "any",
+  "GET /developer/companies": "DeveloperCompanyDto?[]",
+  "POST /developer/companies/{companyId}/enter": "any",
+  "POST /developer/redeem": "DeveloperCompanyDto?",
+  "GET /developer/requests": "DeveloperRequestDto?[]",
+  "PATCH /developer/requests/{id}": "any",
+  "GET /developer/requests/{id}/file": "any",
+  "GET /edit-policy": "EditPolicyDto?",
+  "PUT /edit-policy": "any",
+  "GET /email-change/confirm": "any",
+  "POST /email-change/confirm": "any",
+  "GET /fleet-stats": "VehicleFleetStatsDto?",
+  "GET /fuel-logs": "FuelLogDto?[]",
+  "POST /fuel-logs": "FuelLogDto?",
+  "GET /fuel-logs/pending": "FuelLogDto?[]",
+  "GET /fuel-logs/{id}": "FuelLogDto?",
+  "PATCH /fuel-logs/{id}/approve": "FuelLogDto?",
+  "GET /fuel-logs/{id}/receipt": "any",
+  "PATCH /fuel-logs/{id}/reject": "FuelLogDto?",
+  "GET /import/schemas": "ImportSchemasDto?",
+  "POST /import/{type}/commit": "ImportResultDto?",
+  "POST /import/{type}/preview": "ImportResultDto?",
+  "GET /languages": "LanguageDto?[]",
+  "GET /location-types": "LocationTypeDto?[]",
+  "POST /location-types": "LocationTypeDto?",
+  "DELETE /location-types/{id}": "any",
+  "GET /location-types/{id}": "LocationTypeDto?",
+  "PUT /location-types/{id}": "LocationTypeDto?",
+  "GET /locations": "LocationDto?[]",
+  "POST /locations": "LocationDto?",
+  "GET /locations/nearest": "LocationDto?",
+  "DELETE /locations/{id}": "any",
+  "GET /locations/{id}": "LocationDto?",
+  "PUT /locations/{id}": "LocationDto?",
+  "PATCH /locations/{id}/activate": "LocationDto?",
+  "PATCH /locations/{id}/deactivate": "LocationDto?",
+  "GET /models": "ModelDto?[]",
+  "POST /models": "ModelDto?",
+  "DELETE /models/{id}": "any",
+  "GET /models/{id}": "ModelDto?",
+  "PUT /models/{id}": "ModelDto?",
+  "GET /modules": "CompanyModuleDto?[]",
+  "PUT /modules/{module}": "CompanyModuleDto?[]",
+  "GET /overdue-report": "WorkerOverdueReportDto?[]",
+  "GET /photo-sessions": "PhotoSessionDto?[]",
+  "POST /photo-sessions": "PhotoSessionDto?",
+  "DELETE /photo-sessions/{id}": "any",
+  "GET /photo-sessions/{id}": "PhotoSessionDto?",
+  "GET /photo-types": "PhotoTypeDto?[]",
+  "POST /photo-types": "PhotoTypeDto?",
+  "DELETE /photo-types/{id}": "any",
+  "GET /photo-types/{id}": "PhotoTypeDto?",
+  "PUT /photo-types/{id}": "PhotoTypeDto?",
+  "GET /photos-for-detection": "PhotoForDetectionDto?[]",
+  "POST /photos-for-detection": "PhotoForDetectionDto?",
+  "POST /photos-for-detection/detect/{sessionId}": "any",
+  "GET /photos-for-detection/session/{sessionId}/files": "any[]",
+  "DELETE /photos-for-detection/{id}": "any",
+  "GET /photos-for-detection/{id}": "PhotoForDetectionDto?",
+  "GET /rentals": "RentalDto?[]",
+  "POST /rentals": "RentalDto?",
+  "GET /rentals/{id}": "RentalDto?",
+  "POST /rentals/{id}/cancel": "RentalDto?",
+  "POST /rentals/{id}/close": "RentalDto?",
+  "POST /rentals/{id}/items/{itemId}/handover": "RentalDto?",
+  "GET /rentals/{id}/items/{itemId}/photos/{kind}": "any",
+  "POST /rentals/{id}/items/{itemId}/return": "RentalDto?",
+  "POST /rentals/{id}/payments": "RentalDto?",
+  "GET /renters": "RenterDto?[]",
+  "POST /renters": "RenterDto?",
+  "GET /roles": "RoleDto?[]",
+  "POST /roles": "RoleDto?",
+  "DELETE /roles/{id}": "any",
+  "GET /roles/{id}": "RoleDto?",
+  "PUT /roles/{id}": "RoleDto?",
+  "POST /showcase": "ShowcaseDto?",
+  "POST /showcase/reset": "ShowcaseDto?",
+  "GET /statistics/company": "CompanyStatsDto?",
+  "GET /statistics/events": "StatsEvent?[]",
+  "GET /statistics/locations": "LocationStatsDto?[]",
+  "GET /statistics/rentals": "RentalStatsDto?",
+  "GET /statistics/work-time": "WorkTimeStatsDto?",
+  "GET /statistics/workers": "WorkerStatsDto?[]",
+  "GET /statistics/workers/{userId}": "WorkerCardDto?",
+  "GET /subscription": "SubscriptionDto?",
+  "POST /subscription/pay": "SubscriptionDto?",
+  "POST /sync": "SyncResponseDto?",
+  "GET /sync/problems": "SyncProblemDto?[]",
+  "GET /sync/problems/{id}/file": "any",
+  "PATCH /sync/problems/{id}/resolve": "any",
+  "POST /sync/review": "any",
+  "GET /system/detection-limit": "DetectionLimitDto?",
+  "PUT /system/detection-limit": "DetectionLimitDto?",
+  "GET /system/detection-limit/companies": "CompanyDetectionLimitDto?[]",
+  "DELETE /system/detection-limit/companies/{companyId}": "any",
+  "GET /system/detection-limit/companies/{companyId}": "CompanyDetectionLimitDto?",
+  "PUT /system/detection-limit/companies/{companyId}": "DetectionLimitDto?",
+  "GET /tool-assignments": "ToolAssignmentDto?[]",
+  "POST /tool-assignments": "ToolAssignmentDto?",
+  "POST /tool-assignments/batch": "ToolAssignmentDto?[]",
+  "POST /tool-assignments/batch/return": "ToolAssignmentDto?[]",
+  "GET /tool-assignments/user/{userId}": "ToolAssignmentDto?[]",
+  "GET /tool-assignments/user/{userId}/tool/{toolId}/search": "ToolAssignmentDto?",
+  "GET /tool-assignments/user/{userId}/tool/{toolId}/search-active": "ToolAssignmentDto?",
+  "GET /tool-assignments/{id}": "ToolAssignmentDto?",
+  "PATCH /tool-assignments/{id}/cancel": "ToolAssignmentDto?",
+  "GET /tool-assignments/{id}/damage-photo": "any",
+  "POST /tool-assignments/{id}/damage-photo": "ToolAssignmentDto?",
+  "PATCH /tool-assignments/{id}/due": "ToolAssignmentDto?",
+  "PATCH /tool-assignments/{id}/return": "ToolAssignmentDto?",
+  "GET /tool-photos": "ToolPhotoDto?[]",
+  "POST /tool-photos": "ToolPhotoDto?",
+  "GET /tool-photos/file": "ToolPhotoFileDto?",
+  "GET /tool-photos/tool/{toolId}/cover": "any",
+  "GET /tool-photos/tool/{toolId}/files": "ToolPhotoFileDto?[]",
+  "DELETE /tool-photos/{id}": "any",
+  "GET /tool-photos/{id}": "ToolPhotoDto?",
+  "GET /tool-statuses": "ToolStatusDto?[]",
+  "POST /tool-statuses": "ToolStatusDto?",
+  "DELETE /tool-statuses/{id}": "any",
+  "GET /tool-statuses/{id}": "ToolStatusDto?",
+  "PUT /tool-statuses/{id}": "ToolStatusDto?",
+  "GET /tool-subtypes": "ToolSubtypeDto?[]",
+  "GET /tool-subtypes/{id}": "ToolSubtypeDto?",
+  "GET /tool-transfers": "ToolTransferDto?[]",
+  "POST /tool-transfers": "ToolTransferDto?",
+  "GET /tool-transfers/initiated-by/{userId}": "ToolTransferDto?[]",
+  "GET /tool-transfers/pending/to/{userId}": "ToolTransferDto?[]",
+  "GET /tool-transfers/received-by/{userId}": "ToolTransferDto?[]",
+  "GET /tool-transfers/tool/{toolId}": "ToolTransferDto?[]",
+  "GET /tool-transfers/{id}": "ToolTransferDto?",
+  "PATCH /tool-transfers/{id}/accept": "ToolTransferDto?",
+  "PATCH /tool-transfers/{id}/cancel": "ToolTransferDto?",
+  "PATCH /tool-transfers/{id}/reject": "ToolTransferDto?",
+  "GET /tool-types": "ToolTypeDto?[]",
+  "POST /tool-types": "ToolTypeDto?",
+  "DELETE /tool-types/{id}": "any",
+  "GET /tool-types/{id}": "ToolTypeDto?",
+  "PUT /tool-types/{id}": "ToolTypeDto?",
+  "GET /tool-valuations/inventory": "InventoryStatsDto?",
+  "GET /tool-valuations/liabilities": "ToolLiabilityDto?[]",
+  "POST /tool-valuations/liabilities": "ToolLiabilityDto?",
+  "GET /tool-valuations/liabilities/attention": "ToolLiabilityAttentionDto?[]",
+  "GET /tool-valuations/liabilities/debts": "ToolLiabilityDto?[]",
+  "GET /tool-valuations/liabilities/tool/{toolId}": "ToolLiabilityDto?[]",
+  "GET /tool-valuations/liabilities/worker/{userId}": "ToolLiabilityDto?[]",
+  "GET /tool-valuations/liabilities/worker/{userId}/debts": "ToolLiabilityDto?[]",
+  "GET /tool-valuations/liabilities/worker/{userId}/open": "ToolLiabilityDto?[]",
+  "DELETE /tool-valuations/liabilities/{id}": "ToolLiabilityDto?",
+  "PUT /tool-valuations/liabilities/{id}": "ToolLiabilityDto?",
+  "POST /tool-valuations/liabilities/{id}/claim": "ToolLiabilityDto?",
+  "GET /tool-valuations/liabilities/{id}/claim/receipt": "any",
+  "PATCH /tool-valuations/liabilities/{id}/claim/reject": "ToolLiabilityDto?",
+  "PATCH /tool-valuations/liabilities/{id}/compensate": "ToolLiabilityDto?",
+  "PATCH /tool-valuations/liabilities/{id}/damaged": "ToolLiabilityDto?",
+  "PATCH /tool-valuations/liabilities/{id}/lost": "ToolLiabilityDto?",
+  "PATCH /tool-valuations/liabilities/{id}/reject-damage": "ToolLiabilityDto?",
+  "PATCH /tool-valuations/liabilities/{id}/write-off": "ToolLiabilityDto?",
+  "GET /tool-valuations/worker/{userId}": "WorkerOnHandsStatsDto?",
+  "GET /tool-valuations/worker/{userId}/debt": "WorkerDebtStatsDto?",
+  "GET /tool-valuations/worker/{userId}/liabilities": "ToolLiabilityDto?[]",
+  "GET /tools": "ToolDto?[]",
+  "POST /tools": "ToolDto?",
+  "GET /tools/not-returned/user/{userId}": "ToolDto?[]",
+  "GET /tools/not-returned/user/{userId}/search": "ToolDto?[]",
+  "GET /tools/placements": "ToolPlacementDto?[]",
+  "GET /tools/search-any": "ToolDto?[]",
+  "GET /tools/search-available": "ToolDto?[]",
+  "POST /tools/with-assignment": "ToolDto?",
+  "DELETE /tools/{id}": "any",
+  "GET /tools/{id}": "ToolDto?",
+  "PUT /tools/{id}": "ToolDto?",
+  "PATCH /tools/{id}/change-status": "ToolDto?",
+  "PUT /tools/{id}/nickname": "ToolDto?",
+  "GET /tools/{toolId}/holders": "DamageChainLink?[]",
+  "DELETE /translations/{language}": "any",
+  "GET /translations/{language}": "TranslationsDto?",
+  "PUT /translations/{language}": "any",
+  "GET /users": "UserDto?[]",
+  "POST /users": "UserDto?",
+  "DELETE /users/{id}": "any",
+  "GET /users/{id}": "UserDto?",
+  "PUT /users/{id}": "UserDto?",
+  "PATCH /users/{id}/activate": "UserDto?",
+  "PATCH /users/{id}/change-password": "UserDto?",
+  "PATCH /users/{id}/confirm-email": "UserDto?",
+  "PATCH /users/{id}/deactivate": "UserDto?",
+  "DELETE /users/{id}/email-change": "any",
+  "GET /users/{id}/email-change": "PendingEmailDto?",
+  "POST /users/{id}/email-change": "PendingEmailDto?",
+  "POST /users/{id}/email-change/resend": "PendingEmailDto?",
+  "PATCH /users/{id}/fcm-token": "any",
+  "POST /users/{id}/reset-password": "TemporaryPasswordDto?",
+  "GET /users/{id}/sessions": "UserSessionDto?[]",
+  "DELETE /users/{id}/sessions/{sessionId}": "any",
+  "GET /vehicle-assignments": "VehicleAssignmentDto?[]",
+  "POST /vehicle-assignments": "VehicleAssignmentDto?",
+  "GET /vehicle-assignments/user/{userId}": "VehicleAssignmentDto?[]",
+  "GET /vehicle-assignments/vehicle/{vehicleId}/active": "VehicleAssignmentDto?",
+  "GET /vehicle-assignments/{id}": "VehicleAssignmentDto?",
+  "PATCH /vehicle-assignments/{id}/due": "VehicleAssignmentDto?",
+  "PATCH /vehicle-assignments/{id}/return": "VehicleAssignmentDto?",
+  "GET /vehicle-brands": "VehicleBrandDto?[]",
+  "POST /vehicle-brands": "VehicleBrandDto?",
+  "DELETE /vehicle-brands/{id}": "VehicleBrandDto?",
+  "GET /vehicle-brands/{id}": "VehicleBrandDto?",
+  "PUT /vehicle-brands/{id}": "VehicleBrandDto?",
+  "GET /vehicle-categories": "VehicleCategoryDto?[]",
+  "POST /vehicle-categories": "VehicleCategoryDto?",
+  "DELETE /vehicle-categories/{id}": "VehicleCategoryDto?",
+  "GET /vehicle-categories/{id}": "VehicleCategoryDto?",
+  "PUT /vehicle-categories/{id}": "VehicleCategoryDto?",
+  "GET /vehicle-couplings": "VehicleCouplingDto?[]",
+  "POST /vehicle-couplings": "VehicleCouplingDto?",
+  "GET /vehicle-couplings/vehicle/{vehicleId}/active": "VehicleCouplingDto?",
+  "GET /vehicle-couplings/{id}": "VehicleCouplingDto?",
+  "PATCH /vehicle-couplings/{id}/uncouple": "VehicleCouplingDto?",
+  "GET /vehicle-document-types": "VehicleDocumentTypeDto?[]",
+  "POST /vehicle-document-types": "VehicleDocumentTypeDto?",
+  "DELETE /vehicle-document-types/{id}": "VehicleDocumentTypeDto?",
+  "GET /vehicle-document-types/{id}": "VehicleDocumentTypeDto?",
+  "PUT /vehicle-document-types/{id}": "VehicleDocumentTypeDto?",
+  "GET /vehicle-documents": "VehicleDocumentDto?[]",
+  "POST /vehicle-documents": "VehicleDocumentDto?",
+  "GET /vehicle-documents/expiring": "VehicleDocumentDto?[]",
+  "DELETE /vehicle-documents/{id}": "VehicleDocumentDto?",
+  "GET /vehicle-documents/{id}": "VehicleDocumentDto?",
+  "PUT /vehicle-documents/{id}": "VehicleDocumentDto?",
+  "GET /vehicle-maintenance": "VehicleMaintenanceDto?[]",
+  "POST /vehicle-maintenance": "VehicleMaintenanceDto?",
+  "GET /vehicle-maintenance/vehicle/{vehicleId}/usage": "number?",
+  "DELETE /vehicle-maintenance/{id}": "VehicleMaintenanceDto?",
+  "GET /vehicle-maintenance/{id}": "VehicleMaintenanceDto?",
+  "PUT /vehicle-maintenance/{id}": "VehicleMaintenanceDto?",
+  "GET /vehicle-models": "VehicleModelDto?[]",
+  "POST /vehicle-models": "VehicleModelDto?",
+  "DELETE /vehicle-models/{id}": "VehicleModelDto?",
+  "GET /vehicle-models/{id}": "VehicleModelDto?",
+  "PUT /vehicle-models/{id}": "VehicleModelDto?",
+  "GET /vehicle-photos": "VehiclePhotoDto?[]",
+  "POST /vehicle-photos": "VehiclePhotoDto?",
+  "GET /vehicle-photos/vehicle/{vehicleId}": "VehiclePhotoDto?[]",
+  "GET /vehicle-photos/vehicle/{vehicleId}/cover": "any",
+  "DELETE /vehicle-photos/{id}": "VehiclePhotoDto?",
+  "GET /vehicle-photos/{id}/file": "any",
+  "GET /vehicle-statuses": "VehicleStatusDto?[]",
+  "POST /vehicle-statuses": "VehicleStatusDto?",
+  "DELETE /vehicle-statuses/{id}": "VehicleStatusDto?",
+  "GET /vehicle-statuses/{id}": "VehicleStatusDto?",
+  "PUT /vehicle-statuses/{id}": "VehicleStatusDto?",
+  "GET /vehicle-transfers": "VehicleTransferDto?[]",
+  "POST /vehicle-transfers": "VehicleTransferDto?",
+  "GET /vehicle-transfers/{id}": "VehicleTransferDto?",
+  "PATCH /vehicle-transfers/{id}/accept": "VehicleTransferDto?",
+  "PATCH /vehicle-transfers/{id}/cancel": "VehicleTransferDto?",
+  "PATCH /vehicle-transfers/{id}/reject": "VehicleTransferDto?",
+  "GET /vehicles": "VehicleDto?[]",
+  "POST /vehicles": "VehicleDto?",
+  "GET /vehicles/search": "VehicleSearchResultDto?[]",
+  "DELETE /vehicles/{id}": "VehicleDto?",
+  "GET /vehicles/{id}": "VehicleDto?",
+  "PUT /vehicles/{id}": "VehicleDto?",
+  "PATCH /vehicles/{id}/change-status": "VehicleDto?",
+  "GET /work-reports": "WorkReportDto?[]",
+  "GET /work-reports/my": "WorkReportDto?[]",
+  "GET /work-reports/{id}": "WorkReportDto?",
+  "PATCH /work-reports/{id}": "any",
+  "POST /work-reports/{id}/comments": "WorkReportDto?",
+  "GET /work-reports/{id}/edits": "WorkReportEditDto?[]",
+  "POST /work-reports/{id}/photos": "any",
+  "DELETE /work-reports/{id}/photos/{photoId}": "any",
+  "GET /work-reports/{id}/photos/{photoId}": "any",
+  "PATCH /work-reports/{id}/review": "WorkReportDto?",
+  "GET /work-shifts": "WorkShiftDto?[]",
+  "POST /work-shifts/manual": "WorkShiftDto?",
+  "GET /work-shifts/my": "WorkShiftDto?[]",
+  "GET /work-shifts/{id}": "WorkShiftDto?",
+  "PATCH /work-shifts/{id}": "WorkShiftDto?",
+  "GET /work-shifts/{id}/edits": "WorkShiftEditDto?[]",
+  "PATCH /work-shifts/{id}/own": "WorkShiftDto?"
+ },
+ "schemas": {
+  "ActionEvidenceDto": {
+   "action": "string?",
+   "clientAt": "string?",
+   "distanceMeters": "number?",
+   "id": "string",
+   "latitude": "number?",
+   "longitude": "number?",
+   "photoSessionId": "string?",
+   "receivedAt": "string",
+   "usageValue": "number?",
+   "userId": "string"
+  },
+  "ActionTypeDto": {
+   "id": "string",
+   "title": "string?"
+  },
+  "AddRentalPaymentDto": {
+   "amount": "number",
+   "kind": "string?",
+   "note": "string?"
+  },
+  "AdminLoginCompleteDto": {
+   "requestId": "string",
+   "secret": "string?"
+  },
+  "AdminLoginInfoDto": {
+   "browser": "string?",
+   "expiresAt": "string",
+   "requestId": "string",
+   "requestedAt": "string"
+  },
+  "AdminLoginLookupDto": {
+   "code": "string?"
+  },
+  "AdminLoginMethodsDto": {
+   "password": "boolean"
+  },
+  "AdminLoginPendingDto": {
+   "status": "string?"
+  },
+  "AdminLoginStartedDto": {
+   "code": "string?",
+   "expiresAt": "string",
+   "requestId": "string",
+   "secret": "string?"
+  },
+  "AttentionFlagDto": {
+   "action": "string?",
+   "code": "string?",
+   "createdAt": "string",
+   "details": "string?",
+   "id": "string",
+   "reviewComment": "string?",
+   "reviewedAt": "string?",
+   "reviewedByName": "string?",
+   "reviewedByUserId": "string?",
+   "severity": "string?",
+   "subjectId": "string",
+   "subjectType": "string?"
+  },
+  "AuthenticationResponseDto": {
+   "accessToken": "string?",
+   "companyId": "string",
+   "email": "string?",
+   "emailConfirmed": "boolean",
+   "fullName": "string?",
+   "id": "string",
+   "isActive": "boolean",
+   "mustChangePassword": "boolean",
+   "phone": "string?",
+   "refreshToken": "string?",
+   "role": "string?",
+   "username": "string?"
+  },
+  "BrandDto": {
+   "id": "string",
+   "isSystem": "boolean",
+   "title": "string?"
+  },
+  "CancelToolAssignmentDto": {
+   "reason": "string?"
+  },
+  "CancelToolTransferDto": {
+   "initiatorUserId": "string"
+  },
+  "CancelVehicleTransferDto": {
+   "initiatorUserId": "string"
+  },
+  "ChangePasswordDto": {
+   "currentPassword": "string?",
+   "newPassword": "string?"
+  },
+  "ChangeToolStatusDto": {
+   "toolStatusId": "string"
+  },
+  "ChangeVehicleStatusDto": {
+   "vehicleStatusId": "string"
+  },
+  "CloseRentalDto": {
+   "depositReturned": "number",
+   "finalPayment": "number",
+   "note": "string?"
+  },
+  "CommentWorkReportDto": {
+   "text": "string?"
+  },
+  "CompanyDetectionLimitDto": {
+   "companyId": "string",
+   "dailyLimit": "number?",
+   "effectiveLimit": "number",
+   "name": "string?"
+  },
+  "CompanyModuleDto": {
+   "enabled": "boolean",
+   "enabledAt": "string?",
+   "module": "string?"
+  },
+  "CompanyStatsDto": {
+   "activeWorkers": "number",
+   "averageHoldHours": "number?",
+   "damagedReturns": "number",
+   "debtAmount": "number",
+   "debtCount": "number",
+   "onHands": "number",
+   "overdue": "number",
+   "perDay": "StatsDayDto?[]?",
+   "period": "StatsPeriodDto?",
+   "returns": "number",
+   "states": "ToolStates?",
+   "takes": "number",
+   "toolsTotal": "number"
+  },
+  "ComparePhotosDto": {
+   "afterSessionId": "string",
+   "beforeSessionId": "string"
+  },
+  "ComparisonFinding": {
+   "confidence": "number",
+   "en": "string?",
+   "uk": "string?"
+  },
+  "CompensateToolLiabilityDto": {
+   "amount": "number?",
+   "note": "string?"
+  },
+  "ContourChoiceDto": {
+   "contourId": "string",
+   "isDefault": "boolean",
+   "side": "string?",
+   "toolTypeId": "string?",
+   "vehicleCategoryId": "string?"
+  },
+  "ContourDto": {
+   "id": "string",
+   "kind": "string?",
+   "path": "string?",
+   "side": "string?",
+   "title": "string?"
+  },
+  "ContourSetDto": {
+   "choices": "ContourChoiceDto?[]?",
+   "contours": "ContourDto?[]?",
+   "rules": "VehiclePhotoRuleDto?[]?"
+  },
+  "CorrectWorkShiftDto": {
+   "endedAt": "string?",
+   "reason": "string?",
+   "startedAt": "string"
+  },
+  "CoupleVehiclesDto": {
+   "tractorVehicleId": "string",
+   "trailerVehicleId": "string"
+  },
+  "CreateActionTypeDto": {
+   "title": "string?"
+  },
+  "CreateBrandDto": {
+   "title": "string?"
+  },
+  "CreateDetectedToolBatchItemDto": {
+   "brandId": "string?",
+   "brandText": "string?",
+   "confidence": "number",
+   "modelId": "string?",
+   "modelText": "string?",
+   "photoSessionId": "string",
+   "redFlagged": "boolean",
+   "serialNumber": "string?",
+   "toolTypeId": "string",
+   "typeText": "string?"
+  },
+  "CreateDetectedToolDto": {
+   "brandId": "string?",
+   "brandText": "string?",
+   "confidence": "number",
+   "modelId": "string?",
+   "modelText": "string?",
+   "photoSessionId": "string",
+   "redFlagged": "boolean",
+   "serialNumber": "string?",
+   "toolTypeId": "string",
+   "typeText": "string?"
+  },
+  "CreateDetectedToolsBatchDto": {
+   "items": "CreateDetectedToolBatchItemDto?[]?"
+  },
+  "CreateDeveloperGrantDto": {
+   "durationHours": "number",
+   "permissions": "string{}?"
+  },
+  "CreateLocationDto": {
+   "address": "string?",
+   "isActive": "boolean",
+   "latitude": "number",
+   "locationTypeId": "string",
+   "longitude": "number",
+   "name": "string?"
+  },
+  "CreateLocationTypeDto": {
+   "title": "string?"
+  },
+  "CreateModelDto": {
+   "brandId": "string",
+   "title": "string?",
+   "toolSubtypeId": "string?",
+   "toolTypeId": "string"
+  },
+  "CreatePhotoSessionDto": {
+   "actionTypeId": "string",
+   "latitude": "number",
+   "longitude": "number"
+  },
+  "CreatePhotoTypeDto": {
+   "title": "string?"
+  },
+  "CreateRentalDto": {
+   "deposit": "number",
+   "dueAt": "string",
+   "items": "CreateRentalItemDto?[]?",
+   "note": "string?",
+   "prepayment": "number",
+   "renterId": "string",
+   "startsAt": "string?"
+  },
+  "CreateRentalItemDto": {
+   "dailyPrice": "number",
+   "toolId": "string"
+  },
+  "CreateRenterDto": {
+   "documentNote": "string?",
+   "name": "string?",
+   "phone": "string?"
+  },
+  "CreateRoleDto": {
+   "title": "string?"
+  },
+  "CreateToolAssignmentDto": {
+   "dueAt": "string?",
+   "evidence": "EvidenceDto?",
+   "takenDetectedToolId": "string",
+   "takenLocationId": "string",
+   "toolId": "string",
+   "userId": "string"
+  },
+  "CreateToolAssignmentsBatchDto": {
+   "evidence": "EvidenceDto?",
+   "items": "CreateToolAssignmentsBatchItemDto?[]?"
+  },
+  "CreateToolAssignmentsBatchItemDto": {
+   "dueAt": "string?",
+   "locationId": "string",
+   "takenDetectedToolId": "string",
+   "toolId": "string",
+   "userId": "string"
+  },
+  "CreateToolDto": {
+   "brandId": "string?",
+   "modelId": "string?",
+   "price": "number",
+   "serialNumber": "string?",
+   "toolStatusId": "string",
+   "toolTypeId": "string"
+  },
+  "CreateToolLiabilityDto": {
+   "compensationAmount": "number?",
+   "lost": "boolean",
+   "note": "string?",
+   "toolAssignmentId": "string"
+  },
+  "CreateToolStatusDto": {
+   "title": "string?"
+  },
+  "CreateToolTypeDto": {
+   "title": "string?"
+  },
+  "CreateUserDto": {
+   "email": "string?",
+   "fullName": "string?",
+   "isActive": "boolean",
+   "phone": "string?",
+   "roleId": "string",
+   "username": "string?"
+  },
+  "CreateVehicleAssignmentDto": {
+   "dueAt": "string?",
+   "evidence": "EvidenceDto?",
+   "takenLocationId": "string",
+   "userId": "string",
+   "vehicleId": "string"
+  },
+  "CreateVehicleCategoryDto": {
+   "title": "string?",
+   "usageUnit": "VehicleUsageUnit?"
+  },
+  "CreateVehicleDictionaryDto": {
+   "title": "string?"
+  },
+  "CreateVehicleDocumentDto": {
+   "number": "string?",
+   "validFrom": "string?",
+   "validTo": "string?",
+   "vehicleDocumentTypeId": "string",
+   "vehicleId": "string"
+  },
+  "CreateVehicleDto": {
+   "plateNumber": "string?",
+   "price": "number",
+   "vehicleBrandId": "string?",
+   "vehicleCategoryId": "string",
+   "vehicleModelId": "string?",
+   "vehicleStatusId": "string",
+   "vin": "string?",
+   "yearMade": "number?"
+  },
+  "CreateVehicleMaintenanceDto": {
+   "cost": "number",
+   "kind": "VehicleMaintenanceKind?",
+   "nextDueAt": "string?",
+   "nextDueUsage": "number?",
+   "note": "string?",
+   "performedAt": "string",
+   "usageAtEvent": "number?",
+   "vehicleId": "string"
+  },
+  "CreateVehicleModelDto": {
+   "title": "string?",
+   "vehicleBrandId": "string",
+   "vehicleCategoryId": "string"
+  },
+  "CreatedDeveloperGrantDto": {
+   "code": "string?",
+   "codeExpiresAt": "string",
+   "id": "string"
+  },
+  "DamageChainLink": {
+   "assignmentId": "string",
+   "returnPhotoSessionId": "string?",
+   "returnedAt": "string?",
+   "takePhotoSessionId": "string?",
+   "takenAt": "string",
+   "userId": "string",
+   "userName": "string?"
+  },
+  "DamageDecision": {
+   "amount": "number?",
+   "maintenanceId": "string?",
+   "note": "string?",
+   "paid": "boolean",
+   "payer": "string?",
+   "repairCost": "number?",
+   "status": "string?"
+  },
+  "DamageReportDetailsDto": {
+   "acknowledgedBy": "string[]?",
+   "chain": "DamageChainLink?[]?",
+   "heldHours": "number",
+   "itemCreatedAt": "string?",
+   "itemPrice": "number?",
+   "report": "DamageReportDto?",
+   "reporterName": "string?",
+   "responsibleName": "string?"
+  },
+  "DamageReportDto": {
+   "amount": "number?",
+   "assignmentId": "string?",
+   "decidedAt": "string?",
+   "decisionNote": "string?",
+   "description": "string?",
+   "hasInvoice": "boolean",
+   "id": "string",
+   "maintenanceId": "string?",
+   "occurredAt": "string",
+   "paidAt": "string?",
+   "payer": "string?",
+   "photoSessionId": "string?",
+   "place": "string?",
+   "repairCost": "number?",
+   "reportedAt": "string",
+   "reportedByUserId": "string",
+   "responsibleUserId": "string?",
+   "severity": "string?",
+   "stage": "string?",
+   "status": "string?",
+   "toolId": "string?",
+   "type": "string?",
+   "usage": "number?",
+   "vehicleId": "string?"
+  },
+  "DetectedToolDto": {
+   "brandId": "string?",
+   "brandText": "string?",
+   "confidence": "number",
+   "id": "string",
+   "isGenericModel": "boolean",
+   "modelId": "string?",
+   "modelText": "string?",
+   "photoSessionId": "string",
+   "redFlagged": "boolean",
+   "serialNumber": "string?",
+   "toolTypeId": "string?",
+   "typeText": "string?"
+  },
+  "DetectionLimitDto": {
+   "dailyLimit": "number"
+  },
+  "DeveloperAccessDto": {
+   "grants": "DeveloperGrantDto?[]?",
+   "journal": "DeveloperAuditDto?[]?"
+  },
+  "DeveloperAuditDto": {
+   "at": "string",
+   "developerName": "string?",
+   "method": "string?",
+   "path": "string?",
+   "status": "number"
+  },
+  "DeveloperCompanyDto": {
+   "companyId": "string",
+   "expiresAt": "string",
+   "name": "string?",
+   "permissions": "string{}?"
+  },
+  "DeveloperGrantDto": {
+   "createdAt": "string",
+   "developerName": "string?",
+   "durationHours": "number",
+   "expiresAt": "string?",
+   "id": "string",
+   "permissions": "string{}?",
+   "state": "string?"
+  },
+  "DeveloperRequestDto": {
+   "authorName": "string?",
+   "companyName": "string?",
+   "createdAt": "string",
+   "hasFile": "boolean",
+   "id": "string",
+   "status": "string?",
+   "text": "string?",
+   "type": "string?",
+   "updatedAt": "string"
+  },
+  "DeveloperSectionDto": {
+   "canEdit": "boolean",
+   "canView": "boolean",
+   "group": "string?",
+   "key": "string?",
+   "sensitive": "boolean"
+  },
+  "EditPolicyDto": {
+   "closeHour": "number",
+   "closeWorkingDay": "number",
+   "maxDays": "number"
+  },
+  "EditWorkReportDto": {
+   "note": "string?"
+  },
+  "EmailChangeDto": {
+   "currentPassword": "string?",
+   "newEmail": "string?"
+  },
+  "EvidenceDto": {
+   "clientAt": "string?",
+   "isMocked": "boolean",
+   "latitude": "number?",
+   "longitude": "number?",
+   "lowQuality": "boolean",
+   "manual": "boolean",
+   "photoSessionId": "string?",
+   "usage": "number?"
+  },
+  "FuelKind": "number",
+  "FuelLogDto": {
+   "amount": "number",
+   "approvedAt": "string?",
+   "approvedBy": "string?",
+   "fuelKind": "string?",
+   "fueledAt": "string",
+   "id": "string",
+   "liters": "number",
+   "note": "string?",
+   "receiptFileId": "string",
+   "status": "string?",
+   "usageAtEvent": "number?",
+   "userId": "string",
+   "vehicleId": "string"
+  },
+  "FuelMonthDto": {
+   "amount": "number",
+   "month": "string"
+  },
+  "ImportColumnDto": {
+   "allowNew": "boolean",
+   "choices": "string[]?",
+   "example": "string?",
+   "help": "string?",
+   "key": "string?",
+   "kind": "string?",
+   "required": "boolean",
+   "title": "string?"
+  },
+  "ImportErrorDto": {
+   "column": "string?",
+   "message": "string?",
+   "row": "number"
+  },
+  "ImportNoteDto": {
+   "key": "string?",
+   "row": "number",
+   "secret": "string?"
+  },
+  "ImportRequestDto": {
+   "fileHash": "string?",
+   "mode": "string?",
+   "rows": "ImportRowDto?[]?",
+   "skipInvalid": "boolean"
+  },
+  "ImportResultDto": {
+   "alreadyImported": "boolean",
+   "applied": "boolean",
+   "created": "number",
+   "errors": "ImportErrorDto?[]?",
+   "notes": "ImportNoteDto?[]?",
+   "skipped": "number",
+   "updated": "number"
+  },
+  "ImportRowDto": {
+   "cells": "string?{}?",
+   "row": "number"
+  },
+  "ImportSchemaDto": {
+   "canUpdate": "boolean",
+   "columns": "ImportColumnDto?[]?",
+   "keyColumn": "string?",
+   "title": "string?",
+   "type": "string?"
+  },
+  "ImportSchemasDto": {
+   "maxFileMegabytes": "number",
+   "maxRows": "number",
+   "types": "ImportSchemaDto?[]?"
+  },
+  "InitiateToolTransferDto": {
+   "fromUserId": "string",
+   "toUserId": "string",
+   "toolId": "string"
+  },
+  "InitiateVehicleTransferDto": {
+   "fromUserId": "string",
+   "toUserId": "string",
+   "vehicleId": "string"
+  },
+  "InventoryStatsDto": {
+   "toolCount": "number",
+   "totalValue": "number"
+  },
+  "LanguageDto": {
+   "code": "string?",
+   "name": "string?"
+  },
+  "LocationDto": {
+   "address": "string?",
+   "createdAt": "string",
+   "id": "string",
+   "isActive": "boolean",
+   "latitude": "number",
+   "locationTypeId": "string",
+   "longitude": "number",
+   "name": "string?"
+  },
+  "LocationStatsDto": {
+   "averageHoldHours": "number?",
+   "damagedReturns": "number",
+   "locationId": "string",
+   "name": "string?",
+   "onHands": "number",
+   "overdue": "number",
+   "returns": "number",
+   "takes": "number"
+  },
+  "LocationTypeDto": {
+   "id": "string",
+   "isSystem": "boolean",
+   "title": "string?"
+  },
+  "LoginDto": {
+   "client": "string?",
+   "deviceName": "string?",
+   "email": "string?",
+   "login": "string?",
+   "password": "string?"
+  },
+  "MarkToolLiabilityDamagedDto": {
+   "compensationAmount": "number?",
+   "note": "string?"
+  },
+  "MarkToolLiabilityLostDto": {
+   "compensationAmount": "number?",
+   "note": "string?"
+  },
+  "ModelDto": {
+   "brandId": "string",
+   "id": "string",
+   "isGeneric": "boolean",
+   "isSystem": "boolean",
+   "title": "string?",
+   "toolSubtypeId": "string?",
+   "toolTypeId": "string"
+  },
+  "NewDamageReport": {
+   "description": "string?",
+   "occurredAt": "string?",
+   "photoSessionId": "string?",
+   "place": "string?",
+   "severity": "string?",
+   "stage": "string?",
+   "toolId": "string?",
+   "type": "string?",
+   "usage": "number?",
+   "vehicleId": "string?"
+  },
+  "OpenShowcaseDto": {
+   "latitude": "number?",
+   "longitude": "number?"
+  },
+  "OverdueAssignmentItemDto": {
+   "assignmentId": "string",
+   "dueAt": "string",
+   "overdueMinutes": "number",
+   "toolId": "string",
+   "valueAtRisk": "number"
+  },
+  "OwnBreakDto": {
+   "endedAt": "string",
+   "startedAt": "string"
+  },
+  "PayDto": {
+   "period": "string?"
+  },
+  "PendingEmailDto": {
+   "expiresAt": "string?",
+   "notDelivered": "boolean",
+   "pendingEmail": "string?"
+  },
+  "PhotoComparisonDto": {
+   "afterSessionId": "string",
+   "beforeSessionId": "string",
+   "comparable": "boolean",
+   "createdAt": "string",
+   "findings": "ComparisonFinding?[]?"
+  },
+  "PhotoForDetectionDto": {
+   "fileId": "string",
+   "id": "string",
+   "originalName": "string?",
+   "photoSessionId": "string",
+   "uploadDate": "string"
+  },
+  "PhotoSessionDto": {
+   "actionTypeId": "string",
+   "createdAt": "string",
+   "id": "string",
+   "latitude": "number",
+   "longitude": "number",
+   "toolId": "string?",
+   "userId": "string?",
+   "vehicleId": "string?"
+  },
+  "PhotoTypeDto": {
+   "id": "string",
+   "title": "string?"
+  },
+  "PlanDto": {
+   "period": "string?",
+   "price": "number"
+  },
+  "PreferencesDto": {
+   "accentColor": "string?",
+   "companyLanguageCode": "string?",
+   "languageCode": "string?",
+   "theme": "string?"
+  },
+  "ProblemDetails": {
+   "detail": "string?",
+   "instance": "string?",
+   "status": "number?",
+   "title": "string?",
+   "type": "string?"
+  },
+  "RedeemDeveloperCodeDto": {
+   "code": "string?"
+  },
+  "RefreshTokenDto": {
+   "refreshToken": "string?"
+  },
+  "RegisterDto": {
+   "companyName": "string?",
+   "email": "string?",
+   "fullName": "string?",
+   "password": "string?"
+  },
+  "RejectToolLiabilityDto": {
+   "note": "string?"
+  },
+  "RentalDto": {
+   "balance": "number",
+   "charge": "number",
+   "closedAt": "string?",
+   "createdByName": "string?",
+   "deposit": "number",
+   "depositHeld": "number",
+   "dueAt": "string",
+   "id": "string",
+   "isOverdue": "boolean",
+   "items": "RentalItemDto?[]?",
+   "note": "string?",
+   "paid": "number",
+   "payments": "RentalPaymentDto?[]?",
+   "renterId": "string",
+   "renterName": "string?",
+   "renterPhone": "string?",
+   "startsAt": "string",
+   "status": "string?"
+  },
+  "RentalItemDto": {
+   "charge": "number",
+   "dailyPrice": "number",
+   "damageNote": "string?",
+   "days": "number",
+   "handedOverAt": "string?",
+   "hasHandoverPhoto": "boolean",
+   "hasReturnPhoto": "boolean",
+   "id": "string",
+   "isDamaged": "boolean",
+   "returnedAt": "string?",
+   "serialNumber": "string?",
+   "toolId": "string",
+   "toolTitle": "string?"
+  },
+  "RentalPaymentDto": {
+   "amount": "number",
+   "id": "string",
+   "kind": "string?",
+   "note": "string?",
+   "paidAt": "string"
+  },
+  "RentalStatsDto": {
+   "from": "string",
+   "income": "number",
+   "open": "number",
+   "overdue": "number",
+   "received": "number",
+   "rentals": "number",
+   "to": "string",
+   "tools": "RentalToolStatsDto?[]?"
+  },
+  "RentalToolStatsDto": {
+   "income": "number",
+   "rentedDays": "number",
+   "serialNumber": "string?",
+   "toolId": "string",
+   "toolTitle": "string?",
+   "utilization": "number"
+  },
+  "RenterDto": {
+   "createdAt": "string",
+   "documentNote": "string?",
+   "id": "string",
+   "name": "string?",
+   "phone": "string?"
+  },
+  "RespondToToolTransferDto": {
+   "evidence": "EvidenceDto?",
+   "responderUserId": "string"
+  },
+  "RespondToVehicleTransferDto": {
+   "evidence": "EvidenceDto?",
+   "responderUserId": "string"
+  },
+  "ReturnRentalItemDto": {
+   "damageNote": "string?",
+   "damaged": "boolean"
+  },
+  "ReturnToolAssignmentDto": {
+   "compensationAmount": "number?",
+   "damageNote": "string?",
+   "damaged": "boolean",
+   "evidence": "EvidenceDto?",
+   "returnedDetectedToolId": "string",
+   "returnedLocationId": "string"
+  },
+  "ReturnToolAssignmentsBatchDto": {
+   "evidence": "EvidenceDto?",
+   "items": "ReturnToolAssignmentsBatchItemDto?[]?"
+  },
+  "ReturnToolAssignmentsBatchItemDto": {
+   "damageNote": "string?",
+   "damaged": "boolean",
+   "locationId": "string",
+   "returnedDetectedToolId": "string",
+   "toolAssignmentId": "string"
+  },
+  "ReturnVehicleAssignmentDto": {
+   "evidence": "EvidenceDto?",
+   "returnedLocationId": "string"
+  },
+  "ReviewAttentionFlagDto": {
+   "comment": "string?"
+  },
+  "ReviewFuelLogDto": {
+   "note": "string?"
+  },
+  "ReviewWorkReportDto": {
+   "comment": "string?",
+   "status": "string?"
+  },
+  "RoleDto": {
+   "id": "string",
+   "title": "string?"
+  },
+  "SaveContourDto": {
+   "kind": "string?",
+   "path": "string?",
+   "side": "string?",
+   "title": "string?"
+  },
+  "SaveOwnShiftDto": {
+   "breaks": "OwnBreakDto?[]?",
+   "endedAt": "string",
+   "locationId": "string?",
+   "reason": "string?",
+   "startedAt": "string"
+  },
+  "SetCategoryContoursDto": {
+   "contours": "string?{}?",
+   "sides": "string[]?"
+  },
+  "SetCompanyLanguageDto": {
+   "languageCode": "string?"
+  },
+  "SetCompanyModuleDto": {
+   "enabled": "boolean"
+  },
+  "SetDeveloperRequestStatusDto": {
+   "status": "string?"
+  },
+  "SetPreferencesDto": {
+   "accentColor": "string?",
+   "languageCode": "string?",
+   "theme": "string?"
+  },
+  "SetToolAssignmentDueDto": {
+   "dueAt": "string?"
+  },
+  "SetToolTypeContourDto": {
+   "contourId": "string?"
+  },
+  "SetTranslationDto": {
+   "key": "string?",
+   "value": "string?"
+  },
+  "SetUserFcmTokenDto": {
+   "fcmToken": "string?"
+  },
+  "SetVehicleAssignmentDueDto": {
+   "dueAt": "string?"
+  },
+  "ShowcaseDto": {
+   "createdAt": "string",
+   "users": "ShowcaseUserDto?[]?"
+  },
+  "ShowcaseUserDto": {
+   "fullName": "string?",
+   "id": "string",
+   "role": "string?"
+  },
+  "StatsDayDto": {
+   "day": "string",
+   "returns": "number",
+   "takes": "number"
+  },
+  "StatsEvent": {
+   "assignmentId": "string",
+   "at": "string",
+   "brand": "string?",
+   "kind": "string?",
+   "location": "string?",
+   "model": "string?",
+   "toolId": "string",
+   "toolType": "string?",
+   "worker": "string?"
+  },
+  "StatsPeriodDto": {
+   "from": "string",
+   "to": "string"
+  },
+  "SubscriptionDto": {
+   "activeUntil": "string?",
+   "adminPanelUrl": "string?",
+   "currency": "string?",
+   "modules": "string[]?",
+   "plans": "PlanDto?[]?",
+   "restrictedFrom": "string?",
+   "state": "string?"
+  },
+  "SyncActionData": {
+   "amount": "number?",
+   "confidence": "number?",
+   "damageNote": "string?",
+   "damageReportId": "string?",
+   "damaged": "boolean",
+   "description": "string?",
+   "dueAt": "string?",
+   "fuelKind": "string?",
+   "isMocked": "boolean",
+   "latitude": "number?",
+   "liabilityId": "string?",
+   "liters": "number?",
+   "locationId": "string?",
+   "longitude": "number?",
+   "lowQuality": "boolean",
+   "manual": "boolean",
+   "note": "string?",
+   "photoSessionId": "string?",
+   "place": "string?",
+   "redFlagged": "boolean",
+   "rentalItemId": "string?",
+   "reportId": "string?",
+   "reportType": "string?",
+   "severity": "string?",
+   "stage": "string?",
+   "toUserId": "string?",
+   "toolId": "string?",
+   "toolIds": "string[]?",
+   "transferId": "string?",
+   "usage": "number?",
+   "vehicleId": "string?"
+  },
+  "SyncActionDto": {
+   "data": "SyncActionData?",
+   "dependsOn": "string?",
+   "files": "SyncFileDto?[]?",
+   "id": "string",
+   "occurredAt": "string",
+   "type": "string?"
+  },
+  "SyncActionResult": {
+   "code": "string?",
+   "error": "string?",
+   "holderName": "string?",
+   "holderSince": "string?",
+   "id": "string",
+   "params": "string{}?",
+   "status": "string?"
+  },
+  "SyncFileDto": {
+   "content": "string?",
+   "contentType": "string?",
+   "kind": "string?",
+   "name": "string?"
+  },
+  "SyncProblemDto": {
+   "code": "string?",
+   "error": "string?",
+   "hasFile": "boolean",
+   "id": "string",
+   "occurredAt": "string",
+   "params": "string{}?",
+   "receivedAt": "string",
+   "status": "string?",
+   "summary": "string?",
+   "type": "string?",
+   "userId": "string",
+   "userName": "string?"
+  },
+  "SyncRequestDto": {
+   "actions": "SyncActionDto?[]?",
+   "cursor": "number?"
+  },
+  "SyncResponseDto": {
+   "changed": "SyncSectionsDto?",
+   "contours": "ContourSetDto?",
+   "cursor": "number",
+   "deleted": "string[]{}?",
+   "editPolicy": "EditPolicyDto?",
+   "full": "boolean",
+   "results": "SyncActionResult?[]?",
+   "subscription": "SubscriptionDto?"
+  },
+  "SyncReviewRequestDto": {
+   "actions": "SyncActionDto?[]?",
+   "refreshToken": "string?"
+  },
+  "SyncSectionsDto": {
+   "assignments": "ToolAssignmentDto?[]?",
+   "brands": "BrandDto?[]?",
+   "damageReports": "DamageReportDto?[]?",
+   "fuelLogs": "FuelLogDto?[]?",
+   "liabilities": "ToolLiabilityDto?[]?",
+   "locations": "LocationDto?[]?",
+   "models": "ModelDto?[]?",
+   "rentals": "RentalDto?[]?",
+   "toolTypes": "ToolTypeDto?[]?",
+   "tools": "SyncToolDto?[]?",
+   "transfers": "ToolTransferDto?[]?",
+   "users": "SyncUserDto?[]?",
+   "vehicleAssignments": "VehicleAssignmentDto?[]?",
+   "vehicleBrands": "VehicleBrandDto?[]?",
+   "vehicleCategories": "VehicleCategoryDto?[]?",
+   "vehicleModels": "VehicleModelDto?[]?",
+   "vehicleTransfers": "VehicleTransferDto?[]?",
+   "vehicles": "SyncVehicleDto?[]?",
+   "workReports": "WorkReportDto?[]?",
+   "workShifts": "WorkShiftDto?[]?"
+  },
+  "SyncToolDto": {
+   "brandId": "string?",
+   "createdAt": "string",
+   "dueAt": "string?",
+   "holderId": "string?",
+   "id": "string",
+   "locationId": "string?",
+   "mark": "string?",
+   "modelId": "string",
+   "nickname": "string?",
+   "price": "number",
+   "serialNumber": "string?",
+   "takenLocationId": "string?",
+   "toolStatusId": "string",
+   "toolTypeId": "string?"
+  },
+  "SyncUserDto": {
+   "fullName": "string?",
+   "id": "string",
+   "isActive": "boolean",
+   "latitude": "number?",
+   "longitude": "number?"
+  },
+  "SyncVehicleDto": {
+   "holderId": "string?",
+   "id": "string",
+   "photoId": "string?",
+   "plateNumber": "string?",
+   "price": "number",
+   "vehicleModelId": "string",
+   "vin": "string?",
+   "yearMade": "number?"
+  },
+  "TemporaryPasswordDto": {
+   "temporaryPassword": "string?"
+  },
+  "ToolAssignmentDto": {
+   "cancelReason": "string?",
+   "cancelledAt": "string?",
+   "cancelledByUserId": "string?",
+   "damageNote": "string?",
+   "damagePhotoFileId": "string?",
+   "dueAt": "string?",
+   "id": "string",
+   "isDamaged": "boolean",
+   "isOverdue": "boolean",
+   "returnedAt": "string?",
+   "returnedDetectedToolId": "string?",
+   "returnedLocationId": "string?",
+   "takenAt": "string",
+   "takenDetectedToolId": "string",
+   "takenLocationId": "string",
+   "toolId": "string",
+   "userId": "string"
+  },
+  "ToolDto": {
+   "brandId": "string?",
+   "createdAt": "string",
+   "id": "string",
+   "modelId": "string",
+   "nickname": "string?",
+   "nicknameInGemini": "boolean",
+   "nicknameNote": "string?",
+   "price": "number",
+   "serialNumber": "string?",
+   "toolStatusId": "string",
+   "toolSubtypeId": "string?",
+   "toolTypeId": "string?"
+  },
+  "ToolLiabilityAttentionDto": {
+   "liability": "ToolLiabilityDto?",
+   "userName": "string?"
+  },
+  "ToolLiabilityClaimDto": {
+   "contentType": "string?",
+   "description": "string?",
+   "fileName": "string?",
+   "id": "string",
+   "resolutionNote": "string?",
+   "resolvedAt": "string?",
+   "status": "string?",
+   "submittedAt": "string"
+  },
+  "ToolLiabilityDto": {
+   "assignedAt": "string?",
+   "claim": "ToolLiabilityClaimDto?",
+   "closedAt": "string?",
+   "compensationAmount": "number?",
+   "createdAt": "string",
+   "damageNote": "string?",
+   "hasDamagePhoto": "boolean",
+   "hasPendingClaim": "boolean",
+   "id": "string",
+   "isDebt": "boolean",
+   "isOpen": "boolean",
+   "note": "string?",
+   "priceAtAssignment": "number",
+   "status": "string?",
+   "toolAssignmentId": "string",
+   "toolId": "string?",
+   "userId": "string"
+  },
+  "ToolNicknameDto": {
+   "inGemini": "boolean",
+   "nickname": "string?",
+   "note": "string?"
+  },
+  "ToolPhotoDto": {
+   "fileId": "string",
+   "id": "string",
+   "originalName": "string?",
+   "toolId": "string",
+   "uploadDate": "string"
+  },
+  "ToolPhotoFileDto": {
+   "content": "string?",
+   "fileName": "string?"
+  },
+  "ToolPlacementDto": {
+   "locationId": "string?",
+   "toolId": "string",
+   "userId": "string?"
+  },
+  "ToolStates": {
+   "free": "number",
+   "lost": "number",
+   "onHands": "number",
+   "rented": "number",
+   "service": "number",
+   "writtenOff": "number"
+  },
+  "ToolStatusDto": {
+   "id": "string",
+   "title": "string?"
+  },
+  "ToolSubtypeDto": {
+   "id": "string",
+   "title": "string?"
+  },
+  "ToolTransferDto": {
+   "fromUserId": "string",
+   "id": "string",
+   "initiatedAt": "string",
+   "respondedAt": "string?",
+   "status": "string?",
+   "toUserId": "string",
+   "toolAssignmentId": "string",
+   "toolId": "string?"
+  },
+  "ToolTypeDto": {
+   "id": "string",
+   "isSystem": "boolean",
+   "title": "string?"
+  },
+  "TranslationsDto": {
+   "entries": "string{}?",
+   "language": "string?",
+   "version": "string?"
+  },
+  "UpdateActionTypeDto": {
+   "title": "string?"
+  },
+  "UpdateBrandDto": {
+   "title": "string?"
+  },
+  "UpdateLocationDto": {
+   "address": "string?",
+   "isActive": "boolean?",
+   "latitude": "number",
+   "locationTypeId": "string",
+   "longitude": "number",
+   "name": "string?"
+  },
+  "UpdateLocationTypeDto": {
+   "title": "string?"
+  },
+  "UpdateModelDto": {
+   "brandId": "string",
+   "title": "string?",
+   "toolSubtypeId": "string?",
+   "toolTypeId": "string"
+  },
+  "UpdatePhotoTypeDto": {
+   "title": "string?"
+  },
+  "UpdateRoleDto": {
+   "title": "string?"
+  },
+  "UpdateToolDto": {
+   "brandId": "string?",
+   "modelId": "string?",
+   "price": "number?",
+   "serialNumber": "string?",
+   "toolStatusId": "string?",
+   "toolTypeId": "string?"
+  },
+  "UpdateToolLiabilityDto": {
+   "compensationAmount": "number",
+   "note": "string?"
+  },
+  "UpdateToolStatusDto": {
+   "title": "string?"
+  },
+  "UpdateToolTypeDto": {
+   "title": "string?"
+  },
+  "UpdateUserDto": {
+   "email": "string?",
+   "fullName": "string?",
+   "phone": "string?",
+   "roleId": "string?",
+   "username": "string?"
+  },
+  "UpdateVehicleCategoryDto": {
+   "title": "string?",
+   "usageUnit": "VehicleUsageUnit?"
+  },
+  "UpdateVehicleDictionaryDto": {
+   "title": "string?"
+  },
+  "UpdateVehicleDocumentDto": {
+   "number": "string?",
+   "validFrom": "string?",
+   "validTo": "string?",
+   "vehicleDocumentTypeId": "string"
+  },
+  "UpdateVehicleDto": {
+   "plateNumber": "string?",
+   "price": "number?",
+   "vehicleBrandId": "string?",
+   "vehicleCategoryId": "string?",
+   "vehicleModelId": "string?",
+   "vin": "string?",
+   "yearMade": "number?"
+  },
+  "UpdateVehicleMaintenanceDto": {
+   "cost": "number",
+   "kind": "VehicleMaintenanceKind?",
+   "nextDueAt": "string?",
+   "nextDueUsage": "number?",
+   "note": "string?",
+   "performedAt": "string",
+   "usageAtEvent": "number?"
+  },
+  "UpdateVehicleModelDto": {
+   "title": "string?",
+   "vehicleBrandId": "string",
+   "vehicleCategoryId": "string"
+  },
+  "UserDto": {
+   "confirmedEmail": "boolean",
+   "createdAt": "string",
+   "email": "string?",
+   "fullName": "string?",
+   "id": "string",
+   "isActive": "boolean",
+   "latitude": "number?",
+   "longitude": "number?",
+   "mustChangePassword": "boolean",
+   "phone": "string?",
+   "roleId": "string",
+   "temporaryPassword": "string?",
+   "username": "string?"
+  },
+  "UserSessionDto": {
+   "client": "string?",
+   "createdAt": "string",
+   "deviceName": "string?",
+   "expiresAt": "string",
+   "id": "string",
+   "isCurrent": "boolean",
+   "lastUsedAt": "string"
+  },
+  "VehicleAssignmentDto": {
+   "dueAt": "string?",
+   "id": "string",
+   "isOverdue": "boolean",
+   "returnedAt": "string?",
+   "returnedLocationId": "string?",
+   "takenAt": "string",
+   "takenLocationId": "string",
+   "userId": "string",
+   "vehicleId": "string"
+  },
+  "VehicleBrandDto": {
+   "id": "string",
+   "isSystem": "boolean",
+   "title": "string?"
+  },
+  "VehicleCategoryDto": {
+   "id": "string",
+   "isSystem": "boolean",
+   "title": "string?",
+   "usageUnit": "string?"
+  },
+  "VehicleCouplingDto": {
+   "coupledAt": "string",
+   "id": "string",
+   "isActive": "boolean",
+   "tractorVehicleId": "string",
+   "trailerVehicleId": "string",
+   "uncoupledAt": "string?"
+  },
+  "VehicleDocumentDto": {
+   "fileId": "string?",
+   "id": "string",
+   "isExpired": "boolean",
+   "number": "string?",
+   "validFrom": "string?",
+   "validTo": "string?",
+   "vehicleDocumentTypeId": "string",
+   "vehicleId": "string"
+  },
+  "VehicleDocumentTypeDto": {
+   "id": "string",
+   "isSystem": "boolean",
+   "title": "string?"
+  },
+  "VehicleDto": {
+   "createdAt": "string",
+   "id": "string",
+   "plateNumber": "string?",
+   "price": "number",
+   "vehicleBrandId": "string?",
+   "vehicleCategoryId": "string?",
+   "vehicleModelId": "string",
+   "vehicleStatusId": "string",
+   "vin": "string?",
+   "yearMade": "number?"
+  },
+  "VehicleFleetStatsDto": {
+   "assignedVehicles": "number",
+   "expiringDocuments": "number",
+   "fleetValue": "number",
+   "fuelByMonth": "FuelMonthDto?[]?",
+   "fuelCostThisMonth": "number",
+   "maintenanceDueSoon": "number",
+   "overdueAssignments": "number",
+   "pendingFuelLogs": "number",
+   "totalVehicles": "number"
+  },
+  "VehicleMaintenanceDto": {
+   "cost": "number",
+   "createdAt": "string",
+   "id": "string",
+   "kind": "string?",
+   "nextDueAt": "string?",
+   "nextDueUsage": "number?",
+   "note": "string?",
+   "performedAt": "string",
+   "usageAtEvent": "number?",
+   "vehicleId": "string"
+  },
+  "VehicleMaintenanceKind": "number",
+  "VehicleModelDto": {
+   "id": "string",
+   "isGeneric": "boolean",
+   "isSystem": "boolean",
+   "title": "string?",
+   "vehicleBrandId": "string",
+   "vehicleCategoryId": "string"
+  },
+  "VehiclePhotoDto": {
+   "fileId": "string",
+   "id": "string",
+   "originalName": "string?",
+   "photoTypeId": "string",
+   "uploadDate": "string",
+   "vehicleId": "string"
+  },
+  "VehiclePhotoRuleDto": {
+   "sides": "string[]?",
+   "vehicleCategoryId": "string"
+  },
+  "VehicleSearchResultDto": {
+   "id": "string",
+   "photoId": "string?",
+   "plateNumber": "string?",
+   "vehicleCategoryId": "string?",
+   "vehicleModelId": "string",
+   "vin": "string?"
+  },
+  "VehicleStatusDto": {
+   "id": "string",
+   "title": "string?"
+  },
+  "VehicleTransferDto": {
+   "fromUserId": "string",
+   "id": "string",
+   "initiatedAt": "string",
+   "respondedAt": "string?",
+   "status": "string?",
+   "toUserId": "string",
+   "vehicleAssignmentId": "string",
+   "vehicleId": "string?"
+  },
+  "VehicleUsageUnit": "number",
+  "WorkBreakDto": {
+   "endedAt": "string?",
+   "id": "string",
+   "startedAt": "string"
+  },
+  "WorkReportCommentDto": {
+   "authorId": "string",
+   "authorName": "string?",
+   "createdAt": "string",
+   "id": "string",
+   "text": "string?"
+  },
+  "WorkReportDto": {
+   "comments": "WorkReportCommentDto?[]?",
+   "editedAt": "string?",
+   "id": "string",
+   "latitude": "number?",
+   "locationId": "string",
+   "locationName": "string?",
+   "longitude": "number?",
+   "note": "string?",
+   "occurredAt": "string",
+   "photos": "WorkReportPhotoDto?[]?",
+   "reviewedAt": "string?",
+   "reviewerName": "string?",
+   "shiftId": "string?",
+   "status": "string?",
+   "toolIds": "string[]?",
+   "userId": "string",
+   "userName": "string?"
+  },
+  "WorkReportEditDto": {
+   "editedAt": "string",
+   "editorName": "string?",
+   "newNote": "string?",
+   "oldNote": "string?",
+   "photosAdded": "number",
+   "photosRemoved": "number"
+  },
+  "WorkReportPhotoDto": {
+   "id": "string",
+   "position": "number"
+  },
+  "WorkShiftDto": {
+   "breaks": "WorkBreakDto?[]?",
+   "editedAt": "string?",
+   "endLatitude": "number?",
+   "endLongitude": "number?",
+   "endedAt": "string?",
+   "id": "string",
+   "locationId": "string",
+   "locationName": "string?",
+   "needsReview": "boolean",
+   "note": "string?",
+   "source": "string?",
+   "startLatitude": "number?",
+   "startLongitude": "number?",
+   "startedAt": "string",
+   "userId": "string",
+   "userName": "string?",
+   "workedMinutes": "number"
+  },
+  "WorkShiftEditDto": {
+   "editedAt": "string",
+   "editedBy": "string",
+   "editorName": "string?",
+   "id": "string",
+   "newEndedAt": "string?",
+   "newStartedAt": "string",
+   "newWorkedMinutes": "number?",
+   "oldEndedAt": "string?",
+   "oldStartedAt": "string",
+   "oldWorkedMinutes": "number?",
+   "reason": "string?"
+  },
+  "WorkTimeDayDto": {
+   "day": "string",
+   "workedMinutes": "number"
+  },
+  "WorkTimeStatsDto": {
+   "from": "string",
+   "needsReview": "number",
+   "shifts": "number",
+   "to": "string",
+   "workedMinutes": "number",
+   "workers": "WorkTimeWorkerDto?[]?"
+  },
+  "WorkTimeWorkerDto": {
+   "days": "WorkTimeDayDto?[]?",
+   "fullName": "string?",
+   "needsReview": "number",
+   "openShifts": "number",
+   "shifts": "number",
+   "userId": "string",
+   "workedMinutes": "number"
+  },
+  "WorkerCardDto": {
+   "perDay": "StatsDayDto?[]?",
+   "period": "StatsPeriodDto?",
+   "worker": "WorkerStatsDto?"
+  },
+  "WorkerDebtStatsDto": {
+   "count": "number",
+   "totalDebt": "number",
+   "userId": "string"
+  },
+  "WorkerOnHandsStatsDto": {
+   "toolCount": "number",
+   "totalValue": "number",
+   "userId": "string"
+  },
+  "WorkerOverdueReportDto": {
+   "assignments": "OverdueAssignmentItemDto?[]?",
+   "overdueCount": "number",
+   "totalValueAtRisk": "number",
+   "userId": "string"
+  },
+  "WorkerStatsDto": {
+   "averageHoldHours": "number?",
+   "damagedReturns": "number",
+   "debtAmount": "number",
+   "debtCount": "number",
+   "fullName": "string?",
+   "lastActionAt": "string?",
+   "onHands": "number",
+   "overdue": "number",
+   "returns": "number",
+   "takes": "number",
+   "userId": "string"
+  },
+  "WriteOffToolLiabilityDto": {
+   "note": "string?"
+  }
+ }
+}

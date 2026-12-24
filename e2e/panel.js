@@ -3,6 +3,7 @@
 // однакова на будь-якому комп'ютері й у CI. Запит, на який відповіді не приготовлено, — помилка тесту.
 import { chromium } from "playwright-core";
 import { preview } from "vite";
+import { contractErrors } from "../src/test/apiContract.js";
 
 export const PORT = 5219;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -92,6 +93,11 @@ export const openPanel = async (browser, role, answers = {}, { signedIn = true, 
     }
     const answer = typeof all[name] === "function" ? all[name](body, url.searchParams) : all[name];
     const plain = answer && !Array.isArray(answer) && typeof answer.status === "number";
+    // Підробка не має розходитися зі справжнім API: інакше сценарій зелений, а панель зламана.
+    if (!plain || answer.status < 300)
+      problems.push(
+        ...contractErrors(request.method(), url.pathname.slice("/api".length), plain ? answer.json : answer),
+      );
     if (plain)
       return route.fulfill({
         status: answer.status,

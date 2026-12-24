@@ -12,7 +12,8 @@
     "test:a11y": "vitest run --mode a11y",
     "test:e2e": "vitest run --mode e2e",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "api:update": "node scripts/update-api-schema.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
