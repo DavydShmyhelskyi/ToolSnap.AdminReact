@@ -6,6 +6,7 @@ import TableViewRoundedIcon from "@mui/icons-material/TableViewRounded";
 import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
 import PictureAsPdfRoundedIcon from "@mui/icons-material/PictureAsPdfRounded";
 import { readVisibleTable, downloadCSV, downloadPDF, downloadXLSX } from "../utils/exportUtils";
+import { localDay } from "../utils/datetime";
 import { tr } from "../i18n";
 
 /**
@@ -33,7 +34,7 @@ export const ExportButton = ({ filename = "export", title = tr("ExportButton.eks
         return;
       }
 
-      const timestamp = new Date().toISOString().split("T")[0];
+      const timestamp = localDay();
 
       if (format === "xlsx") await downloadXLSX(table, `${filename}_${timestamp}.xlsx`, title);
       else if (format === "csv") downloadCSV(table, `${filename}_${timestamp}.csv`);

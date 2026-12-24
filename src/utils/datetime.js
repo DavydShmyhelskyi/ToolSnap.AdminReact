@@ -14,3 +14,6 @@ export const toLocalInput = (value) => {
   const date = new Date(value);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 };
+
+/** Місцева дата «2026-12-25». За UTC після опівночі ще вчора: нічні зміни й звіти випали б із «сьогодні». */
+export const localDay = (value = new Date()) => toLocalInput(value).slice(0, 10);
