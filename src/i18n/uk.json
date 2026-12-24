@@ -71,6 +71,8 @@
   "charts.event_take": "взяв(ла)",
   "charts.event_return": "повернув(ла)",
   "charts.event_damage": "повернув(ла) з пошкодженням",
+  "error.photo_check_decided": "Рішення щодо цього фото вже є.",
+  "error.photo_check_not_open": "Ця перевірка не потребує рішення.",
   "error.showcase_action_unavailable": "У режимі презентації ця дія недоступна.",
   "error.showcase_ended": "Режим презентації завершено. Увімкніть його знову.",
   "error.showcase_missing": "Презентації ще немає.",

@@ -71,6 +71,8 @@
   "charts.event_take": "took",
   "charts.event_return": "returned",
   "charts.event_damage": "returned damaged",
+  "error.photo_check_decided": "This photo already has a decision.",
+  "error.photo_check_not_open": "This check does not need a decision.",
   "error.showcase_action_unavailable": "This action is not available in presentation mode.",
   "error.showcase_ended": "Presentation mode has ended. Turn it on again.",
   "error.showcase_missing": "There is no presentation yet.",
