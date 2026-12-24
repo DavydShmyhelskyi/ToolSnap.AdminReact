@@ -1893,6 +1893,7 @@
   "error.rental_due_before_start": "The return must be after the rental starts.",
   "error.rental_item_closed": "This rental item is already closed.",
   "error.rental_item_duplicated": "A tool is repeated.",
+  "error.rental_item_handed_over": "The tool has already been handed over to the client.",
   "error.rental_item_returned": "This tool has already been returned.",
   "error.rental_items_required": "Add at least one tool.",
   "error.rental_not_found": "Rental not found.",

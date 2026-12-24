@@ -1893,6 +1893,7 @@
   "error.rental_due_before_start": "Повернення має бути пізніше за початок оренди.",
   "error.rental_item_closed": "Ця позиція оренди вже закрита.",
   "error.rental_item_duplicated": "Інструмент повторюється.",
+  "error.rental_item_handed_over": "Інструмент уже видано клієнтові.",
   "error.rental_item_returned": "Цей інструмент уже повернуто.",
   "error.rental_items_required": "Додайте хоча б один інструмент.",
   "error.rental_not_found": "Оренду не знайдено.",
