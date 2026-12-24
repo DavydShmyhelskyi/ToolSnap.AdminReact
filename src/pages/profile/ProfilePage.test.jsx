@@ -189,7 +189,7 @@ describe("профіль", () => {
     });
   });
 
-  it("мову компанії бачить лише замовник", async () => {
+  it("мову компанії бачить лише власник компанії", async () => {
     role = "admin";
     render(<ProfilePage />);
     const look = await section("Вигляд і мова");

@@ -38,7 +38,7 @@ describe("режим презентації", () => {
     await waitFor(() => expect(assign).toHaveBeenCalledWith("/"));
   };
 
-  it("вмикається одним перемикачем і показує від імені замовника", async () => {
+  it("вмикається одним перемикачем і показує від імені власника компанії", async () => {
     await turnOn();
 
     expect(sendJson).toHaveBeenCalledWith("POST", "showcase", {});

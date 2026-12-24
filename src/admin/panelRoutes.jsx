@@ -210,7 +210,7 @@ export const panelRoutes = (permissions) => {
         {hasAccess(permissions, "people") && <Route path="/sync-problems" element={<SyncProblemsPage />} />}
         {hasAccess(permissions, "people") && <Route path="/import" element={<ImportPage />} />}
         {/* Додаткові модулі: сторінки є завжди, але без увімкненого модуля сервер відповідає 404. */}
-        {/* Адміністратор бачить модулі лише для читання: вмикає їх замовник. */}
+        {/* Адміністратор бачить модулі лише для читання: вмикає їх власник компанії. */}
         {hasAccess(permissions, "people") && <Route path="/modules" element={<ModulesPage />} />}
         {permissions === ROLE_OWNER && <Route path="/company" element={<CompanyPage />} />}
         <Route path="/dictionaries" element={<DictionariesPage />} />

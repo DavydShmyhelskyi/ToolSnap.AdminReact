@@ -19,6 +19,7 @@ const ROLE_ALIASES = {
   superadmin: ROLE_OWNER,
   власник: ROLE_OWNER,
   замовник: ROLE_OWNER,
+  "власник компанії": ROLE_OWNER,
 
   admin: ROLE_ADMIN,
   administrator: ROLE_ADMIN,
@@ -100,6 +101,6 @@ export const isOwner = (role) => normalizeRole(role) === ROLE_OWNER;
 export const isWorker = (role) => normalizeRole(role) === ROLE_WORKER;
 export const isAppDeveloper = (role) => normalizeRole(role) === ROLE_APP_DEVELOPER;
 
-// Панель — для замовника й адміністратора; розробник застосунку бачить лише свій розділ.
+// Панель — для власника компанії й адміністратора; розробник застосунку бачить лише свій розділ.
 export const isAllowedInAdmin = (role) =>
   [ROLE_OWNER, ROLE_ADMIN, ROLE_APP_DEVELOPER].includes(normalizeRole(role));

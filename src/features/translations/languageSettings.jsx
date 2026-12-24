@@ -5,7 +5,7 @@ import { LANGUAGES, setLanguage } from "../../i18n";
 import { loadPreferences, savePreferences } from "../../i18n/preferences";
 import { ROLE_OWNER } from "../../utils/roles";
 
-// Вибір мови інтерфейсу; замовник задає ще й мову компанії за замовчуванням.
+// Вибір мови інтерфейсу; власник компанії задає ще й мову компанії за замовчуванням.
 export const useLanguageSettings = () => {
   const { permissions } = usePermissions();
   const dataProvider = useDataProvider();

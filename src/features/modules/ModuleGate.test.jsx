@@ -34,7 +34,7 @@ describe("Сторінка вимкненого модуля", () => {
     expect(screen.getByRole("link", { name: "Налаштування модулів" })).toHaveAttribute("href", "/modules");
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(screen.queryByText("табель")).toBeNull();
-    expect(Boolean(screen.queryByText(/вмикає лише замовник/))).toBe(role === "admin");
+    expect(Boolean(screen.queryByText(/вмикає лише власник компанії/))).toBe(role === "admin");
   });
 
   it("увімкнений модуль показує свою сторінку", async () => {

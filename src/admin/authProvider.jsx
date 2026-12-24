@@ -79,7 +79,7 @@ const authProvider = {
 
       const profile = await profileResponse.json();
 
-      // Панель лише для замовника й адміністратора; що саме вони бачать —
+      // Панель лише для власника компанії й адміністратора; що саме вони бачать —
       // вирішують utils/roles.js + Menu.
       if (!isAllowedInAdmin(profile.role)) {
         tokenManager.clearTokens();

@@ -25,7 +25,7 @@ describe("Банер підписки", () => {
     getResource.mockResolvedValue({ state: "restricted" });
   });
 
-  it("замовнику пропонує оплатити в застосунку", async () => {
+  it("власнику компанії пропонує оплатити в застосунку", async () => {
     permissions.value = "owner";
 
     renderBanner();
@@ -33,12 +33,12 @@ describe("Банер підписки", () => {
     expect(await screen.findByText(/Оплатіть підписку в мобільному застосунку/)).toBeInTheDocument();
   });
 
-  it("адміністратора не просить платити, а радить звернутися до замовника", async () => {
+  it("адміністратора не просить платити, а радить звернутися до власника компанії", async () => {
     permissions.value = "admin";
 
     renderBanner();
 
-    expect(await screen.findByText(/зверніться до замовника/)).toBeInTheDocument();
+    expect(await screen.findByText(/зверніться до власника компанії/)).toBeInTheDocument();
     expect(screen.queryByText(/Оплатіть/)).toBeNull();
   });
 

@@ -2,7 +2,7 @@
 // Вузол: key, label (ключ перекладу), icon; гілка має children, пункт — to.
 //   access — ключ дозволу розробника (сервер: DeveloperPermissions). Без нього розробникові в чужій
 //            компанії пункт не показується.
-//   area   — зона ролі (utils/roles.js); owner — лише замовник; module — лише з увімкненим модулем;
+//   area   — зона ролі (utils/roles.js); owner — лише власник компанії; module — лише з увімкненим модулем;
 //   real   — лише для справжньої компанії: під час показу сервер цих сторінок не віддає.
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
 import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
@@ -90,7 +90,7 @@ const dictionaries = (rest) =>
 
 const overview = item("/", "Menu.ohliad", DashboardRoundedIcon, { access: "overview" });
 
-/** Замовник і адміністратор, а також розробник, який зайшов у чужу компанію. */
+/** Власник компанії і адміністратор, а також розробник, який зайшов у чужу компанію. */
 export const COMPANY_TREE = [
   overview,
   branch("tools", "Menu.instrument", BuildRoundedIcon, [
@@ -250,7 +250,7 @@ export const branchesTo = (nodes, pathname) => {
 };
 
 /**
- * Дерево доступів розробника: ті самі гілки, порядок і назви, що й у меню замовника. Один дозвіл — один
+ * Дерево доступів розробника: ті самі гілки, порядок і назви, що й у меню власника компанії. Один дозвіл — один
  * рядок; also — інші пункти меню, які він теж відкриває. Дозвіл, якого немає в меню, лишається у своїй
  * гілці (або в окремій наприкінці), тож нові дозволи сервера не губляться.
  */

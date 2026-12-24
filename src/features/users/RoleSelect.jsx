@@ -3,7 +3,7 @@ import { useAssignableRoles } from "./assignableRoles";
 import { roleLabel } from "../../utils/roles";
 import { tr } from "../../i18n";
 
-// Замовник призначає адміністраторів і працівників, адміністратор — лише
+// Власник компанії призначає адміністраторів і працівників, адміністратор — лише
 // працівників; власну роль не змінює ніхто. Те саме перевіряє сервер.
 export const RoleSelect = () => {
   const record = useRecordContext();

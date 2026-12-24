@@ -14,7 +14,7 @@ import { formatMoment } from "../../utils/datetime";
 const TYPES = ["contour", "bug", "idea", "urgent"];
 const STATUSES = ["new", "in_progress", "done"];
 
-// Замовник і адміністратор пишуть запити й бачать усі запити компанії; розробник — усі запити.
+// Власник компанії і адміністратор пишуть запити й бачать усі запити компанії; розробник — усі запити.
 export const RequestsPage = () => {
   const dataProvider = useDataProvider();
   const notify = useNotify();
