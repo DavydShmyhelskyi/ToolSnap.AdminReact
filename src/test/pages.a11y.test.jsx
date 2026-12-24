@@ -23,6 +23,7 @@ import { ProfilePage } from "../pages/profile/ProfilePage";
 import SignIn from "../pages/sign-in/SignIn";
 import { buildTheme } from "../theme/theme";
 import { ThemeSettingsProvider } from "../theme/ThemeSettings";
+import { contractErrors } from "./apiContract";
 import { inBrowser, noBrowser, snapshot } from "./browser";
 
 vi.mock("../features/attention/useAttention", () => ({
@@ -55,8 +56,8 @@ const SERVER = {
     { module: "work_time", enabled: true },
     { module: "tool_rental", enabled: false },
   ],
-  subscription: { state: "active", isOwner: true },
-  "edit-policy": { workerEditHours: 1, adminEditHours: 24 },
+  subscription: { state: "active" },
+  "edit-policy": { closeWorkingDay: 3, closeHour: 12, maxDays: 31 },
   contours: {
     contours: [{ id: "c1", kind: "tool", title: "Дриль", side: "any", path: "M 20 20 L 40 20" }],
     choices: [],
@@ -72,9 +73,7 @@ const SERVER = {
     { id: "l2", toolId: "t1", userId: "u1", status: "Open", priceAtAssignment: 1000, createdAt: day },
     { id: "l3", toolId: "t1", userId: "u1", status: "Lost", priceAtAssignment: 1000, createdAt: day },
   ],
-  "overdue-report": [
-    { userId: "u1", fullName: "Андрій Мельник", overdueCount: 2, items: [], totalValue: 100 },
-  ],
+  "overdue-report": [{ userId: "u1", overdueCount: 2, assignments: [], totalValueAtRisk: 100 }],
   "damage-reports": [
     { id: "d1", toolId: "t1", severity: "Critical", status: "New", description: "тріщина", occurredAt: day },
     {
@@ -93,6 +92,7 @@ const fakeFetch = (url) => {
     .split("?")[0]
     .replace(/^.*\/api\//, "");
   const body = SERVER[path];
+  if (body !== undefined) expect(contractErrors("GET", `/${path}`, body)).toEqual([]);
   return Promise.resolve(
     new Response(JSON.stringify(body ?? []), { status: body === undefined ? 404 : 200 }),
   );
