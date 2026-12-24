@@ -19,6 +19,14 @@ export const MODULE_INFO = {
     title: tr("useModules.orenda_instrumentu"),
     description: tr("useModules.kompaniia_zdaie_svii_instrument"),
   },
+  [MODULES.cameraContours]: {
+    title: tr("useModules.contours"),
+    description: tr("useModules.contours_hint"),
+  },
+  [MODULES.toolQr]: {
+    title: tr("useModules.qr"),
+    description: tr("useModules.qr_hint"),
+  },
 };
 
 export const MODULES_QUERY_KEY = ["company-modules"];
