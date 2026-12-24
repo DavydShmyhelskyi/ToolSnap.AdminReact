@@ -14,6 +14,8 @@ export const ATTENTION_CODES = {
   not_verified: tr("attention.ne_perevireno"),
   verify_pending: tr("attention.zviriaietsia_z_foto"),
   nickname_mismatch: tr("attention.inshyi_za_klychkoiu"),
+  vehicle_in_repair: tr("attention.vehicle_in_repair"),
+  vehicle_in_service: tr("attention.vehicle_in_service"),
 };
 
 export const ATTENTION_SEVERITIES = {
@@ -34,6 +36,8 @@ export const attentionText = (flag) => {
   if (!flag.details) return action;
   if (flag.code === "far_from_location")
     return tr("attention.m_vid_lokatsii", { action, details: flag.details });
+  if (flag.code.startsWith("vehicle_in_"))
+    return tr("attention.vehicle_reason", { action, details: flag.details });
   return tr("attention.rozpiznano", { action, details: flag.details });
 };
 

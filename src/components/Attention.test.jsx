@@ -21,5 +21,8 @@ describe("позначки «потребує уваги»", () => {
     expect(attentionText({ action: "return", code: "wrong_tool", details: "пила makita" })).toBe(
       "Повернення: розпізнано «пила makita»",
     );
+    expect(attentionText({ action: "take", code: "vehicle_in_repair", details: "підтікає рідина" })).toBe(
+      "Взяття. Причина: підтікає рідина",
+    );
   });
 });
