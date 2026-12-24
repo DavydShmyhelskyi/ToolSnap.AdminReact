@@ -205,6 +205,8 @@ export const PhotoChecksPage = () => {
                   height: "100%",
                   display: "grid",
                   gap: 0.75,
+                  gridTemplateColumns: "minmax(0, 1fr)",
+                  justifyContent: "stretch",
                   alignContent: "start",
                   textAlign: "start",
                 }}
