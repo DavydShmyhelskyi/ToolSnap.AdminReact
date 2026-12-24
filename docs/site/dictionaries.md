@@ -28,6 +28,34 @@
 
 ![Нова модель](assets/img/models-create.webp)
 
+??? info "Решта форм"
+    <div class="shots" markdown>
+    <figure markdown>
+    ![Нова категорія інструменту](assets/img/tool-types-create.webp)
+    <figcaption>Нова категорія інструменту</figcaption>
+    </figure>
+    <figure markdown>
+    ![Новий бренд інструменту](assets/img/brands-create.webp)
+    <figcaption>Новий бренд інструменту</figcaption>
+    </figure>
+    <figure markdown>
+    ![Нова категорія техніки: що міряти, пробіг чи мотогодини](assets/img/vehicle-categories-create.webp)
+    <figcaption>Нова категорія техніки: що міряти, пробіг чи мотогодини</figcaption>
+    </figure>
+    <figure markdown>
+    ![Новий бренд техніки](assets/img/vehicle-brands-create.webp)
+    <figcaption>Новий бренд техніки</figcaption>
+    </figure>
+    <figure markdown>
+    ![Нова модель техніки](assets/img/vehicle-models-create.webp)
+    <figcaption>Нова модель техніки</figcaption>
+    </figure>
+    <figure markdown>
+    ![Новий тип документа](assets/img/vehicle-document-types-create.webp)
+    <figcaption>Новий тип документа</figcaption>
+    </figure>
+    </div>
+
 !!! tip "Моделі допомагають розпізнаванню"
     ШІ вибирає з ваших моделей. Чим точніший довідник, тим менше доведеться виправляти.
 
