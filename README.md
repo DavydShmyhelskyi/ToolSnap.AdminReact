@@ -6,6 +6,7 @@
 [ToolSnap.Server](https://github.com/DavydShmyhelskyi/ToolSnap.Server), застосунок для працівників —
 [ToolSnap.Flutter](https://github.com/DavydShmyhelskyi/ToolSnap.Flutter).
 
+- **▶ Спробувати: [демо в браузері](https://davydshmyhelskyi.github.io/ToolSnap.Demo/)** — панель і застосунок з вигаданими даними, без встановлення й входу.
 - **📖 [Документація панелі](https://davydshmyhelskyi.github.io/ToolSnap.AdminReact/)**: кожен розділ за ролями, зі
   знімками. Поруч: [сервер](https://davydshmyhelskyi.github.io/ToolSnap.Server/),
   [застосунок](https://davydshmyhelskyi.github.io/ToolSnap.Flutter/)
