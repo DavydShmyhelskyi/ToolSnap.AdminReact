@@ -103,6 +103,8 @@
   "GET /modules": "CompanyModuleDto?[]",
   "PUT /modules/{module}": "CompanyModuleDto?[]",
   "GET /overdue-report": "WorkerOverdueReportDto?[]",
+  "GET /photo-checks": "PhotoCheckDto?[]",
+  "PATCH /photo-checks/{id}/decide": "PhotoCheckDto?",
   "GET /photo-sessions": "PhotoSessionDto?[]",
   "POST /photo-sessions": "PhotoSessionDto?",
   "DELETE /photo-sessions/{id}": "any",
@@ -456,6 +458,7 @@
   "CompanyModuleDto": {
    "enabled": "boolean",
    "enabledAt": "string?",
+   "experimental": "boolean",
    "module": "string?"
   },
   "CompanyStatsDto": {
@@ -749,6 +752,10 @@
    "usage": "number?",
    "vehicleId": "string?"
   },
+  "DecidePhotoCheckDto": {
+   "confirmed": "boolean",
+   "note": "string?"
+  },
   "DetectedToolDto": {
    "brandId": "string?",
    "brandText": "string?",
@@ -1004,6 +1011,32 @@
    "expiresAt": "string?",
    "notDelivered": "boolean",
    "pendingEmail": "string?"
+  },
+  "PhotoCheckDto": {
+   "action": "string?",
+   "comparable": "boolean?",
+   "createdAt": "string",
+   "damaged": "boolean",
+   "decidedAt": "string?",
+   "decidedByName": "string?",
+   "decision": "string?",
+   "decisionNote": "string?",
+   "findings": "ComparisonFinding?[]?",
+   "id": "string",
+   "mismatch": "boolean",
+   "nextAttemptAt": "string?",
+   "photoSessionId": "string",
+   "previousSessionId": "string?",
+   "seenTool": "string?",
+   "serialNumber": "string?",
+   "status": "string?",
+   "subjectId": "string",
+   "subjectType": "string?",
+   "toolId": "string",
+   "toolTitle": "string?",
+   "userId": "string",
+   "userName": "string?",
+   "waitReason": "string?"
   },
   "PhotoComparisonDto": {
    "afterSessionId": "string",
@@ -1297,7 +1330,8 @@
    "toolIds": "string[]?",
    "transferId": "string?",
    "usage": "number?",
-   "vehicleId": "string?"
+   "vehicleId": "string?",
+   "viaQr": "boolean"
   },
   "SyncActionDto": {
    "data": "SyncActionData?",

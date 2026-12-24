@@ -54,7 +54,7 @@ const Tag = ({ side, children }) => (
 );
 
 /** Два знімки один над одним: повзунок відкриває «після» поверх «до». */
-const Curtain = ({ before, after }) => {
+export const Curtain = ({ before, after }) => {
   const [position, setPosition] = useState(50);
   // Рамка тримає пропорції знімка: інакше для вертикального фото половина повзунка порожня.
   const [ratio, setRatio] = useState(1);
@@ -123,7 +123,8 @@ const Curtain = ({ before, after }) => {
   );
 };
 
-const Hint = ({ result }) => {
+/** Що ШІ помітив, порівнюючи два знімки. */
+export const Hint = ({ result }) => {
   const language = currentLanguage() === "en" ? "en" : "uk";
   if (!result.comparable) return <Alert severity="info">{tr("compare.not_comparable")}</Alert>;
   if (result.findings.length === 0) return <Alert severity="success">{tr("compare.nothing_new")}</Alert>;

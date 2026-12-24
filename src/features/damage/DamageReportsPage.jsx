@@ -23,8 +23,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { PhotoButton } from "../../components/PhotoButton";
-import { AuthImage } from "../../components/AuthImage";
+import { SessionPhotos } from "../../components/SessionPhotos";
 import { LoadMore } from "../../components/LoadMore";
 import { useChunked } from "../../components/useChunked";
 import { formatMoment, formatNumber } from "../../utils/datetime";
@@ -42,56 +41,6 @@ const PAYERS = ["worker", "company", "insurance"];
 const SEVERITY_COLOR = { minor: "default", partial: "warning", broken: "error" };
 const moment = formatMoment;
 const days = (from) => Math.floor((Date.now() - new Date(from).getTime()) / 86_400_000);
-
-// Усі фото сесії; дотик відкриває фото цілком.
-const Photos = ({ sessionId, label }) => {
-  const [count, setCount] = useState(1);
-  const [opened, setOpened] = useState(null);
-  if (!sessionId) return null;
-  const path = `photos-for-detection/session/${sessionId}/files`;
-  return (
-    <Box>
-      <Typography variant="caption" color="text.secondary">
-        {label}
-      </Typography>
-      <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-        {Array.from({ length: count }, (_, index) => (
-          <PhotoButton
-            key={index}
-            width={128}
-            label={`${label}: ${tr("damage.open_photo", { index: index + 1 })}`}
-            onClick={() => setOpened(index)}
-          >
-            <AuthImage
-              path={path}
-              mode="json"
-              index={index}
-              height={96}
-              alt=""
-              onLoaded={index === 0 ? setCount : undefined}
-            />
-          </PhotoButton>
-        ))}
-      </Box>
-      {opened !== null && (
-        <Dialog
-          open
-          onClose={() => setOpened(null)}
-          maxWidth="md"
-          fullWidth
-          slotProps={{ paper: { "aria-label": label } }}
-        >
-          <DialogContent sx={{ p: 1 }}>
-            <AuthImage path={path} mode="json" index={opened} height="70vh" fit="contain" alt={label} />
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setOpened(null)}>{tr("damage.close")}</Button>
-          </DialogActions>
-        </Dialog>
-      )}
-    </Box>
-  );
-};
 
 // Рішення по репорту: борг виникає лише тут, коли адміністратор вибрав платника й сам вписав суму.
 const DecideDialog = ({ id, names, maintenance, onClose }) => {
@@ -167,7 +116,7 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
             {tr("damage.age", { days: days(data.itemCreatedAt), hours: Math.round(data.heldHours) })}
           </Typography>
         )}
-        <Photos sessionId={report.photoSessionId} label={tr("damage.report_photos")} />
+        <SessionPhotos sessionId={report.photoSessionId} label={tr("damage.report_photos")} />
 
         <PhotoCompare details={data} />
 
@@ -179,8 +128,8 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
               {data.acknowledgedBy.includes(link.userId) ? ` · ${tr("damage.knew")}` : ""}
             </Typography>
             <Box sx={{ display: "flex", gap: 2 }}>
-              <Photos sessionId={link.takePhotoSessionId} label={tr("damage.at_take")} />
-              <Photos sessionId={link.returnPhotoSessionId} label={tr("damage.at_return")} />
+              <SessionPhotos sessionId={link.takePhotoSessionId} label={tr("damage.at_take")} />
+              <SessionPhotos sessionId={link.returnPhotoSessionId} label={tr("damage.at_return")} />
             </Box>
           </Box>
         ))}
