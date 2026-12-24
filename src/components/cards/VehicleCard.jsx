@@ -10,6 +10,7 @@ import {
 } from "../VehicleFields";
 import { CardMetric, CardMetrics } from "./CardGrid";
 import { formatDays, useVehicleAnalytics } from "../../hooks/useAssetAnalytics";
+import { useVisible } from "../../hooks/useVisible";
 import { USAGE_UNIT_LABELS } from "../../features/vehicleCategories/usageUnits";
 import { dateLocale, tr } from "../../i18n";
 
@@ -31,7 +32,9 @@ export const VehicleCard = () => {
   const translate = useTranslate();
   const createPath = useCreatePath();
   const { models, categories } = useDictionaries();
-  const analytics = useVehicleAnalytics(record?.id);
+  // Показники — це запити про кожну техніку: просимо лише для карток на екрані.
+  const [ref, visible] = useVisible("300px");
+  const analytics = useVehicleAnalytics(visible ? record?.id : undefined);
 
   if (!record) return null;
 
@@ -41,6 +44,7 @@ export const VehicleCard = () => {
 
   return (
     <Card
+      ref={ref}
       variant="outlined"
       sx={{
         height: "100%",

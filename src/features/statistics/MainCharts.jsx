@@ -23,7 +23,9 @@ const compact = (value) => new Intl.NumberFormat(dateLocale(), { notation: "comp
 // Дванадцять повних тижнів, що закінчуються сьогодні.
 const lastWeeks = () => {
   const to = new Date();
-  const from = new Date(to.getTime() - (12 * 7 - 1) * 86_400_000);
+  const from = new Date();
+  // Днями, а не годинами: у добі переведення годинника їх 23 або 25.
+  from.setDate(from.getDate() - (12 * 7 - 1));
   return { from: localDay(from), to: localDay(to) };
 };
 
