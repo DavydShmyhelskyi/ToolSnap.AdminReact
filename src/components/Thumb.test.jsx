@@ -35,7 +35,7 @@ it("фото просить лише тоді, коли рядок став ви
   expect(getBlob).not.toHaveBeenCalled();
   reveal();
 
-  await waitFor(() => expect(getBlob).toHaveBeenCalledWith("vehicle-photos/vehicle/v1/cover"));
+  await waitFor(() => expect(getBlob).toHaveBeenCalledWith("vehicle-photos/vehicle/v1/cover?thumb=true"));
   expect(container.querySelector("img")).toBeNull();
   expect(container.querySelector("svg")).not.toBeNull();
 });

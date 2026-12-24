@@ -56,6 +56,16 @@ const translateParams = (params) =>
 export const serverText = (row, text) =>
   row?.code ? errorText(JSON.stringify({ code: row.code, params: row.params, message: text })) : text;
 
+// Які поля й чому не прийнято; поля без назви для людини (службові) пропускаємо.
+const fieldRefusals = (fields = []) =>
+  fields
+    .filter(({ field }) => `field.${field}` in dictionary)
+    .map(({ field, rule, params = {} }) => {
+      const only = rule === "range" && !(params.min && params.max) ? (params.min ? "_min" : "_max") : "";
+      return tr(`fieldRule.${rule}${only}`, { ...params, field: tr(`field.${field}`) });
+    })
+    .join("; ");
+
 // Відмова сервера: { code, params, message }. Відомий код перекладаємо, інакше — текст сервера.
 export const errorText = (body) => {
   try {
@@ -64,6 +74,10 @@ export const errorText = (body) => {
     if (!error?.code) return typeof error?.message === "string" ? error.message : body;
     const key = `error.${error.code}`;
     const known = overrides.entries[key] ?? dictionary[key];
+    if (error.code === "validation_failed") {
+      const reasons = fieldRefusals(error.fields);
+      if (reasons) return reasons;
+    }
     return known ? format(known, translateParams(error.params)) : (error.message ?? body);
   } catch {
     return body;

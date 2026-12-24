@@ -61,7 +61,7 @@ export const VehicleCard = () => {
       >
         <Box sx={{ p: 1, pb: 0 }}>
           <AuthImage
-            path={photo ? `vehicle-photos/${photo.id}/file` : null}
+            path={photo ? `vehicle-photos/${photo.id}/file?thumb=true` : null}
             alt={record.plateNumber ?? ""}
             height={132}
             emptyLabel={translate("toolsnap.cards.noPhoto")}
