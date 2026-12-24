@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Show,
   TabbedShowLayout,
@@ -7,7 +8,6 @@ import {
   ReferenceField,
   TopToolbar,
   useRecordContext,
-  useGetList,
   useDataProvider,
   useNotify,
   useRefresh,
@@ -199,17 +199,19 @@ const CancelledInfo = () => {
 
 // Матеріальна відповідальність по цій видачі (включно з приміткою, яку
 // залишив працівник при поверненні з пошкодженням).
-const LiabilityPanel = () => {
+export const LiabilityPanel = () => {
   const record = useRecordContext();
-  const list = useGetList(
-    "tool-valuations/liabilities",
-    { pagination: { page: 1, perPage: 1000 } },
-    { enabled: Boolean(record?.id) },
-  );
+  const dataProvider = useDataProvider();
+  // Лише борги цього інструмента: у загальному списку давніша видача не потрапила б у межу, і борг здавався б відсутнім.
+  const list = useQuery({
+    queryKey: ["liabilities", record?.toolId],
+    queryFn: () => dataProvider.getResource(`tool-valuations/liabilities/tool/${record.toolId}`),
+    enabled: Boolean(record?.toolId),
+  });
 
   if (!record) return null;
   const { data } = list;
-  if (!data) return <QueryState query={{ ...list, isError: Boolean(list.error) }} />;
+  if (!data) return <QueryState query={list} />;
 
   const liabilities = (data ?? []).filter((l) => l.toolAssignmentId === record.id);
 
