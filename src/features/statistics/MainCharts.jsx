@@ -10,6 +10,7 @@ import { Thumb } from "../../components/Thumb";
 import { formatMoment } from "../../utils/datetime";
 import { prettyModel } from "../../utils/names";
 import { dateLocale, tr } from "../../i18n";
+import { localDay } from "../../utils/datetime";
 
 // Карта важка, а вкладка відкривається першою: вантажимо її окремо.
 const LocationMapView = lazy(() =>
@@ -18,13 +19,12 @@ const LocationMapView = lazy(() =>
 
 const money = (value) => `${Math.round(value).toLocaleString(dateLocale())} ₴`;
 const compact = (value) => new Intl.NumberFormat(dateLocale(), { notation: "compact" }).format(value);
-const isoDay = (date) => date.toISOString().slice(0, 10);
 
 // Дванадцять повних тижнів, що закінчуються сьогодні.
 const lastWeeks = () => {
   const to = new Date();
   const from = new Date(to.getTime() - (12 * 7 - 1) * 86_400_000);
-  return { from: isoDay(from), to: isoDay(to) };
+  return { from: localDay(from), to: localDay(to) };
 };
 
 const shortDay = (iso) =>
