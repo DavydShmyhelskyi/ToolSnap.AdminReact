@@ -3,8 +3,10 @@
 Веб-панель системи обліку інструментів і техніки ToolSnap. Нею користуються замовник (власник
 компанії), адміністратор і розробник застосунку; працівники беруть і повертають інструмент у
 мобільному застосунку. Дані дає сервер з репозиторію
-[ToolSnap.Server](https://github.com/DavydShmyhelskyi/ToolSnap.Server).
+[ToolSnap.Server](https://github.com/DavydShmyhelskyi/ToolSnap.Server), застосунок для працівників —
+[ToolSnap.Flutter](https://github.com/DavydShmyhelskyi/ToolSnap.Flutter).
 
+- [Уся система разом: частини, зв'язки, запуск](https://github.com/DavydShmyhelskyi/ToolSnap.Server#уся-система)
 - [Інструкція користувача](docs/user-guide.md)
 - [Як влаштована панель](docs/architecture.md)
 
