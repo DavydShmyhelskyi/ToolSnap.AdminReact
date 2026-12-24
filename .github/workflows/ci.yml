@@ -1,12 +1,25 @@
-# Перевірка коду, тести й збірка панелі адміністратора.
+# Перевірки панелі.
 name: Admin panel
 
 on:
   push:
+    branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Chrome на ubuntu-latest уже є.
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+
 jobs:
-  check:
+  # Стиль і ESLint, зокрема доступність (jsx-a11y): порушення — помилка.
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,17 +28,31 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-        env:
-          # Chrome на ubuntu-latest уже є.
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
-      # Lint перевіряє й доступність (jsx-a11y): порушення — помилка.
+      - run: npm run format:check
       - run: npm run lint
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm test
-      # Доступність (axe): порушення ламає збірку. Частина перевірок відкривається в Chrome,
-      # який є на ubuntu-latest.
       - name: Доступність (axe)
         run: npm run test:a11y
+
+  # Вхід, видача, збитки, імпорт і права: зібрана панель у Chrome, відповіді сервера готує тест.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm run build
-      # Вхід, видача, збитки, імпорт і права: зібрана панель у Chrome, відповіді сервера готує тест.
-      - name: Наскрізні сценарії
-        run: npm run test:e2e
+      - run: npm run test:e2e
