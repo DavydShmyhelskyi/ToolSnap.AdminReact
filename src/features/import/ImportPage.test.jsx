@@ -1,7 +1,7 @@
 import { webcrypto } from "node:crypto";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTemplate, XLSX_MIME } from "./excel";
 import { limits, locationsSchema, toolsSchema, workersSchema } from "./testSchemas";
 
@@ -57,6 +57,10 @@ const result = (extra = {}) => ({
 });
 
 describe("Імпорт", () => {
+  // Сторінка завантажує exceljs лише за потреби. Перше завантаження на зайнятому комп'ютері довше за очікування в
+  // тестах, тому робимо його тут: далі тести перевіряють сторінку, а не швидкість диска.
+  beforeAll(() => import("exceljs"), 60_000);
+
   beforeEach(() => {
     if (!globalThis.crypto?.subtle) globalThis.crypto = webcrypto;
     dataProvider.getResource.mockReset().mockResolvedValue(schemas);
@@ -99,7 +103,7 @@ describe("Імпорт", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Завантажити шаблон" }));
 
-    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled(), { timeout: 10000 });
+    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalledWith(expect.any(Blob)));
     const blob = URL.createObjectURL.mock.calls[0][0];
     expect(blob.type).toBe(XLSX_MIME);
     expect(blob.size).toBeGreaterThan(1000);
@@ -141,7 +145,7 @@ describe("Імпорт", () => {
     expect(within(table).getByText("Тип")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Імпортувати" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Завантажити звіт про помилки" }));
-    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled(), { timeout: 10000 });
+    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalledWith(expect.any(Blob)));
   });
 
   it("формула в клітинці не йде на сервер", async () => {
@@ -286,6 +290,6 @@ describe("Імпорт", () => {
     expect(await screen.findByText(/Не імпортовано рядків: 1/)).toBeInTheDocument();
     expect(dataProvider.postJson.mock.calls[2][1].skipInvalid).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Завантажити звіт про пропущені рядки" }));
-    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled(), { timeout: 10000 });
+    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalledWith(expect.any(Blob)));
   });
 });
