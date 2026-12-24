@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ACCENTS, buildTheme } from "./theme";
+import { hueOf } from "./tones";
 
 // Контраст за WCAG 2.2: відносна яскравість кольорів #rrggbb.
 const luminance = (hex) => {
@@ -58,29 +59,53 @@ describe("Контраст теми (WCAG AA, 4,5:1)", () => {
     expect(contrast(style.WebkitTextFillColor, palette.background.paper)).toBeGreaterThanOrEqual(AA);
   });
 
-  it.each(["light", "dark"])("мітки станів, залиті мітки й підписи: режим %s", (mode) => {
-    const { palette } = buildTheme({ mode });
-    const dark = mode === "dark";
-    const paper = palette.background.paper;
-    // Найсвітліший і найтемніший фон рядка: сам папір і зебра з підсвіткою.
-    const rows = [paper, blend(palette.primary.main, paper, dark ? 0.14 : 0.07)];
-    for (const tone of ["success", "warning", "error", "info"]) {
-      for (const row of rows) {
-        const background = blend(palette[tone].main, row, dark ? 0.24 : 0.14);
-        expect([tone, contrast(palette[tone][dark ? "light" : "dark"], background) >= AA]).toEqual([
-          tone,
-          true,
-        ]);
+  for (const accent of ACCENTS)
+    it.each(["light", "dark"])(`${accent.label}: стани, графіки й «Потребує уваги», режим %s`, (mode) => {
+      const { palette, components } = buildTheme({ mode, accent: accent.key });
+      const { default: page, paper } = palette.background;
+      // Рядок таблиці буває з підсвіткою.
+      const row = blend(palette.primary.main, paper, mode === "dark" ? 0.14 : 0.07);
+      const weak = [];
+      const check = (name, color, background, least = AA) => {
+        const value = contrast(color, background);
+        if (value < least) weak.push(`${name}: ${value.toFixed(2)}`);
+      };
+
+      for (const state of ["success", "warning", "error", "info"]) {
+        const tone = palette[state];
+        check(`${state}: мітка`, tone.onSoft, tone.soft);
+        check(`${state}: мітка під курсором`, tone.onSoft, tone.line);
+        check(`${state}: текст на сторінці`, tone.main, page);
+        check(`${state}: текст на картці`, tone.main, paper);
+        check(`${state}: залита кнопка чи лічильник`, tone.contrastText, tone.main);
+        if (mode === "dark") check(`${state}: світлий на рядку`, tone.light, row);
+        const chip = components.MuiChip.variants.find((v) => v.props.color === state);
+        expect(chip.style.backgroundColor).toBe(tone.soft);
       }
-      expect([tone, "на папері", contrast(palette[tone][dark ? "light" : "main"], paper) >= AA]).toEqual([
-        tone,
-        "на папері",
-        true,
-      ]);
-    }
-    if (!dark) {
-      for (const tone of ["warning", "error", "info"])
-        expect([tone, contrast(palette[tone].contrastText, palette[tone].main) >= AA]).toEqual([tone, true]);
-    }
+      check("видано", palette.series.takes, paper);
+      check("повернуто", palette.series.returns, paper);
+      // Дві серії різняться яскравістю, а не лише відтінком.
+      check("видано проти повернуто", palette.series.takes, palette.series.returns, 1.4);
+      expect(weak).toEqual([]);
+    });
+
+  it("колір стану зберігає значення з будь-яким акцентом", () => {
+    const near = { success: [130, 162], warning: [26, 42], info: [192, 224] };
+    for (const accent of ACCENTS)
+      for (const mode of ["light", "dark"]) {
+        const { palette } = buildTheme({ mode, accent: accent.key });
+        for (const [state, [from, to]] of Object.entries(near)) {
+          expect(hueOf(palette[state].main)).toBeGreaterThanOrEqual(from);
+          expect(hueOf(palette[state].main)).toBeLessThanOrEqual(to);
+        }
+        // Червоний — по обидва боки від нуля.
+        expect((hueOf(palette.error.main) + 30) % 360).toBeLessThanOrEqual(40);
+      }
+  });
+
+  it("кольори справді залежать від акценту", () => {
+    const [brand, violet] = ["brand", "violet"].map((accent) => buildTheme({ accent }).palette);
+    expect(brand.series.takes).not.toBe(violet.series.takes);
+    expect(brand.success.soft).not.toBe(violet.success.soft);
   });
 });

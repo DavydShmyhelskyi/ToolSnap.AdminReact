@@ -45,14 +45,14 @@ export const StatusChip = ({ label, tone, color, size = "small" }) => {
           };
         }
 
-        const base = theme.palette[key].main;
+        const { soft, onSoft, line } = theme.palette[key];
 
         return {
           fontWeight: 600,
           borderRadius: 1,
-          backgroundColor: alpha(base, isDark ? 0.24 : 0.14),
-          color: isDark ? theme.palette[key].light : theme.palette[key].dark,
-          border: `1px solid ${alpha(base, 0.3)}`,
+          backgroundColor: soft,
+          color: onSoft,
+          border: `1px solid ${line}`,
         };
       }}
     />
