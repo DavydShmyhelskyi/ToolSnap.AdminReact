@@ -2,7 +2,7 @@ import { Stack, TextField } from "@mui/material";
 import { currentLanguage, tr } from "../../i18n";
 import { languageOptions, useLanguageSettings } from "./languageSettings";
 
-// Мова інтерфейсу; замовник задає ще й мову компанії за замовчуванням.
+// Мова інтерфейсу; власник компанії задає ще й мову компанії за замовчуванням.
 export const LanguageCard = () => {
   const { company, change, changeCompany, isOwner } = useLanguageSettings();
   const options = languageOptions();

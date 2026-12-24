@@ -1,7 +1,7 @@
 import { useGetIdentity, useGetList, usePermissions, useRecordContext } from "react-admin";
 import { isOwner } from "../../utils/roles";
 
-// Замовник керує адміністраторами й працівниками, адміністратор — лише працівниками (так само на сервері).
+// Власник компанії керує адміністраторами й працівниками, адміністратор — лише працівниками (так само на сервері).
 export const useAssignableRoles = () =>
   isOwner(usePermissions().permissions) ? ["admin", "worker"] : ["worker"];
 

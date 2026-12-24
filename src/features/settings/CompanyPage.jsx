@@ -5,7 +5,7 @@ import { LanguageCard } from "../translations/LanguageCard";
 import { QueryState } from "../../components/QueryState";
 import { dateLocale, tr } from "../../i18n";
 
-// Налаштування компанії замовника: стан підписки й мова компанії.
+// Налаштування компанії власника компанії: стан підписки й мова компанії.
 export const CompanyPage = () => {
   const dataProvider = useDataProvider();
   const subscription = useQuery({

@@ -15,7 +15,7 @@ const withClearedLogins = (data) => ({
   username: data.username ?? "",
 });
 
-// Картку замовника чи іншого адміністратора адміністратор лише переглядає: сервер відмовив би у змінах.
+// Картку власника компанії чи іншого адміністратора адміністратор лише переглядає: сервер відмовив би у змінах.
 const Security = () =>
   useCanManageUser() ? <UserSecurity /> : <Alert severity="info">{tr("UserEdit.lyshe_zamovnyk")}</Alert>;
 const UserToolbar = () => (useCanManageUser() ? <FormToolbar /> : null);

@@ -7,7 +7,7 @@ import { formatMoment } from "../../utils/datetime";
 import { tr } from "../../i18n";
 import { isOwner } from "../../utils/roles";
 
-// Розділ «Модулі»: замовник вмикає додаткові модулі компанії. Вимкнення
+// Розділ «Модулі»: власник компанії вмикає додаткові модулі компанії. Вимкнення
 // нічого не видаляє — дані повертаються, коли модуль увімкнуть знову.
 export const ModulesPage = () => {
   const dataProvider = useDataProvider();

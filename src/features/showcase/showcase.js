@@ -5,7 +5,7 @@ import { isAppDeveloper, normalizeRole, ROLE_OWNER } from "../../utils/roles";
 // до запитів лише додається заголовок із вигаданою людиною, від імені якої йде показ.
 // sessionStorage навмисно: у новій вкладці та після закриття браузера завжди справжні дані.
 
-/** Людина показу або null. Запис, що лишився в замовника чи адміністратора зі старої версії, не діє. */
+/** Людина показу або null. Запис, що лишився в власника компанії чи адміністратора зі старої версії, не діє. */
 export const showcaseUser = () => {
   if (!isAppDeveloper(tokenManager.getUserInfo()?.role)) return null;
   try {

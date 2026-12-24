@@ -20,12 +20,12 @@ const show = () =>
   );
 
 describe("Модулі", () => {
-  it("замовник може вмикати", async () => {
+  it("власник компанії може вмикати", async () => {
     state.role = "owner";
     show();
 
     expect(await screen.findByRole("switch", { name: "Робочий час" })).toBeEnabled();
-    expect(screen.queryByText("Модулі вмикає лише замовник.")).toBeNull();
+    expect(screen.queryByText("Модулі вмикає лише власник компанії.")).toBeNull();
   });
 
   it("адміністратор бачить лише для читання", async () => {
@@ -33,6 +33,6 @@ describe("Модулі", () => {
     show();
 
     expect(await screen.findByRole("switch", { name: "Робочий час" })).toBeDisabled();
-    expect(screen.getByText("Модулі вмикає лише замовник.")).toBeInTheDocument();
+    expect(screen.getByText("Модулі вмикає лише власник компанії.")).toBeInTheDocument();
   });
 });

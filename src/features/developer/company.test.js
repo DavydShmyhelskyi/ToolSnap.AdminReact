@@ -15,7 +15,7 @@ describe("компанія, у яку зайшов розробник", () => {
     window.localStorage.setItem("toolsnap.developerCompany", JSON.stringify(visit));
   });
 
-  it("діє лише для розробника: замовник на тому самому комп'ютері бачить своє", () => {
+  it("діє лише для розробника: власник компанії на тому самому комп'ютері бачить своє", () => {
     tokenManager.setUserInfo({ id: "1", role: "appdeveloper" });
     expect(developerCompany()?.name).toBe("Демо");
     tokenManager.setUserInfo({ id: "2", role: "owner" });
