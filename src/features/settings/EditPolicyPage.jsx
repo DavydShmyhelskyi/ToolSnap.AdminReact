@@ -59,6 +59,7 @@ export const EditPolicyPage = () => {
                 name={name}
                 label={tr(`editpolicy.${name}`)}
                 value={values[name]}
+                required
                 slotProps={{ htmlInput: { min, max } }}
                 onChange={(e) => setEdited({ ...edited, [name]: e.target.value })}
               />

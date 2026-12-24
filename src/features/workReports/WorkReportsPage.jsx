@@ -57,7 +57,7 @@ const PhotoViewer = ({ path, onClose }) => (
 );
 
 // «Потрібні уточнення» без пояснення сервер не приймає — питаємо текст.
-const NeedsInfoDialog = ({ onClose, onSubmit }) => {
+const NeedsInfoDialog = ({ busy, onClose, onSubmit }) => {
   const [text, setText] = useState("");
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="sm">
@@ -76,7 +76,7 @@ const NeedsInfoDialog = ({ onClose, onSubmit }) => {
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>{tr("WorkReportsPage.skasuvaty")}</Button>
-        <Button variant="contained" disabled={!text.trim()} onClick={() => onSubmit(text.trim())}>
+        <Button variant="contained" disabled={busy || !text.trim()} onClick={() => onSubmit(text.trim())}>
           {tr("WorkReportsPage.nadislaty_pratsivnyku")}
         </Button>
       </DialogActions>
@@ -231,6 +231,7 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
       {viewing && <PhotoViewer path={viewing} onClose={() => setViewing(null)} />}
       {askInfo && (
         <NeedsInfoDialog
+          busy={busy}
           onClose={() => setAskInfo(false)}
           onSubmit={async (text) => {
             if (await review("needs_info", text)) setAskInfo(false);

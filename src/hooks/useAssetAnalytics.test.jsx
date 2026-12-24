@@ -2,8 +2,12 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 const lists = {};
+const asked = {};
 vi.mock("react-admin", () => ({
-  useGetList: (resource) => ({ data: lists[resource] ?? [], isLoading: false }),
+  useGetList: (resource, params) => {
+    asked[resource] = params.filter;
+    return { data: lists[resource] ?? [], isLoading: false };
+  },
 }));
 
 import { useToolAnalytics, useVehicleAnalytics } from "./useAssetAnalytics";
@@ -25,5 +29,13 @@ describe("показники картки", () => {
     ];
     lists["vehicle-maintenance"] = [{ vehicleId: "v1", usageAtEvent: 180_000 }];
     expect(renderHook(() => useVehicleAnalytics("v1")).result.current.usage).toBe(187_760);
+  });
+
+  it("просить у сервера лише свої записи: список компанії обрізано межею", () => {
+    renderHook(() => useVehicleAnalytics("v1"));
+    expect(asked["fuel-logs"]).toEqual({ vehicleId: "v1" });
+    expect(asked["vehicle-assignments"]).toEqual({ vehicleId: "v1" });
+    renderHook(() => useToolAnalytics("t1"));
+    expect(asked["tool-assignments"]).toEqual({ toolId: "t1" });
   });
 });

@@ -73,11 +73,18 @@ export const useToolAnalytics = (toolId, { withTransfers = true } = {}) => {
  */
 export const useVehicleAnalytics = (vehicleId) => {
   const now = useNow();
-  const { data: assignments, isLoading } = useGetList("vehicle-assignments", BY_TAKEN, {
-    enabled: Boolean(vehicleId),
-  });
+  const { data: assignments, isLoading } = useGetList(
+    "vehicle-assignments",
+    { ...BY_TAKEN, filter: { vehicleId } },
+    { enabled: Boolean(vehicleId) },
+  );
 
-  const { data: fuelLogs } = useGetList("fuel-logs", BIG_PAGE, { enabled: Boolean(vehicleId) });
+  // Записи саме цієї техніки: серед усіх у компанії частина не вмістилася б, і сума була б меншою.
+  const { data: fuelLogs } = useGetList(
+    "fuel-logs",
+    { ...BIG_PAGE, filter: { vehicleId } },
+    { enabled: Boolean(vehicleId) },
+  );
   const { data: maintenance } = useGetList("vehicle-maintenance", BIG_PAGE, {
     enabled: Boolean(vehicleId),
   });

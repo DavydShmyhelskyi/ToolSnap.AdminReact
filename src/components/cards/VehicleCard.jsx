@@ -18,9 +18,7 @@ const BIG_PAGE = { pagination: { page: 1, perPage: 1000 } };
 const useDictionaries = () => {
   const { data: models } = useGetList("vehicle-models", BIG_PAGE);
   const { data: categories } = useGetList("vehicle-categories", BIG_PAGE);
-  // Фото техніки лежать окремим ресурсом: беремо перше фото одиниці.
-  const { data: photos } = useGetList("vehicle-photos", BIG_PAGE);
-  return { models: models ?? [], categories: categories ?? [], photos: photos ?? [] };
+  return { models: models ?? [], categories: categories ?? [] };
 };
 
 /**
@@ -32,14 +30,13 @@ export const VehicleCard = () => {
   const record = useRecordContext();
   const translate = useTranslate();
   const createPath = useCreatePath();
-  const { models, categories, photos } = useDictionaries();
+  const { models, categories } = useDictionaries();
   const analytics = useVehicleAnalytics(record?.id);
 
   if (!record) return null;
 
   const model = models.find((m) => m.id === record.vehicleModelId);
   const category = categories.find((c) => c.id === record.vehicleCategoryId);
-  const photo = photos.find((p) => p.vehicleId === record.id);
   const usageUnit = category ? USAGE_UNIT_LABELS[category.usageUnit] : null;
 
   return (
@@ -61,7 +58,7 @@ export const VehicleCard = () => {
       >
         <Box sx={{ p: 1, pb: 0 }}>
           <AuthImage
-            path={photo ? `vehicle-photos/${photo.id}/file?thumb=true` : null}
+            path={`vehicle-photos/vehicle/${record.id}/cover?thumb=true`}
             alt={record.plateNumber ?? ""}
             height={132}
             emptyLabel={translate("toolsnap.cards.noPhoto")}
