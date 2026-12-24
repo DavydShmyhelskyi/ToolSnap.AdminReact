@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
+  useDataProvider,
   Show,
   TopToolbar,
   EditButton,
@@ -53,12 +55,10 @@ const useToolHistory = (toolId) => {
   const { data: transfers } = useGetList("tool-transfers", BIG_PAGE, { enabled: Boolean(toolId) });
   const { data: locations } = useGetList("locations", BIG_PAGE);
   const { data: users } = useGetList("users", BIG_PAGE);
-  const { data: detected } = useGetList("detected-tools", BIG_PAGE);
 
   const events = useMemo(() => {
     const locationById = new Map((locations ?? []).map((l) => [l.id, l]));
     const userById = new Map((users ?? []).map((u) => [u.id, u]));
-    const detectedById = new Map((detected ?? []).map((d) => [d.id, d]));
     const rows = [];
 
     (assignments ?? []).forEach((assignment) => {
@@ -71,7 +71,7 @@ const useToolHistory = (toolId) => {
         at: assignment.takenAt,
         location: locationById.get(assignment.takenLocationId) ?? null,
         // Детекція на момент видачі — саме її фото показуємо праворуч.
-        photoSessionId: detectedById.get(assignment.takenDetectedToolId)?.photoSessionId ?? null,
+        detectedToolId: assignment.takenDetectedToolId,
         meta: holder ? `${translate("toolsnap.trace.who")}: ${holder}` : null,
       });
 
@@ -82,7 +82,7 @@ const useToolHistory = (toolId) => {
           label: translate("toolsnap.trace.events.returned"),
           at: assignment.returnedAt,
           location: locationById.get(assignment.returnedLocationId) ?? null,
-          photoSessionId: detectedById.get(assignment.returnedDetectedToolId)?.photoSessionId ?? null,
+          detectedToolId: assignment.returnedDetectedToolId,
           meta: holder ? `${translate("toolsnap.trace.who")}: ${holder}` : null,
         });
       }
@@ -102,7 +102,7 @@ const useToolHistory = (toolId) => {
           at: transfer.initiatedAt,
           // Передача не фіксує локацію — на карті це буде порожній стан.
           location: null,
-          photoSessionId: null,
+          detectedToolId: null,
           meta: `${from} → ${to}`,
         });
       });
@@ -111,7 +111,7 @@ const useToolHistory = (toolId) => {
       .filter((row) => row.at)
       .sort((a, b) => new Date(b.at) - new Date(a.at))
       .map((row) => ({ ...row, hasPoint: Boolean(row.location) }));
-  }, [assignments, transfers, locations, users, detected, toolId, translate]);
+  }, [assignments, transfers, locations, users, toolId, translate]);
 
   return events;
 };
@@ -125,10 +125,16 @@ const ToolTrace = () => {
 
   const { data: models } = useGetList("models", BIG_PAGE);
   const { data: types } = useGetList("tool-types", BIG_PAGE);
+  const selected = events.find((event) => event.key === selectedKey) ?? null;
+  // Фото шукаємо для однієї події: у списку всіх розпізнаних компанії давніша не потрапила б у межу.
+  const dataProvider = useDataProvider();
+  const { data: detected } = useQuery({
+    queryKey: ["detected-tool", selected?.detectedToolId],
+    queryFn: () => dataProvider.getResource(`detected-tools/${selected.detectedToolId}`),
+    enabled: Boolean(selected?.detectedToolId),
+  });
 
   if (!record) return null;
-
-  const selected = events.find((event) => event.key === selectedKey) ?? null;
 
   // Поточне місце = локація останньої події, де вона зафіксована.
   const currentLocation = events.find((event) => event.location)?.location ?? null;
@@ -141,7 +147,11 @@ const ToolTrace = () => {
   const photos = (
     <TracePhotoPanel
       embedded
-      path={selected?.photoSessionId ? `photos-for-detection/session/${selected.photoSessionId}/files` : null}
+      path={
+        selected?.detectedToolId && detected?.photoSessionId
+          ? `photos-for-detection/session/${detected.photoSessionId}/files`
+          : null
+      }
       caption={
         selected
           ? translate("toolsnap.trace.photoOfEvent", { event: selected.label })
