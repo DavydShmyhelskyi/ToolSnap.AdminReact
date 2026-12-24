@@ -49,6 +49,7 @@ const common = (person) => ({
   "GET fuel-logs/pending": [],
   "GET overdue-report": [],
   "GET damage-reports": [],
+  "GET photo-checks": [],
   "GET developer/requests": [],
 });
 
