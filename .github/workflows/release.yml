@@ -1,0 +1,51 @@
+# Реліз за тегом vX.Y.Z: зібрана панель архівом і сторінка релізу з розділом CHANGELOG.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # У main потрапляє лише те, що пройшло обов'язкові перевірки PR.
+      - name: Тег стоїть на main і збігається з package.json
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          version="${TAG#v}"
+          test "$version" = "$(jq -r .version package.json)" || { echo "::error::Версія в package.json інша"; exit 1; }
+          echo "PANEL_VERSION=$version" >> "$GITHUB_ENV"
+      - name: Розділ CHANGELOG
+        run: |
+          awk -v head="## [$PANEL_VERSION]" 'index($0, head) == 1 { on = 1; next } /^## \[/ { on = 0 } on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::У CHANGELOG немає розділу $PANEL_VERSION"; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      # Адреса API типова: /api на тому самому домені.
+      - run: npm run build
+      - name: Архів із контрольною сумою
+        run: |
+          name="toolsnap-admin-$PANEL_VERSION.zip"
+          (cd dist && zip -qr "../$name" .)
+          sha256sum "$name" > "$name.sha256"
+      - name: Сторінка релізу
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md toolsnap-admin-*
