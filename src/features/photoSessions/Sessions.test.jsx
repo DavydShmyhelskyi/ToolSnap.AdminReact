@@ -8,16 +8,29 @@ import { PhotoForDetectionList } from "../photoForDetections/PhotoForDetectionLi
 import { PhotoSessionList } from "./PhotoSessionList";
 
 const session = (id, actionTypeId, extra) => ({
-  id, actionTypeId, latitude: 50, longitude: 30, createdAt: "2026-12-12T10:00:00Z", ...extra,
+  id,
+  actionTypeId,
+  latitude: 50,
+  longitude: 30,
+  createdAt: "2026-12-12T10:00:00Z",
+  ...extra,
 });
 const SERVER = {
-  "action-types": [{ id: "a-take", title: "take" }, { id: "a-return", title: "return" }],
+  "action-types": [
+    { id: "a-take", title: "take" },
+    { id: "a-return", title: "return" },
+  ],
   "photo-sessions": [
     session("11111111-aaaa-bbbb-cccc-000000000001", "a-take", { userId: "u1", toolId: "t1" }),
     session("22222222-aaaa-bbbb-cccc-000000000002", "a-return", { userId: "u1", vehicleId: "v1" }),
   ],
   "photos-for-detection": [
-    { id: "p1", photoSessionId: "11111111-aaaa-bbbb-cccc-000000000001", originalName: "p.jpg", uploadDate: "2026-12-12T10:00:00Z" },
+    {
+      id: "p1",
+      photoSessionId: "11111111-aaaa-bbbb-cccc-000000000001",
+      originalName: "p.jpg",
+      uploadDate: "2026-12-12T10:00:00Z",
+    },
   ],
   users: [{ id: "u1", fullName: "Андрій Мельник" }],
   tools: [{ id: "t1", serialNumber: "SN-1", nickname: "Синій" }],
@@ -26,9 +39,12 @@ const SERVER = {
 
 const show = (resource, page) =>
   render(
-    <AdminContext dataProvider={dataProvider} i18nProvider={polyglotI18nProvider(() => ukrainianMessages, "uk")}>
+    <AdminContext
+      dataProvider={dataProvider}
+      i18nProvider={polyglotI18nProvider(() => ukrainianMessages, "uk")}
+    >
       <ResourceContextProvider value={resource}>{page}</ResourceContextProvider>
-    </AdminContext>
+    </AdminContext>,
   );
 
 // Список, а за ним підписи за посиланнями: у повному наборі під навантаженням секунди бракує.
@@ -37,7 +53,9 @@ configure({ asyncUtilTimeout: 5000 });
 describe("Сесії зйомки та фото", () => {
   beforeAll(() => {
     vi.stubGlobal("fetch", (url) => {
-      const path = String(url).split("?")[0].replace(/^.*\/api\//, "");
+      const path = String(url)
+        .split("?")[0]
+        .replace(/^.*\/api\//, "");
       return Promise.resolve(new Response(JSON.stringify(SERVER[path] ?? []), { status: 200 }));
     });
   });

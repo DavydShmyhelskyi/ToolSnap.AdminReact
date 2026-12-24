@@ -38,8 +38,15 @@ export const ResizeHandle = ({ width, onChange }) => {
       onPointerUp={() => setDragging(false)}
       onPointerCancel={() => setDragging(false)}
       sx={{
-        position: "fixed", top: 48, bottom: 0, left: width - 6, width: 6, zIndex: 1, cursor: "col-resize",
-        display: { xs: "none", sm: "block" }, touchAction: "none",
+        position: "fixed",
+        top: 48,
+        bottom: 0,
+        left: width - 6,
+        width: 6,
+        zIndex: 1,
+        cursor: "col-resize",
+        display: { xs: "none", sm: "block" },
+        touchAction: "none",
         bgcolor: dragging ? "primary.light" : "transparent",
         "&:hover, &:focus-visible": { bgcolor: "primary.light", outline: "none" },
       }}
@@ -60,11 +67,19 @@ export const MenuSidebar = ({ children, ...props }) => {
   // Фіксований блок без явної ширини розтягувався за вмістом: довгі назви й лічильники
   // виходили за край меню.
   return (
-    <Sidebar {...props}
-      sx={open ? { "@media (min-width:600px)": {
-        "& .MuiPaper-root": { width, transition: "none" },
-        "& .RaSidebar-fixed": { width },
-      } } : undefined}>
+    <Sidebar
+      {...props}
+      sx={
+        open
+          ? {
+              "@media (min-width:600px)": {
+                "& .MuiPaper-root": { width, transition: "none" },
+                "& .RaSidebar-fixed": { width },
+              },
+            }
+          : undefined
+      }
+    >
       {children}
       {open && <ResizeHandle width={width} onChange={change} />}
     </Sidebar>

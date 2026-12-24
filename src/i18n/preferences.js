@@ -17,7 +17,9 @@ export const savePreferences = async (preferences) => {
 // Тему, мову й мову компанії читають різні частини сторінки одночасно: їм вистачає одного запиту.
 let loading = null;
 export const loadPreferences = () => {
-  loading ??= read().finally(() => { loading = null; });
+  loading ??= read().finally(() => {
+    loading = null;
+  });
   return loading;
 };
 

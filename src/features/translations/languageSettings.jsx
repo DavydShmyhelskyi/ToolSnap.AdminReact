@@ -32,5 +32,7 @@ export const useLanguageSettings = () => {
 
 export const languageOptions = () =>
   LANGUAGES.map((l) => (
-    <MenuItem key={l.code} value={l.code}>{l.name}</MenuItem>
+    <MenuItem key={l.code} value={l.code}>
+      {l.name}
+    </MenuItem>
   ));

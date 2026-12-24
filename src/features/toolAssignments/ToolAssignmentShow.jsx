@@ -185,12 +185,14 @@ const CancelledInfo = () => {
   return (
     <Box>
       <Typography variant="body2">
-        {tr("ToolAssignmentShow.skasovano")}{" "}{formatMoment(record.cancelledAt)}
+        {tr("ToolAssignmentShow.skasovano")} {formatMoment(record.cancelledAt)}
       </Typography>
       <ReferenceField source="cancelledByUserId" reference="users" link={false}>
         <TextField source="fullName" />
       </ReferenceField>
-      <Typography variant="body2">{tr("ToolAssignmentShow.prychyna_2")}{" "}{record.cancelReason}</Typography>
+      <Typography variant="body2">
+        {tr("ToolAssignmentShow.prychyna_2")} {record.cancelReason}
+      </Typography>
     </Box>
   );
 };
@@ -202,7 +204,7 @@ const LiabilityPanel = () => {
   const list = useGetList(
     "tool-valuations/liabilities",
     { pagination: { page: 1, perPage: 1000 } },
-    { enabled: Boolean(record?.id) }
+    { enabled: Boolean(record?.id) },
   );
 
   if (!record) return null;
@@ -212,7 +214,9 @@ const LiabilityPanel = () => {
   const liabilities = (data ?? []).filter((l) => l.toolAssignmentId === record.id);
 
   if (liabilities.length === 0) {
-    return <Alert severity="info">{tr("ToolAssignmentShow.zapysiv_materialnoi_vidpovidalnosti_nemaie")}</Alert>;
+    return (
+      <Alert severity="info">{tr("ToolAssignmentShow.zapysiv_materialnoi_vidpovidalnosti_nemaie")}</Alert>
+    );
   }
 
   return (
@@ -224,22 +228,25 @@ const LiabilityPanel = () => {
         >
           <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
             <LiabilityStatusField source="status" record={liability} />
-            {liability.isDebt && <StatusChip label={tr("ToolAssignmentShow.nepohashenyi_borh")} color="error" />}
+            {liability.isDebt && (
+              <StatusChip label={tr("ToolAssignmentShow.nepohashenyi_borh")} color="error" />
+            )}
           </Box>
 
           <Typography variant="body2">
-            {tr("ToolAssignmentShow.vartist_na_moment_vydachi")}{" "}<b>{formatMoney(liability.priceAtAssignment)}</b>
+            {tr("ToolAssignmentShow.vartist_na_moment_vydachi")}{" "}
+            <b>{formatMoney(liability.priceAtAssignment)}</b>
           </Typography>
 
           {liability.compensationAmount != null && (
             <Typography variant="body2">
-              {tr("ToolAssignmentShow.do_vidshkoduvannia")}{" "}<b>{formatMoney(liability.compensationAmount)}</b>
+              {tr("ToolAssignmentShow.do_vidshkoduvannia")} <b>{formatMoney(liability.compensationAmount)}</b>
             </Typography>
           )}
 
           {liability.note && (
             <Typography variant="body2" color="text.secondary">
-              {tr("ToolAssignmentShow.prymitka")}{" "}{liability.note}
+              {tr("ToolAssignmentShow.prymitka")} {liability.note}
             </Typography>
           )}
         </Box>
@@ -254,22 +261,47 @@ export const ToolAssignmentShow = () => (
       <TabbedShowLayout.Tab label={tr("ToolAssignmentShow.holovne")}>
         <AssignmentStateField label={tr("ToolAssignmentShow.stan")} />
 
-        <ReferenceField source="toolId" reference="tools" label={tr("ToolAssignmentShow.instrument")} link="edit">
+        <ReferenceField
+          source="toolId"
+          reference="tools"
+          label={tr("ToolAssignmentShow.instrument")}
+          link="edit"
+        >
           <TextField source="serialNumber" />
         </ReferenceField>
 
-        <ReferenceField source="userId" reference="users" label={tr("ToolAssignmentShow.pratsivnyk")} link={false}>
+        <ReferenceField
+          source="userId"
+          reference="users"
+          label={tr("ToolAssignmentShow.pratsivnyk")}
+          link={false}
+        >
           <TextField source="fullName" />
         </ReferenceField>
 
         <DateField source="takenAt" label={tr("ToolAssignmentShow.vydano")} {...dateTime(dateLocale())} />
-        <DateField source="dueAt" label={tr("ToolAssignmentShow.povernuty_do")} {...dateTime(dateLocale())} emptyText={tr("ToolAssignmentShow.bez_terminu")} />
-        <DateField source="returnedAt" label={tr("ToolAssignmentShow.povernuto")} {...dateTime(dateLocale())} emptyText={tr("ToolAssignmentShow.shche_na_rukakh")} />
+        <DateField
+          source="dueAt"
+          label={tr("ToolAssignmentShow.povernuty_do")}
+          {...dateTime(dateLocale())}
+          emptyText={tr("ToolAssignmentShow.bez_terminu")}
+        />
+        <DateField
+          source="returnedAt"
+          label={tr("ToolAssignmentShow.povernuto")}
+          {...dateTime(dateLocale())}
+          emptyText={tr("ToolAssignmentShow.shche_na_rukakh")}
+        />
         <CancelledInfo label={tr("ToolAssignmentShow.skasuvannia")} />
       </TabbedShowLayout.Tab>
 
       <TabbedShowLayout.Tab label={tr("ToolAssignmentShow.lokatsii")}>
-        <ReferenceField source="takenLocationId" reference="locations" label={tr("ToolAssignmentShow.lokatsiia_vydachi")} link={false}>
+        <ReferenceField
+          source="takenLocationId"
+          reference="locations"
+          label={tr("ToolAssignmentShow.lokatsiia_vydachi")}
+          link={false}
+        >
           <TextField source="name" />
         </ReferenceField>
 
@@ -294,7 +326,11 @@ export const ToolAssignmentShow = () => (
 
       <TabbedShowLayout.Tab label={tr("ToolAssignmentShow.rozpiznavannia")}>
         <TextField source="takenDetectedToolId" label={tr("ToolAssignmentShow.detektsiia_pry_vydachi")} />
-        <TextField source="returnedDetectedToolId" label={tr("ToolAssignmentShow.detektsiia_pry_povernenni")} emptyText="—" />
+        <TextField
+          source="returnedDetectedToolId"
+          label={tr("ToolAssignmentShow.detektsiia_pry_povernenni")}
+          emptyText="—"
+        />
       </TabbedShowLayout.Tab>
     </TabbedShowLayout>
   </Show>

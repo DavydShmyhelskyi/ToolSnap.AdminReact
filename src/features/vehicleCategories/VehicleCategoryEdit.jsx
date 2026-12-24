@@ -5,7 +5,12 @@ import { tr } from "../../i18n";
 export const VehicleCategoryEdit = () => (
   <Edit title={tr("VehicleCategoryEdit.katehoriia_tekhniky")} mutationMode="pessimistic">
     <SimpleForm>
-      <TextInput source="title" label={tr("VehicleCategoryEdit.nazva_katehorii")} validate={[required()]} fullWidth />
+      <TextInput
+        source="title"
+        label={tr("VehicleCategoryEdit.nazva_katehorii")}
+        validate={[required()]}
+        fullWidth
+      />
       <SelectInput
         source="usageUnit"
         label={tr("VehicleCategoryEdit.odynytsia_napratsiuvannia")}

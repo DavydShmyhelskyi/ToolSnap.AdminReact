@@ -44,16 +44,35 @@ export const ToolPhotoCreate = () => {
   };
 
   return (
-    <Create transform={transform} mutationOptions={{ onSuccess }} title={tr("ToolPhotoCreate.nove_foto_instrumenta")}>
+    <Create
+      transform={transform}
+      mutationOptions={{ onSuccess }}
+      title={tr("ToolPhotoCreate.nove_foto_instrumenta")}
+    >
       <SimpleForm>
-        <ToolSelect source="toolId" label={tr("ToolPhotoCreate.instrument")} validate={[required()]} fullWidth />
+        <ToolSelect
+          source="toolId"
+          label={tr("ToolPhotoCreate.instrument")}
+          validate={[required()]}
+          fullWidth
+        />
 
         <ReferenceInput source="photoTypeId" reference="photo-types">
-          <SelectInput optionText="title" label={tr("ToolPhotoCreate.typ_foto")} validate={[required()]} fullWidth />
+          <SelectInput
+            optionText="title"
+            label={tr("ToolPhotoCreate.typ_foto")}
+            validate={[required()]}
+            fullWidth
+          />
         </ReferenceInput>
 
         <Box sx={{ width: "100%", mt: 2 }}>
-          <FileInput value={file} onChange={setFile} accept="image/*" label={tr("ToolPhotoCreate.fail_foto")} />
+          <FileInput
+            value={file}
+            onChange={setFile}
+            accept="image/*"
+            label={tr("ToolPhotoCreate.fail_foto")}
+          />
         </Box>
       </SimpleForm>
     </Create>

@@ -59,7 +59,12 @@ export const LocationEdit = () => (
         <TextInput source="name" label={tr("LocationEdit.nazva")} validate={[required()]} fullWidth />
 
         <ReferenceInput source="locationTypeId" reference="location-types">
-          <SearchSelect optionText="title" label={tr("LocationEdit.typ_lokatsii")} validate={[required()]} fullWidth />
+          <SearchSelect
+            optionText="title"
+            label={tr("LocationEdit.typ_lokatsii")}
+            validate={[required()]}
+            fullWidth
+          />
         </ReferenceInput>
 
         <TextInput source="address" label={tr("LocationEdit.adresa")} fullWidth />
@@ -68,8 +73,18 @@ export const LocationEdit = () => (
       <MapPickerWrapper />
 
       {/* Координати заповнює карта — у формі вони приховані. */}
-      <NumberInput source="latitude" label={tr("LocationEdit.shyrota")} validate={[required()]} style={{ display: "none" }} />
-      <NumberInput source="longitude" label={tr("LocationEdit.dovhota")} validate={[required()]} style={{ display: "none" }} />
+      <NumberInput
+        source="latitude"
+        label={tr("LocationEdit.shyrota")}
+        validate={[required()]}
+        style={{ display: "none" }}
+      />
+      <NumberInput
+        source="longitude"
+        label={tr("LocationEdit.dovhota")}
+        validate={[required()]}
+        style={{ display: "none" }}
+      />
 
       <Box sx={{ display: "flex", gap: 3, alignItems: "center", flexWrap: "wrap" }}>
         <BooleanInput source="isActive" label={tr("LocationEdit.aktyvna")} />

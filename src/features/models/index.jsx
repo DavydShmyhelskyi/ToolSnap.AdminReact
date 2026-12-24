@@ -4,10 +4,5 @@ import { ModelEdit } from "./ModelEdit";
 import { ModelCreate } from "./ModelCreate";
 
 export const ModelResource = () => (
-  <Resource
-    name="models"
-    list={ModelList}
-    edit={ModelEdit}
-    create={ModelCreate}
-  />
+  <Resource name="models" list={ModelList} edit={ModelEdit} create={ModelCreate} />
 );

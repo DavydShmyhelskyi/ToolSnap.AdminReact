@@ -9,4 +9,7 @@ const newWord = (count) => {
 };
 
 // «Сповіщення: 3 нові» — підпис дзвіночка для скрінрідера й підказки (docs/ui-ux.md, В10).
-export const bellLabel = (count) => (count > 0 ? tr("bellLabel.spovishchennia", { count, v2: newWord(count) }) : tr("bellLabel.spovishchennia_novykh_nemaie"));
+export const bellLabel = (count) =>
+  count > 0
+    ? tr("bellLabel.spovishchennia", { count, v2: newWord(count) })
+    : tr("bellLabel.spovishchennia_novykh_nemaie");

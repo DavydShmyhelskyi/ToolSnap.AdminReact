@@ -37,7 +37,7 @@ const open = async () => {
       <MemoryRouter>
         <ContoursPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
   await screen.findByText("Перфоратор");
   await screen.findByRole("article", { name: "Легкові" });
@@ -58,13 +58,17 @@ describe("Контури камери", () => {
     fireEvent.mouseDown(screen.getByRole("combobox", { name: "Перфоратор" }));
     fireEvent.click(await screen.findByRole("option", { name: "Дриль" }));
     await waitFor(() =>
-      expect(sendJson).toHaveBeenCalledWith("PUT", "contours/tool-types/t1", { contourId: "c-drill" }));
+      expect(sendJson).toHaveBeenCalledWith("PUT", "contours/tool-types/t1", { contourId: "c-drill" }),
+    );
 
     const vehicle = screen.getByRole("article", { name: "Легкові" });
     fireEvent.mouseDown(within(vehicle).getByRole("combobox", { name: "Спереду" }));
     fireEvent.click(await screen.findByRole("option", { name: "Легковик" }));
     await waitFor(() =>
-      expect(sendJson).toHaveBeenCalledWith("PUT", "contours/vehicle-categories/v1", { contours: { front: "c-car" } }));
+      expect(sendJson).toHaveBeenCalledWith("PUT", "contours/vehicle-categories/v1", {
+        contours: { front: "c-car" },
+      }),
+    );
   });
 
   it("у бібліотеці видно всі контури", async () => {

@@ -25,7 +25,7 @@ const renderPage = () =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <DetectionLimitPage />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 
 describe("Ліміт розпізнавань", () => {
@@ -35,7 +35,7 @@ describe("Ліміт розпізнавань", () => {
     deleteAction.mockReset();
     notify.mockReset();
     getResource.mockImplementation((path) =>
-      Promise.resolve(path.endsWith("companies") ? companies : { dailyLimit: 50 })
+      Promise.resolve(path.endsWith("companies") ? companies : { dailyLimit: 50 }),
     );
     sendJson.mockResolvedValue({ ok: true, status: 200, data: {} });
     deleteAction.mockResolvedValue(undefined);
@@ -65,7 +65,9 @@ describe("Ліміт розпізнавань", () => {
     fireEvent.change(input, { target: { value: "80" } });
     fireEvent.click(screen.getAllByRole("button", { name: "Зберегти" })[0]);
 
-    await waitFor(() => expect(sendJson).toHaveBeenCalledWith("PUT", "system/detection-limit", { dailyLimit: 80 }));
+    await waitFor(() =>
+      expect(sendJson).toHaveBeenCalledWith("PUT", "system/detection-limit", { dailyLimit: 80 }),
+    );
   });
 
   it("задає окремий ліміт компанії й повертає типовий", async () => {
@@ -75,7 +77,7 @@ describe("Ліміт розпізнавань", () => {
     fireEvent.change(input, { target: { value: "10" } });
     fireEvent.click(screen.getAllByRole("button", { name: "Зберегти" })[1]);
     await waitFor(() =>
-      expect(sendJson).toHaveBeenCalledWith("PUT", "system/detection-limit/companies/c1", { dailyLimit: 10 })
+      expect(sendJson).toHaveBeenCalledWith("PUT", "system/detection-limit/companies/c1", { dailyLimit: 10 }),
     );
 
     fireEvent.click(screen.getAllByRole("button", { name: "Як системний" })[1]);

@@ -11,7 +11,10 @@ export const useClearMismatch = (resource, source, fields) => {
   const values = useWatch({ name: fields });
   const { setValue } = useFormContext();
   const { data: model } = useGetOne(resource, { id: modelId }, { enabled: Boolean(modelId) });
-  const mismatch = Boolean(model) && model.id === modelId && fields.some((field, i) => values[i] && model[field] !== values[i]);
+  const mismatch =
+    Boolean(model) &&
+    model.id === modelId &&
+    fields.some((field, i) => values[i] && model[field] !== values[i]);
 
   useEffect(() => {
     if (mismatch) setValue(source, null, { shouldDirty: true });

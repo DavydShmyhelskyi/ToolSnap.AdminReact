@@ -53,29 +53,40 @@ const dictionary = (to, label) => item(to, label, LabelRoundedIcon, { access: DI
 
 /** Довідники за розділами: [назва розділу, пункти]. */
 export const DICTIONARY_SECTIONS = [
-  ["dictionaries.tools", [
-    dictionary("/tool-types", "Menu.katehorii_instrumentu"),
-    dictionary("/brands", "Menu.brendy_instrumentu"),
-    dictionary("/models", "Menu.modeli_instrumentu"),
-    dictionary("/tool-statuses", "Menu.statusy_instrumentu"),
-  ]],
-  ["dictionaries.vehicles", [
-    dictionary("/vehicle-categories", "Menu.katehorii_tekhniky"),
-    dictionary("/vehicle-brands", "Menu.brendy_tekhniky"),
-    dictionary("/vehicle-models", "Menu.modeli_tekhniky"),
-    dictionary("/vehicle-statuses", "Menu.statusy_tekhniky"),
-    dictionary("/vehicle-document-types", "Menu.typy_dokumentiv"),
-  ]],
-  ["dictionaries.system", [
-    dictionary("/action-types", "Menu.typy_dii"),
-    dictionary("/photo-types", "Menu.typy_foto"),
-  ]],
+  [
+    "dictionaries.tools",
+    [
+      dictionary("/tool-types", "Menu.katehorii_instrumentu"),
+      dictionary("/brands", "Menu.brendy_instrumentu"),
+      dictionary("/models", "Menu.modeli_instrumentu"),
+      dictionary("/tool-statuses", "Menu.statusy_instrumentu"),
+    ],
+  ],
+  [
+    "dictionaries.vehicles",
+    [
+      dictionary("/vehicle-categories", "Menu.katehorii_tekhniky"),
+      dictionary("/vehicle-brands", "Menu.brendy_tekhniky"),
+      dictionary("/vehicle-models", "Menu.modeli_tekhniky"),
+      dictionary("/vehicle-statuses", "Menu.statusy_tekhniky"),
+      dictionary("/vehicle-document-types", "Menu.typy_dokumentiv"),
+    ],
+  ],
+  [
+    "dictionaries.system",
+    [dictionary("/action-types", "Menu.typy_dii"), dictionary("/photo-types", "Menu.typy_foto")],
+  ],
 ];
 
 // Гілка з власною сторінкою: назва відкриває сторінку, стрілка лише розгортає.
 const dictionaries = (rest) =>
-  branch("dictionaries", "Menu.dovidnyky", CategoryRoundedIcon,
-    DICTIONARY_SECTIONS.flatMap(([, items]) => items), { to: "/dictionaries", access: DICTIONARY, ...rest });
+  branch(
+    "dictionaries",
+    "Menu.dovidnyky",
+    CategoryRoundedIcon,
+    DICTIONARY_SECTIONS.flatMap(([, items]) => items),
+    { to: "/dictionaries", access: DICTIONARY, ...rest },
+  );
 
 const overview = item("/", "Menu.ohliad", DashboardRoundedIcon, { access: "overview" });
 
@@ -84,18 +95,27 @@ export const COMPANY_TREE = [
   overview,
   branch("tools", "Menu.instrument", BuildRoundedIcon, [
     item("/tools", "menu.catalog", Inventory2RoundedIcon, { access: "tools.catalog" }),
-    item("/tool-assignments", "Menu.vydachi_ta_povernennia", SwapVertRoundedIcon, { access: "tools.assignments" }),
+    item("/tool-assignments", "Menu.vydachi_ta_povernennia", SwapVertRoundedIcon, {
+      access: "tools.assignments",
+    }),
     item("/tool-transfers", "Menu.peredachi", SwapHorizRoundedIcon, { access: "tools.transfers" }),
     item("/tool-photos", "menu.photos", ImageRoundedIcon, { access: "tools.photos" }),
     item("/detected-tools", "Menu.rozpiznane", AutoAwesomeRoundedIcon, { access: "tools.detected" }),
-    item("/photo-sessions", "PhotoSessionList.sesii_ziomky", BurstModeRoundedIcon, { access: "tools.photos", area: "catalog" }),
-    item("/photos-for-detection", "PhotoForDetectionList.foto_dlia_rozpiznavannia", ImageSearchRoundedIcon,
-      { access: "tools.photos", area: "catalog" }),
+    item("/photo-sessions", "PhotoSessionList.sesii_ziomky", BurstModeRoundedIcon, {
+      access: "tools.photos",
+      area: "catalog",
+    }),
+    item("/photos-for-detection", "PhotoForDetectionList.foto_dlia_rozpiznavannia", ImageSearchRoundedIcon, {
+      access: "tools.photos",
+      area: "catalog",
+    }),
   ]),
   branch("fleet", "Menu.tekhnika", LocalShippingRoundedIcon, [
     item("/vehicles", "Menu.avtopark", LocalShippingRoundedIcon, { access: "fleet.vehicles" }),
     item("/fleet-search", "Menu.poshuk_za_nomerom", SearchRoundedIcon, { access: "fleet.vehicles" }),
-    item("/vehicle-assignments", "Menu.zakriplennia", AssignmentIndRoundedIcon, { access: "fleet.assignments" }),
+    item("/vehicle-assignments", "Menu.zakriplennia", AssignmentIndRoundedIcon, {
+      access: "fleet.assignments",
+    }),
     item("/vehicle-transfers", "Menu.peredachi", SwapHorizRoundedIcon, { access: "fleet.transfers" }),
     item("/vehicle-couplings", "Menu.zchipky", LinkRoundedIcon, { access: "fleet.couplings" }),
     item("/vehicle-maintenance", "Menu.to_i_remont", BuildCircleRoundedIcon, { access: "fleet.maintenance" }),
@@ -103,26 +123,62 @@ export const COMPANY_TREE = [
     item("/fuel-logs", "Menu.zapravky", LocalGasStationRoundedIcon, { access: "fleet.fuel" }),
   ]),
   branch("damage", "menu.damage_debts", ReportProblemRoundedIcon, [
-    item("/damage-reports", "damage.title", ReportProblemRoundedIcon, { access: "damage.reports", area: "reports" }),
-    item("/tool-valuations", "Menu.materialna_vidpovidalnist", PaidRoundedIcon, { access: "damage.liabilities", area: "reports" }),
-    item("/overdue-report", "Menu.prostrochennia", ScheduleRoundedIcon, { access: "damage.overdue", area: "reports" }),
+    item("/damage-reports", "damage.title", ReportProblemRoundedIcon, {
+      access: "damage.reports",
+      area: "reports",
+    }),
+    item("/tool-valuations", "Menu.materialna_vidpovidalnist", PaidRoundedIcon, {
+      access: "damage.liabilities",
+      area: "reports",
+    }),
+    item("/overdue-report", "Menu.prostrochennia", ScheduleRoundedIcon, {
+      access: "damage.overdue",
+      area: "reports",
+    }),
   ]),
   // Додаткові модулі — пункти верхнього рівня, лише коли ввімкнені.
-  item("/work-time", "Menu.robochyi_chas", AccessTimeRoundedIcon, { access: "people.hours", area: "people", module: MODULES.workTime }),
-  item("/work-reports", "Menu.fotozvity", PhotoCameraRoundedIcon, { access: "work.reports", area: "people", module: MODULES.workReport }),
-  item("/rentals", "Menu.orenda", HandshakeRoundedIcon, { access: "work.rentals", area: "people", module: MODULES.toolRental }),
+  item("/work-time", "Menu.robochyi_chas", AccessTimeRoundedIcon, {
+    access: "people.hours",
+    area: "people",
+    module: MODULES.workTime,
+  }),
+  item("/work-reports", "Menu.fotozvity", PhotoCameraRoundedIcon, {
+    access: "work.reports",
+    area: "people",
+    module: MODULES.workReport,
+  }),
+  item("/rentals", "Menu.orenda", HandshakeRoundedIcon, {
+    access: "work.rentals",
+    area: "people",
+    module: MODULES.toolRental,
+  }),
   branch("people", "menu.people_places", PeopleAltRoundedIcon, [
     item("/users", "Menu.pratsivnyky", BadgeRoundedIcon, { access: "people.users", area: "people" }),
     item("/roles", "Menu.roli", AdminPanelSettingsRoundedIcon, { area: "people" }),
-    item("/sync-problems", "Menu.dii_z_telefoniv", PhonelinkRoundedIcon, { access: "people.sync", area: "people" }),
-    item("/locations", "Menu.lokatsii", LocationOnRoundedIcon, { access: "people.locations", area: "locations" }),
-    item("/location-types", "Menu.typy_lokatsii", CategoryRoundedIcon, { access: DICTIONARY, area: "locations" }),
+    item("/sync-problems", "Menu.dii_z_telefoniv", PhonelinkRoundedIcon, {
+      access: "people.sync",
+      area: "people",
+    }),
+    item("/locations", "Menu.lokatsii", LocationOnRoundedIcon, {
+      access: "people.locations",
+      area: "locations",
+    }),
+    item("/location-types", "Menu.typy_lokatsii", CategoryRoundedIcon, {
+      access: DICTIONARY,
+      area: "locations",
+    }),
   ]),
   branch("settings", "menu.settings", SettingsSuggestRoundedIcon, [
     dictionaries({ area: "catalog" }),
     item("/requests", "requests.title", SupportAgentRoundedIcon, { area: "people", real: true }),
-    item("/contours", "contours.title", PhotoCameraRoundedIcon, { access: "settings.contours", area: "catalog" }),
-    item("/import", "Menu.import_z_excel", UploadFileRoundedIcon, { access: "settings.import", area: "people" }),
+    item("/contours", "contours.title", PhotoCameraRoundedIcon, {
+      access: "settings.contours",
+      area: "catalog",
+    }),
+    item("/import", "Menu.import_z_excel", UploadFileRoundedIcon, {
+      access: "settings.import",
+      area: "people",
+    }),
     item("/edit-policy", "editpolicy.title", ScheduleRoundedIcon, { access: "people.hours", area: "people" }),
     item("/modules", "Menu.moduli", ExtensionRoundedIcon, { access: "settings.modules", owner: true }),
     item("/company", "menu.company", ApartmentRoundedIcon, { owner: true }),
@@ -137,7 +193,10 @@ export const DEVELOPER_TREE = [
   overview,
   branch("system", "Menu.systema", SettingsSuggestRoundedIcon, [
     item("/detection-limit", "Menu.limit_rozpiznavan", SpeedRoundedIcon),
-    { ...SYSTEM_DICTIONARIES, children: [...SYSTEM_DICTIONARIES.children, dictionary("/location-types", "Menu.typy_lokatsii")] },
+    {
+      ...SYSTEM_DICTIONARIES,
+      children: [...SYSTEM_DICTIONARIES.children, dictionary("/location-types", "Menu.typy_lokatsii")],
+    },
     item("/translations", "Menu.translations", TranslateRoundedIcon),
     item("/developer-companies", "devaccess.companies", ApartmentRoundedIcon),
     item("/contours", "contours.title", PhotoCameraRoundedIcon),
@@ -177,7 +236,8 @@ export const flatten = (nodes) =>
 
 /** Чи відкрито сторінку пункту: сам список, картку, створення чи правку. */
 export const matches = (node, pathname) =>
-  Boolean(node.to) && (node.to === "/" ? pathname === "/" : pathname === node.to || pathname.startsWith(`${node.to}/`));
+  Boolean(node.to) &&
+  (node.to === "/" ? pathname === "/" : pathname === node.to || pathname.startsWith(`${node.to}/`));
 
 /** Ключі гілок від кореня до відкритого пункту: ["settings", "dictionaries"]; null — такого пункту немає. */
 export const branchesTo = (nodes, pathname) => {
@@ -198,19 +258,23 @@ export const accessTree = (sections) => {
   const left = new Map(sections.map((section) => [section.key, section]));
   // Дозвіл, що відкриває цілу гілку («Довідники»), належить їй, а не окремому пункту вище в меню («Типи локацій»).
   const home = new Map();
-  for (const node of flatten(COMPANY_TREE)) if (node.children || !home.has(node.access)) home.set(node.access, node.key);
+  for (const node of flatten(COMPANY_TREE))
+    if (node.children || !home.has(node.access)) home.set(node.access, node.key);
   const row = (node) => {
     const section = left.get(node.access);
     if (!section || home.get(node.access) !== node.key) return [];
     left.delete(node.access);
     const own = flatten([node]);
-    const also = flatten(COMPANY_TREE).filter((other) => other.access === section.key && !own.includes(other));
+    const also = flatten(COMPANY_TREE).filter(
+      (other) => other.access === section.key && !own.includes(other),
+    );
     return [{ ...section, label: node.label, icon: node.icon, also: also.map((other) => other.label) }];
   };
   const rows = COMPANY_TREE.map((node) =>
     node.children
       ? { key: node.key, label: node.label, icon: node.icon, children: node.children.flatMap(row) }
-      : row(node)[0]);
+      : row(node)[0],
+  );
   for (const section of left.values()) {
     const extra = { ...section, label: `devaccess.item.${section.key}`, also: [] };
     const group = rows.find((node) => node?.children && node.key === section.group);

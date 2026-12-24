@@ -16,7 +16,7 @@ const renderBanner = () =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <SubscriptionBanner />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 
 describe("Банер підписки", () => {

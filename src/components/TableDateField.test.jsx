@@ -9,7 +9,7 @@ describe("Дата в таблиці", () => {
       <RecordContextProvider value={{ at: "2026-12-12T18:37:04Z" }}>
         <TableDateField source="at" />
         <TableDateField source="gone" emptyText="—" />
-      </RecordContextProvider>
+      </RecordContextProvider>,
     );
 
     const cell = document.querySelector("[data-export-value]");

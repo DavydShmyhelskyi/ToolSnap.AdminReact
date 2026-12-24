@@ -31,7 +31,12 @@ RowNumberField.defaultProps = { label: "#" };
 const filters = [<SearchInput source="q" alwaysOn placeholder={tr("PhotoTypeList.poshuk")} key="q" />];
 
 export const PhotoTypeList = () => (
-  <List pagination={<ListPagination />} actions={<PhotoTypeListActions />} filters={filters} title={tr("PhotoTypeList.typy_foto")}>
+  <List
+    pagination={<ListPagination />}
+    actions={<PhotoTypeListActions />}
+    filters={filters}
+    title={tr("PhotoTypeList.typy_foto")}
+  >
     <Datagrid rowClick={false} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("PhotoTypeList.typ_foto")} />

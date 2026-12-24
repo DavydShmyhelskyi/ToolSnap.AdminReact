@@ -79,11 +79,17 @@ const CoupleDialog = ({ onClose }) => {
           </ReferenceInput>
 
           <ReferenceInput source="trailerVehicleId" reference="vehicles">
-            <SearchSelect optionText="plateNumber" label={tr("VehicleCouplingList.prychip_ahrehat")} fullWidth />
+            <SearchSelect
+              optionText="plateNumber"
+              label={tr("VehicleCouplingList.prychip_ahrehat")}
+              fullWidth
+            />
           </ReferenceInput>
 
           <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, width: "100%" }}>
-            <Button onClick={onClose} disabled={busy}>{translate("ra.action.cancel")}</Button>
+            <Button onClick={onClose} disabled={busy}>
+              {translate("ra.action.cancel")}
+            </Button>
             <Button type="submit" variant="contained" disabled={busy}>
               {tr("VehicleCouplingList.zchepyty")}
             </Button>
@@ -137,15 +143,32 @@ const UncoupleButton = () => {
 UncoupleButton.defaultProps = { label: tr("VehicleCouplingList.diia") };
 
 export const VehicleCouplingList = () => (
-  <List pagination={<ListPagination />} actions={<CouplingActions />} sort={{ field: "coupledAt", order: "DESC" }} title={tr("VehicleCouplingList.zchipky")}>
+  <List
+    pagination={<ListPagination />}
+    actions={<CouplingActions />}
+    sort={{ field: "coupledAt", order: "DESC" }}
+    title={tr("VehicleCouplingList.zchipky")}
+  >
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField label={<HiddenLabel id="number" />} />
 
-      <ReferenceField source="tractorVehicleId" reference="vehicles" sortable={false} label={tr("VehicleCouplingList.tiahach")} link="edit">
+      <ReferenceField
+        source="tractorVehicleId"
+        reference="vehicles"
+        sortable={false}
+        label={tr("VehicleCouplingList.tiahach")}
+        link="edit"
+      >
         <TextField source="plateNumber" emptyText={tr("VehicleCouplingList.bez_nomera")} />
       </ReferenceField>
 
-      <ReferenceField source="trailerVehicleId" reference="vehicles" sortable={false} label={tr("VehicleCouplingList.prychip_ahrehat")} link="edit">
+      <ReferenceField
+        source="trailerVehicleId"
+        reference="vehicles"
+        sortable={false}
+        label={tr("VehicleCouplingList.prychip_ahrehat")}
+        link="edit"
+      >
         <TextField source="plateNumber" emptyText={tr("VehicleCouplingList.bez_nomera")} />
       </ReferenceField>
 

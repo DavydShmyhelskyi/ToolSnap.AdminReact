@@ -32,18 +32,23 @@ export const FilePreviewDialog = ({ file, onClose }) => {
     <Dialog open onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>{file.name}</DialogTitle>
       <DialogContent>
-        {failed && <Typography color="error">{tr("liabilityDialogs.ne_vdalosia_zavantazhyty_fail")}</Typography>}
+        {failed && (
+          <Typography color="error">{tr("liabilityDialogs.ne_vdalosia_zavantazhyty_fail")}</Typography>
+        )}
         {!failed && !url && (
           <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
             <CircularProgress />
           </Box>
         )}
         {url && isPdf && (
-          <Box component="iframe" src={`${url}#navpanes=0`} title={file.name} sx={{ width: "100%", height: "70vh", border: 0 }} />
+          <Box
+            component="iframe"
+            src={`${url}#navpanes=0`}
+            title={file.name}
+            sx={{ width: "100%", height: "70vh", border: 0 }}
+          />
         )}
-        {url && isHeic && (
-          <Typography>{tr("liabilityDialogs.brauzer_ne_pokazuie_heic")}</Typography>
-        )}
+        {url && isHeic && <Typography>{tr("liabilityDialogs.brauzer_ne_pokazuie_heic")}</Typography>}
         {url && !isPdf && !isHeic && (
           <Box
             component="img"
@@ -112,7 +117,9 @@ export const ActionDialog = ({ action, record, onClose }) => {
               type="number"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              helperText={tr("liabilityDialogs.tsina_na_moment_vydachi", { priceAtAssignment: formatNumber(record.priceAtAssignment) })}
+              helperText={tr("liabilityDialogs.tsina_na_moment_vydachi", {
+                priceAtAssignment: formatNumber(record.priceAtAssignment),
+              })}
               size="small"
               required={action.emptyAmount}
               fullWidth
@@ -121,10 +128,14 @@ export const ActionDialog = ({ action, record, onClose }) => {
           {action.emptyAmount && (
             <Button
               onClick={() =>
-                setAmount(action === ACTIONS.lost ? depreciatedValue(record, openedAt) : record.priceAtAssignment)
+                setAmount(
+                  action === ACTIONS.lost ? depreciatedValue(record, openedAt) : record.priceAtAssignment,
+                )
               }
             >
-              {action === ACTIONS.lost ? tr("liabilityDialogs.povna_tsina_z_znosom") : tr("damage.full_price")}
+              {action === ACTIONS.lost
+                ? tr("liabilityDialogs.povna_tsina_z_znosom")
+                : tr("damage.full_price")}
             </Button>
           )}
 
@@ -186,9 +197,7 @@ export const CreateLiabilityDialog = ({ onClose }) => {
         const toolById = new Map(tools.map((t) => [t.id, t]));
         const userById = new Map(users.map((u) => [u.id, u]));
         // Видачу з уже оформленим боргом удруге не пропонуємо.
-        const busyIds = new Set(
-          liabilities.filter((l) => l.isOpen).map((l) => l.toolAssignmentId)
-        );
+        const busyIds = new Set(liabilities.filter((l) => l.isOpen).map((l) => l.toolAssignmentId));
 
         setOptions(
           assignments
@@ -203,7 +212,7 @@ export const CreateLiabilityDialog = ({ onClose }) => {
                 userById.get(a.userId)?.fullName ?? "—",
                 new Date(a.takenAt).toLocaleDateString(dateLocale()),
               ].join(" · "),
-            }))
+            })),
         );
       })
       .catch((error) => {
@@ -254,7 +263,11 @@ export const CreateLiabilityDialog = ({ onClose }) => {
             getOptionKey={(option) => option.id}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             renderInput={(params) => (
-              <TextField {...params} label={tr("liabilityDialogs.vydacha_instrument_pratsivnyk_data")} size="small" />
+              <TextField
+                {...params}
+                label={tr("liabilityDialogs.vydacha_instrument_pratsivnyk_data")}
+                size="small"
+              />
             )}
           />
           <TextField
@@ -273,7 +286,11 @@ export const CreateLiabilityDialog = ({ onClose }) => {
             required
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            helperText={assignment ? tr("liabilityDialogs.tsina_instrumenta", { price: formatNumber(assignment.price) }) : ""}
+            helperText={
+              assignment
+                ? tr("liabilityDialogs.tsina_instrumenta", { price: formatNumber(assignment.price) })
+                : ""
+            }
             size="small"
           />
           {assignment && (
@@ -281,8 +298,11 @@ export const CreateLiabilityDialog = ({ onClose }) => {
               onClick={() =>
                 setAmount(
                   lost
-                    ? depreciatedValue({ priceAtAssignment: assignment.price, assignedAt: assignment.takenAt }, openedAt)
-                    : assignment.price
+                    ? depreciatedValue(
+                        { priceAtAssignment: assignment.price, assignedAt: assignment.takenAt },
+                        openedAt,
+                      )
+                    : assignment.price,
                 )
               }
             >

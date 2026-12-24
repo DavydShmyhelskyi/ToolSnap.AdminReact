@@ -7,11 +7,11 @@ export const help = {
     tr("locations.koordynaty_neobov_iazkovi_iakshcho"),
     tr("locations.koordynaty_potribni_dlia_karty"),
     tr("locations.shyrota_vid_90_do"),
-    tr("locations.typ_lokatsii_maie_buty")
-],
+    tr("locations.typ_lokatsii_maie_buty"),
+  ],
   mistakes: [
     tr("locations.koordynaty_pominiano_mistsiamy_shyrota"),
     tr("locations.typ_lokatsii_ne_zi"),
-    tr("locations.porozhnia_nazva_abo_nazva")
-],
+    tr("locations.porozhnia_nazva_abo_nazva"),
+  ],
 };

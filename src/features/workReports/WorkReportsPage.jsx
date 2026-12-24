@@ -34,15 +34,25 @@ import { EmptyState } from "../../components/EmptyState";
 import PhotoCameraRoundedIcon from "@mui/icons-material/PhotoCameraRounded";
 
 const errorText = (result, fallback) =>
-  (result.data?.errors ? Object.values(result.data.errors).flat().join(" ") : null) || result.message || fallback;
+  (result.data?.errors ? Object.values(result.data.errors).flat().join(" ") : null) ||
+  result.message ||
+  fallback;
 
 // Перегляд фото на весь екран.
 const PhotoViewer = ({ path, onClose }) => (
-  <Dialog open onClose={onClose} maxWidth="lg" fullWidth slotProps={{ paper: { "aria-label": tr("columns.photo") } }}>
+  <Dialog
+    open
+    onClose={onClose}
+    maxWidth="lg"
+    fullWidth
+    slotProps={{ paper: { "aria-label": tr("columns.photo") } }}
+  >
     <DialogContent sx={{ p: 1 }}>
       <AuthImage path={path} height="75vh" radius={4} fit="contain" />
     </DialogContent>
-    <DialogActions><Button onClick={onClose}>{tr("damage.close")}</Button></DialogActions>
+    <DialogActions>
+      <Button onClick={onClose}>{tr("damage.close")}</Button>
+    </DialogActions>
   </Dialog>
 );
 
@@ -97,11 +107,24 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
   };
 
   const review = (value, text) =>
-    send("PATCH", `work-reports/${report.id}/review`, { status: value, comment: text ?? null },
-      value === "accepted" ? tr("WorkReportsPage.zvit_pryiniato") : tr("WorkReportsPage.pratsivnyku_nadislano_zapyt_na"));
+    send(
+      "PATCH",
+      `work-reports/${report.id}/review`,
+      { status: value, comment: text ?? null },
+      value === "accepted"
+        ? tr("WorkReportsPage.zvit_pryiniato")
+        : tr("WorkReportsPage.pratsivnyku_nadislano_zapyt_na"),
+    );
 
   const addComment = async () => {
-    if (await send("POST", `work-reports/${report.id}/comments`, { text: comment.trim() }, tr("WorkReportsPage.komentar_dodano"))) {
+    if (
+      await send(
+        "POST",
+        `work-reports/${report.id}/comments`,
+        { text: comment.trim() },
+        tr("WorkReportsPage.komentar_dodano"),
+      )
+    ) {
       setComment("");
     }
   };
@@ -113,11 +136,20 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
           <Typography variant="subtitle1" fontWeight={700} sx={{ flex: 1 }}>
             {report.locationName} · {formatMoment(report.occurredAt)}
           </Typography>
-          <Chip size="small" color={status.color} label={status.label} sx={{ alignSelf: { xs: "flex-start", sm: "center" } }} />
+          <Chip
+            size="small"
+            color={status.color}
+            label={status.label}
+            sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}
+          />
         </Stack>
         <Typography variant="body2" color="text.secondary">
           {report.userName}
-          {report.reviewerName && tr("WorkReportsPage.rishennia", { reviewerName: report.reviewerName, v2: formatMoment(report.reviewedAt) })}
+          {report.reviewerName &&
+            tr("WorkReportsPage.rishennia", {
+              reviewerName: report.reviewerName,
+              v2: formatMoment(report.reviewedAt),
+            })}
         </Typography>
         <Typography sx={{ my: 1.5, whiteSpace: "pre-wrap" }}>{report.note}</Typography>
         {report.editedAt && <Chip size="small" label={tr("editpolicy.revised")} />}
@@ -126,7 +158,11 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
           {report.photos.map((photo, index) => {
             const path = `work-reports/${report.id}/photos/${photo.id}`;
             return (
-              <PhotoButton key={photo.id} label={tr("damage.open_photo", { index: index + 1 })} onClick={() => setViewing(path)}>
+              <PhotoButton
+                key={photo.id}
+                label={tr("damage.open_photo", { index: index + 1 })}
+                onClick={() => setViewing(path)}
+              >
                 <AuthImage path={path} height={105} />
               </PhotoButton>
             );
@@ -161,7 +197,12 @@ const ReportCard = ({ report, toolTitles, onChanged }) => {
         )}
 
         {canEditHere("work.reports") && (
-          <Stack direction={{ xs: "column", md: "row" }} spacing={1} sx={{ mt: 2 }} alignItems={{ md: "center" }}>
+          <Stack
+            direction={{ xs: "column", md: "row" }}
+            spacing={1}
+            sx={{ mt: 2 }}
+            alignItems={{ md: "center" }}
+          >
             <TextField
               size="small"
               placeholder={tr("WorkReportsPage.komentar")}
@@ -216,15 +257,27 @@ export const WorkReportsPage = () => {
   if (locationId) params.set("locationId", locationId);
   if (userId) params.set("userId", userId);
 
-  const reports = useChunked("work-reports", "work-reports",
-    { ...Object.fromEntries(params), _sort: "occurredAt", _order: "DESC" });
-  const locations = useQuery({ queryKey: ["locations-all"], queryFn: () => dataProvider.getResource("locations") });
+  const reports = useChunked("work-reports", "work-reports", {
+    ...Object.fromEntries(params),
+    _sort: "occurredAt",
+    _order: "DESC",
+  });
+  const locations = useQuery({
+    queryKey: ["locations-all"],
+    queryFn: () => dataProvider.getResource("locations"),
+  });
   const users = useQuery({ queryKey: ["users-all"], queryFn: () => dataProvider.getResource("users") });
   // Назви лише тих інструментів, що є у звітах на екрані.
-  const toolIds = useMemo(() => [...new Set(reports.rows.flatMap((report) => report.toolIds))], [reports.rows]);
+  const toolIds = useMemo(
+    () => [...new Set(reports.rows.flatMap((report) => report.toolIds))],
+    [reports.rows],
+  );
   const { data: tools } = useGetMany("tools", { ids: toolIds }, { enabled: toolIds.length > 0 });
   const toolTitles = useMemo(
-    () => Object.fromEntries((tools ?? []).map((t) => [t.id, t.serialNumber || tr("WorkReportsPage.bez_nomera")])),
+    () =>
+      Object.fromEntries(
+        (tools ?? []).map((t) => [t.id, t.serialNumber || tr("WorkReportsPage.bez_nomera")]),
+      ),
     [tools],
   );
 
@@ -262,29 +315,65 @@ export const WorkReportsPage = () => {
       </Stack>
 
       <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
-        <TextField label={tr("WorkReportsPage.z")} type="date" size="small" value={period.from} InputLabelProps={{ shrink: true }}
-          onChange={(e) => e.target.value && setPeriod((p) => ({ ...p, from: e.target.value }))} />
-        <TextField label={tr("WorkReportsPage.po")} type="date" size="small" value={period.to} InputLabelProps={{ shrink: true }}
-          onChange={(e) => e.target.value && setPeriod((p) => ({ ...p, to: e.target.value }))} />
-        <TextField select label={tr("WorkReportsPage.ob_iekt")} size="small" value={locationId} sx={{ minWidth: 200 }}
-          onChange={(e) => setLocationId(e.target.value)}>
+        <TextField
+          label={tr("WorkReportsPage.z")}
+          type="date"
+          size="small"
+          value={period.from}
+          InputLabelProps={{ shrink: true }}
+          onChange={(e) => e.target.value && setPeriod((p) => ({ ...p, from: e.target.value }))}
+        />
+        <TextField
+          label={tr("WorkReportsPage.po")}
+          type="date"
+          size="small"
+          value={period.to}
+          InputLabelProps={{ shrink: true }}
+          onChange={(e) => e.target.value && setPeriod((p) => ({ ...p, to: e.target.value }))}
+        />
+        <TextField
+          select
+          label={tr("WorkReportsPage.ob_iekt")}
+          size="small"
+          value={locationId}
+          sx={{ minWidth: 200 }}
+          onChange={(e) => setLocationId(e.target.value)}
+        >
           <MenuItem value="">{tr("WorkReportsPage.usi")}</MenuItem>
           {(locations.data ?? []).map((l) => (
-            <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>
+            <MenuItem key={l.id} value={l.id}>
+              {l.name}
+            </MenuItem>
           ))}
         </TextField>
-        <TextField select label={tr("WorkReportsPage.pratsivnyk")} size="small" value={userId} sx={{ minWidth: 200 }}
-          onChange={(e) => setUserId(e.target.value)}>
+        <TextField
+          select
+          label={tr("WorkReportsPage.pratsivnyk")}
+          size="small"
+          value={userId}
+          sx={{ minWidth: 200 }}
+          onChange={(e) => setUserId(e.target.value)}
+        >
           <MenuItem value="">{tr("WorkReportsPage.usi")}</MenuItem>
           {(users.data ?? []).map((u) => (
-            <MenuItem key={u.id} value={u.id}>{u.fullName}</MenuItem>
+            <MenuItem key={u.id} value={u.id}>
+              {u.fullName}
+            </MenuItem>
           ))}
         </TextField>
-        <TextField select label={tr("WorkReportsPage.status")} size="small" value={status} sx={{ minWidth: 200 }}
-          onChange={(e) => setStatus(e.target.value)}>
+        <TextField
+          select
+          label={tr("WorkReportsPage.status")}
+          size="small"
+          value={status}
+          sx={{ minWidth: 200 }}
+          onChange={(e) => setStatus(e.target.value)}
+        >
           <MenuItem value="">{tr("WorkReportsPage.usi")}</MenuItem>
           {Object.entries(REPORT_STATUS).map(([value, s]) => (
-            <MenuItem key={value} value={value}>{s.label}</MenuItem>
+            <MenuItem key={value} value={value}>
+              {s.label}
+            </MenuItem>
           ))}
         </TextField>
       </Stack>
@@ -292,7 +381,11 @@ export const WorkReportsPage = () => {
       {reports.loading && reports.total == null && <CircularProgress size={28} />}
       {reports.error && <Alert severity="error">{reports.error.message}</Alert>}
       {reports.total === 0 && (
-        <EmptyState icon={PhotoCameraRoundedIcon} title={tr("WorkReportsPage.zvitiv_za_tsymy_umovamy")} hint={tr("empty.reports")} />
+        <EmptyState
+          icon={PhotoCameraRoundedIcon}
+          title={tr("WorkReportsPage.zvitiv_za_tsymy_umovamy")}
+          hint={tr("empty.reports")}
+        />
       )}
       {reports.rows.map((report) => (
         <ReportCard

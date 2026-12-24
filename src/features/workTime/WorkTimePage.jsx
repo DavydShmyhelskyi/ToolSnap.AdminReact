@@ -39,7 +39,11 @@ import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
 
 const daysOf = (period) => {
   const days = [];
-  for (let d = new Date(`${period.from}T00:00:00Z`); d <= new Date(`${period.to}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1)) {
+  for (
+    let d = new Date(`${period.from}T00:00:00Z`);
+    d <= new Date(`${period.to}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 1)
+  ) {
     days.push(d.toISOString().slice(0, 10));
   }
   return days;
@@ -71,7 +75,11 @@ const Loading = ({ query }) =>
   ) : null;
 
 const dayName = (day, month, withDay = true) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString(dateLocale(), { ...(withDay && { day: "2-digit" }), month, timeZone: "UTC" });
+  new Date(`${day}T00:00:00Z`).toLocaleDateString(dateLocale(), {
+    ...(withDay && { day: "2-digit" }),
+    month,
+    timeZone: "UTC",
+  });
 
 // «Разом» лишається на видноті, коли дні не вміщуються; на телефоні для двох закріплених колонок замало місця.
 const totalSx = { position: { sm: "sticky" }, right: { sm: 0 }, bgcolor: "background.paper" };
@@ -80,26 +88,54 @@ const totalSx = { position: { sm: "sticky" }, right: { sm: 0 }, bgcolor: "backgr
 const Timesheet = ({ stats, period }) => {
   const days = daysOf(period);
   if (stats.workers.length === 0) {
-    return <EmptyState icon={AccessTimeRoundedIcon} title={tr("WorkTimePage.za_tsei_period_zmin")} hint={tr("empty.shifts")} />;
+    return (
+      <EmptyState
+        icon={AccessTimeRoundedIcon}
+        title={tr("WorkTimePage.za_tsei_period_zmin")}
+        hint={tr("empty.shifts")}
+      />
+    );
   }
   return (
     // width: 0 + minWidth: 100% — таблиця не розпирає сторінку, а гортається всередині.
-    <TableContainer component={Paper} variant="outlined" sx={{ width: 0, minWidth: "100%", overflowX: "auto" }}>
+    <TableContainer
+      component={Paper}
+      variant="outlined"
+      sx={{ width: 0, minWidth: "100%", overflowX: "auto" }}
+    >
       <Table size="small" stickyHeader>
         <TableHead>
           <TableRow>
-            <TableCell sx={{ position: "sticky", left: 0, zIndex: 3, bgcolor: "background.paper" }}>{tr("WorkTimePage.pratsivnyk")}</TableCell>
+            <TableCell sx={{ position: "sticky", left: 0, zIndex: 3, bgcolor: "background.paper" }}>
+              {tr("WorkTimePage.pratsivnyk")}
+            </TableCell>
             {days.map((day) => (
               // Місяць — лише над першим днем: так 31 день вміщується без прокручування.
-              <TableCell key={day} align="center" title={dayName(day, "2-digit")} aria-label={dayName(day, "2-digit")}
-                sx={{ px: 0.25, fontSize: 12, lineHeight: 1.3 }}>
-                <Box component="span" sx={{ display: "block", height: 16, fontSize: 11, color: "text.secondary", whiteSpace: "nowrap" }}>
+              <TableCell
+                key={day}
+                align="center"
+                title={dayName(day, "2-digit")}
+                aria-label={dayName(day, "2-digit")}
+                sx={{ px: 0.25, fontSize: 12, lineHeight: 1.3 }}
+              >
+                <Box
+                  component="span"
+                  sx={{
+                    display: "block",
+                    height: 16,
+                    fontSize: 11,
+                    color: "text.secondary",
+                    whiteSpace: "nowrap",
+                  }}
+                >
                   {day === days[0] || day.endsWith("-01") ? dayName(day, "short", false) : ""}
                 </Box>
                 {day.slice(8)}
               </TableCell>
             ))}
-            <TableCell align="right" sx={{ ...totalSx, zIndex: { sm: 3 } }}>{tr("WorkTimePage.razom")}</TableCell>
+            <TableCell align="right" sx={{ ...totalSx, zIndex: { sm: 3 } }}>
+              {tr("WorkTimePage.razom")}
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -107,15 +143,41 @@ const Timesheet = ({ stats, period }) => {
             const byDay = Object.fromEntries(worker.days.map((d) => [d.day, d.workedMinutes]));
             return (
               <TableRow key={worker.userId} hover>
-                <TableCell sx={{ position: "sticky", left: 0, bgcolor: "background.paper", whiteSpace: { sm: "nowrap" }, minWidth: 124, maxWidth: { xs: 140, sm: "none" }, px: { xs: 1, sm: 2 }, fontSize: { xs: 13, sm: 14 }, overflowWrap: "anywhere" }}>
+                <TableCell
+                  sx={{
+                    position: "sticky",
+                    left: 0,
+                    bgcolor: "background.paper",
+                    whiteSpace: { sm: "nowrap" },
+                    minWidth: 124,
+                    maxWidth: { xs: 140, sm: "none" },
+                    px: { xs: 1, sm: 2 },
+                    fontSize: { xs: 13, sm: 14 },
+                    overflowWrap: "anywhere",
+                  }}
+                >
                   {worker.fullName}
                   {worker.needsReview > 0 && (
-                    <Chip size="small" color="warning" label={tr("WorkTimePage.zabuta_zmina")} sx={{ ml: 1 }} />
+                    <Chip
+                      size="small"
+                      color="warning"
+                      label={tr("WorkTimePage.zabuta_zmina")}
+                      sx={{ ml: 1 }}
+                    />
                   )}
                 </TableCell>
                 {days.map((day) => (
-                  <TableCell key={day} align="center" sx={{ px: 0.25, fontSize: 12, color: byDay[day] ? "text.primary" : "text.secondary" }}>
-                    {byDay[day] ? (byDay[day] / 60).toLocaleString(dateLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "·"}
+                  <TableCell
+                    key={day}
+                    align="center"
+                    sx={{ px: 0.25, fontSize: 12, color: byDay[day] ? "text.primary" : "text.secondary" }}
+                  >
+                    {byDay[day]
+                      ? (byDay[day] / 60).toLocaleString(dateLocale(), {
+                          minimumFractionDigits: 1,
+                          maximumFractionDigits: 1,
+                        })
+                      : "·"}
                   </TableCell>
                 ))}
                 <TableCell align="right" sx={{ ...totalSx, fontWeight: 600, whiteSpace: "nowrap" }}>
@@ -137,7 +199,8 @@ const History = ({ shiftId }) => {
     queryFn: () => dataProvider.getResource(`work-shifts/${shiftId}/edits`),
   });
   if (!query.data) return <Loading query={query} />;
-  if (query.data.length === 0) return <Typography color="text.secondary">{tr("WorkTimePage.vypravlen_ne_bulo")}</Typography>;
+  if (query.data.length === 0)
+    return <Typography color="text.secondary">{tr("WorkTimePage.vypravlen_ne_bulo")}</Typography>;
   return (
     <Stack spacing={1}>
       {query.data.map((edit) => (
@@ -146,13 +209,15 @@ const History = ({ shiftId }) => {
             {formatMoment(edit.editedAt)} · {edit.editorName ?? "—"}
           </Typography>
           <Typography variant="body2">
-            {tr("WorkTimePage.bulo")}{" "}{formatMoment(edit.oldStartedAt)} – {edit.oldEndedAt ? formatMoment(edit.oldEndedAt) : tr("WorkTimePage.ne_zakryta")}
+            {tr("WorkTimePage.bulo")} {formatMoment(edit.oldStartedAt)} –{" "}
+            {edit.oldEndedAt ? formatMoment(edit.oldEndedAt) : tr("WorkTimePage.ne_zakryta")}
           </Typography>
           <Typography variant="body2">
-            {tr("WorkTimePage.stalo")}{" "}{formatMoment(edit.newStartedAt)} – {edit.newEndedAt ? formatMoment(edit.newEndedAt) : tr("WorkTimePage.ne_zakryta")}
+            {tr("WorkTimePage.stalo")} {formatMoment(edit.newStartedAt)} –{" "}
+            {edit.newEndedAt ? formatMoment(edit.newEndedAt) : tr("WorkTimePage.ne_zakryta")}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {tr("WorkTimePage.prychyna")}{" "}{edit.reason}
+            {tr("WorkTimePage.prychyna")} {edit.reason}
             {edit.newWorkedMinutes != null &&
               ` · ${tr("editpolicy.diff", {
                 value: `${edit.newWorkedMinutes >= edit.oldWorkedMinutes ? "+" : "−"}${duration(Math.abs(edit.newWorkedMinutes - edit.oldWorkedMinutes))}`,
@@ -204,9 +269,7 @@ const CorrectDialog = ({ shift, onClose, onSaved }) => {
         {tab === 0 ? (
           <Stack spacing={2} sx={{ pt: 1 }}>
             {shift.needsReview && (
-              <Alert severity="warning">
-                {tr("WorkTimePage.zmina_vidkryta_ponad_16")}
-              </Alert>
+              <Alert severity="warning">{tr("WorkTimePage.zmina_vidkryta_ponad_16")}</Alert>
             )}
             <TextField
               label={tr("WorkTimePage.pochatok")}
@@ -253,7 +316,11 @@ const Shifts = ({ shifts, onEdit }) =>
   shifts.length === 0 ? (
     <Typography color="text.secondary">{tr("WorkTimePage.zmin_za_period_nemaie")}</Typography>
   ) : (
-    <TableContainer component={Paper} variant="outlined" sx={{ width: 0, minWidth: "100%", overflowX: "auto" }}>
+    <TableContainer
+      component={Paper}
+      variant="outlined"
+      sx={{ width: 0, minWidth: "100%", overflowX: "auto" }}
+    >
       <Table size="small">
         <TableHead>
           <TableRow>
@@ -273,10 +340,15 @@ const Shifts = ({ shifts, onEdit }) =>
             <TableRow key={shift.id} hover>
               <TableCell>{shift.userName}</TableCell>
               <TableCell>{shift.locationName}</TableCell>
-              <TableCell>{formatMoment(shift.startedAt)}
+              <TableCell>
+                {formatMoment(shift.startedAt)}
                 {/* Позначки правок працівника. */}
-                {shift.source === "manual" && <Chip size="small" variant="outlined" label={tr("editpolicy.manual")} sx={{ ml: 1 }} />}
-                {shift.editedAt && <Chip size="small" variant="outlined" label={tr("editpolicy.changed")} sx={{ ml: 1 }} />}
+                {shift.source === "manual" && (
+                  <Chip size="small" variant="outlined" label={tr("editpolicy.manual")} sx={{ ml: 1 }} />
+                )}
+                {shift.editedAt && (
+                  <Chip size="small" variant="outlined" label={tr("editpolicy.changed")} sx={{ ml: 1 }} />
+                )}
               </TableCell>
               <TableCell>
                 {shift.endedAt ? (
@@ -315,8 +387,12 @@ export const WorkTimePage = () => {
     queryFn: () => dataProvider.getResource(`statistics/work-time?${range}`),
   });
   // Зміни — порціями, найновіші зверху.
-  const shifts = useChunked("work-time", "work-shifts",
-    { from: period.from, to: period.to, _sort: "startedAt", _order: "DESC" });
+  const shifts = useChunked("work-time", "work-shifts", {
+    from: period.from,
+    to: period.to,
+    _sort: "startedAt",
+    _order: "DESC",
+  });
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["work-time"] });
 
@@ -346,7 +422,11 @@ export const WorkTimePage = () => {
       {stats.data ? (
         <Grid container spacing={2}>
           <Grid size={{ xs: 6, md: 3 }}>
-            <Tile label={tr("WorkTimePage.vidpratsovano")} value={duration(stats.data.workedMinutes)} hint={tr("WorkTimePage.bez_pererv")} />
+            <Tile
+              label={tr("WorkTimePage.vidpratsovano")}
+              value={duration(stats.data.workedMinutes)}
+              hint={tr("WorkTimePage.bez_pererv")}
+            />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
             <Tile label={tr("WorkTimePage.zmin")} value={stats.data.shifts} />
@@ -374,7 +454,9 @@ export const WorkTimePage = () => {
       {tab === 0 &&
         (stats.data ? <Timesheet stats={stats.data} period={period} /> : <Loading query={stats} />)}
       {tab === 1 &&
-        (shifts.total == null ? <Loading query={{ isPending: !shifts.error, error: shifts.error }} /> : (
+        (shifts.total == null ? (
+          <Loading query={{ isPending: !shifts.error, error: shifts.error }} />
+        ) : (
           <>
             <Shifts shifts={shifts.rows} onEdit={setEditing} />
             {shifts.total > 0 && <LoadMore {...shifts} />}

@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fillCoordinates } from "./geocoder";
 
-const row = (number, cells) => ({ row: number, cells: { address: null, latitude: null, longitude: null, ...cells } });
+const row = (number, cells) => ({
+  row: number,
+  cells: { address: null, latitude: null, longitude: null, ...cells },
+});
 const hit = (lat, lon) => [{ lat: String(lat), lon: String(lon) }];
 
 describe("fillCoordinates", () => {
@@ -56,7 +59,10 @@ describe("fillCoordinates", () => {
   it("тримає паузу між запитами", async () => {
     vi.useFakeTimers();
     const lookup = vi.fn().mockResolvedValue(hit(1, 2));
-    const promise = fillCoordinates([row(3, { address: "а" }), row(4, { address: "б" })], { lookup, pause: 1100 });
+    const promise = fillCoordinates([row(3, { address: "а" }), row(4, { address: "б" })], {
+      lookup,
+      pause: 1100,
+    });
     await vi.advanceTimersByTimeAsync(0);
     expect(lookup).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1100);

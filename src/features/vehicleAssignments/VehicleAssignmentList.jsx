@@ -83,7 +83,9 @@ const ReturnDialog = ({ record, onClose }) => {
       refresh();
       onClose();
     } catch (error) {
-      notify(error.message || tr("VehicleAssignmentList.ne_vdalosia_oformyty_povernennia"), { type: "error" });
+      notify(error.message || tr("VehicleAssignmentList.ne_vdalosia_oformyty_povernennia"), {
+        type: "error",
+      });
     } finally {
       setBusy(false);
     }
@@ -171,51 +173,97 @@ const filters = [
     key="state"
     alwaysOn
   />,
-  <ReferenceInput source="userId" reference="users" label={tr("VehicleAssignmentList.vodii")} key="user" alwaysOn>
-    <SearchSelect optionText="fullName" label={tr("VehicleAssignmentList.vodii")} emptyText={tr("VehicleAssignmentList.usi_vodii")} />
+  <ReferenceInput
+    source="userId"
+    reference="users"
+    label={tr("VehicleAssignmentList.vodii")}
+    key="user"
+    alwaysOn
+  >
+    <SearchSelect
+      optionText="fullName"
+      label={tr("VehicleAssignmentList.vodii")}
+      emptyText={tr("VehicleAssignmentList.usi_vodii")}
+    />
   </ReferenceInput>,
 ];
 
 export const VehicleAssignmentList = () => {
   const narrow = useNarrowScreen();
   return (
-  <List pagination={<ListPagination />}
-    actions={<VehicleAssignmentListActions />}
-    filters={filters}
-    sort={{ field: "takenAt", order: "DESC" }}
-    title={tr("VehicleAssignmentList.zakriplennia_tekhniky")}
-  >
-{narrow ? (
-      <NarrowCards
-        photo={<ThumbField kind="vehicle" source="vehicleId" />}
-        title={<ReferenceField source="vehicleId" reference="vehicles" link="show"><TextField source="plateNumber" emptyText={tr("VehicleAssignmentList.bez_nomera")} /></ReferenceField>}
-        state={<AssignmentStateField />}
-        actions={<ReturnButton />}
-      >
-        <ReferenceField source="userId" reference="users" link={false}><TextField source="fullName" /></ReferenceField>
-        {" · "}<DateField source="takenAt" {...dateTime(dateLocale())} />
-      </NarrowCards>
-    ) : (
-    <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
-      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
+    <List
+      pagination={<ListPagination />}
+      actions={<VehicleAssignmentListActions />}
+      filters={filters}
+      sort={{ field: "takenAt", order: "DESC" }}
+      title={tr("VehicleAssignmentList.zakriplennia_tekhniky")}
+    >
+      {narrow ? (
+        <NarrowCards
+          photo={<ThumbField kind="vehicle" source="vehicleId" />}
+          title={
+            <ReferenceField source="vehicleId" reference="vehicles" link="show">
+              <TextField source="plateNumber" emptyText={tr("VehicleAssignmentList.bez_nomera")} />
+            </ReferenceField>
+          }
+          state={<AssignmentStateField />}
+          actions={<ReturnButton />}
+        >
+          <ReferenceField source="userId" reference="users" link={false}>
+            <TextField source="fullName" />
+          </ReferenceField>
+          {" · "}
+          <DateField source="takenAt" {...dateTime(dateLocale())} />
+        </NarrowCards>
+      ) : (
+        <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
+          <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
-      <ReferenceField source="vehicleId" reference="vehicles" sortable={false} label={tr("VehicleAssignmentList.tekhnika")} link="edit" {...col("fit", "key")}>
-        <TextField source="plateNumber" emptyText={tr("VehicleAssignmentList.bez_nomera")} />
-      </ReferenceField>
+          <ReferenceField
+            source="vehicleId"
+            reference="vehicles"
+            sortable={false}
+            label={tr("VehicleAssignmentList.tekhnika")}
+            link="edit"
+            {...col("fit", "key")}
+          >
+            <TextField source="plateNumber" emptyText={tr("VehicleAssignmentList.bez_nomera")} />
+          </ReferenceField>
 
-      <ReferenceField source="userId" reference="users" sortable={false} label={tr("VehicleAssignmentList.vodii")} link={false}>
-        <TextField source="fullName" />
-      </ReferenceField>
+          <ReferenceField
+            source="userId"
+            reference="users"
+            sortable={false}
+            label={tr("VehicleAssignmentList.vodii")}
+            link={false}
+          >
+            <TextField source="fullName" />
+          </ReferenceField>
 
-      <AssignmentStateField label={tr("VehicleAssignmentList.stan")} />
-      <DateField source="takenAt" label={tr("VehicleAssignmentList.zakripleno")} {...dateTime(dateLocale())} />
-      <DateField source="dueAt" label={tr("VehicleAssignmentList.povernuty_do")} {...dateTime(dateLocale())} emptyText="—" />
-      <DateField source="returnedAt" label={tr("VehicleAssignmentList.povernuto")} {...dateTime(dateLocale())} emptyText="—" {...col("fit", "minor")} />
+          <AssignmentStateField label={tr("VehicleAssignmentList.stan")} />
+          <DateField
+            source="takenAt"
+            label={tr("VehicleAssignmentList.zakripleno")}
+            {...dateTime(dateLocale())}
+          />
+          <DateField
+            source="dueAt"
+            label={tr("VehicleAssignmentList.povernuty_do")}
+            {...dateTime(dateLocale())}
+            emptyText="—"
+          />
+          <DateField
+            source="returnedAt"
+            label={tr("VehicleAssignmentList.povernuto")}
+            {...dateTime(dateLocale())}
+            emptyText="—"
+            {...col("fit", "minor")}
+          />
 
-      <ReturnButton label={tr("VehicleAssignmentList.diia")} />
-      <AttentionField subjectType="vehicle_assignment" label={tr("VehicleAssignmentList.poznachky")} />
-    </Datagrid>
-    )}
-  </List>
-);
+          <ReturnButton label={tr("VehicleAssignmentList.diia")} />
+          <AttentionField subjectType="vehicle_assignment" label={tr("VehicleAssignmentList.poznachky")} />
+        </Datagrid>
+      )}
+    </List>
+  );
 };

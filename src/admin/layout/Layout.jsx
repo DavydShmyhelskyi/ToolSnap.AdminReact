@@ -1,12 +1,5 @@
 import { forwardRef, useEffect, useState } from "react";
-import {
-  Layout,
-  UserMenu,
-  Logout,
-  AppBar,
-  TitlePortal,
-  useLogout,
-} from "react-admin";
+import { Layout, UserMenu, Logout, AppBar, TitlePortal, useLogout } from "react-admin";
 import {
   Avatar,
   Box,
@@ -104,11 +97,7 @@ const ProfileButton = () => {
           "&:hover": { bgcolor: "rgba(255,255,255,0.2)" },
         }}
       >
-        {photoUrl ? (
-          <Avatar src={photoUrl} sx={{ width: 30, height: 30 }} />
-        ) : (
-          <PersonIcon />
-        )}
+        {photoUrl ? <Avatar src={photoUrl} sx={{ width: 30, height: 30 }} /> : <PersonIcon />}
       </IconButton>
     </Tooltip>
   );
@@ -144,23 +133,27 @@ const VisitingChip = () => {
 export const CustomAppBar = () => (
   // alwaysOn: інакше react-admin ховає шапку при скролі.
   // userMenu задається саме тут: Layout такого параметра в шапку не передає.
-  <AppBar alwaysOn userMenu={
-    <UserMenu>
-      <SwitchUserMenuItem />
-      <Logout />
-    </UserMenu>
-  } sx={(theme) => ({
-    // Ім'я в кнопці користувача — в один рядок; у вузькому вікні лишається тільки значок.
-    "& .RaUserMenu-userButton": { whiteSpace: "nowrap", flexShrink: 0 },
-    // Телефон: лишаються меню, назва сторінки, сповіщення, профіль. Мова й тема є в профілі,
-    // а сторінку оновлює сам браузер.
-    [theme.breakpoints.down("sm")]: {
-      "& .RaLoadingIndicator-loadedIcon, & .RaLoadingIndicator-loader, & .header-wide": { display: "none" },
-    },
-    [theme.breakpoints.down("lg")]: {
-      "& .RaUserMenu-userButton": { fontSize: 0, minWidth: 0, px: 1, "& .MuiButton-startIcon": { m: 0 } },
-    },
-  })}>
+  <AppBar
+    alwaysOn
+    userMenu={
+      <UserMenu>
+        <SwitchUserMenuItem />
+        <Logout />
+      </UserMenu>
+    }
+    sx={(theme) => ({
+      // Ім'я в кнопці користувача — в один рядок; у вузькому вікні лишається тільки значок.
+      "& .RaUserMenu-userButton": { whiteSpace: "nowrap", flexShrink: 0 },
+      // Телефон: лишаються меню, назва сторінки, сповіщення, профіль. Мова й тема є в профілі,
+      // а сторінку оновлює сам браузер.
+      [theme.breakpoints.down("sm")]: {
+        "& .RaLoadingIndicator-loadedIcon, & .RaLoadingIndicator-loader, & .header-wide": { display: "none" },
+      },
+      [theme.breakpoints.down("lg")]: {
+        "& .RaUserMenu-userButton": { fontSize: 0, minWidth: 0, px: 1, "& .MuiButton-startIcon": { m: 0 } },
+      },
+    })}
+  >
     <Box
       sx={{
         display: "flex",
@@ -189,8 +182,13 @@ export const CustomAppBar = () => (
       />
       <ThemeSync />
       {/* На телефоні чип забирав би все місце в назви сторінки: там він над вмістом. */}
-      <Box className="header-wide"><VisitingChip /></Box>
-      <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: 0.4, display: { xs: "none", md: "block" } }}>
+      <Box className="header-wide">
+        <VisitingChip />
+      </Box>
+      <Typography
+        variant="h6"
+        sx={{ fontWeight: 800, letterSpacing: 0.4, display: { xs: "none", md: "block" } }}
+      >
         ToolSnap
       </Typography>
 
@@ -207,7 +205,11 @@ export const CustomAppBar = () => (
           "& .RaTitle-title, & h6": { fontWeight: 700 },
           "& h1 .RaConfigurable-root": { display: "inline" },
           // Телефон: довга назва — двома рядками, щоб її було видно всю.
-          "& h1": { fontSize: { xs: "0.95rem", sm: "1.25rem" }, lineHeight: { xs: 1.2, sm: 1.6 }, whiteSpace: { xs: "normal", sm: "nowrap" } },
+          "& h1": {
+            fontSize: { xs: "0.95rem", sm: "1.25rem" },
+            lineHeight: { xs: 1.2, sm: 1.6 },
+            whiteSpace: { xs: "normal", sm: "nowrap" },
+          },
         }}
       >
         <TitlePortal variant="h6" component="h1" noWrap />
@@ -219,20 +221,19 @@ export const CustomAppBar = () => (
           LocalesMenuButton, коли локалей більше однієї), тому власної тут
           немає — інакше в шапці їх було б дві. */}
       <NotificationBell />
-      <Box className="header-wide"><ThemeSettingsButton /></Box>
+      <Box className="header-wide">
+        <ThemeSettingsButton />
+      </Box>
       <ProfileButton />
     </Box>
   </AppBar>
 );
 
 export const MyLayout = ({ children, ...props }) => (
-  <Layout
-    {...props}
-    menu={CustomMenu}
-    sidebar={MenuSidebar}
-    appBar={CustomAppBar}
-  >
-    <Box sx={{ display: { sm: "none" }, "&:not(:empty)": { mt: 1 } }}><VisitingChip /></Box>
+  <Layout {...props} menu={CustomMenu} sidebar={MenuSidebar} appBar={CustomAppBar}>
+    <Box sx={{ display: { sm: "none" }, "&:not(:empty)": { mt: 1 } }}>
+      <VisitingChip />
+    </Box>
     <ShowcaseBanner />
     <SubscriptionBanner />
     {children}

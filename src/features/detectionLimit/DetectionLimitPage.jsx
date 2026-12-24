@@ -46,12 +46,23 @@ const CompanyRow = ({ row, onSave, onReset, busy }) => {
     <TableRow>
       <TableCell>{row.name}</TableCell>
       <TableCell>
-        <LimitInput hideLabel label={tr("DetectionLimitPage.okremyi_limit", { name: row.name })} value={text} onChange={setText} error={invalid} />
+        <LimitInput
+          hideLabel
+          label={tr("DetectionLimitPage.okremyi_limit", { name: row.name })}
+          value={text}
+          onChange={setText}
+          error={invalid}
+        />
       </TableCell>
       <TableCell>{row.effectiveLimit}</TableCell>
       <TableCell>
         <Stack direction="row" spacing={1}>
-          <Button variant="contained" size="small" disabled={busy || parsed === null} onClick={() => onSave(row, parsed)}>
+          <Button
+            variant="contained"
+            size="small"
+            disabled={busy || parsed === null}
+            onClick={() => onSave(row, parsed)}
+          >
             {tr("DetectionLimitPage.zberehty")}
           </Button>
           <Button size="small" disabled={busy || row.dailyLimit == null} onClick={() => onReset(row)}>
@@ -73,7 +84,10 @@ export const DetectionLimitPage = () => {
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const system = useQuery({ queryKey: SYSTEM_KEY, queryFn: () => dataProvider.getResource("system/detection-limit") });
+  const system = useQuery({
+    queryKey: SYSTEM_KEY,
+    queryFn: () => dataProvider.getResource("system/detection-limit"),
+  });
   const companies = useQuery({
     queryKey: COMPANIES_KEY,
     queryFn: () => dataProvider.getResource("system/detection-limit/companies"),
@@ -98,9 +112,14 @@ export const DetectionLimitPage = () => {
     try {
       const result = await action();
       if (result && result.ok === false) {
-        notify(result.status === 403 ? tr("DetectionLimitPage.zminiuvaty_limit_mozhe_lyshe") : result.message || tr("DetectionLimitPage.ne_vdalosia_zberehty"), {
-          type: "error",
-        });
+        notify(
+          result.status === 403
+            ? tr("DetectionLimitPage.zminiuvaty_limit_mozhe_lyshe")
+            : result.message || tr("DetectionLimitPage.ne_vdalosia_zberehty"),
+          {
+            type: "error",
+          },
+        );
         return;
       }
       notify(success, { type: "info" });
@@ -114,19 +133,25 @@ export const DetectionLimitPage = () => {
   };
 
   const saveSystem = () =>
-    run(() => dataProvider.sendJson("PUT", "system/detection-limit", { dailyLimit: systemParsed }), tr("DetectionLimitPage.typovyi_limit_zberezheno")).then(
+    run(
+      () => dataProvider.sendJson("PUT", "system/detection-limit", { dailyLimit: systemParsed }),
+      tr("DetectionLimitPage.typovyi_limit_zberezheno"),
+    ).then(
       // Відмова: введене число лишається в полі.
-      (saved) => saved && setSystemText(null)
+      (saved) => saved && setSystemText(null),
     );
   const saveCompany = (row, value) =>
     run(
-      () => dataProvider.sendJson("PUT", `system/detection-limit/companies/${row.companyId}`, { dailyLimit: value }),
-      tr("DetectionLimitPage.limit_dlia_zberezheno", { name: row.name })
+      () =>
+        dataProvider.sendJson("PUT", `system/detection-limit/companies/${row.companyId}`, {
+          dailyLimit: value,
+        }),
+      tr("DetectionLimitPage.limit_dlia_zberezheno", { name: row.name }),
     );
   const resetCompany = (row) =>
     run(
       () => dataProvider.deleteAction(`system/detection-limit/companies/${row.companyId}`),
-      tr("DetectionLimitPage.dlia_diie_typovyi_limit", { name: row.name })
+      tr("DetectionLimitPage.dlia_diie_typovyi_limit", { name: row.name }),
     );
 
   const failed = system.error || companies.error;
@@ -144,71 +169,83 @@ export const DetectionLimitPage = () => {
         </Alert>
       )}
 
-      <Box sx={{ display: "grid", gap: 2, alignItems: "start", gridTemplateColumns: { xs: "1fr", xl: "380px 1fr" } }}>
-      <Card variant="outlined">
-        <CardContent>
-          <Typography variant="h6" component="h2" gutterBottom>
-            {tr("DetectionLimitPage.typovyi_limit_dlia_vsikh")}
-          </Typography>
-          {system.isPending ? (
-            <CircularProgress size={24} aria-label={tr("DetectionLimitPage.zavantazhennia")} />
-          ) : (
-            <Stack direction="row" spacing={2} alignItems="flex-start">
-              <LimitInput
-                label={tr("DetectionLimitPage.rozpiznavan_na_dobu")}
-                value={shownSystem}
-                onChange={setSystemText}
-                error={shownSystem !== "" && systemParsed === null}
-              />
-              <Button variant="contained" disabled={busy || systemParsed === null} onClick={saveSystem} sx={{ mt: 0.5 }}>
-                {tr("DetectionLimitPage.zberehty")}
-              </Button>
-            </Stack>
-          )}
-        </CardContent>
-      </Card>
+      <Box
+        sx={{
+          display: "grid",
+          gap: 2,
+          alignItems: "start",
+          gridTemplateColumns: { xs: "1fr", xl: "380px 1fr" },
+        }}
+      >
+        <Card variant="outlined">
+          <CardContent>
+            <Typography variant="h6" component="h2" gutterBottom>
+              {tr("DetectionLimitPage.typovyi_limit_dlia_vsikh")}
+            </Typography>
+            {system.isPending ? (
+              <CircularProgress size={24} aria-label={tr("DetectionLimitPage.zavantazhennia")} />
+            ) : (
+              <Stack direction="row" spacing={2} alignItems="flex-start">
+                <LimitInput
+                  label={tr("DetectionLimitPage.rozpiznavan_na_dobu")}
+                  value={shownSystem}
+                  onChange={setSystemText}
+                  error={shownSystem !== "" && systemParsed === null}
+                />
+                <Button
+                  variant="contained"
+                  disabled={busy || systemParsed === null}
+                  onClick={saveSystem}
+                  sx={{ mt: 0.5 }}
+                >
+                  {tr("DetectionLimitPage.zberehty")}
+                </Button>
+              </Stack>
+            )}
+          </CardContent>
+        </Card>
 
-      <Card variant="outlined">
-        <CardContent>
-          <Typography variant="h6" component="h2" gutterBottom>
-            {tr("DetectionLimitPage.okremi_znachennia_dlia_kompanii")}
-          </Typography>
-          <TextField
-            label={tr("DetectionLimitPage.poshuk_kompanii_za_nazvoiu")}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            size="small"
-            sx={{ mb: 2, width: 320, maxWidth: "100%" }}
-          />
-          {companies.isPending ? (
-            <CircularProgress size={24} aria-label={tr("DetectionLimitPage.zavantazhennia")} />
-          ) : filtered.length === 0 ? (
-            <Typography color="text.secondary">{tr("DetectionLimitPage.kompanii_ne_znaideno")}</Typography>
-          ) : (
-            <Table size="small" aria-label={tr("DetectionLimitPage.limity_kompanii")}>
-              <TableHead>
-                <TableRow>
-                  <TableCell>{tr("DetectionLimitPage.kompaniia")}</TableCell>
-                  <TableCell>{tr("DetectionLimitPage.okremyi_limit_2")}</TableCell>
-                  <TableCell>{tr("DetectionLimitPage.diie_zaraz")}</TableCell>
-                  <TableCell>{tr("DetectionLimitPage.dii")}</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {filtered.map((row) => (
-                  <CompanyRow
-                    key={`${row.companyId}:${row.dailyLimit ?? ""}`}
-                    row={row}
-                    onSave={saveCompany}
-                    onReset={resetCompany}
-                    busy={busy}
-                  />
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+        <Card variant="outlined">
+          <CardContent>
+            <Typography variant="h6" component="h2" gutterBottom>
+              {tr("DetectionLimitPage.okremi_znachennia_dlia_kompanii")}
+            </Typography>
+            <TextField
+              label={tr("DetectionLimitPage.poshuk_kompanii_za_nazvoiu")}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              size="small"
+              sx={{ mb: 2, width: 320, maxWidth: "100%" }}
+            />
+            {companies.isPending ? (
+              <CircularProgress size={24} aria-label={tr("DetectionLimitPage.zavantazhennia")} />
+            ) : filtered.length === 0 ? (
+              <Typography color="text.secondary">{tr("DetectionLimitPage.kompanii_ne_znaideno")}</Typography>
+            ) : (
+              <Table size="small" aria-label={tr("DetectionLimitPage.limity_kompanii")}>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>{tr("DetectionLimitPage.kompaniia")}</TableCell>
+                    <TableCell>{tr("DetectionLimitPage.okremyi_limit_2")}</TableCell>
+                    <TableCell>{tr("DetectionLimitPage.diie_zaraz")}</TableCell>
+                    <TableCell>{tr("DetectionLimitPage.dii")}</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {filtered.map((row) => (
+                    <CompanyRow
+                      key={`${row.companyId}:${row.dailyLimit ?? ""}`}
+                      row={row}
+                      onSave={saveCompany}
+                      onReset={resetCompany}
+                      busy={busy}
+                    />
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
       </Box>
     </Stack>
   );

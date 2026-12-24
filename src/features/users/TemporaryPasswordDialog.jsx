@@ -16,7 +16,9 @@ export const TemporaryPasswordDialog = ({ login, password, onClose }) => {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
-    const text = login ? tr("TemporaryPasswordDialog.lohin_tymchasovyi_parol", { login, password }) : password;
+    const text = login
+      ? tr("TemporaryPasswordDialog.lohin_tymchasovyi_parol", { login, password })
+      : password;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -32,19 +34,20 @@ export const TemporaryPasswordDialog = ({ login, password, onClose }) => {
         <Stack spacing={1.5}>
           {login && (
             <Typography>
-              {tr("TemporaryPasswordDialog.lohin")}{" "}<b>{login}</b>
+              {tr("TemporaryPasswordDialog.lohin")} <b>{login}</b>
             </Typography>
           )}
           <Typography>
-            {tr("TemporaryPasswordDialog.parol")}{" "}<b style={{ fontFamily: "monospace", fontSize: "1.2rem" }}>{password}</b>
+            {tr("TemporaryPasswordDialog.parol")}{" "}
+            <b style={{ fontFamily: "monospace", fontSize: "1.2rem" }}>{password}</b>
           </Typography>
-          <Alert severity="warning">
-            {tr("TemporaryPasswordDialog.parol_pokazano_lyshe_zaraz")}
-          </Alert>
+          <Alert severity="warning">{tr("TemporaryPasswordDialog.parol_pokazano_lyshe_zaraz")}</Alert>
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={copy}>{copied ? tr("TemporaryPasswordDialog.skopiiovano") : tr("TemporaryPasswordDialog.skopiiuvaty")}</Button>
+        <Button onClick={copy}>
+          {copied ? tr("TemporaryPasswordDialog.skopiiovano") : tr("TemporaryPasswordDialog.skopiiuvaty")}
+        </Button>
         <Button variant="contained" onClick={onClose}>
           {tr("TemporaryPasswordDialog.hotovo")}
         </Button>

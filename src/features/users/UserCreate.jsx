@@ -1,12 +1,5 @@
 import { useState } from "react";
-import {
-  Create,
-  SimpleForm,
-  TextInput,
-  BooleanInput,
-  required,
-  useRedirect,
-} from "react-admin";
+import { Create, SimpleForm, TextInput, BooleanInput, required, useRedirect } from "react-admin";
 import { RoleSelect } from "./RoleSelect";
 import { TemporaryPasswordDialog } from "./TemporaryPasswordDialog";
 import { emailRules, phoneRules, requiredUsernameRules } from "./userFields";
@@ -28,8 +21,18 @@ export const UserCreate = () => {
             autoComplete="off"
             fullWidth
           />
-          <TextInput source="phone" label={tr("UserCreate.telefon_neobov_iazkovo")} validate={phoneRules} fullWidth />
-          <TextInput source="email" label={tr("UserCreate.poshta_neobov_iazkovo")} validate={emailRules} fullWidth />
+          <TextInput
+            source="phone"
+            label={tr("UserCreate.telefon_neobov_iazkovo")}
+            validate={phoneRules}
+            fullWidth
+          />
+          <TextInput
+            source="email"
+            label={tr("UserCreate.poshta_neobov_iazkovo")}
+            validate={emailRules}
+            fullWidth
+          />
 
           <RoleSelect />
 

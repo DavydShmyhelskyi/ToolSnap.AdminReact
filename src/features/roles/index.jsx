@@ -4,10 +4,5 @@ import { RoleEdit } from "./RoleEdit";
 import { RoleCreate } from "./RoleCreate";
 
 export const RoleResource = () => (
-  <Resource
-    name="roles"
-    list={RoleList}
-    edit={RoleEdit}
-    create={RoleCreate}
-  />
+  <Resource name="roles" list={RoleList} edit={RoleEdit} create={RoleCreate} />
 );

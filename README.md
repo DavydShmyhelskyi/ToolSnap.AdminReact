@@ -74,6 +74,7 @@ $env:API_PROXY_TARGET = "http://127.0.0.1:5029"; npm run dev   # PowerShell
 ## Перевірки
 
 ```bash
+npm run format:check # Prettier; виправити: npm run format
 npm run lint        # ESLint, зокрема доступність (jsx-a11y): порушення — помилка
 npm test            # компоненти, дані, переклади, меню за ролями, контраст кольорів теми
 npm run test:a11y   # axe на компонентах і цілих сторінках у Chrome

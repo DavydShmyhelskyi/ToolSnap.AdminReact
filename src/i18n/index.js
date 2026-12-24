@@ -35,8 +35,7 @@ let overrides = cached();
 const format = (text, params) =>
   params ? text.replace(/%\{(\w+)\}/g, (match, name) => params[name] ?? "") : text;
 
-export const tr = (key, params) =>
-  format(overrides.entries[key] ?? dictionary[key] ?? key, params);
+export const tr = (key, params) => format(overrides.entries[key] ?? dictionary[key] ?? key, params);
 
 // Системні записи довідників перекладаються за ідентифікатором; записи компаній — як введені.
 export const dictName = (id, title) => overrides.entries[`dict.${id}`] ?? title;
@@ -44,7 +43,13 @@ export const dictName = (id, title) => overrides.entries[`dict.${id}`] ?? title;
 // Сторони фото сервер називає ключами: перекладаємо їх тут.
 const translateParams = (params) =>
   params?.list
-    ? { ...params, list: params.list.split(", ").map((side) => tr(`errorSide.${side}`)).join(", ") }
+    ? {
+        ...params,
+        list: params.list
+          .split(", ")
+          .map((side) => tr(`errorSide.${side}`))
+          .join(", "),
+      }
     : params;
 
 // Текст відмови, що вже є в даних (рядок імпорту, дія з телефона): той самий переклад за кодом.

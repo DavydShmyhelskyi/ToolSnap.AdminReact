@@ -36,20 +36,23 @@ export const SubscriptionBanner = () => {
   if (data.state === "grace") {
     return (
       <Alert severity="warning" sx={{ mb: 2 }}>
-        {tr("SubscriptionBanner.pidpyska_zakinchylas_use_pratsiuie")}{" "}{formatMoment(data.restrictedFrom)}{tr("SubscriptionBanner.dali_dostup_bude_obmezheno")}{" "}
-        {owner ? tr("SubscriptionBanner.oplatit_u_mobilnomu_zastosunku") : tr("SubscriptionBanner.nahadaite_zamovnyku_pro_oplatu")}
+        {tr("SubscriptionBanner.pidpyska_zakinchylas_use_pratsiuie")} {formatMoment(data.restrictedFrom)}
+        {tr("SubscriptionBanner.dali_dostup_bude_obmezheno")}{" "}
+        {owner
+          ? tr("SubscriptionBanner.oplatit_u_mobilnomu_zastosunku")
+          : tr("SubscriptionBanner.nahadaite_zamovnyku_pro_oplatu")}
       </Alert>
     );
   }
 
-  const days = data.activeUntil
-    ? Math.floor((new Date(data.activeUntil) - new Date()) / 86_400_000)
-    : null;
+  const days = data.activeUntil ? Math.floor((new Date(data.activeUntil) - new Date()) / 86_400_000) : null;
   if (data.state === "active" && days !== null && days <= 7) {
     return (
       <Alert severity="info" sx={{ mb: 2 }}>
-        {tr("SubscriptionBanner.pidpyska_diie_do")}{" "}{formatMoment(data.activeUntil)}.{" "}
-        {owner ? tr("SubscriptionBanner.prodovzhit_ii_v_mobilnomu") : tr("SubscriptionBanner.prodovzhyty_ii_mozhe_zamovnyk")}
+        {tr("SubscriptionBanner.pidpyska_diie_do")} {formatMoment(data.activeUntil)}.{" "}
+        {owner
+          ? tr("SubscriptionBanner.prodovzhit_ii_v_mobilnomu")
+          : tr("SubscriptionBanner.prodovzhyty_ii_mozhe_zamovnyk")}
       </Alert>
     );
   }

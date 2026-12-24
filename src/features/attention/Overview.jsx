@@ -15,7 +15,11 @@ export const AttentionRow = () => {
       <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
         {tr("overview.needs_attention")}
       </Typography>
-      {failed && <Typography variant="body2" color="error">{tr("overview.failed")}</Typography>}
+      {failed && (
+        <Typography variant="body2" color="error">
+          {tr("overview.failed")}
+        </Typography>
+      )}
       {pages.length === 0 && !loading && !failed && (
         <Typography variant="body2" color="text.secondary">
           {tr("overview.nothing")}

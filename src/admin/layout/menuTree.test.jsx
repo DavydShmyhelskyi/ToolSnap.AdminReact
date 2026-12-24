@@ -24,21 +24,47 @@ const WITHOUT_ITEM = {
 
 // Дозволи, які віддає сервер (DeveloperPermissions), і один майбутній, про який панель ще не знає.
 const SECTIONS = [
-  "overview", "tools.catalog", "tools.assignments", "tools.transfers", "tools.photos", "tools.detected", "fleet.vehicles",
-  "fleet.assignments", "fleet.transfers", "fleet.couplings", "fleet.maintenance", "fleet.documents", "fleet.fuel",
-  "damage.liabilities", "damage.reports", "damage.overdue", "damage.valuation", "work.reports", "work.rentals", "people.users",
-  "people.hours", "people.sync", "people.locations", "settings.dictionaries", "settings.import", "settings.contours",
-  "settings.modules", "future.thing",
+  "overview",
+  "tools.catalog",
+  "tools.assignments",
+  "tools.transfers",
+  "tools.photos",
+  "tools.detected",
+  "fleet.vehicles",
+  "fleet.assignments",
+  "fleet.transfers",
+  "fleet.couplings",
+  "fleet.maintenance",
+  "fleet.documents",
+  "fleet.fuel",
+  "damage.liabilities",
+  "damage.reports",
+  "damage.overdue",
+  "damage.valuation",
+  "work.reports",
+  "work.rentals",
+  "people.users",
+  "people.hours",
+  "people.sync",
+  "people.locations",
+  "settings.dictionaries",
+  "settings.import",
+  "settings.contours",
+  "settings.modules",
+  "future.thing",
 ].map((key) => ({ key, group: key.split(".")[0], canView: true, canEdit: true }));
 
 describe("дерево меню", () => {
-  it.each([ROLE_OWNER, ROLE_ADMIN, ROLE_APP_DEVELOPER])("%s: кожна сторінка має рівно один пункт, і жоден не веде в нікуди", (role) => {
-    const items = flatten(treeFor(role)).map((node) => node.to);
-    const pages = ["/", ...routesOf(panelRoutes(role))];
+  it.each([ROLE_OWNER, ROLE_ADMIN, ROLE_APP_DEVELOPER])(
+    "%s: кожна сторінка має рівно один пункт, і жоден не веде в нікуди",
+    (role) => {
+      const items = flatten(treeFor(role)).map((node) => node.to);
+      const pages = ["/", ...routesOf(panelRoutes(role))];
 
-    expect(items.filter((to, index) => items.indexOf(to) !== index)).toEqual([]);
-    expect([...items, ...WITHOUT_ITEM[role]].sort()).toEqual(pages.sort());
-  });
+      expect(items.filter((to, index) => items.indexOf(to) !== index)).toEqual([]);
+      expect([...items, ...WITHOUT_ITEM[role]].sort()).toEqual(pages.sort());
+    },
+  );
 
   it("картка запису належить гілці свого списку, схожі адреси не плутаються", () => {
     const tree = treeFor(ROLE_OWNER);
@@ -54,7 +80,9 @@ describe("дерево меню", () => {
     const seen = flatten(treeFor(ROLE_ADMIN, { visiting })).map((node) => node.to);
 
     expect(seen).toEqual(["/", "/tool-photos", "/photo-sessions", "/photos-for-detection", "/modules"]);
-    expect(flatten(treeFor(ROLE_OWNER, { isEnabled: () => false })).map((node) => node.to)).not.toContain("/rentals");
+    expect(flatten(treeFor(ROLE_OWNER, { isEnabled: () => false })).map((node) => node.to)).not.toContain(
+      "/rentals",
+    );
   });
 });
 
@@ -66,7 +94,8 @@ describe("дерево доступів розробника", () => {
     const known = tree.filter((node) => node.key !== "future");
 
     expect(known.map((node) => node.label)).toEqual(menu.map((node) => node.label));
-    const fleet = (nodes) => nodes.find((node) => node.label === "Menu.tekhnika").children.map((node) => node.label);
+    const fleet = (nodes) =>
+      nodes.find((node) => node.label === "Menu.tekhnika").children.map((node) => node.label);
     // Автопарк і пошук за номером відкриває один дозвіл.
     expect(fleet(tree)).toEqual(fleet(menu).filter((label) => label !== "Menu.poshuk_za_nomerom"));
   });
@@ -81,6 +110,9 @@ describe("дерево доступів розробника", () => {
     const branchOf = (key) => tree.find((node) => node.children?.some((row) => row.key === key))?.label;
 
     expect(branchOf("settings.dictionaries")).toBe("menu.settings");
-    expect(tree.find((node) => node.label === "menu.settings").children[0]).toMatchObject({ label: "Menu.dovidnyky", also: ["Menu.typy_lokatsii"] });
+    expect(tree.find((node) => node.label === "menu.settings").children[0]).toMatchObject({
+      label: "Menu.dovidnyky",
+      also: ["Menu.typy_lokatsii"],
+    });
   });
 });

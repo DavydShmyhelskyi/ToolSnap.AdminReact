@@ -3,7 +3,10 @@ import { DICTIONARY_SECTIONS } from "./layout/menuTree";
 
 const FRESH_MS = 5 * 60_000;
 const DICTIONARIES = new Set([
-  ...DICTIONARY_SECTIONS.flatMap(([, items]) => items.map((item) => item.to.slice(1))), "tool-subtypes", "location-types", "roles",
+  ...DICTIONARY_SECTIONS.flatMap(([, items]) => items.map((item) => item.to.slice(1))),
+  "tool-subtypes",
+  "location-types",
+  "roles",
 ]);
 
 /**
@@ -14,7 +17,11 @@ const DICTIONARIES = new Set([
 export const createQueryClient = () => {
   const client = new QueryClient({
     // Відмову за правами чи «не знайдено» (4xx) показуємо одразу; збій сервера пробуємо ще двічі.
-    defaultOptions: { queries: { retry: (count, error) => count < 2 && !(error?.httpStatus >= 400 && error.httpStatus < 500) } },
+    defaultOptions: {
+      queries: {
+        retry: (count, error) => count < 2 && !(error?.httpStatus >= 400 && error.httpStatus < 500),
+      },
+    },
     mutationCache: new MutationCache({
       onSuccess: (_data, variables, _context, mutation) => {
         const resource = mutation.options.mutationKey?.[0] ?? variables?.resource;
@@ -23,6 +30,7 @@ export const createQueryClient = () => {
     }),
   });
   for (const resource of DICTIONARIES)
-    for (const method of ["getList", "getMany"]) client.setQueryDefaults([resource, method], { staleTime: FRESH_MS });
+    for (const method of ["getList", "getMany"])
+      client.setQueryDefaults([resource, method], { staleTime: FRESH_MS });
   return client;
 };

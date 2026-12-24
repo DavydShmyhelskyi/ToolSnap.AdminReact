@@ -44,7 +44,12 @@ export const VehicleEdit = () => (
     <TabbedForm toolbar={<FormToolbar />}>
       <FormTab label={tr("VehicleEdit.osnovne")}>
         <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories">
-          <SearchSelect optionText="title" label={tr("VehicleEdit.katehoriia")} validate={[required()]} fullWidth />
+          <SearchSelect
+            optionText="title"
+            label={tr("VehicleEdit.katehoriia")}
+            validate={[required()]}
+            fullWidth
+          />
         </ReferenceInput>
 
         <ReferenceInput source="vehicleBrandId" reference="vehicle-brands">
@@ -54,7 +59,12 @@ export const VehicleEdit = () => (
         <VehicleModelInput />
 
         <ReferenceInput source="vehicleStatusId" reference="vehicle-statuses">
-          <SelectInput optionText="title" label={tr("VehicleEdit.status")} validate={[required()]} fullWidth />
+          <SelectInput
+            optionText="title"
+            label={tr("VehicleEdit.status")}
+            validate={[required()]}
+            fullWidth
+          />
         </ReferenceInput>
       </FormTab>
 
@@ -66,7 +76,13 @@ export const VehicleEdit = () => (
           fullWidth
         />
         <TextInput source="vin" label={tr("VehicleEdit.vin_zavodskyi_nomer")} fullWidth />
-        <NumberInput source="yearMade" label={tr("VehicleEdit.rik_vypusku")} min={1950} max={2100} fullWidth />
+        <NumberInput
+          source="yearMade"
+          label={tr("VehicleEdit.rik_vypusku")}
+          min={1950}
+          max={2100}
+          fullWidth
+        />
       </FormTab>
 
       <FormTab label={tr("VehicleEdit.vartist")}>

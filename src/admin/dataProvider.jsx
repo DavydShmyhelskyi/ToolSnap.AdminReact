@@ -109,7 +109,11 @@ const normalizeRecords = (resource, data) => {
 
   if (DICTIONARIES.has(resource)) {
     const pretty = PRODUCT_NAMES.has(resource) ? prettyModel : prettyTitle;
-    return data.map((row) => ({ ...row, canonicalTitle: row.title, title: pretty(dictName(row.id, row.title)) }));
+    return data.map((row) => ({
+      ...row,
+      canonicalTitle: row.title,
+      title: pretty(dictName(row.id, row.title)),
+    }));
   }
 
   if (resource === "overdue-report") {
@@ -138,9 +142,7 @@ const matchesFilter = (record, filter) =>
     // q — вільний пошук по всіх текстових полях запису
     if (key === "q") {
       const needle = String(value).toLowerCase();
-      return Object.values(record).some(
-        (v) => typeof v === "string" && v.toLowerCase().includes(needle)
-      );
+      return Object.values(record).some((v) => typeof v === "string" && v.toLowerCase().includes(needle));
     }
 
     // Віртуальний фільтр стану видачі: сервер такого поля не має.
@@ -194,8 +196,16 @@ const applyClientSide = (data, params) => {
 
 // Списки, які панель підкачує порціями: пошук, фільтри, сортування й порцію рахує сервер.
 const CHUNKED = new Set([
-  "tools", "tool-assignments", "vehicles", "users", "photo-sessions", "vehicle-assignments", "fuel-logs", "tool-transfers",
-  "vehicle-transfers", "detected-tools",
+  "tools",
+  "tool-assignments",
+  "vehicles",
+  "users",
+  "photo-sessions",
+  "vehicle-assignments",
+  "fuel-logs",
+  "tool-transfers",
+  "vehicle-transfers",
+  "detected-tools",
 ]);
 
 // Списки, де сервер віддає лише названі записи (?ids=…): для підписів цілий список не читаємо.
@@ -224,7 +234,9 @@ const sendOrRefuse = async (url, options) => {
 // для queryClient: 4xx повторювати марно. Не `status`: на нього react-admin відповідає виходом із сесії.
 const loadError = async (response) => {
   const reason = response.status < 500 ? errorText(await response.text().catch(() => "")) : "";
-  return Object.assign(new Error(reason || tr("dataProvider.ne_vdalosia_zavantazhyty_dani")), { httpStatus: response.status });
+  return Object.assign(new Error(reason || tr("dataProvider.ne_vdalosia_zavantazhyty_dani")), {
+    httpStatus: response.status,
+  });
 };
 
 const dataProvider = {
@@ -250,10 +262,15 @@ const dataProvider = {
     // Позначки «потребує уваги» приєднуються тут, тож такий список береться повністю.
     if (CHUNKED.has(resource) && params.pagination && !params.filter?.attention) {
       const { page, perPage } = params.pagination;
-      const { rows, total } = await dataProvider.getChunk(resource, {
-        ...params.filter,
-        ...(params.sort?.field ? { _sort: params.sort.field, _order: params.sort.order } : {}),
-      }, (page - 1) * perPage, perPage);
+      const { rows, total } = await dataProvider.getChunk(
+        resource,
+        {
+          ...params.filter,
+          ...(params.sort?.field ? { _sort: params.sort.field, _order: params.sort.order } : {}),
+        },
+        (page - 1) * perPage,
+        perPage,
+      );
       return { data: normalizeRecords(resource, rows), total };
     }
 
@@ -327,7 +344,10 @@ const dataProvider = {
   // фільтруємо на клієнті (так само працює кожен ReferenceField).
   getMany: async (resource, params) => {
     const read = async (query) => {
-      const response = await fetchWithRetry(`${API_URL}/${resource}${query}`, { method: "GET", credentials: "omit" });
+      const response = await fetchWithRetry(`${API_URL}/${resource}${query}`, {
+        method: "GET",
+        credentials: "omit",
+      });
       if (!response.ok) throw new Error(tr("dataProvider.ne_vdalosia_zavantazhyty_zapysy"));
       return response.json();
     };
@@ -335,16 +355,17 @@ const dataProvider = {
     let found;
     if (BY_IDS.has(resource)) {
       const parts = [];
-      for (let i = 0; i < params.ids.length; i += IDS_AT_ONCE) parts.push(params.ids.slice(i, i + IDS_AT_ONCE));
-      found = (await Promise.all(parts.map((ids) => read(`?${new URLSearchParams(ids.map((id) => ["ids", id]))}`)))).flat();
+      for (let i = 0; i < params.ids.length; i += IDS_AT_ONCE)
+        parts.push(params.ids.slice(i, i + IDS_AT_ONCE));
+      found = (
+        await Promise.all(parts.map((ids) => read(`?${new URLSearchParams(ids.map((id) => ["ids", id]))}`)))
+      ).flat();
     } else {
       found = await read("");
     }
     const data = normalizeRecords(resource, found);
 
-    const filteredData = Array.isArray(data)
-      ? data.filter((item) => params.ids.includes(item.id))
-      : [data];
+    const filteredData = Array.isArray(data) ? data.filter((item) => params.ids.includes(item.id)) : [data];
 
     return { data: filteredData };
   },
@@ -393,7 +414,11 @@ const dataProvider = {
     // Статус техніки сервер змінює окремою дією, а в самому записі його мовчки пропускає.
     const status = params.data?.vehicleStatusId;
     if (resource === "vehicles" && status && status !== saved.vehicleStatusId)
-      return { data: await dataProvider.patchAction(`vehicles/${params.id}/change-status`, { vehicleStatusId: status }) };
+      return {
+        data: await dataProvider.patchAction(`vehicles/${params.id}/change-status`, {
+          vehicleStatusId: status,
+        }),
+      };
     return { data: saved };
   },
 
@@ -418,8 +443,8 @@ const dataProvider = {
         fetchWithRetry(`${API_URL}/${resource}/${id}`, {
           method: "DELETE",
           credentials: "omit",
-        })
-      )
+        }),
+      ),
     );
 
     const failed = responses.find((r) => !r.ok);

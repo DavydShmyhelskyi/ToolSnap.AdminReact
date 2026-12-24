@@ -23,12 +23,17 @@ export const ATTENTION_SEVERITIES = {
   gray: tr("attention.informatsiina_poznachka"),
 };
 
-const ACTIONS = { take: tr("attention.vziattia"), return: tr("attention.povernennia"), accept: tr("attention.pryiniattia_peredachi") };
+const ACTIONS = {
+  take: tr("attention.vziattia"),
+  return: tr("attention.povernennia"),
+  accept: tr("attention.pryiniattia_peredachi"),
+};
 
 export const attentionText = (flag) => {
   const action = ACTIONS[flag.action] ?? flag.action;
   if (!flag.details) return action;
-  if (flag.code === "far_from_location") return tr("attention.m_vid_lokatsii", { action, details: flag.details });
+  if (flag.code === "far_from_location")
+    return tr("attention.m_vid_lokatsii", { action, details: flag.details });
   return tr("attention.rozpiznano", { action, details: flag.details });
 };
 
@@ -44,5 +49,5 @@ export const needsAttention = (flags, subjectType) =>
   new Set(
     flags
       .filter((f) => f.subjectType === subjectType && !f.reviewedAt && f.code !== "verify_pending")
-      .map((f) => f.subjectId)
+      .map((f) => f.subjectId),
   );

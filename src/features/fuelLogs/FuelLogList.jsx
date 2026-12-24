@@ -81,7 +81,12 @@ const ReceiptDialog = ({ record, onClose }) => (
   <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
     <DialogTitle>{tr("FuelLogList.chek_zapravky")}</DialogTitle>
     <DialogContent>
-      <AuthImage path={`fuel-logs/${record.id}/receipt`} alt={tr("FuelLogList.chek_zapravky_2")} height="60vh" fit="contain" />
+      <AuthImage
+        path={`fuel-logs/${record.id}/receipt`}
+        alt={tr("FuelLogList.chek_zapravky_2")}
+        height="60vh"
+        fit="contain"
+      />
     </DialogContent>
     <DialogActions>
       <Button onClick={onClose}>{tr("FuelLogList.zakryty")}</Button>
@@ -104,7 +109,12 @@ const ReviewDialog = ({ record, action, onClose }) => {
         approvedByUserId: identity?.id,
         note,
       });
-      notify(action === "approve" ? tr("FuelLogList.zapravku_pidtverdzheno") : tr("FuelLogList.zapravku_vidkhyleno"), { type: "success" });
+      notify(
+        action === "approve"
+          ? tr("FuelLogList.zapravku_pidtverdzheno")
+          : tr("FuelLogList.zapravku_vidkhyleno"),
+        { type: "success" },
+      );
       refresh();
       onClose();
     } catch (error) {
@@ -116,10 +126,14 @@ const ReviewDialog = ({ record, action, onClose }) => {
 
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>{action === "approve" ? tr("FuelLogList.pidtverdyty_zapravku") : tr("FuelLogList.vidkhylyty_zapravku")}</DialogTitle>
+      <DialogTitle>
+        {action === "approve"
+          ? tr("FuelLogList.pidtverdyty_zapravku")
+          : tr("FuelLogList.vidkhylyty_zapravku")}
+      </DialogTitle>
       <DialogContent>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          {record.liters}{" "}{tr("FuelLogList.l_na_sumu")}{" "}{formatMoney(record.amount)}
+          {record.liters} {tr("FuelLogList.l_na_sumu")} {formatMoney(record.amount)}
         </Typography>
         <MuiTextField
           label={tr("FuelLogList.prymitka")}
@@ -156,8 +170,12 @@ const FuelLogActions = () => {
   return (
     <>
       <Box sx={{ display: "flex", gap: 0.5 }}>
-        <Button size="small" onClick={() => setDialog("receipt")} aria-label={tr("FuelLogList.chek_zapravky")}
-          title={tr("FuelLogList.chek_zapravky")}>
+        <Button
+          size="small"
+          onClick={() => setDialog("receipt")}
+          aria-label={tr("FuelLogList.chek_zapravky")}
+          title={tr("FuelLogList.chek_zapravky")}
+        >
           <ReceiptLongRoundedIcon fontSize="small" />
         </Button>
 
@@ -165,7 +183,8 @@ const FuelLogActions = () => {
           size="small"
           color="success"
           disabled={!pending || !canReview}
-          onClick={() => setDialog("approve")} aria-label={tr("FuelLogList.pidtverdyty_zapravku")}
+          onClick={() => setDialog("approve")}
+          aria-label={tr("FuelLogList.pidtverdyty_zapravku")}
           title={tr("FuelLogList.pidtverdyty_zapravku")}
         >
           <CheckRoundedIcon fontSize="small" />
@@ -175,7 +194,8 @@ const FuelLogActions = () => {
           size="small"
           color="error"
           disabled={!pending || !canReview}
-          onClick={() => setDialog("reject")} aria-label={tr("FuelLogList.vidkhylyty_zapravku")}
+          onClick={() => setDialog("reject")}
+          aria-label={tr("FuelLogList.vidkhylyty_zapravku")}
           title={tr("FuelLogList.vidkhylyty_zapravku")}
         >
           <CloseRoundedIcon fontSize="small" />
@@ -200,47 +220,106 @@ const filters = [
     key="status"
     alwaysOn
   />,
-  <ReferenceInput source="vehicleId" reference="vehicles" label={tr("FuelLogList.tekhnika")} key="vehicle" alwaysOn>
-    <SearchSelect optionText="plateNumber" label={tr("FuelLogList.tekhnika")} emptyText={tr("FuelLogList.usia_tekhnika")} />
+  <ReferenceInput
+    source="vehicleId"
+    reference="vehicles"
+    label={tr("FuelLogList.tekhnika")}
+    key="vehicle"
+    alwaysOn
+  >
+    <SearchSelect
+      optionText="plateNumber"
+      label={tr("FuelLogList.tekhnika")}
+      emptyText={tr("FuelLogList.usia_tekhnika")}
+    />
   </ReferenceInput>,
 ];
 
 export const FuelLogList = () => {
   const narrow = useNarrowScreen();
   return (
-  <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "fueledAt", order: "DESC" }} title={tr("FuelLogList.zapravky")}>
-{narrow ? (
-      <NarrowCards
-        photo={<ThumbField kind="vehicle" source="vehicleId" />}
-        title={<ReferenceField source="vehicleId" reference="vehicles" link="show"><TextField source="plateNumber" emptyText={tr("FuelLogList.bez_nomera")} /></ReferenceField>}
-        state={<FuelStatusField />}
-        actions={<FuelLogActions />}
-      >
-        <NumberField source="amount" options={{ style: "currency", currency: "UAH", currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 }} locales={dateLocale()} />
-        {" · "}<ReferenceField source="userId" reference="users" link={false}><TextField source="fullName" /></ReferenceField>
-        {" · "}<DateField source="fueledAt" {...dateTime(dateLocale())} />
-      </NarrowCards>
-    ) : (
-    <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
-      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
+    <List
+      pagination={<ListPagination />}
+      actions={<Actions />}
+      filters={filters}
+      sort={{ field: "fueledAt", order: "DESC" }}
+      title={tr("FuelLogList.zapravky")}
+    >
+      {narrow ? (
+        <NarrowCards
+          photo={<ThumbField kind="vehicle" source="vehicleId" />}
+          title={
+            <ReferenceField source="vehicleId" reference="vehicles" link="show">
+              <TextField source="plateNumber" emptyText={tr("FuelLogList.bez_nomera")} />
+            </ReferenceField>
+          }
+          state={<FuelStatusField />}
+          actions={<FuelLogActions />}
+        >
+          <NumberField
+            source="amount"
+            options={{
+              style: "currency",
+              currency: "UAH",
+              currencyDisplay: "narrowSymbol",
+              maximumFractionDigits: 0,
+            }}
+            locales={dateLocale()}
+          />
+          {" · "}
+          <ReferenceField source="userId" reference="users" link={false}>
+            <TextField source="fullName" />
+          </ReferenceField>
+          {" · "}
+          <DateField source="fueledAt" {...dateTime(dateLocale())} />
+        </NarrowCards>
+      ) : (
+        <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
+          <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
-      <ReferenceField source="vehicleId" reference="vehicles" sortable={false} label={tr("FuelLogList.tekhnika")} link="edit" {...col("fit", "key")}>
-        <TextField source="plateNumber" emptyText={tr("FuelLogList.bez_nomera")} />
-      </ReferenceField>
+          <ReferenceField
+            source="vehicleId"
+            reference="vehicles"
+            sortable={false}
+            label={tr("FuelLogList.tekhnika")}
+            link="edit"
+            {...col("fit", "key")}
+          >
+            <TextField source="plateNumber" emptyText={tr("FuelLogList.bez_nomera")} />
+          </ReferenceField>
 
-      <ReferenceField source="userId" reference="users" sortable={false} label={tr("FuelLogList.vodii")} link={false}>
-        <TextField source="fullName" />
-      </ReferenceField>
+          <ReferenceField
+            source="userId"
+            reference="users"
+            sortable={false}
+            label={tr("FuelLogList.vodii")}
+            link={false}
+          >
+            <TextField source="fullName" />
+          </ReferenceField>
 
-      <FuelStatusField label={tr("FuelLogList.status")} />
-      <FunctionField source="fuelKind" render={(log) => FUEL_KIND_LABELS[log.fuelKind] ?? log.fuelKind} label={tr("FuelLogList.palne")} {...col("fit", "minor")} />
-      <NumberField source="liters" label={tr("FuelLogList.litry")} options={{ maximumFractionDigits: 1 }} />
-      <NumberField source="amount" label={tr("FuelLogList.suma")} options={{ maximumFractionDigits: 0 }} />
-      <DateField source="fueledAt" label={tr("FuelLogList.zapravleno")} {...dateTime(dateLocale())} />
+          <FuelStatusField label={tr("FuelLogList.status")} />
+          <FunctionField
+            source="fuelKind"
+            render={(log) => FUEL_KIND_LABELS[log.fuelKind] ?? log.fuelKind}
+            label={tr("FuelLogList.palne")}
+            {...col("fit", "minor")}
+          />
+          <NumberField
+            source="liters"
+            label={tr("FuelLogList.litry")}
+            options={{ maximumFractionDigits: 1 }}
+          />
+          <NumberField
+            source="amount"
+            label={tr("FuelLogList.suma")}
+            options={{ maximumFractionDigits: 0 }}
+          />
+          <DateField source="fueledAt" label={tr("FuelLogList.zapravleno")} {...dateTime(dateLocale())} />
 
-      <FuelLogActions label={tr("FuelLogList.dii")} />
-    </Datagrid>
-    )}
-  </List>
-);
+          <FuelLogActions label={tr("FuelLogList.dii")} />
+        </Datagrid>
+      )}
+    </List>
+  );
 };

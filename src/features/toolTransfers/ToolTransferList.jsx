@@ -75,15 +75,24 @@ const transferFilters = [
     alwaysOn
   />,
   <ReferenceInput source="fromUserId" reference="users" label={tr("ToolTransferList.vid_koho")} key="from">
-    <SearchSelect optionText="fullName" label={tr("ToolTransferList.vid_koho")} emptyText={tr("ToolTransferList.bud_khto")} />
+    <SearchSelect
+      optionText="fullName"
+      label={tr("ToolTransferList.vid_koho")}
+      emptyText={tr("ToolTransferList.bud_khto")}
+    />
   </ReferenceInput>,
   <ReferenceInput source="toUserId" reference="users" label={tr("ToolTransferList.komu")} key="to">
-    <SearchSelect optionText="fullName" label={tr("ToolTransferList.komu")} emptyText={tr("ToolTransferList.bud_khto")} />
+    <SearchSelect
+      optionText="fullName"
+      label={tr("ToolTransferList.komu")}
+      emptyText={tr("ToolTransferList.bud_khto")}
+    />
   </ReferenceInput>,
 ];
 
 export const ToolTransferList = () => (
-  <List pagination={<ListPagination />}
+  <List
+    pagination={<ListPagination />}
     actions={<ToolTransferListActions />}
     filters={transferFilters}
     sort={{ field: "initiatedAt", order: "DESC" }}
@@ -93,11 +102,23 @@ export const ToolTransferList = () => (
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TransferToolField label={tr("ToolTransferList.instrument")} />
 
-      <ReferenceField source="fromUserId" reference="users" sortable={false} label={tr("ToolTransferList.vid_koho")} link={false}>
+      <ReferenceField
+        source="fromUserId"
+        reference="users"
+        sortable={false}
+        label={tr("ToolTransferList.vid_koho")}
+        link={false}
+      >
         <TextField source="fullName" />
       </ReferenceField>
 
-      <ReferenceField source="toUserId" reference="users" sortable={false} label={tr("ToolTransferList.komu")} link={false}>
+      <ReferenceField
+        source="toUserId"
+        reference="users"
+        sortable={false}
+        label={tr("ToolTransferList.komu")}
+        link={false}
+      >
         <TextField source="fullName" />
       </ReferenceField>
 

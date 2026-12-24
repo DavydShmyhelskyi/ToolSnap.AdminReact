@@ -29,7 +29,7 @@ export default function CodeLogin({ secondary = false }) {
         throw new Error(
           response.status === 429
             ? tr("CodeLogin.zabahato_sprob_zachekaite_khvylynu")
-            : tr("CodeLogin.ne_vdalosia_otrymaty_kod")
+            : tr("CodeLogin.ne_vdalosia_otrymaty_kod"),
         );
       }
       const data = await response.json();
@@ -61,7 +61,7 @@ export default function CodeLogin({ secondary = false }) {
         polling.current = false;
       }
     },
-    [login]
+    [login],
   );
 
   // Питаємо, чи підтвердили, лише поки код на екрані (дві хвилини).
@@ -91,8 +91,13 @@ export default function CodeLogin({ secondary = false }) {
       <Stack spacing={1} sx={{ width: "100%" }} alignItems={secondary ? "center" : "stretch"}>
         {error && <Alert severity="error">{error}</Alert>}
         {/* Поряд із формою пароля це другорядна дія: менша й без заливки. */}
-        <Button fullWidth={!secondary} size={secondary ? "small" : "large"}
-          variant={secondary ? "outlined" : "contained"} onClick={start} disabled={busy}>
+        <Button
+          fullWidth={!secondary}
+          size={secondary ? "small" : "large"}
+          variant={secondary ? "outlined" : "contained"}
+          onClick={start}
+          disabled={busy}
+        >
           {busy ? <CircularProgress size={22} /> : tr("CodeLogin.uviity_cherez_zastosunok")}
         </Button>
         <Typography variant={secondary ? "caption" : "body2"} color="text.secondary" textAlign="center">
@@ -120,7 +125,8 @@ export default function CodeLogin({ secondary = false }) {
         {request.code}
       </Box>
       <Typography variant="body2" color="text.secondary">
-        {tr("CodeLogin.kod_diie_shche")}{" "}{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+        {tr("CodeLogin.kod_diie_shche")} {Math.floor(secondsLeft / 60)}:
+        {String(secondsLeft % 60).padStart(2, "0")}
       </Typography>
       <Stack direction="row" spacing={1} alignItems="center">
         <CircularProgress size={16} />

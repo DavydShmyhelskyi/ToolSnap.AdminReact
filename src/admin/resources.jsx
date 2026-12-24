@@ -82,19 +82,9 @@ import { LocationCreate } from "../features/locations/LocationCreate";
 
 export const AdminResources = () => (
   <>
-    <Resource
-      name="tools"
-      list={ToolList}
-      edit={ToolEdit}
-      create={ToolCreate}
-    />
+    <Resource name="tools" list={ToolList} edit={ToolEdit} create={ToolCreate} />
 
-    <Resource
-      name="action-types"
-      list={ActionTypeList}
-      edit={ActionTypeEdit}
-      create={ActionTypeCreate}
-    />
+    <Resource name="action-types" list={ActionTypeList} edit={ActionTypeEdit} create={ActionTypeCreate} />
 
     <Resource
       name="location-types"
@@ -103,47 +93,17 @@ export const AdminResources = () => (
       create={LocationTypeCreate}
     />
 
-    <Resource
-      name="roles"
-      list={RoleList}
-      edit={RoleEdit}
-      create={RoleCreate}
-    />
+    <Resource name="roles" list={RoleList} edit={RoleEdit} create={RoleCreate} />
 
-    <Resource
-      name="photo-types"
-      list={PhotoTypeList}
-      edit={PhotoTypeEdit}
-      create={PhotoTypeCreate}
-    />
+    <Resource name="photo-types" list={PhotoTypeList} edit={PhotoTypeEdit} create={PhotoTypeCreate} />
 
-    <Resource
-      name="tool-statuses"
-      list={ToolStatusList}
-      edit={ToolStatusEdit}
-      create={ToolStatusCreate}
-    />
+    <Resource name="tool-statuses" list={ToolStatusList} edit={ToolStatusEdit} create={ToolStatusCreate} />
 
-    <Resource
-      name="models"
-      list={ModelList}
-      edit={ModelEdit}
-      create={ModelCreate}
-    />
+    <Resource name="models" list={ModelList} edit={ModelEdit} create={ModelCreate} />
 
-    <Resource
-      name="brands"
-      list={BrandList}
-      edit={BrandEdit}
-      create={BrandCreate}
-    />
+    <Resource name="brands" list={BrandList} edit={BrandEdit} create={BrandCreate} />
 
-    <Resource
-      name="tool-types"
-      list={ToolTypeList}
-      edit={ToolTypeEdit}
-      create={ToolTypeCreate}
-    />
+    <Resource name="tool-types" list={ToolTypeList} edit={ToolTypeEdit} create={ToolTypeCreate} />
 
     <Resource
       name="photo-sessions"
@@ -159,19 +119,9 @@ export const AdminResources = () => (
       create={PhotoForDetectionCreate}
     />
 
-    <Resource
-      name="users"
-      list={UserList}
-      edit={UserEdit}
-      create={UserCreate}
-    />
+    <Resource name="users" list={UserList} edit={UserEdit} create={UserCreate} />
 
-    <Resource
-      name="tool-photos"
-      list={ToolPhotoList}
-      edit={ToolPhotoEdit}
-      create={ToolPhotoCreate}
-    />
+    <Resource name="tool-photos" list={ToolPhotoList} edit={ToolPhotoEdit} create={ToolPhotoCreate} />
 
     <Resource
       name="tool-assignments"
@@ -187,11 +137,6 @@ export const AdminResources = () => (
       create={DetectedToolCreate}
     />
 
-    <Resource
-      name="locations"
-      list={LocationList}
-      edit={LocationEdit}
-      create={LocationCreate}
-    />
+    <Resource name="locations" list={LocationList} edit={LocationEdit} create={LocationCreate} />
   </>
 );

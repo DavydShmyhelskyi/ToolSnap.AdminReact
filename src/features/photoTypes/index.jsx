@@ -4,10 +4,5 @@ import { PhotoTypeEdit } from "./PhotoTypeEdit";
 import { PhotoTypeCreate } from "./PhotoTypeCreate";
 
 export const PhotoTypeResource = () => (
-  <Resource
-    name="photo-types"
-    list={PhotoTypeList}
-    edit={PhotoTypeEdit}
-    create={PhotoTypeCreate}
-  />
+  <Resource name="photo-types" list={PhotoTypeList} edit={PhotoTypeEdit} create={PhotoTypeCreate} />
 );

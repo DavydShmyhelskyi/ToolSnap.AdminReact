@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const sendJson = vi.fn();
 const notify = vi.fn();
 vi.mock("react-admin", () => ({
-  Title: () => null, useDataProvider: () => ({ sendJson }), useNotify: () => notify,
+  Title: () => null,
+  useDataProvider: () => ({ sendJson }),
+  useNotify: () => notify,
 }));
 
 import { fetchWithRetry } from "../../admin/dataProvider";
@@ -13,7 +15,10 @@ import { ShowcaseBanner, ShowcasePage } from "./ShowcaseControls";
 import { showcaseRole, showcaseUser } from "./showcase";
 import authProvider from "../../admin/authProvider";
 
-const users = [{ id: "w1", fullName: "Андрій", role: "worker" }, { id: "o1", fullName: "Олена", role: "owner" }];
+const users = [
+  { id: "w1", fullName: "Андрій", role: "worker" },
+  { id: "o1", fullName: "Олена", role: "owner" },
+];
 const assign = vi.fn();
 
 describe("режим презентації", () => {
@@ -85,8 +90,10 @@ describe("режим презентації", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Скинути приклади", hidden: true }).at(-1));
     await waitFor(() => expect(sendJson).toHaveBeenLastCalledWith("POST", "showcase/reset", {}));
 
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ code: "showcase_ended" }), { status: 409 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ code: "showcase_ended" }), { status: 409 })),
+    );
     await fetchWithRetry("/api/tools");
     expect(showcaseUser()).toBeNull();
   });

@@ -44,7 +44,9 @@ const DetectedModelField = () => {
   if (!record) return null;
 
   if (record.isGenericModel) {
-    return <StatusChip label={tr("DetectedToolList.model_ne_rozpiznano")} color="warning" variant="outlined" />;
+    return (
+      <StatusChip label={tr("DetectedToolList.model_ne_rozpiznano")} color="warning" variant="outlined" />
+    );
   }
 
   if (!record.modelId) {
@@ -97,8 +99,19 @@ const RedFlagField = () => {
 RedFlagField.defaultProps = { label: tr("DetectedToolList.poznachka") };
 
 const detectedFilters = [
-  <ReferenceInput source="photoSessionId" reference="photo-sessions" perPage={200} sort={{ field: "createdAt", order: "DESC" }} label={tr("DetectedToolList.sesiia")} key="session">
-    <SelectInput optionText={<SessionSummary />} label={tr("DetectedToolList.sesiia_ziomky")} emptyText={tr("DetectedToolList.usi_sesii")} />
+  <ReferenceInput
+    source="photoSessionId"
+    reference="photo-sessions"
+    perPage={200}
+    sort={{ field: "createdAt", order: "DESC" }}
+    label={tr("DetectedToolList.sesiia")}
+    key="session"
+  >
+    <SelectInput
+      optionText={<SessionSummary />}
+      label={tr("DetectedToolList.sesiia_ziomky")}
+      emptyText={tr("DetectedToolList.usi_sesii")}
+    />
   </ReferenceInput>,
   <SelectInput
     source="isGenericModel"
@@ -125,11 +138,23 @@ const detectedFilters = [
 ];
 
 export const DetectedToolList = () => (
-  <List pagination={<ListPagination />} actions={<DetectedToolListActions />} filters={detectedFilters} title={tr("DetectedToolList.rozpiznani_instrumenty")}>
+  <List
+    pagination={<ListPagination />}
+    actions={<DetectedToolListActions />}
+    filters={detectedFilters}
+    title={tr("DetectedToolList.rozpiznani_instrumenty")}
+  >
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField label={<HiddenLabel id="number" />} />
 
-      <ReferenceField source="toolTypeId" reference="tool-types" sortable={false} label={tr("DetectedToolList.katehoriia")} link={false} emptyText="—">
+      <ReferenceField
+        source="toolTypeId"
+        reference="tool-types"
+        sortable={false}
+        label={tr("DetectedToolList.katehoriia")}
+        link={false}
+        emptyText="—"
+      >
         <TextField source="title" />
       </ReferenceField>
 

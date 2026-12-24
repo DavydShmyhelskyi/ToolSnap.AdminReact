@@ -153,7 +153,8 @@ export const tokenManager = {
 
         // Роль змінили: сервер відкликав старий токен, а меню на екрані ще попередньої ролі.
         // Порівнюємо з роллю цієї вкладки: у сховищі її міг уже оновити сусідній.
-        const roleChanged = Boolean(tabRole && data.role) && normalizeRole(tabRole) !== normalizeRole(data.role);
+        const roleChanged =
+          Boolean(tabRole && data.role) && normalizeRole(tabRole) !== normalizeRole(data.role);
 
         // Store new tokens
         tokenManager.setAccessToken(data.accessToken);
@@ -200,7 +201,11 @@ export const tokenManager = {
       localStorage.removeItem(PENDING_LOGOUT_KEY);
       return Promise.resolve();
     }
-    finishing ??= revoke().catch(() => {}).finally(() => { finishing = null; });
+    finishing ??= revoke()
+      .catch(() => {})
+      .finally(() => {
+        finishing = null;
+      });
     return finishing;
   },
 
@@ -211,10 +216,10 @@ export const tokenManager = {
 
     try {
       // Decode JWT payload (base64)
-      const payload = JSON.parse(atob(token.split('.')[1]));
+      const payload = JSON.parse(atob(token.split(".")[1]));
       const exp = payload.exp * 1000; // Convert to milliseconds
       const now = Date.now();
-      
+
       // Refresh if token expires in less than 5 minutes
       return exp - now < 5 * 60 * 1000;
     } catch {

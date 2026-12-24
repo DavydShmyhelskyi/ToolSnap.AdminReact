@@ -203,42 +203,44 @@ export const TracePhotoPanel = ({ path, mode = "json", caption, emptyText, title
 
           {/* Дрібні прев'ю; клік відкриває збільшене фото. Поки події не вибрано, досить підказки вище. */}
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-            {path && thumbnails.map((index) => (
-              <Box
-                key={index}
-                onClick={() => count > 0 && setOpened(index)}
-                // Мініатюра відкривається й з клавіатури.
-                role={count > 0 ? "button" : undefined}
-                tabIndex={count > 0 ? 0 : undefined}
-                aria-label={count > 0 ? tr("damage.open_photo", { index: index + 1 }) : undefined}
-                onKeyDown={(event) => {
-                  if (count > 0 && (event.key === "Enter" || event.key === " ")) {
-                    event.preventDefault();
-                    setOpened(index);
-                  }
-                }}
-                sx={{
-                  width: 76,
-                  cursor: count > 0 ? "zoom-in" : "default",
-                  borderRadius: 1,
-                  overflow: "hidden",
-                  border: 1,
-                  borderColor: "divider",
-                  transition: "transform 160ms ease, border-color 160ms ease",
-                  "&:hover": count > 0 ? { transform: "scale(1.05)", borderColor: "primary.main" } : undefined,
-                }}
-              >
-                <AuthImage
-                  path={path}
-                  mode={mode}
-                  index={index}
-                  height={76}
-                  radius={0}
-                  emptyLabel={emptyText ?? translate("toolsnap.trace.noPhoto")}
-                  onLoaded={index === 0 ? setCount : undefined}
-                />
-              </Box>
-            ))}
+            {path &&
+              thumbnails.map((index) => (
+                <Box
+                  key={index}
+                  onClick={() => count > 0 && setOpened(index)}
+                  // Мініатюра відкривається й з клавіатури.
+                  role={count > 0 ? "button" : undefined}
+                  tabIndex={count > 0 ? 0 : undefined}
+                  aria-label={count > 0 ? tr("damage.open_photo", { index: index + 1 }) : undefined}
+                  onKeyDown={(event) => {
+                    if (count > 0 && (event.key === "Enter" || event.key === " ")) {
+                      event.preventDefault();
+                      setOpened(index);
+                    }
+                  }}
+                  sx={{
+                    width: 76,
+                    cursor: count > 0 ? "zoom-in" : "default",
+                    borderRadius: 1,
+                    overflow: "hidden",
+                    border: 1,
+                    borderColor: "divider",
+                    transition: "transform 160ms ease, border-color 160ms ease",
+                    "&:hover":
+                      count > 0 ? { transform: "scale(1.05)", borderColor: "primary.main" } : undefined,
+                  }}
+                >
+                  <AuthImage
+                    path={path}
+                    mode={mode}
+                    index={index}
+                    height={76}
+                    radius={0}
+                    emptyLabel={emptyText ?? translate("toolsnap.trace.noPhoto")}
+                    onLoaded={index === 0 ? setCount : undefined}
+                  />
+                </Box>
+              ))}
           </Box>
 
           {count > 1 && (

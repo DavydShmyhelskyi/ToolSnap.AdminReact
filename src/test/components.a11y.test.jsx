@@ -15,7 +15,8 @@ vi.mock("react-admin", () => ({
     getResource: (path) => {
       if (path === "subscription") return Promise.resolve({ state: "restricted" });
       // «Огляд» тепер запитує ще й списки для рядка «Потребує уваги» та вкладок.
-      const summary = path === "statistics/company" || path === "tool-valuations/inventory" || path === "fleet-stats";
+      const summary =
+        path === "statistics/company" || path === "tool-valuations/inventory" || path === "fleet-stats";
       return Promise.resolve(summary ? { toolsTotal: 3, onHands: 1, overdue: 0, states: { free: 2 } } : []);
     },
   }),

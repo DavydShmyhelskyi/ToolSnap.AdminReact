@@ -8,11 +8,21 @@ it("на телефоні кожен запис — окрема картка з
   render(
     <MemoryRouter>
       <ResourceContextProvider value="tools">
-        <ListContextProvider value={{ data: [{ id: 1, n: "BSH-1", who: "Іван" }, { id: 2, n: "BSH-2", who: "Олена" }], isPending: false }}>
-          <NarrowCards title={<TextField source="n" />} actions={<button>дія</button>}><TextField source="who" /></NarrowCards>
+        <ListContextProvider
+          value={{
+            data: [
+              { id: 1, n: "BSH-1", who: "Іван" },
+              { id: 2, n: "BSH-2", who: "Олена" },
+            ],
+            isPending: false,
+          }}
+        >
+          <NarrowCards title={<TextField source="n" />} actions={<button>дія</button>}>
+            <TextField source="who" />
+          </NarrowCards>
         </ListContextProvider>
       </ResourceContextProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 
   const cards = screen.getAllByRole("listitem");
@@ -24,9 +34,17 @@ it("на телефоні кожен запис — окрема картка з
 
 it("подробиці розгортаються в картці свого запису", () => {
   render(
-    <ListContextProvider value={{ data: [{ id: 1, n: "BSH-1" }, { id: 2, n: "BSH-2" }], isPending: false }}>
+    <ListContextProvider
+      value={{
+        data: [
+          { id: 1, n: "BSH-1" },
+          { id: 2, n: "BSH-2" },
+        ],
+        isPending: false,
+      }}
+    >
       <NarrowCards title="Запис" details={<TextField source="n" />} />
-    </ListContextProvider>
+    </ListContextProvider>,
   );
   const button = within(screen.getAllByRole("listitem")[1]).getByRole("button", { name: "Подробиці" });
   expect(screen.queryByText("BSH-2")).toBeNull();

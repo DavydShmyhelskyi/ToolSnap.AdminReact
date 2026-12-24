@@ -32,7 +32,12 @@ RowNumberField.defaultProps = { label: "#" };
 const filters = [<SearchInput source="q" alwaysOn placeholder={tr("ActionTypeList.poshuk")} key="q" />];
 
 export const ActionTypeList = () => (
-  <List pagination={<ListPagination />} actions={<ActionTypeListActions />} filters={filters} title={tr("ActionTypeList.typy_dii")}>
+  <List
+    pagination={<ListPagination />}
+    actions={<ActionTypeListActions />}
+    filters={filters}
+    title={tr("ActionTypeList.typy_dii")}
+  >
     <AutoHideAlert severity="info" sx={{ mb: 2 }}>
       {tr("ActionTypeList.vykorystovuiutsia_sesiiamy_ziomky_vydacha")}
     </AutoHideAlert>

@@ -45,25 +45,62 @@ GenericFlagField.defaultProps = { label: "" };
 
 const filters = [
   <SearchInput source="q" alwaysOn placeholder={tr("VehicleModelList.poshuk_modeli")} key="q" />,
-  <ReferenceInput source="vehicleCategoryId" reference="vehicle-categories" label={tr("VehicleModelList.katehoriia")} key="cat" alwaysOn>
-    <SearchSelect optionText="title" label={tr("VehicleModelList.katehoriia")} emptyText={tr("VehicleModelList.usi_katehorii")} />
+  <ReferenceInput
+    source="vehicleCategoryId"
+    reference="vehicle-categories"
+    label={tr("VehicleModelList.katehoriia")}
+    key="cat"
+    alwaysOn
+  >
+    <SearchSelect
+      optionText="title"
+      label={tr("VehicleModelList.katehoriia")}
+      emptyText={tr("VehicleModelList.usi_katehorii")}
+    />
   </ReferenceInput>,
-  <ReferenceInput source="vehicleBrandId" reference="vehicle-brands" label={tr("VehicleModelList.brend")} key="brand" alwaysOn>
-    <SearchSelect optionText="title" label={tr("VehicleModelList.brend")} emptyText={tr("VehicleModelList.usi_brendy")} />
+  <ReferenceInput
+    source="vehicleBrandId"
+    reference="vehicle-brands"
+    label={tr("VehicleModelList.brend")}
+    key="brand"
+    alwaysOn
+  >
+    <SearchSelect
+      optionText="title"
+      label={tr("VehicleModelList.brend")}
+      emptyText={tr("VehicleModelList.usi_brendy")}
+    />
   </ReferenceInput>,
 ];
 
 export const VehicleModelList = () => (
-  <List pagination={<ListPagination />} actions={<VehicleModelListActions />} filters={filters} title={tr("VehicleModelList.modeli_tekhniky")}>
+  <List
+    pagination={<ListPagination />}
+    actions={<VehicleModelListActions />}
+    filters={filters}
+    title={tr("VehicleModelList.modeli_tekhniky")}
+  >
     <Datagrid rowClick={useDictionaryRowClick()} bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
       <TextField source="title" label={tr("VehicleModelList.model")} />
 
-      <ReferenceField source="vehicleBrandId" reference="vehicle-brands" sortable={false} label={tr("VehicleModelList.brend")} link={false}>
+      <ReferenceField
+        source="vehicleBrandId"
+        reference="vehicle-brands"
+        sortable={false}
+        label={tr("VehicleModelList.brend")}
+        link={false}
+      >
         <TextField source="title" />
       </ReferenceField>
 
-      <ReferenceField source="vehicleCategoryId" reference="vehicle-categories" sortable={false} label={tr("VehicleModelList.katehoriia")} link={false}>
+      <ReferenceField
+        source="vehicleCategoryId"
+        reference="vehicle-categories"
+        sortable={false}
+        label={tr("VehicleModelList.katehoriia")}
+        link={false}
+      >
         <TextField source="title" />
       </ReferenceField>
 

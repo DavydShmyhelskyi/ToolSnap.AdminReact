@@ -57,7 +57,11 @@ ActiveField.defaultProps = { label: tr("UserList.stan") };
 const userFilters = [
   <SearchInput source="q" alwaysOn placeholder={tr("UserList.poshuk_za_imenem_chy")} key="q" />,
   <ReferenceInput source="roleId" reference="roles" label={tr("UserList.rol")} key="role" alwaysOn>
-    <SelectInput optionText={(role) => roleLabel(role.title)} label={tr("UserList.rol")} emptyText={tr("UserList.usi_roli")} />
+    <SelectInput
+      optionText={(role) => roleLabel(role.title)}
+      label={tr("UserList.rol")}
+      emptyText={tr("UserList.usi_roli")}
+    />
   </ReferenceInput>,
 ];
 
@@ -66,7 +70,9 @@ const UserSimpleList = () => (
   <SimpleList
     linkType="edit"
     primaryText={(record) => record.fullName}
-    secondaryText={(record) => record.username ? tr("UserList.lohin", { username: record.username }) : record.email || "—"}
+    secondaryText={(record) =>
+      record.username ? tr("UserList.lohin", { username: record.username }) : record.email || "—"
+    }
     tertiaryText={(record) => (record.isActive ? tr("UserList.aktyvnyi") : tr("UserList.vymknenyi"))}
   />
 );
@@ -74,26 +80,51 @@ const UserSimpleList = () => (
 export const UserList = () => {
   const narrow = useNarrowScreen();
   return (
-  <InfiniteList disableSyncWithLocation perPage={50} pagination={<InfiniteListFooter />} actions={<UserListActions />} filters={userFilters} sort={{ field: "fullName", order: "ASC" }} title={tr("UserList.pratsivnyky")}>
-    {narrow ? <UserSimpleList /> : (
-    <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
-      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
-      <UserNameField source="fullName" label={tr("UserList.pib")} {...col("key")} />
-      <TextField source="username" label={tr("UserList.lohin_2")} emptyText="—" {...col("minor2")} />
-      <TextField source="phone" label={tr("UserList.telefon")} emptyText="—" />
-      <TextField source="email" label={tr("UserList.poshta")} emptyText="—" />
+    <InfiniteList
+      disableSyncWithLocation
+      perPage={50}
+      pagination={<InfiniteListFooter />}
+      actions={<UserListActions />}
+      filters={userFilters}
+      sort={{ field: "fullName", order: "ASC" }}
+      title={tr("UserList.pratsivnyky")}
+    >
+      {narrow ? (
+        <UserSimpleList />
+      ) : (
+        <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
+          <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
+          <UserNameField source="fullName" label={tr("UserList.pib")} {...col("key")} />
+          <TextField source="username" label={tr("UserList.lohin_2")} emptyText="—" {...col("minor2")} />
+          <TextField source="phone" label={tr("UserList.telefon")} emptyText="—" />
+          <TextField source="email" label={tr("UserList.poshta")} emptyText="—" />
 
-      <ReferenceField source="roleId" reference="roles" sortable={false} label={tr("UserList.rol")} link={false}>
-        <FunctionField render={(role) => roleLabel(role.title)} />
-      </ReferenceField>
+          <ReferenceField
+            source="roleId"
+            reference="roles"
+            sortable={false}
+            label={tr("UserList.rol")}
+            link={false}
+          >
+            <FunctionField render={(role) => roleLabel(role.title)} />
+          </ReferenceField>
 
-      <ActiveField label={tr("UserList.stan")} />
-      <BooleanField source="confirmedEmail" label={tr("UserList.poshtu_pidtverdzheno")} {...col("fit", "minor")} />
-      <DateField source="createdAt" label={tr("UserList.stvoreno")} {...dateTime(dateLocale())} {...col("fit", "minor")} />
+          <ActiveField label={tr("UserList.stan")} />
+          <BooleanField
+            source="confirmedEmail"
+            label={tr("UserList.poshtu_pidtverdzheno")}
+            {...col("fit", "minor")}
+          />
+          <DateField
+            source="createdAt"
+            label={tr("UserList.stvoreno")}
+            {...dateTime(dateLocale())}
+            {...col("fit", "minor")}
+          />
 
-      <RowEditButton label={<HiddenLabel id="actions" />} />
-    </Datagrid>
-    )}
-  </InfiniteList>
+          <RowEditButton label={<HiddenLabel id="actions" />} />
+        </Datagrid>
+      )}
+    </InfiniteList>
   );
 };

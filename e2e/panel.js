@@ -13,8 +13,15 @@ process.env.API_PROXY_TARGET = "http://127.0.0.1:9";
 export const startPanel = async () => {
   const server = await preview({ preview: { host: "127.0.0.1", port: PORT, strictPort: true } });
   const browser = await chromium.launch(
-    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
-  return { browser, stop: async () => { await browser.close(); await server.close(); } };
+    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" },
+  );
+  return {
+    browser,
+    stop: async () => {
+      await browser.close();
+      await server.close();
+    },
+  };
 };
 
 const PEOPLE = {
@@ -50,7 +57,12 @@ const common = (person) => ({
  */
 export const openPanel = async (browser, role, answers = {}, { signedIn = true, path = "/" } = {}) => {
   const person = PEOPLE[role];
-  const context = await browser.newContext({ locale: "uk-UA", timezoneId: "Europe/Kyiv", viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  const context = await browser.newContext({
+    locale: "uk-UA",
+    timezoneId: "Europe/Kyiv",
+    viewport: { width: 1440, height: 900 },
+    acceptDownloads: true,
+  });
   const session = { ...person, email: null, isActive: true, accessToken: "e2e.e2e.e2e" };
   const state = { signedIn };
   const sent = [];
@@ -58,7 +70,10 @@ export const openPanel = async (browser, role, answers = {}, { signedIn = true, 
   const all = {
     ...common(person),
     "POST auth/refresh": () => (state.signedIn ? session : { status: 401 }),
-    "POST auth/login": () => { state.signedIn = true; return session; },
+    "POST auth/login": () => {
+      state.signedIn = true;
+      return session;
+    },
     ...answers,
   };
 
@@ -77,7 +92,11 @@ export const openPanel = async (browser, role, answers = {}, { signedIn = true, 
     }
     const answer = typeof all[name] === "function" ? all[name](body, url.searchParams) : all[name];
     const plain = answer && !Array.isArray(answer) && typeof answer.status === "number";
-    if (plain) return route.fulfill({ status: answer.status, ...(answer.json ? { json: answer.json } : { body: "" }) });
+    if (plain)
+      return route.fulfill({
+        status: answer.status,
+        ...(answer.json ? { json: answer.json } : { body: "" }),
+      });
     return route.fulfill({
       json: answer,
       headers: Array.isArray(answer) ? { "Content-Range": `items 0-${answer.length}/${answer.length}` } : {},
@@ -94,7 +113,10 @@ export const openPanel = async (browser, role, answers = {}, { signedIn = true, 
     }, person);
   await page.goto(`${BASE}/#${path}`);
   return {
-    page, sent, problems, state,
+    page,
+    sent,
+    problems,
+    state,
     goto: (next) => page.goto(`${BASE}/#${next}`),
     /** Тіла надісланих запитів цієї дії. */
     bodies: (name) => sent.filter((request) => request.name === name).map((request) => request.body),

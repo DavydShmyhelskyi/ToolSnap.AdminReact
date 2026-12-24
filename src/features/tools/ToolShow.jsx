@@ -34,7 +34,12 @@ const BIG_PAGE = { pagination: { page: 1, perPage: 5000 } };
 const ToolShowActions = () => {
   const { permissions } = usePermissions();
   const record = useRecordContext();
-  return <TopToolbar>{record && <LabelsButton tool={record} />}{hasAccess(permissions, "catalog") && <EditButton label={tr("ToolShow.redahuvaty")} />}</TopToolbar>;
+  return (
+    <TopToolbar>
+      {record && <LabelsButton tool={record} />}
+      {hasAccess(permissions, "catalog") && <EditButton label={tr("ToolShow.redahuvaty")} />}
+    </TopToolbar>
+  );
 };
 
 /**
@@ -77,8 +82,7 @@ const useToolHistory = (toolId) => {
           label: translate("toolsnap.trace.events.returned"),
           at: assignment.returnedAt,
           location: locationById.get(assignment.returnedLocationId) ?? null,
-          photoSessionId:
-            detectedById.get(assignment.returnedDetectedToolId)?.photoSessionId ?? null,
+          photoSessionId: detectedById.get(assignment.returnedDetectedToolId)?.photoSessionId ?? null,
           meta: holder ? `${translate("toolsnap.trace.who")}: ${holder}` : null,
         });
       }
@@ -137,20 +141,14 @@ const ToolTrace = () => {
   const photos = (
     <TracePhotoPanel
       embedded
-      path={
-        selected?.photoSessionId
-          ? `photos-for-detection/session/${selected.photoSessionId}/files`
-          : null
-      }
+      path={selected?.photoSessionId ? `photos-for-detection/session/${selected.photoSessionId}/files` : null}
       caption={
         selected
           ? translate("toolsnap.trace.photoOfEvent", { event: selected.label })
           : translate("toolsnap.trace.pickEvent")
       }
       emptyText={
-        selected
-          ? translate("toolsnap.trace.noDetectionPhoto")
-          : translate("toolsnap.trace.pickEvent")
+        selected ? translate("toolsnap.trace.noDetectionPhoto") : translate("toolsnap.trace.pickEvent")
       }
     />
   );
@@ -180,7 +178,9 @@ const ToolTrace = () => {
             {record.nickname || record.serialNumber || translate("toolsnap.cards.noSerial")}
           </Typography>
           {record.nickname && record.serialNumber && (
-            <Typography variant="caption" color="text.secondary">{record.serialNumber}</Typography>
+            <Typography variant="caption" color="text.secondary">
+              {record.serialNumber}
+            </Typography>
           )}
           {canEditHere("tools.catalog") && <NicknameButton record={record} />}
 
@@ -209,10 +209,7 @@ const ToolTrace = () => {
               label={translate("toolsnap.metrics.idle")}
               value={analytics.activeAssignment ? "—" : formatDays(analytics.idleDays)}
             />
-            <TraceMetric
-              label={translate("toolsnap.metrics.transfers")}
-              value={analytics.transferCount}
-            />
+            <TraceMetric label={translate("toolsnap.metrics.transfers")} value={analytics.transferCount} />
           </Box>
 
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
@@ -263,9 +260,7 @@ const ToolTrace = () => {
     <TraceLayout
       header={header}
       map={map}
-      history={
-        <HistoryTimeline events={events} selectedKey={selectedKey} onSelect={setSelectedKey} />
-      }
+      history={<HistoryTimeline events={events} selectedKey={selectedKey} onSelect={setSelectedKey} />}
     />
   );
 };

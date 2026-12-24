@@ -31,8 +31,13 @@ import { readOpen, saveOpen } from "./menuOpen";
 
 // Лічильник на куті іконки — лише в згорнутому меню.
 const Count = ({ count, children }) => (
-  <Badge badgeContent={count} color="error" max={99} invisible={!count}
-    slotProps={{ badge: count ? { role: "img", "aria-label": tr("attention.count", { count }) } : {} }}>
+  <Badge
+    badgeContent={count}
+    color="error"
+    max={99}
+    invisible={!count}
+    slotProps={{ badge: count ? { role: "img", "aria-label": tr("attention.count", { count }) } : {} }}
+  >
     {children}
   </Badge>
 );
@@ -41,9 +46,23 @@ const Count = ({ count, children }) => (
 const Pill = ({ count }) => (
   <Box sx={{ width: 24, flexShrink: 0, display: "flex", justifyContent: "flex-end" }}>
     {count > 0 && (
-      <Box component="span" role="img" aria-label={tr("attention.count", { count })}
-        sx={{ minWidth: 20, height: 20, px: 0.5, borderRadius: 10, bgcolor: "error.main",
-          color: "error.contrastText", fontSize: 11, fontWeight: 700, lineHeight: "20px", textAlign: "center" }}>
+      <Box
+        component="span"
+        role="img"
+        aria-label={tr("attention.count", { count })}
+        sx={{
+          minWidth: 20,
+          height: 20,
+          px: 0.5,
+          borderRadius: 10,
+          bgcolor: "error.main",
+          color: "error.contrastText",
+          fontSize: 11,
+          fontWeight: 700,
+          lineHeight: "20px",
+          textAlign: "center",
+        }}
+      >
         {count > 99 ? "99+" : count}
       </Box>
     )}
@@ -68,7 +87,10 @@ const Arrow = ({ expanded }) => (
   />
 );
 
-const textSx = { minWidth: 0, "& .MuiListItemText-primary": { whiteSpace: "normal", overflowWrap: "break-word" } };
+const textSx = {
+  minWidth: 0,
+  "& .MuiListItemText-primary": { whiteSpace: "normal", overflowWrap: "break-word" },
+};
 
 const rowSx = (highlighted) => ({
   borderRadius: 1,
@@ -80,8 +102,7 @@ const rowSx = (highlighted) => ({
   borderColor: highlighted ? "primary.light" : "transparent",
 });
 
-const countOf = (node, counts) =>
-  flatten([node]).reduce((sum, entry) => sum + (counts[entry.to] ?? 0), 0);
+const countOf = (node, counts) => flatten([node]).reduce((sum, entry) => sum + (counts[entry.to] ?? 0), 0);
 
 // Після розкриття гілки відкритий пункт має бути видно, навіть якщо меню довше за вікно.
 // Фігурні дужки обов'язкові: scrollIntoView у нових Chrome повертає Promise, а ефект React — лише функцію.
@@ -109,7 +130,9 @@ const SubItem = ({ node, depth, menu }) => {
       onClick={() => onNavigate(node)}
       sx={{ ...rowSx(selected || inside), pl: 1 + depth * 2, py: 0.25, flex: 1, minWidth: 0 }}
     >
-      <ListItemIcon sx={{ minWidth: 28, color: "inherit", "& svg": { fontSize: 18 } }}>{createElement(node.icon)}</ListItemIcon>
+      <ListItemIcon sx={{ minWidth: 28, color: "inherit", "& svg": { fontSize: 18 } }}>
+        {createElement(node.icon)}
+      </ListItemIcon>
       <ListItemText primary={label} sx={textSx} slotProps={{ primary: { variant: "body2" } }} />
       <Pill count={node.children ? countOf(node, counts) : counts[node.to]} />
       <Chevron />
@@ -118,12 +141,14 @@ const SubItem = ({ node, depth, menu }) => {
   if (!node.children) return link;
 
   return (
-    <Box onKeyDown={(event) => {
-      if (event.key !== "Escape" || !expanded) return;
-      event.stopPropagation();
-      toggle(node.key, false);
-      toggleRef.current?.focus();
-    }}>
+    <Box
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !expanded) return;
+        event.stopPropagation();
+        toggle(node.key, false);
+        toggleRef.current?.focus();
+      }}
+    >
       {/* Назва відкриває сторінку гілки, стрілка лише розгортає: це дві окремі дії. */}
       <Box sx={{ position: "relative", display: "flex" }}>
         {link}
@@ -133,15 +158,28 @@ const SubItem = ({ node, depth, menu }) => {
           aria-expanded={expanded}
           aria-label={tr(expanded ? "menu.collapse_branch" : "menu.expand_branch", { name: label })}
           onClick={() => toggle(node.key, !expanded)}
-          sx={{ position: "absolute", right: 4, top: 0, bottom: 0, m: 0, p: 0, width: 24, borderRadius: 1, flexGrow: 0,
-            justifyContent: "center", color: selected || (inside && !expanded) ? "#ffffff" : "inherit" }}
+          sx={{
+            position: "absolute",
+            right: 4,
+            top: 0,
+            bottom: 0,
+            m: 0,
+            p: 0,
+            width: 24,
+            borderRadius: 1,
+            flexGrow: 0,
+            justifyContent: "center",
+            color: selected || (inside && !expanded) ? "#ffffff" : "inherit",
+          }}
         >
           <Arrow expanded={expanded} />
         </ListItemButton>
       </Box>
       <Collapse in={expanded} unmountOnExit onEntered={showActive}>
         <List role="group" aria-label={label} dense disablePadding>
-          {node.children.map((child) => <SubItem key={child.key} node={child} depth={depth + 1} menu={menu} />)}
+          {node.children.map((child) => (
+            <SubItem key={child.key} node={child} depth={depth + 1} menu={menu} />
+          ))}
         </List>
       </Collapse>
     </Box>
@@ -170,7 +208,9 @@ const MenuGroup = ({ node, sidebarOpen, expanded, menu, onToggle, onClose }) => 
 
   const list = (
     <List role="menu" aria-label={label} dense disablePadding>
-      {node.children.map((child) => <SubItem key={child.key} node={child} depth={1} menu={menu} />)}
+      {node.children.map((child) => (
+        <SubItem key={child.key} node={child} depth={1} menu={menu} />
+      ))}
     </List>
   );
 
@@ -199,7 +239,9 @@ const MenuGroup = ({ node, sidebarOpen, expanded, menu, onToggle, onClose }) => 
             />
             {/* Сума підпунктів видна й тоді, коли група розгорнута. */}
             <Pill count={total} />
-            <Chevron><Arrow expanded={expanded} /></Chevron>
+            <Chevron>
+              <Arrow expanded={expanded} />
+            </Chevron>
           </>
         )}
       </ListItemButton>
@@ -216,7 +258,10 @@ const MenuGroup = ({ node, sidebarOpen, expanded, menu, onToggle, onClose }) => 
           modifiers={[{ name: "offset", options: { offset: [0, 6] } }]}
           sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
         >
-          <Paper elevation={8} sx={{ width: 268, maxHeight: "calc(100vh - 64px)", overflowY: "auto", py: 0.5 }}>
+          <Paper
+            elevation={8}
+            sx={{ width: 268, maxHeight: "calc(100vh - 64px)", overflowY: "auto", py: 0.5 }}
+          >
             <Typography variant="overline" sx={{ px: 2, fontWeight: 700, color: "text.secondary" }}>
               {label}
             </Typography>
@@ -242,7 +287,11 @@ export const CustomMenu = () => {
   const [flyout, setFlyout] = useState(null);
 
   // Розробник у чужій компанії бачить лише видані йому пункти.
-  const tree = treeFor(permissions, { visiting: developerCompany(), showcase: Boolean(showcaseUser()), isEnabled });
+  const tree = treeFor(permissions, {
+    visiting: developerCompany(),
+    showcase: Boolean(showcaseUser()),
+    isEnabled,
+  });
 
   // Перейшли до іншого пункту (зокрема посиланням зі сторінки) — його гілка розгортається. Згорнути
   // її вручну можна: доки пункт той самий, вона так і лишиться.
@@ -311,7 +360,11 @@ export const CustomMenu = () => {
         </ListItemIcon>
         {sidebarOpen && (
           <>
-            <ListItemText primary={label} sx={textSx} slotProps={{ primary: { sx: { fontWeight: selected ? 700 : 500 } } }} />
+            <ListItemText
+              primary={label}
+              sx={textSx}
+              slotProps={{ primary: { sx: { fontWeight: selected ? 700 : 500 } } }}
+            />
             <Pill count={counts[node.to]} />
             <Chevron />
           </>

@@ -49,7 +49,11 @@ export const COL = {
 //   minor2 — ховається лише в зовсім вузькій таблиці
 export const col = (...names) => {
   const className = names.map((name) => `col-${name}`).join(" ");
-  return { cellClassName: className, headerClassName: className, ...(names.includes("num") && { textAlign: "right" }) };
+  return {
+    cellClassName: className,
+    headerClassName: className,
+    ...(names.includes("num") && { textAlign: "right" }),
+  };
 };
 
 // Дата з часом без секунд: колонки з датами забирали найбільше ширини.

@@ -25,7 +25,7 @@ const openGroup = async () => {
   render(
     <MemoryRouter initialEntries={["/profile"]}>
       <CustomMenu />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
   const group = screen.getByRole("button", { name: /Техніка/ });
   group.focus();
@@ -75,15 +75,19 @@ describe("Меню", () => {
     const group = await openGroup();
 
     expect(within(group).getByLabelText("Потребує уваги: 120").textContent).toBe("99+");
-    expect(within(screen.getByRole("menuitem", { name: /Заправки/ })).getByLabelText("Потребує уваги: 50").textContent)
-      .toBe("50");
+    expect(
+      within(screen.getByRole("menuitem", { name: /Заправки/ })).getByLabelText("Потребує уваги: 50")
+        .textContent,
+    ).toBe("50");
   });
 
   it("прокручування до пункту не ламає сторінку, коли браузер повертає з нього Promise", () => {
     const original = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = vi.fn(() => Promise.resolve());
     const page = (path) => (
-      <MemoryRouter key={path} initialEntries={[path]}><CustomMenu /></MemoryRouter>
+      <MemoryRouter key={path} initialEntries={[path]}>
+        <CustomMenu />
+      </MemoryRouter>
     );
     const { rerender } = render(page("/brands"));
 
@@ -97,21 +101,26 @@ describe("Меню", () => {
       <MemoryRouter initialEntries={["/tool-types/create"]}>
         <CustomMenu />
         <Link to="/vehicles/1/show">на картку техніки</Link>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
-    expect(screen.getByRole("menuitem", { name: "Категорії інструменту" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("menuitem", { name: "Категорії інструменту" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     fireEvent.click(screen.getByText("на картку техніки"));
     expect(await screen.findByRole("menuitem", { name: "Автопарк" })).toHaveAttribute("aria-current", "page");
     // Попередня гілка лишається відкритою: закриває її людина.
-    expect(screen.getByRole("menuitem", { name: "Категорії інструменту" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("menuitem", { name: "Категорії інструменту" })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it("згорнуту вручну гілку відкритої сторінки підсвічено замість пункту", async () => {
     render(
       <MemoryRouter initialEntries={["/brands"]}>
         <CustomMenu />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Згорнути: Довідники" }));
@@ -124,7 +133,7 @@ describe("Меню", () => {
     render(
       <MemoryRouter>
         <CustomMenu />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     const group = screen.getByRole("button", { name: "Техніка" });

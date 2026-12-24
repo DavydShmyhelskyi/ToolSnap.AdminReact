@@ -57,7 +57,12 @@ export const LocationCreate = () => (
         <TextInput source="name" label={tr("LocationCreate.nazva")} validate={[required()]} fullWidth />
 
         <ReferenceInput source="locationTypeId" reference="location-types">
-          <SearchSelect optionText="title" label={tr("LocationCreate.typ_lokatsii")} validate={[required()]} fullWidth />
+          <SearchSelect
+            optionText="title"
+            label={tr("LocationCreate.typ_lokatsii")}
+            validate={[required()]}
+            fullWidth
+          />
         </ReferenceInput>
 
         <TextInput source="address" label={tr("LocationCreate.adresa")} fullWidth />
@@ -66,8 +71,18 @@ export const LocationCreate = () => (
       <MapPickerWrapper />
 
       {/* Координати заповнює карта — у формі вони приховані. */}
-      <NumberInput source="latitude" label={tr("LocationCreate.shyrota")} validate={[required()]} style={{ display: "none" }} />
-      <NumberInput source="longitude" label={tr("LocationCreate.dovhota")} validate={[required()]} style={{ display: "none" }} />
+      <NumberInput
+        source="latitude"
+        label={tr("LocationCreate.shyrota")}
+        validate={[required()]}
+        style={{ display: "none" }}
+      />
+      <NumberInput
+        source="longitude"
+        label={tr("LocationCreate.dovhota")}
+        validate={[required()]}
+        style={{ display: "none" }}
+      />
 
       <BooleanInput source="isActive" label={tr("LocationCreate.aktyvna")} defaultValue={true} />
     </SimpleForm>

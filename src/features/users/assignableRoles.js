@@ -2,7 +2,8 @@ import { useGetIdentity, useGetList, usePermissions, useRecordContext } from "re
 import { isOwner } from "../../utils/roles";
 
 // Замовник керує адміністраторами й працівниками, адміністратор — лише працівниками (так само на сервері).
-export const useAssignableRoles = () => (isOwner(usePermissions().permissions) ? ["admin", "worker"] : ["worker"]);
+export const useAssignableRoles = () =>
+  isOwner(usePermissions().permissions) ? ["admin", "worker"] : ["worker"];
 
 /** Чи може користувач панелі змінювати відкритий запис працівника. Поки ролі не прийшли — вважаємо, що так. */
 export const useCanManageUser = () => {

@@ -8,17 +8,29 @@ export const LanguageCard = () => {
   const options = languageOptions();
 
   return (
-        <Stack direction="row" flexWrap="wrap" useFlexGap spacing={2}>
-          <TextField select size="small" sx={{ minWidth: 220 }} label={tr("profile.language")}
-            value={currentLanguage()} onChange={(e) => change(e.target.value)}>
-            {options}
-          </TextField>
-          {isOwner && (
-            <TextField select size="small" sx={{ minWidth: 220 }} label={tr("profile.company_language")}
-              value={company} onChange={(e) => changeCompany(e.target.value)}>
-              {options}
-            </TextField>
-          )}
-        </Stack>
+    <Stack direction="row" flexWrap="wrap" useFlexGap spacing={2}>
+      <TextField
+        select
+        size="small"
+        sx={{ minWidth: 220 }}
+        label={tr("profile.language")}
+        value={currentLanguage()}
+        onChange={(e) => change(e.target.value)}
+      >
+        {options}
+      </TextField>
+      {isOwner && (
+        <TextField
+          select
+          size="small"
+          sx={{ minWidth: 220 }}
+          label={tr("profile.company_language")}
+          value={company}
+          onChange={(e) => changeCompany(e.target.value)}
+        >
+          {options}
+        </TextField>
+      )}
+    </Stack>
   );
 };

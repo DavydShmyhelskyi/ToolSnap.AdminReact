@@ -7,15 +7,18 @@ const translated = (key, fallback) => {
   return text === key ? fallback : text;
 };
 
-export const localizeSchemas = (data) => currentLanguage() === "uk" ? data : ({
-  ...data,
-  types: data.types.map((type) => ({
-    ...type,
-    title: translated(`import.${type.type}.title`, type.title),
-    columns: type.columns.map((column) => ({
-      ...column,
-      title: translated(`import.${type.type}.${column.key}.title`, column.title),
-      help: translated(`import.${type.type}.${column.key}.help`, column.help),
-    })),
-  })),
-});
+export const localizeSchemas = (data) =>
+  currentLanguage() === "uk"
+    ? data
+    : {
+        ...data,
+        types: data.types.map((type) => ({
+          ...type,
+          title: translated(`import.${type.type}.title`, type.title),
+          columns: type.columns.map((column) => ({
+            ...column,
+            title: translated(`import.${type.type}.${column.key}.title`, column.title),
+            help: translated(`import.${type.type}.${column.key}.help`, column.help),
+          })),
+        })),
+      };

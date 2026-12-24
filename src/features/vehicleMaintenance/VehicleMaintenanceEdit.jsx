@@ -23,7 +23,12 @@ export const VehicleMaintenanceEdit = () => (
         fullWidth
       />
 
-      <DateTimeInput source="performedAt" label={tr("VehicleMaintenanceEdit.vykonano")} validate={[required()]} fullWidth />
+      <DateTimeInput
+        source="performedAt"
+        label={tr("VehicleMaintenanceEdit.vykonano")}
+        validate={[required()]}
+        fullWidth
+      />
 
       <NumberInput
         source="usageAtEvent"
@@ -37,7 +42,12 @@ export const VehicleMaintenanceEdit = () => (
       <TextInput source="note" label={tr("VehicleMaintenanceEdit.prymitka")} multiline fullWidth />
 
       <DateTimeInput source="nextDueAt" label={tr("VehicleMaintenanceEdit.nastupne_to_data")} fullWidth />
-      <NumberInput source="nextDueUsage" label={tr("VehicleMaintenanceEdit.nastupne_to_napratsiuvannia")} min={0} fullWidth />
+      <NumberInput
+        source="nextDueUsage"
+        label={tr("VehicleMaintenanceEdit.nastupne_to_napratsiuvannia")}
+        min={0}
+        fullWidth
+      />
     </SimpleForm>
   </Edit>
 );

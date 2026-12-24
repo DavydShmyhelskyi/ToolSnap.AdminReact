@@ -9,7 +9,11 @@ export const photoMoments = ({ report, chain }) => {
       rows.push({ id: link.takePhotoSessionId, at: link.takenAt, label: `${tr("damage.at_take")} · ${who}` });
     }
     if (link.returnPhotoSessionId) {
-      rows.push({ id: link.returnPhotoSessionId, at: link.returnedAt, label: `${tr("damage.at_return")} · ${who}` });
+      rows.push({
+        id: link.returnPhotoSessionId,
+        at: link.returnedAt,
+        label: `${tr("damage.at_return")} · ${who}`,
+      });
     }
   }
   // Фото репорту часто те саме, що й при поверненні: двічі його не показуємо.

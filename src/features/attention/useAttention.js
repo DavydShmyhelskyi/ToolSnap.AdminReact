@@ -81,17 +81,20 @@ const load = async (dataProvider) => {
 const loadRequests = async (dataProvider) => {
   const rows = await dataProvider.getResource("developer/requests");
   const fresh = (Array.isArray(rows) ? rows : []).filter((r) => r.status === "new");
-  const items = fresh.length === 0
-    ? []
-    : [{
-        id: "requests",
-        kind: "page",
-        path: "/requests",
-        count: fresh.length,
-        at: fresh[0].createdAt,
-        title: tr("requests.title"),
-        text: tr("NotificationBell.potrebuiut_perehliadu", { length: fresh.length }),
-      }];
+  const items =
+    fresh.length === 0
+      ? []
+      : [
+          {
+            id: "requests",
+            kind: "page",
+            path: "/requests",
+            count: fresh.length,
+            at: fresh[0].createdAt,
+            title: tr("requests.title"),
+            text: tr("NotificationBell.potrebuiut_perehliadu", { length: fresh.length }),
+          },
+        ];
   return { items, failed: false };
 };
 
@@ -101,7 +104,11 @@ export const useAttention = () => {
   const developer = isAppDeveloper(permissions);
   const allowed = developer || hasAccess(permissions, "reports");
   // useRefresh() після дій над записом оновлює й цей запит.
-  const { data: answer, isPending, isError } = useQuery({
+  const {
+    data: answer,
+    isPending,
+    isError,
+  } = useQuery({
     queryKey: ["attention"],
     queryFn: () => (developer ? loadRequests(dataProvider) : load(dataProvider)),
     enabled: allowed,
@@ -115,5 +122,12 @@ export const useAttention = () => {
   for (const item of data) counts[item.path] = (counts[item.path] ?? 0) + item.count;
   const total = data.reduce((sum, item) => sum + item.count, 0);
 
-  return { allowed, items: data, counts, total, loading: allowed && isPending, failed: isError || Boolean(answer?.failed) };
+  return {
+    allowed,
+    items: data,
+    counts,
+    total,
+    loading: allowed && isPending,
+    failed: isError || Boolean(answer?.failed),
+  };
 };

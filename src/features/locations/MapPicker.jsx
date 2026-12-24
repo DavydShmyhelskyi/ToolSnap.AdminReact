@@ -26,7 +26,7 @@ const MapClickHandler = ({ onCoordinateSelect }) => {
 
 const MapZoomHandler = ({ latitude, longitude, zoom }) => {
   const map = useMap();
-  
+
   useEffect(() => {
     if (latitude && longitude) {
       // Без анімації: під час анімації масштабу Leaflet мовчки відкидає
@@ -34,7 +34,7 @@ const MapZoomHandler = ({ latitude, longitude, zoom }) => {
       map.setView([latitude, longitude], zoom, { animate: false });
     }
   }, [latitude, longitude, zoom, map]);
-  
+
   return null;
 };
 
@@ -50,7 +50,7 @@ export const MapPicker = ({
   height = DEFAULT_HEIGHT,
 }) => {
   const [markerPosition, setMarkerPosition] = useState(
-    latitude && longitude ? [latitude, longitude] : [50.4501, 30.5234] // Київ по замовчуванню
+    latitude && longitude ? [latitude, longitude] : [50.4501, 30.5234], // Київ по замовчуванню
   );
   const [isLoadingAddress, setIsLoadingAddress] = useState(false);
   const [zoom, setZoom] = useState(15);
@@ -90,7 +90,7 @@ export const MapPicker = ({
     setMarkerPosition([coords.latitude, coords.longitude]);
     setZoom(currentZoom); // масштаб, який людина виставила сама, лишається
     onCoordinateSelect(coords);
-    
+
     // Отримуємо адресу за координатами
     if (onAddressUpdate) {
       setIsLoadingAddress(true);
@@ -148,9 +148,7 @@ export const MapPicker = ({
         </List>
       )}
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-        <Typography variant="caption">
-          {tr("MapPicker.kliknit_na_kartu_shchob")}
-        </Typography>
+        <Typography variant="caption">{tr("MapPicker.kliknit_na_kartu_shchob")}</Typography>
         {isLoadingAddress && <CircularProgress size={20} />}
       </Box>
       <Box

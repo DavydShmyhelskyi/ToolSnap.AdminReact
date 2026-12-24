@@ -9,7 +9,7 @@ export const useVisible = (margin = "150px") => {
     if (visible || !element) return undefined;
     const observer = new IntersectionObserver(
       (entries) => entries.some((e) => e.isIntersecting) && setVisible(true),
-      { rootMargin: margin }
+      { rootMargin: margin },
     );
     observer.observe(element);
     return () => observer.disconnect();

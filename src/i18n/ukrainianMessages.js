@@ -110,8 +110,10 @@ export const ukrainianMessages = {
       access_denied: "У вас немає прав на цю сторінку.",
       authentication_error: "Сервер входу повернув помилку, тож перевірити дані не вдалося.",
       auth_error: "Не вдалося перевірити токен входу.",
-      bulk_update_content: "Оновити %{name} %{recordRepresentation}? |||| Оновити %{smart_count} записи? |||| Оновити %{smart_count} записів?",
-      bulk_update_title: "Оновити %{name} %{recordRepresentation} |||| Оновити %{smart_count} записи |||| Оновити %{smart_count} записів",
+      bulk_update_content:
+        "Оновити %{name} %{recordRepresentation}? |||| Оновити %{smart_count} записи? |||| Оновити %{smart_count} записів?",
+      bulk_update_title:
+        "Оновити %{name} %{recordRepresentation} |||| Оновити %{smart_count} записи |||| Оновити %{smart_count} записів",
       select_all_limit_reached: "Забагато записів, щоб вибрати всі. Вибрано лише перші %{max}.",
       placeholder_data_warning: "Немає зв'язку: дані не оновились.",
     },

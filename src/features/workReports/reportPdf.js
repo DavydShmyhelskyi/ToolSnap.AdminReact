@@ -23,7 +23,13 @@ const toJpeg = async (blob, maxSide = 900) => {
 export const downloadReportsPdf = async ({ reports, getBlob, title, filename = "fotozvity.pdf" }) => {
   const content = [
     { text: title, style: "title" },
-    { text: tr("reportPdf.sformovano_zvitiv", { v1: new Date().toLocaleString(dateLocale()), length: reports.length }), style: "subtitle" },
+    {
+      text: tr("reportPdf.sformovano_zvitiv", {
+        v1: new Date().toLocaleString(dateLocale()),
+        length: reports.length,
+      }),
+      style: "subtitle",
+    },
   ];
 
   for (const report of reports) {
@@ -60,7 +66,9 @@ export const downloadReportsPdf = async ({ reports, getBlob, title, filename = "
         margin: [0, 4, 0, 0],
       });
     }
-    content.push({ canvas: [{ type: "line", x1: 0, y1: 6, x2: 515, y2: 6, lineWidth: 0.5, lineColor: "#bbb" }] });
+    content.push({
+      canvas: [{ type: "line", x1: 0, y1: 6, x2: 515, y2: 6, lineWidth: 0.5, lineColor: "#bbb" }],
+    });
   }
 
   const pdfMake = await loadPdfMake();

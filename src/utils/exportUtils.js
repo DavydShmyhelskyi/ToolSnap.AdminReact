@@ -122,7 +122,7 @@ export const buildXLSX = async ({ headers, rows }, sheetName = tr("exportUtils.d
   headers.forEach((header, index) => {
     const longest = rows.reduce(
       (max, row) => Math.max(max, String(row[index] ?? "").length),
-      String(header).length
+      String(header).length,
     );
     sheet.getColumn(index + 1).width = Math.min(60, longest + 2);
   });
@@ -134,15 +134,19 @@ export const downloadXLSX = async (table, filename = "export.xlsx", sheetName) =
   const buffer = await buildXLSX(table, sheetName);
   triggerDownload(
     new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
-    filename
+    filename,
   );
 };
 
-export const downloadPDF = async ({ headers, rows }, filename = "export.pdf", title = tr("exportUtils.eksport_danykh")) => {
+export const downloadPDF = async (
+  { headers, rows },
+  filename = "export.pdf",
+  title = tr("exportUtils.eksport_danykh"),
+) => {
   const tableHeader = headers.map((label) => ({ text: label, style: "tableHeader" }));
 
   const tableBody = rows.map((row) =>
-    row.map((value) => ({ text: String(value ?? ""), style: "tableCell" }))
+    row.map((value) => ({ text: String(value ?? ""), style: "tableCell" })),
   );
 
   const docDefinition = {

@@ -2,13 +2,20 @@ import { useState } from "react";
 import { useDataProvider, useNotify } from "react-admin";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Alert, Box, Button, CircularProgress, MenuItem, Skeleton, Slider, TextField, Typography,
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  MenuItem,
+  Skeleton,
+  Slider,
+  TextField,
+  Typography,
 } from "@mui/material";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import { currentLanguage, tr } from "../../i18n";
 import { defaultPair, photoMoments } from "./photoMoments";
 import { formatMoment as moment } from "../../utils/datetime";
-
 
 const usePhoto = (sessionId) => {
   const dataProvider = useDataProvider();
@@ -27,10 +34,21 @@ const HEIGHT = 320;
 const image = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" };
 
 const Tag = ({ side, children }) => (
-  <Box sx={{
-    position: "absolute", top: 8, [side]: 8, px: 1, py: 0.25, borderRadius: 1,
-    bgcolor: "rgba(0,0,0,.72)", color: "#fff", fontSize: 13, fontWeight: 700, pointerEvents: "none",
-  }}>
+  <Box
+    sx={{
+      position: "absolute",
+      top: 8,
+      [side]: 8,
+      px: 1,
+      py: 0.25,
+      borderRadius: 1,
+      bgcolor: "rgba(0,0,0,.72)",
+      color: "#fff",
+      fontSize: 13,
+      fontWeight: 700,
+      pointerEvents: "none",
+    }}
+  >
     {children}
   </Box>
 );
@@ -44,26 +62,62 @@ const Curtain = ({ before, after }) => {
   const second = usePhoto(after);
 
   if (first.isPending || second.isPending) return <Skeleton variant="rounded" height={HEIGHT} />;
-  if (first.isError || second.isError) return <Alert severity="error">{tr("dataProvider.ne_vdalosia_zavantazhyty_fail")}</Alert>;
+  if (first.isError || second.isError)
+    return <Alert severity="error">{tr("dataProvider.ne_vdalosia_zavantazhyty_fail")}</Alert>;
   if (!first.data || !second.data) return <Alert severity="info">{tr("compare.no_photo")}</Alert>;
 
   return (
     <Box sx={{ width: ratio * HEIGHT, maxWidth: "100%", mx: "auto" }}>
-      <Box sx={{ position: "relative", height: HEIGHT, borderRadius: 2, overflow: "hidden", bgcolor: "action.hover" }}>
-        <Box component="img" src={first.data} alt={tr("compare.before")} sx={image}
-          onLoad={({ target }) => target.naturalHeight && setRatio(Math.max(0.6, target.naturalWidth / target.naturalHeight))} />
-        <Box sx={{ position: "absolute", inset: 0, clipPath: `inset(0 0 0 ${position}%)`, bgcolor: "background.paper" }}>
+      <Box
+        sx={{
+          position: "relative",
+          height: HEIGHT,
+          borderRadius: 2,
+          overflow: "hidden",
+          bgcolor: "action.hover",
+        }}
+      >
+        <Box
+          component="img"
+          src={first.data}
+          alt={tr("compare.before")}
+          sx={image}
+          onLoad={({ target }) =>
+            target.naturalHeight && setRatio(Math.max(0.6, target.naturalWidth / target.naturalHeight))
+          }
+        />
+        <Box
+          sx={{
+            position: "absolute",
+            inset: 0,
+            clipPath: `inset(0 0 0 ${position}%)`,
+            bgcolor: "background.paper",
+          }}
+        >
           <Box component="img" src={second.data} alt={tr("compare.after")} sx={image} />
         </Box>
-        <Box aria-hidden sx={{
-          position: "absolute", top: 0, bottom: 0, left: `${position}%`, width: 3, ml: "-1.5px",
-          bgcolor: "#fff", boxShadow: "0 0 0 1px rgba(0,0,0,.5)",
-        }} />
+        <Box
+          aria-hidden
+          sx={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            left: `${position}%`,
+            width: 3,
+            ml: "-1.5px",
+            bgcolor: "#fff",
+            boxShadow: "0 0 0 1px rgba(0,0,0,.5)",
+          }}
+        />
         <Tag side="left">{tr("compare.before")}</Tag>
         <Tag side="right">{tr("compare.after")}</Tag>
       </Box>
       <Box sx={{ px: 1 }}>
-        <Slider value={position} onChange={(_, value) => setPosition(value)} aria-label={tr("compare.slider")} />
+        <Slider
+          value={position}
+          onChange={(_, value) => setPosition(value)}
+          aria-label={tr("compare.slider")}
+        />
       </Box>
     </Box>
   );
@@ -75,10 +129,14 @@ const Hint = ({ result }) => {
   if (result.findings.length === 0) return <Alert severity="success">{tr("compare.nothing_new")}</Alert>;
   return (
     <Alert severity="warning">
-      <Typography variant="subtitle2" component="p">{tr("compare.found")}</Typography>
+      <Typography variant="subtitle2" component="p">
+        {tr("compare.found")}
+      </Typography>
       <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
         {result.findings.map((f) => (
-          <li key={f.en}>{f[language]} ({tr("compare.confidence", { percent: Math.round(f.confidence * 100) })})</li>
+          <li key={f.en}>
+            {f[language]} ({tr("compare.confidence", { percent: Math.round(f.confidence * 100) })})
+          </li>
         ))}
       </Box>
     </Alert>
@@ -100,17 +158,22 @@ export const PhotoCompare = ({ details }) => {
   const [busy, setBusy] = useState(false);
 
   const key = ["comparisons", reportId];
-  const saved = useQuery({ queryKey: key, queryFn: () => dataProvider.getResource(`damage-reports/${reportId}/comparisons`) });
+  const saved = useQuery({
+    queryKey: key,
+    queryFn: () => dataProvider.getResource(`damage-reports/${reportId}/comparisons`),
+  });
   if (moments.length < 2) return null;
 
   const same = pair.before === pair.after;
-  const result = (Array.isArray(saved.data) ? saved.data : [])
-    .find((c) => c.beforeSessionId === pair.before && c.afterSessionId === pair.after);
+  const result = (Array.isArray(saved.data) ? saved.data : []).find(
+    (c) => c.beforeSessionId === pair.before && c.afterSessionId === pair.after,
+  );
 
   const ask = async () => {
     setBusy(true);
     const answer = await dataProvider.sendJson("POST", `damage-reports/${reportId}/comparisons`, {
-      beforeSessionId: pair.before, afterSessionId: pair.after,
+      beforeSessionId: pair.before,
+      afterSessionId: pair.after,
     });
     setBusy(false);
     if (!answer.ok) return notify(answer.message, { type: "error" });
@@ -118,9 +181,19 @@ export const PhotoCompare = ({ details }) => {
   };
 
   const choose = (side) => (
-    <TextField select size="small" fullWidth label={tr(`compare.${side}`)} value={pair[side]}
-      onChange={(e) => setPair({ ...pair, [side]: e.target.value })}>
-      {moments.map((m) => <MenuItem key={m.id} value={m.id}>{m.label} · {moment(m.at)}</MenuItem>)}
+    <TextField
+      select
+      size="small"
+      fullWidth
+      label={tr(`compare.${side}`)}
+      value={pair[side]}
+      onChange={(e) => setPair({ ...pair, [side]: e.target.value })}
+    >
+      {moments.map((m) => (
+        <MenuItem key={m.id} value={m.id}>
+          {m.label} · {moment(m.at)}
+        </MenuItem>
+      ))}
     </TextField>
   );
 
@@ -131,14 +204,27 @@ export const PhotoCompare = ({ details }) => {
         {choose("before")}
         {choose("after")}
       </Box>
-      {same ? <Alert severity="info">{tr("compare.same")}</Alert> : <Curtain before={pair.before} after={pair.after} />}
-      {result ? <Hint result={result} /> : (
-        <Button variant="outlined" onClick={ask} disabled={busy || same || saved.isPending} sx={{ justifySelf: "start" }}
-          startIcon={busy ? <CircularProgress size={18} /> : <AutoAwesomeRoundedIcon />}>
+      {same ? (
+        <Alert severity="info">{tr("compare.same")}</Alert>
+      ) : (
+        <Curtain before={pair.before} after={pair.after} />
+      )}
+      {result ? (
+        <Hint result={result} />
+      ) : (
+        <Button
+          variant="outlined"
+          onClick={ask}
+          disabled={busy || same || saved.isPending}
+          sx={{ justifySelf: "start" }}
+          startIcon={busy ? <CircularProgress size={18} /> : <AutoAwesomeRoundedIcon />}
+        >
           {tr(busy ? "compare.asking" : "compare.ask")}
         </Button>
       )}
-      <Typography variant="caption" color="text.secondary">{tr("compare.disclaimer")}</Typography>
+      <Typography variant="caption" color="text.secondary">
+        {tr("compare.disclaimer")}
+      </Typography>
     </Box>
   );
 };

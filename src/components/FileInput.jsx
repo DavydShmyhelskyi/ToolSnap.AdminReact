@@ -1,16 +1,8 @@
-import React, { useRef, useState } from 'react';
-import {
-  Box,
-  Button,
-  Typography,
-  Card,
-  CardMedia,
-  IconButton,
-  Stack,
-} from '@mui/material';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import DeleteIcon from '@mui/icons-material/Delete';
-import ImageIcon from '@mui/icons-material/Image';
+import React, { useRef, useState } from "react";
+import { Box, Button, Typography, Card, CardMedia, IconButton, Stack } from "@mui/material";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import DeleteIcon from "@mui/icons-material/Delete";
+import ImageIcon from "@mui/icons-material/Image";
 import { tr } from "../i18n";
 
 export const FileInput = ({ value, onChange, accept = "image/*", label = tr("FileInput.fail") }) => {
@@ -20,13 +12,13 @@ export const FileInput = ({ value, onChange, accept = "image/*", label = tr("Fil
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
-    
+
     if (selectedFile) {
       setFile(selectedFile);
       onChange(selectedFile);
 
       // Create preview for images
-      if (selectedFile.type.startsWith('image/')) {
+      if (selectedFile.type.startsWith("image/")) {
         const reader = new FileReader();
         reader.onloadend = () => {
           setPreview(reader.result);
@@ -45,7 +37,7 @@ export const FileInput = ({ value, onChange, accept = "image/*", label = tr("Fil
   };
 
   return (
-    <Box sx={{ width: '100%' }}>
+    <Box sx={{ width: "100%" }}>
       <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
         {label}
       </Typography>
@@ -59,23 +51,17 @@ export const FileInput = ({ value, onChange, accept = "image/*", label = tr("Fil
             fullWidth
             sx={{
               py: 2,
-              borderStyle: 'dashed',
+              borderStyle: "dashed",
               borderWidth: 2,
-              '&:hover': {
-                borderStyle: 'dashed',
+              "&:hover": {
+                borderStyle: "dashed",
                 borderWidth: 2,
               },
             }}
           >
             {tr("FileInput.obraty_fail")}
           </Button>
-          <input
-            ref={input}
-            type="file"
-            hidden
-            accept={accept}
-            onChange={handleFileChange}
-          />
+          <input ref={input} type="file" hidden accept={accept} onChange={handleFileChange} />
         </>
       ) : (
         <Card variant="outlined" sx={{ p: 2 }}>
@@ -86,7 +72,7 @@ export const FileInput = ({ value, onChange, accept = "image/*", label = tr("Fil
                 sx={{
                   width: 80,
                   height: 80,
-                  objectFit: 'cover',
+                  objectFit: "cover",
                   borderRadius: 2,
                 }}
                 image={preview}
@@ -97,17 +83,17 @@ export const FileInput = ({ value, onChange, accept = "image/*", label = tr("Fil
                 sx={{
                   width: 80,
                   height: 80,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  bgcolor: 'action.selected',
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  bgcolor: "action.selected",
                   borderRadius: 2,
                 }}
               >
-                <ImageIcon sx={{ fontSize: 40, color: 'action.active' }} />
+                <ImageIcon sx={{ fontSize: 40, color: "action.active" }} />
               </Box>
             )}
-            
+
             <Box sx={{ flex: 1 }}>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {file.name}

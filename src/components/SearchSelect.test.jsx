@@ -5,8 +5,14 @@ import { DetectionSelect, SearchSelect, ToolSelect } from "./SearchSelect";
 import { detectionLabel, toolChoiceLabel } from "./choiceLabels";
 
 const DATA = {
-  models: [{ id: "m1", title: "bosch gbh 180" }, { id: "m2", title: "makita hp488d" }],
-  "tool-types": [{ id: "t1", title: "перфоратор" }, { id: "t2", title: "дриль" }],
+  models: [
+    { id: "m1", title: "bosch gbh 180" },
+    { id: "m2", title: "makita hp488d" },
+  ],
+  "tool-types": [
+    { id: "t1", title: "перфоратор" },
+    { id: "t2", title: "дриль" },
+  ],
   tools: [
     { id: "a", serialNumber: "BSH-1", modelId: "m1", toolTypeId: "t1" },
     { id: "b", serialNumber: "MKT-2", modelId: "m2", toolTypeId: "t2" },
@@ -26,8 +32,10 @@ const provider = {
 const show = (field, record) =>
   render(
     <AdminContext dataProvider={provider}>
-      <SimpleForm record={record} toolbar={false}>{field}</SimpleForm>
-    </AdminContext>
+      <SimpleForm record={record} toolbar={false}>
+        {field}
+      </SimpleForm>
+    </AdminContext>,
   );
 
 describe("вибір із пошуком", () => {
@@ -55,7 +63,7 @@ describe("вибір із пошуком", () => {
     show(
       <ReferenceInput source="vehicleId" reference="vehicles">
         <SearchSelect optionText="plateNumber" label="Техніка" />
-      </ReferenceInput>
+      </ReferenceInput>,
     );
     fireEvent.mouseDown(await screen.findByRole("combobox", { name: "Техніка" }));
     expect(await screen.findByText("VIN77")).toBeInTheDocument();

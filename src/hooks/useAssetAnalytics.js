@@ -29,10 +29,12 @@ export const useToolAnalytics = (toolId, { withTransfers = true } = {}) => {
   const { data: assignments, isLoading } = useGetList(
     "tool-assignments",
     { ...BY_TAKEN, filter: { toolId } },
-    { enabled: Boolean(toolId) }
+    { enabled: Boolean(toolId) },
   );
 
-  const { data: transfers } = useGetList("tool-transfers", BIG_PAGE, { enabled: withTransfers && Boolean(toolId) });
+  const { data: transfers } = useGetList("tool-transfers", BIG_PAGE, {
+    enabled: withTransfers && Boolean(toolId),
+  });
 
   // Скасована видача — не використання й не повернення.
   const mine = (assignments ?? []).filter((a) => a.toolId === toolId && !a.cancelledAt);

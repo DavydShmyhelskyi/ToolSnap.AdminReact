@@ -42,20 +42,32 @@ const ValidityField = () => {
   const record = useRecordContext();
   const now = useNow();
 
-  if (!record?.validTo) return <StatusChip label={tr("VehicleDocumentList.bez_stroku")} color="default" variant="outlined" />;
+  if (!record?.validTo)
+    return <StatusChip label={tr("VehicleDocumentList.bez_stroku")} color="default" variant="outlined" />;
 
   // Останній день строку ще чинний: рахуємо до його кінця.
   const days = Math.floor((new Date(record.validTo).setHours(24, 0, 0, 0) - now) / 86_400_000);
 
   if (days < 0) return <StatusChip label={tr("VehicleDocumentList.prostrocheno")} color="error" />;
-  if (days <= 30) return <StatusChip label={tr("VehicleDocumentList.splyvaie_za_dn", { days })} color="warning" />;
+  if (days <= 30)
+    return <StatusChip label={tr("VehicleDocumentList.splyvaie_za_dn", { days })} color="warning" />;
   return <StatusChip label={tr("VehicleDocumentList.chynnyi")} color="success" />;
 };
 ValidityField.defaultProps = { label: tr("VehicleDocumentList.strok_dii") };
 
 const filters = [
-  <ReferenceInput source="vehicleId" reference="vehicles" label={tr("VehicleDocumentList.tekhnika")} key="vehicle" alwaysOn>
-    <SearchSelect optionText="plateNumber" label={tr("VehicleDocumentList.tekhnika")} emptyText={tr("VehicleDocumentList.usia_tekhnika")} />
+  <ReferenceInput
+    source="vehicleId"
+    reference="vehicles"
+    label={tr("VehicleDocumentList.tekhnika")}
+    key="vehicle"
+    alwaysOn
+  >
+    <SearchSelect
+      optionText="plateNumber"
+      label={tr("VehicleDocumentList.tekhnika")}
+      emptyText={tr("VehicleDocumentList.usia_tekhnika")}
+    />
   </ReferenceInput>,
   <ReferenceInput
     source="vehicleDocumentTypeId"
@@ -64,23 +76,40 @@ const filters = [
     key="type"
     alwaysOn
   >
-    <SelectInput optionText="title" label={tr("VehicleDocumentList.typ_dokumenta")} emptyText={tr("VehicleDocumentList.usi_typy")} />
+    <SelectInput
+      optionText="title"
+      label={tr("VehicleDocumentList.typ_dokumenta")}
+      emptyText={tr("VehicleDocumentList.usi_typy")}
+    />
   </ReferenceInput>,
 ];
 
 export const VehicleDocumentList = () => (
-  <List pagination={<ListPagination />} actions={<Actions />} filters={filters} sort={{ field: "validTo", order: "ASC" }} title={tr("VehicleDocumentList.dokumenty_tekhniky")}>
+  <List
+    pagination={<ListPagination />}
+    actions={<Actions />}
+    filters={filters}
+    sort={{ field: "validTo", order: "ASC" }}
+    title={tr("VehicleDocumentList.dokumenty_tekhniky")}
+  >
     <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
       <RowNumberField label={<HiddenLabel id="number" />} />
 
-      <ReferenceField source="vehicleId" reference="vehicles" sortable={false} label={tr("VehicleDocumentList.tekhnika")} link="edit">
+      <ReferenceField
+        source="vehicleId"
+        reference="vehicles"
+        sortable={false}
+        label={tr("VehicleDocumentList.tekhnika")}
+        link="edit"
+      >
         <TextField source="plateNumber" emptyText={tr("VehicleDocumentList.bez_nomera")} />
       </ReferenceField>
 
       <ReferenceField
         source="vehicleDocumentTypeId"
         reference="vehicle-document-types"
-        sortable={false} label={tr("VehicleDocumentList.typ")}
+        sortable={false}
+        label={tr("VehicleDocumentList.typ")}
         link={false}
       >
         <TextField source="title" />

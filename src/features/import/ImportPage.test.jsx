@@ -24,7 +24,7 @@ const renderPage = () =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <ImportPage />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 
 // Файл-книга з одним рядком даних у третьому рядку.
@@ -44,7 +44,16 @@ const upload = async (file) => {
 const result = (extra = {}) => ({
   ok: true,
   status: 200,
-  data: { applied: false, alreadyImported: false, created: 1, updated: 0, skipped: 0, errors: [], notes: [], ...extra },
+  data: {
+    applied: false,
+    alreadyImported: false,
+    created: 1,
+    updated: 0,
+    skipped: 0,
+    errors: [],
+    notes: [],
+    ...extra,
+  },
 });
 
 describe("Імпорт", () => {
@@ -110,14 +119,17 @@ describe("Імпорт", () => {
         mode: "skip",
         fileHash: expect.stringMatching(/^[0-9a-f]{64}$/),
         rows: [expect.objectContaining({ row: 3, cells: expect.objectContaining({ serialNumber: "SN-1" }) })],
-      })
+      }),
     );
     expect(screen.getByRole("button", { name: "Імпортувати" })).toBeEnabled();
   });
 
   it("помилки рядків показано таблицею, імпорт заблоковано, звіт можна завантажити", async () => {
     dataProvider.postJson.mockResolvedValue(
-      result({ created: 0, errors: [{ row: 3, column: "toolType", message: "Типу «x» немає в довіднику." }] })
+      result({
+        created: 0,
+        errors: [{ row: 3, column: "toolType", message: "Типу «x» немає в довіднику." }],
+      }),
     );
     renderPage();
     await screen.findByRole("tab", { name: "Інструменти" });
@@ -186,7 +198,9 @@ describe("Імпорт", () => {
     renderPage();
     await screen.findByRole("tab", { name: "Інструменти" });
 
-    fireEvent.change(screen.getByTestId("import-file"), { target: { files: [new File(["a,b"], "дані.csv")] } });
+    fireEvent.change(screen.getByTestId("import-file"), {
+      target: { files: [new File(["a,b"], "дані.csv")] },
+    });
 
     expect(await screen.findByText(/Потрібен файл у форматі .xlsx/)).toBeInTheDocument();
     expect(dataProvider.postJson).not.toHaveBeenCalled();
@@ -195,7 +209,9 @@ describe("Імпорт", () => {
   it("тимчасові паролі працівників показуються один раз у вікні", async () => {
     dataProvider.postJson
       .mockResolvedValueOnce(result())
-      .mockResolvedValueOnce(result({ applied: true, notes: [{ row: 3, key: "ivanenko", secret: "Tmp-Pass-1" }] }));
+      .mockResolvedValueOnce(
+        result({ applied: true, notes: [{ row: 3, key: "ivanenko", secret: "Tmp-Pass-1" }] }),
+      );
     renderPage();
     fireEvent.click(await screen.findByRole("tab", { name: "Працівники" }));
     await upload(await xlsx(workersSchema, ["Іваненко П.", "ivanenko"]));
@@ -236,7 +252,7 @@ describe("Імпорт", () => {
   it("локації: для адреси без результату показано, які рядки без координат", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({ ok: true, json: async () => [] });
     dataProvider.postJson.mockResolvedValue(
-      result({ created: 0, errors: [{ row: 3, column: "latitude", message: "Координати не визначено." }] })
+      result({ created: 0, errors: [{ row: 3, column: "latitude", message: "Координати не визначено." }] }),
     );
     renderPage();
     fireEvent.click(await screen.findByRole("tab", { name: "Локації" }));

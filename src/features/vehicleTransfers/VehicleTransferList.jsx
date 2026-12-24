@@ -53,12 +53,17 @@ const filters = [
     alwaysOn
   />,
   <ReferenceInput source="toUserId" reference="users" label={tr("VehicleTransferList.komu")} key="to">
-    <SearchSelect optionText="fullName" label={tr("VehicleTransferList.komu")} emptyText={tr("VehicleTransferList.bud_khto")} />
+    <SearchSelect
+      optionText="fullName"
+      label={tr("VehicleTransferList.komu")}
+      emptyText={tr("VehicleTransferList.bud_khto")}
+    />
   </ReferenceInput>,
 ];
 
 export const VehicleTransferList = () => (
-  <List pagination={<ListPagination />}
+  <List
+    pagination={<ListPagination />}
     actions={<VehicleTransferListActions />}
     filters={filters}
     sort={{ field: "initiatedAt", order: "DESC" }}
@@ -67,15 +72,34 @@ export const VehicleTransferList = () => (
     <Datagrid bulkActionButtons={false} size="small" rowClick={false}>
       <RowNumberField label={<HiddenLabel id="number" />} />
 
-      <ReferenceField source="vehicleId" reference="vehicles" sortable={false} label={tr("VehicleTransferList.tekhnika")} link="edit" emptyText="—">
+      <ReferenceField
+        source="vehicleId"
+        reference="vehicles"
+        sortable={false}
+        label={tr("VehicleTransferList.tekhnika")}
+        link="edit"
+        emptyText="—"
+      >
         <TextField source="plateNumber" emptyText={tr("VehicleTransferList.bez_nomera")} />
       </ReferenceField>
 
-      <ReferenceField source="fromUserId" reference="users" sortable={false} label={tr("VehicleTransferList.vid_koho")} link={false}>
+      <ReferenceField
+        source="fromUserId"
+        reference="users"
+        sortable={false}
+        label={tr("VehicleTransferList.vid_koho")}
+        link={false}
+      >
         <TextField source="fullName" />
       </ReferenceField>
 
-      <ReferenceField source="toUserId" reference="users" sortable={false} label={tr("VehicleTransferList.komu")} link={false}>
+      <ReferenceField
+        source="toUserId"
+        reference="users"
+        sortable={false}
+        label={tr("VehicleTransferList.komu")}
+        link={false}
+      >
         <TextField source="fullName" />
       </ReferenceField>
 

@@ -4,7 +4,12 @@ import { tr } from "../../i18n";
 export const ToolTypeEdit = () => (
   <Edit title={tr("ToolTypeEdit.katehoriia")} mutationMode="pessimistic">
     <SimpleForm>
-      <TextInput source="title" label={tr("ToolTypeEdit.nazva_katehorii")} validate={[required()]} fullWidth />
+      <TextInput
+        source="title"
+        label={tr("ToolTypeEdit.nazva_katehorii")}
+        validate={[required()]}
+        fullWidth
+      />
     </SimpleForm>
   </Edit>
 );

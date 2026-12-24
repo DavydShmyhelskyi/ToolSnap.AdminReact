@@ -11,7 +11,9 @@ export const VehicleStatusChipField = (props) => {
   const statusId = record?.[source];
 
   const { referenceRecord: data, isLoading } = useReference({
-    reference: "vehicle-statuses", id: statusId, options: { enabled: Boolean(statusId) },
+    reference: "vehicle-statuses",
+    id: statusId,
+    options: { enabled: Boolean(statusId) },
   });
 
   if (!statusId) return <StatusChip label="—" />;
@@ -23,7 +25,8 @@ export const VehicleStatusChipField = (props) => {
 };
 VehicleStatusChipField.defaultProps = { label: tr("VehicleFields.status") };
 
-const useActiveVehicleAssignment = (vehicleId) => useOpenAssignment("vehicle-assignments", "vehicleId", vehicleId);
+const useActiveVehicleAssignment = (vehicleId) =>
+  useOpenAssignment("vehicle-assignments", "vehicleId", vehicleId);
 
 export const VehicleAvailabilityField = (props) => {
   const record = useRecordContext(props);
@@ -41,7 +44,9 @@ export const VehicleDriverField = (props) => {
   const record = useRecordContext(props);
   const { assignment } = useActiveVehicleAssignment(record?.id);
   const { referenceRecord: user } = useReference({
-    reference: "users", id: assignment?.userId, options: { enabled: Boolean(assignment?.userId) },
+    reference: "users",
+    id: assignment?.userId,
+    options: { enabled: Boolean(assignment?.userId) },
   });
 
   if (!record) return null;
@@ -63,16 +68,21 @@ export const VehicleCouplingField = (props) => {
   const { data } = useGetList(
     "vehicle-couplings",
     { pagination: { page: 1, perPage: 1000 } },
-    { enabled: Boolean(record?.id) }
+    { enabled: Boolean(record?.id) },
   );
 
   const coupling = (data ?? []).find(
-    (c) => !c.uncoupledAt && (c.tractorVehicleId === record?.id || c.trailerVehicleId === record?.id)
+    (c) => !c.uncoupledAt && (c.tractorVehicleId === record?.id || c.trailerVehicleId === record?.id),
   );
 
   if (!record || !coupling) return null;
 
   const isTractor = coupling.tractorVehicleId === record.id;
-  return <StatusChip label={isTractor ? tr("VehicleFields.z_prychepom") : tr("VehicleFields.u_zchiptsi")} tone="info" />;
+  return (
+    <StatusChip
+      label={isTractor ? tr("VehicleFields.z_prychepom") : tr("VehicleFields.u_zchiptsi")}
+      tone="info"
+    />
+  );
 };
 VehicleCouplingField.defaultProps = { label: tr("VehicleFields.zchipka") };

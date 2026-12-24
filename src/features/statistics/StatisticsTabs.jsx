@@ -25,7 +25,6 @@ import {
 import { formatMoment, formatNumber } from "../../utils/datetime";
 import { dateLocale, tr } from "../../i18n";
 
-
 // Понад дві доби показуємо в днях: «41 д 20 год» читається легше за «1004.4 год».
 const hours = (value) => {
   if (value == null) return "—";
@@ -53,7 +52,9 @@ const Tile = ({ label, value, hint }) => (
       <Typography variant="body2" color="text.secondary">
         {label}
       </Typography>
-      <Typography component="p" variant="h4">{value}</Typography>
+      <Typography component="p" variant="h4">
+        {value}
+      </Typography>
       {hint && (
         <Typography variant="caption" color="text.secondary">
           {hint}
@@ -103,13 +104,35 @@ export const CompanyTab = ({ period }) => {
   return (
     <Stack spacing={2}>
       <Grid container spacing={2}>
-        <Grid size={{ xs: 6, md: 3 }}><Tile label={tr("StatisticsTabs.aktyvnykh_pratsivnykiv")} value={s.activeWorkers} hint={tr("StatisticsTabs.braly_instrument_za_period")} /></Grid>
-        <Grid size={{ xs: 6, md: 3 }}><Tile label={tr("StatisticsTabs.vydach_za_period")} value={s.takes} /></Grid>
-        <Grid size={{ xs: 6, md: 3 }}><Tile label={tr("StatisticsTabs.povernen_za_period")} value={s.returns} /></Grid>
-        <Grid size={{ xs: 6, md: 3 }}><Tile label={tr("StatisticsTabs.z_poshkodzhenniam")} value={s.damagedReturns} /></Grid>
-        <Grid size={{ xs: 6, md: 3 }}><Tile label={tr("StatisticsTabs.serednii_chas_na_rukakh")} value={hours(s.averageHoldHours)} hint={tr("StatisticsTabs.dlia_povernenykh_za_period")} /></Grid>
         <Grid size={{ xs: 6, md: 3 }}>
-          <Tile label={tr("StatisticsTabs.vidkryti_borhy")} value={money(s.debtAmount)} hint={tr("StatisticsTabs.zapysiv", { debtCount: s.debtCount })} />
+          <Tile
+            label={tr("StatisticsTabs.aktyvnykh_pratsivnykiv")}
+            value={s.activeWorkers}
+            hint={tr("StatisticsTabs.braly_instrument_za_period")}
+          />
+        </Grid>
+        <Grid size={{ xs: 6, md: 3 }}>
+          <Tile label={tr("StatisticsTabs.vydach_za_period")} value={s.takes} />
+        </Grid>
+        <Grid size={{ xs: 6, md: 3 }}>
+          <Tile label={tr("StatisticsTabs.povernen_za_period")} value={s.returns} />
+        </Grid>
+        <Grid size={{ xs: 6, md: 3 }}>
+          <Tile label={tr("StatisticsTabs.z_poshkodzhenniam")} value={s.damagedReturns} />
+        </Grid>
+        <Grid size={{ xs: 6, md: 3 }}>
+          <Tile
+            label={tr("StatisticsTabs.serednii_chas_na_rukakh")}
+            value={hours(s.averageHoldHours)}
+            hint={tr("StatisticsTabs.dlia_povernenykh_za_period")}
+          />
+        </Grid>
+        <Grid size={{ xs: 6, md: 3 }}>
+          <Tile
+            label={tr("StatisticsTabs.vidkryti_borhy")}
+            value={money(s.debtAmount)}
+            hint={tr("StatisticsTabs.zapysiv", { debtCount: s.debtCount })}
+          />
         </Grid>
       </Grid>
       <Typography variant="h6">{tr("StatisticsTabs.dynamika_po_dniakh")}</Typography>
@@ -165,13 +188,30 @@ const WorkerCard = ({ worker, period, onClose }) => {
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
           <Grid container spacing={2}>
-            <Grid size={6}><Tile label={tr("StatisticsTabs.vydano")} value={w.takes} /></Grid>
-            <Grid size={6}><Tile label={tr("StatisticsTabs.povernuto")} value={w.returns} /></Grid>
-            <Grid size={6}><Tile label={tr("StatisticsTabs.na_rukakh")} value={w.onHands} hint={tr("StatisticsTabs.prostrocheno_2", { overdue: w.overdue })} /></Grid>
-            <Grid size={6}><Tile label={tr("StatisticsTabs.borh")} value={money(w.debtAmount)} hint={tr("StatisticsTabs.zapysiv", { debtCount: w.debtCount })} /></Grid>
+            <Grid size={6}>
+              <Tile label={tr("StatisticsTabs.vydano")} value={w.takes} />
+            </Grid>
+            <Grid size={6}>
+              <Tile label={tr("StatisticsTabs.povernuto")} value={w.returns} />
+            </Grid>
+            <Grid size={6}>
+              <Tile
+                label={tr("StatisticsTabs.na_rukakh")}
+                value={w.onHands}
+                hint={tr("StatisticsTabs.prostrocheno_2", { overdue: w.overdue })}
+              />
+            </Grid>
+            <Grid size={6}>
+              <Tile
+                label={tr("StatisticsTabs.borh")}
+                value={money(w.debtAmount)}
+                hint={tr("StatisticsTabs.zapysiv", { debtCount: w.debtCount })}
+              />
+            </Grid>
           </Grid>
           <Typography variant="body2">
-            {tr("StatisticsTabs.serednii_chas_na_rukakh_2")}{" "}{hours(w.averageHoldHours)}{tr("StatisticsTabs.ostannia_diia")}{" "}{formatMoment(w.lastActionAt)}.
+            {tr("StatisticsTabs.serednii_chas_na_rukakh_2")} {hours(w.averageHoldHours)}
+            {tr("StatisticsTabs.ostannia_diia")} {formatMoment(w.lastActionAt)}.
           </Typography>
           {query.data ? <PerDay days={query.data.perDay} /> : <Loading query={query} />}
         </Stack>
@@ -205,7 +245,15 @@ export const WorkersTab = ({ period }) => {
               <TableRow key={w.userId} hover sx={{ cursor: "pointer" }} onClick={() => setSelected(w)}>
                 {/* Кнопка, а не лише клік по рядку: картка відкривається й з клавіатури. */}
                 <TableCell>
-                  <Link component="button" type="button" color="inherit" underline="hover" sx={{ textAlign: "left" }}>{w.fullName}</Link>
+                  <Link
+                    component="button"
+                    type="button"
+                    color="inherit"
+                    underline="hover"
+                    sx={{ textAlign: "left" }}
+                  >
+                    {w.fullName}
+                  </Link>
                 </TableCell>
                 <TableCell align="right">{w.takes}</TableCell>
                 <TableCell align="right">{w.returns}</TableCell>
@@ -233,8 +281,22 @@ export const PeriodBar = ({ period, onChange }) => {
 
   return (
     <Stack direction="row" spacing={2} sx={{ mb: 2 }} alignItems="center" flexWrap="wrap">
-      <TextField type="date" size="small" label={tr("StatisticsTabs.z")} value={period.from} onChange={change("from")} slotProps={{ inputLabel: { shrink: true } }} />
-      <TextField type="date" size="small" label={tr("StatisticsTabs.po")} value={period.to} onChange={change("to")} slotProps={{ inputLabel: { shrink: true } }} />
+      <TextField
+        type="date"
+        size="small"
+        label={tr("StatisticsTabs.z")}
+        value={period.from}
+        onChange={change("from")}
+        slotProps={{ inputLabel: { shrink: true } }}
+      />
+      <TextField
+        type="date"
+        size="small"
+        label={tr("StatisticsTabs.po")}
+        value={period.to}
+        onChange={change("to")}
+        slotProps={{ inputLabel: { shrink: true } }}
+      />
       <Typography variant="body2" color="text.secondary">
         {tr("StatisticsTabs.pokaznyky_zaraz_vid_periodu")}
       </Typography>

@@ -1,7 +1,16 @@
 import { useState } from "react";
 import { useDataProvider, useNotify } from "react-admin";
 import {
-  Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Stack, TextField, Tooltip,
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Stack,
+  TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import QrCode2RoundedIcon from "@mui/icons-material/QrCode2Rounded";
@@ -31,9 +40,15 @@ export const LabelsButton = ({ tool, filter = {}, total }) => {
     setBusy(true);
     try {
       const [tools, models, types, pdfMake] = await Promise.all([
-        tool ? [tool] : dataProvider.getList("tools", {
-          ...ALL, filter, sort: { field: "serialNumber", order: "ASC" },
-        }).then((r) => r.data),
+        tool
+          ? [tool]
+          : dataProvider
+              .getList("tools", {
+                ...ALL,
+                filter,
+                sort: { field: "serialNumber", order: "ASC" },
+              })
+              .then((r) => r.data),
         dataProvider.getList("models", ALL).then((r) => new Map(r.data.map((m) => [m.id, m.title]))),
         dataProvider.getList("tool-types", ALL).then((r) => new Map(r.data.map((t) => [t.id, t.title]))),
         loadPdfMake(),
@@ -62,7 +77,12 @@ export const LabelsButton = ({ tool, filter = {}, total }) => {
   return (
     <>
       {tool ? (
-        <Button size="small" variant="outlined" startIcon={<QrCode2RoundedIcon />} onClick={() => setOpen(true)}>
+        <Button
+          size="small"
+          variant="outlined"
+          startIcon={<QrCode2RoundedIcon />}
+          onClick={() => setOpen(true)}
+        >
           {tr("labels.button")}
         </Button>
       ) : (
@@ -73,23 +93,39 @@ export const LabelsButton = ({ tool, filter = {}, total }) => {
           </IconButton>
         </Tooltip>
       )}
-      <Dialog open={open} onClose={() => setOpen(false)} maxWidth="xs" fullWidth aria-labelledby="labels-title">
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        maxWidth="xs"
+        fullWidth
+        aria-labelledby="labels-title"
+      >
         <DialogTitle id="labels-title">{tr("labels.title")}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Typography>{tr("labels.count", { count })}</Typography>
-            <Typography variant="body2" color="text.secondary">{tr("labels.hint")}</Typography>
+            <Typography variant="body2" color="text.secondary">
+              {tr("labels.hint")}
+            </Typography>
             <TextField
-              type="number" label={tr("labels.used")} value={used} onChange={(e) => setUsed(e.target.value)}
-              error={!valid} helperText={tr("labels.used_hint", { max: PER_SHEET - 1 })}
+              type="number"
+              label={tr("labels.used")}
+              value={used}
+              onChange={(e) => setUsed(e.target.value)}
+              error={!valid}
+              helperText={tr("labels.used_hint", { max: PER_SHEET - 1 })}
               slotProps={{ htmlInput: { min: 0, max: PER_SHEET - 1 } }}
             />
           </Stack>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpen(false)}>{tr("labels.cancel")}</Button>
-          <Button variant="contained" onClick={print} disabled={busy || !valid}
-            startIcon={busy ? <CircularProgress size={18} /> : null}>
+          <Button
+            variant="contained"
+            onClick={print}
+            disabled={busy || !valid}
+            startIcon={busy ? <CircularProgress size={18} /> : null}
+          >
             {tr("labels.download")}
           </Button>
         </DialogActions>

@@ -16,7 +16,12 @@ export const VehicleMaintenanceCreate = () => (
   <Create title={tr("VehicleMaintenanceCreate.novyi_zapys_to")}>
     <SimpleForm>
       <ReferenceInput source="vehicleId" reference="vehicles">
-        <SearchSelect optionText="plateNumber" label={tr("VehicleMaintenanceCreate.tekhnika")} validate={[required()]} fullWidth />
+        <SearchSelect
+          optionText="plateNumber"
+          label={tr("VehicleMaintenanceCreate.tekhnika")}
+          validate={[required()]}
+          fullWidth
+        />
       </ReferenceInput>
 
       <SelectInput
@@ -28,7 +33,12 @@ export const VehicleMaintenanceCreate = () => (
         fullWidth
       />
 
-      <DateTimeInput source="performedAt" label={tr("VehicleMaintenanceCreate.vykonano")} validate={[required()]} fullWidth />
+      <DateTimeInput
+        source="performedAt"
+        label={tr("VehicleMaintenanceCreate.vykonano")}
+        validate={[required()]}
+        fullWidth
+      />
 
       <NumberInput
         source="usageAtEvent"
@@ -38,11 +48,22 @@ export const VehicleMaintenanceCreate = () => (
         fullWidth
       />
 
-      <NumberInput source="cost" label={tr("VehicleMaintenanceCreate.vartist")} min={0} step={100} fullWidth />
+      <NumberInput
+        source="cost"
+        label={tr("VehicleMaintenanceCreate.vartist")}
+        min={0}
+        step={100}
+        fullWidth
+      />
       <TextInput source="note" label={tr("VehicleMaintenanceCreate.prymitka")} multiline fullWidth />
 
       <DateTimeInput source="nextDueAt" label={tr("VehicleMaintenanceCreate.nastupne_to_data")} fullWidth />
-      <NumberInput source="nextDueUsage" label={tr("VehicleMaintenanceCreate.nastupne_to_napratsiuvannia")} min={0} fullWidth />
+      <NumberInput
+        source="nextDueUsage"
+        label={tr("VehicleMaintenanceCreate.nastupne_to_napratsiuvannia")}
+        min={0}
+        fullWidth
+      />
     </SimpleForm>
   </Create>
 );

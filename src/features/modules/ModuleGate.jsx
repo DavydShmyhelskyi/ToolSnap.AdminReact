@@ -20,10 +20,16 @@ export const ModuleGate = ({ module, children }) => {
     <Paper sx={{ m: 2, p: 3, maxWidth: 640 }}>
       <Title title={title} />
       <Stack spacing={1.5} alignItems="flex-start">
-        <Typography variant="h5" component="h2">{tr("ModuleGate.title")}</Typography>
+        <Typography variant="h5" component="h2">
+          {tr("ModuleGate.title")}
+        </Typography>
         <Typography>{tr("ModuleGate.explain", { module: title })}</Typography>
-        {!isOwner(permissions) && <Typography color="text.secondary">{tr("ModuleGate.ask_owner")}</Typography>}
-        <Button component={Link} to="/modules" variant="contained">{tr("ModuleGate.open")}</Button>
+        {!isOwner(permissions) && (
+          <Typography color="text.secondary">{tr("ModuleGate.ask_owner")}</Typography>
+        )}
+        <Button component={Link} to="/modules" variant="contained">
+          {tr("ModuleGate.open")}
+        </Button>
       </Stack>
     </Paper>
   );

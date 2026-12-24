@@ -38,12 +38,18 @@ export const labelsDocument = (labels, skip = 0) => {
   return {
     pageSize: "A4",
     pageMargins: [0, 0, 0, 0],
-    content: [{
-      table: { widths: Array(COLUMNS).fill(WIDTH - 0.1), heights: HEIGHT, body, dontBreakRows: true },
-      layout: {
-        hLineWidth: () => 0, vLineWidth: () => 0,
-        paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0,
+    content: [
+      {
+        table: { widths: Array(COLUMNS).fill(WIDTH - 0.1), heights: HEIGHT, body, dontBreakRows: true },
+        layout: {
+          hLineWidth: () => 0,
+          vLineWidth: () => 0,
+          paddingLeft: () => 0,
+          paddingRight: () => 0,
+          paddingTop: () => 0,
+          paddingBottom: () => 0,
+        },
       },
-    }],
+    ],
   };
 };

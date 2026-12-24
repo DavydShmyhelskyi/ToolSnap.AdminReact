@@ -1,10 +1,4 @@
-import {
-  Edit,
-  SimpleForm,
-  TextInput,
-  DateTimeInput,
-  required,
-} from "react-admin";
+import { Edit, SimpleForm, TextInput, DateTimeInput, required } from "react-admin";
 import { RoleSelect } from "./RoleSelect";
 import { Alert } from "@mui/material";
 import { FormToolbar } from "../../components/FormToolbar";
@@ -22,14 +16,20 @@ const withClearedLogins = (data) => ({
 });
 
 // Картку замовника чи іншого адміністратора адміністратор лише переглядає: сервер відмовив би у змінах.
-const Security = () => (useCanManageUser() ? <UserSecurity /> : <Alert severity="info">{tr("UserEdit.lyshe_zamovnyk")}</Alert>);
+const Security = () =>
+  useCanManageUser() ? <UserSecurity /> : <Alert severity="info">{tr("UserEdit.lyshe_zamovnyk")}</Alert>;
 const UserToolbar = () => (useCanManageUser() ? <FormToolbar /> : null);
 
 export const UserEdit = () => (
   <Edit title={tr("UserEdit.pratsivnyk")} mutationMode="pessimistic" transform={withClearedLogins}>
     <SimpleForm toolbar={<UserToolbar />}>
       <TextInput source="fullName" label={tr("UserEdit.pib")} validate={[required()]} fullWidth />
-      <TextInput source="username" label={tr("UserEdit.im_ia_korystuvacha_lohin")} validate={usernameRules} fullWidth />
+      <TextInput
+        source="username"
+        label={tr("UserEdit.im_ia_korystuvacha_lohin")}
+        validate={usernameRules}
+        fullWidth
+      />
       <TextInput source="phone" label={tr("UserEdit.telefon")} validate={phoneRules} fullWidth />
       <TextInput source="email" label={tr("UserEdit.poshta")} validate={emailRules} fullWidth />
 

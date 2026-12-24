@@ -54,7 +54,7 @@ export const LocationMapView = ({
   mb = 3,
 }) => {
   const points = (locations ?? []).filter(
-    (loc) => typeof loc?.latitude === "number" && typeof loc?.longitude === "number"
+    (loc) => typeof loc?.latitude === "number" && typeof loc?.longitude === "number",
   );
 
   if (points.length === 0) {

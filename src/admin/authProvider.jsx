@@ -31,20 +31,15 @@ const authProvider = {
     try {
       const byCode = Boolean(requestId);
       await tokenManager.finishLogout();
-      const response = await fetch(
-        `${API_URL}/auth/${byCode ? "admin-login/complete" : "login"}`,
-        {
-          method: "POST",
-          // Щоб браузер прийняв cookie з токеном оновлення.
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(
-            byCode ? { requestId, secret } : { login, password, client: "admin" }
-          ),
-        }
-      );
+      const response = await fetch(`${API_URL}/auth/${byCode ? "admin-login/complete" : "login"}`, {
+        method: "POST",
+        // Щоб браузер прийняв cookie з токеном оновлення.
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(byCode ? { requestId, secret } : { login, password, client: "admin" }),
+      });
 
       // Код ще не підтвердили: це не помилка, сторінка спитає знову.
       if (response.status === 202) {
@@ -114,7 +109,10 @@ const authProvider = {
       tokenManager.clearTokens();
       if (error.mustChangePassword) return Promise.reject(error);
       // «Failed to fetch» людині нічого не каже.
-      if (error instanceof TypeError) return Promise.reject(Object.assign(new Error(tr("tokenManager.server_nedostupnyi")), { networkError: true }));
+      if (error instanceof TypeError)
+        return Promise.reject(
+          Object.assign(new Error(tr("tokenManager.server_nedostupnyi")), { networkError: true }),
+        );
       return Promise.reject(new Error(error.message || tr("authProvider.nevirnyi_lohin_abo_parol")));
     }
   },
@@ -130,7 +128,7 @@ const authProvider = {
 
       // Revoke refresh token on server
       await tokenManager.revokeToken();
-      
+
       return Promise.resolve();
     } catch (error) {
       console.error("Logout error:", error);
@@ -168,7 +166,7 @@ const authProvider = {
         // Try to refresh token on 401
         if (response.status === 401) {
           await tokenManager.refreshAccessToken();
-          
+
           // Retry with new token
           const retryResponse = await fetch(`${API_URL}/auth/profile`, {
             method: "GET",
@@ -232,7 +230,7 @@ const authProvider = {
   // Handle API errors (401, 403, etc.)
   checkError: async (error) => {
     const status = error.status;
-    
+
     if (status === 401) {
       // Try to refresh token
       try {
@@ -251,7 +249,7 @@ const authProvider = {
         return Promise.reject();
       }
     }
-    
+
     // 403 — немає права на цю дію, а не кінець сесії: сторінка покаже відмову.
     return Promise.resolve();
   },

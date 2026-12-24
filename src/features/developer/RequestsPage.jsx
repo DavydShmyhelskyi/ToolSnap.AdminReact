@@ -36,10 +36,15 @@ export const RequestsPage = () => {
     form.append("Text", text);
     if (file) form.append("File", file);
     setBusy(true);
-    const response = await fetchWithRetry(`${API_URL}/developer-requests`, { method: "POST", body: form }).catch(() => null);
+    const response = await fetchWithRetry(`${API_URL}/developer-requests`, {
+      method: "POST",
+      body: form,
+    }).catch(() => null);
     setBusy(false);
     if (!response?.ok)
-      return notify(response ? errorText(await response.text()) : tr("tokenManager.server_nedostupnyi"), { type: "error" });
+      return notify(response ? errorText(await response.text()) : tr("tokenManager.server_nedostupnyi"), {
+        type: "error",
+      });
     setText("");
     setFile(null);
     notify(tr("requests.sent"), { type: "success" });
@@ -57,7 +62,11 @@ export const RequestsPage = () => {
 
   const openFile = async (id) => {
     try {
-      window.open(URL.createObjectURL(await dataProvider.getBlob(`${route}/${id}/file`)), "_blank", "noopener");
+      window.open(
+        URL.createObjectURL(await dataProvider.getBlob(`${route}/${id}/file`)),
+        "_blank",
+        "noopener",
+      );
     } catch (error) {
       notify(error.message, { type: "error" });
     }
@@ -69,44 +78,78 @@ export const RequestsPage = () => {
       {!developer && (
         <Card>
           <CardContent component="form" onSubmit={send} sx={{ display: "grid", gap: 1.5 }}>
-            <TextField select size="small" label={tr("requests.type")} value={type} onChange={(e) => setType(e.target.value)}>
+            <TextField
+              select
+              size="small"
+              label={tr("requests.type")}
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+            >
               {TYPES.map((value) => (
-                <MenuItem key={value} value={value}>{tr(`requests.type.${value}`)}</MenuItem>
+                <MenuItem key={value} value={value}>
+                  {tr(`requests.type.${value}`)}
+                </MenuItem>
               ))}
             </TextField>
-            <TextField multiline minRows={3} required label={tr("requests.text")} value={text}
-              onChange={(e) => setText(e.target.value)} slotProps={{ htmlInput: { maxLength: 4000 } }} />
+            <TextField
+              multiline
+              minRows={3}
+              required
+              label={tr("requests.text")}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              slotProps={{ htmlInput: { maxLength: 4000 } }}
+            />
             <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
               {/* Справжня кнопка, а не <label>: вона відкриває вибір файлу й із клавіатури. */}
               <Button type="button" variant="outlined" onClick={() => picker.current.click()}>
                 {tr("requests.photo")}
               </Button>
-              <input ref={picker} hidden type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <input
+                ref={picker}
+                hidden
+                type="file"
+                accept="image/*"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
               <Typography variant="body2">{file?.name}</Typography>
               <Box sx={{ flexGrow: 1 }} />
-              <Button type="submit" variant="contained" disabled={busy || !text.trim()}>{tr("requests.send")}</Button>
+              <Button type="submit" variant="contained" disabled={busy || !text.trim()}>
+                {tr("requests.send")}
+              </Button>
             </Box>
           </CardContent>
         </Card>
       )}
       <QueryState query={requests} />
-      {requests.data?.length === 0 && <EmptyState icon={SupportAgentRoundedIcon} title={tr("requests.none")} hint={tr("empty.requests")} />}
+      {requests.data?.length === 0 && (
+        <EmptyState icon={SupportAgentRoundedIcon} title={tr("requests.none")} hint={tr("empty.requests")} />
+      )}
       {(requests.data ?? []).map((r) => (
         <Card key={r.id}>
           <CardContent sx={{ display: "grid", gap: 1 }}>
             <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexWrap: "wrap" }}>
-              <Chip size="small" color={r.type === "urgent" ? "error" : "default"} label={tr(`requests.type.${r.type}`)} />
+              <Chip
+                size="small"
+                color={r.type === "urgent" ? "error" : "default"}
+                label={tr(`requests.type.${r.type}`)}
+              />
               <Typography variant="body2" color="text.secondary">
-                {[r.companyName, r.authorName, formatMoment(r.createdAt)]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {[r.companyName, r.authorName, formatMoment(r.createdAt)].filter(Boolean).join(" · ")}
               </Typography>
               <Box sx={{ flexGrow: 1 }} />
               {developer ? (
-                <TextField select size="small" value={r.status} onChange={(e) => setStatus(r.id, e.target.value)}
-                  slotProps={{ htmlInput: { "aria-label": tr("devaccess.state") } }}>
+                <TextField
+                  select
+                  size="small"
+                  value={r.status}
+                  onChange={(e) => setStatus(r.id, e.target.value)}
+                  slotProps={{ htmlInput: { "aria-label": tr("devaccess.state") } }}
+                >
                   {STATUSES.map((value) => (
-                    <MenuItem key={value} value={value}>{tr(`requests.status.${value}`)}</MenuItem>
+                    <MenuItem key={value} value={value}>
+                      {tr(`requests.status.${value}`)}
+                    </MenuItem>
                   ))}
                 </TextField>
               ) : (

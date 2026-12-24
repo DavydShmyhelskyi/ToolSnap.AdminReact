@@ -33,7 +33,7 @@ const RowNumberField = () => {
   const record = useRecordContext();
   const { data } = useListContext();
   if (!record || !data) return null;
-  const index = data.findIndex(r => r.id === record.id);
+  const index = data.findIndex((r) => r.id === record.id);
   return <span>{index + 1}</span>;
 };
 RowNumberField.defaultProps = { label: "#" };
@@ -51,24 +51,41 @@ const LocationSimpleList = () => (
 export const LocationList = () => {
   const narrow = useNarrowScreen();
   return (
-  <List pagination={<ListPagination />} actions={<LocationListActions />} title={tr("LocationList.lokatsii")}>
-    <LocationMap />
-    {narrow ? <LocationSimpleList /> : (
-    <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
-      <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
-      <TextField source="name" label={tr("LocationList.nazva")} {...col("key")} />
-      <ReferenceField source="locationTypeId" reference="location-types" sortable={false} label={tr("LocationList.typ")} link={false}>
-        <TextField source="title" />
-      </ReferenceField>
-      <TextField source="address" label={tr("LocationList.adresa")} emptyText="—" />
-      <NumberField source="latitude" label={tr("LocationList.shyrota")} {...col("num", "minor")} />
-      <NumberField source="longitude" label={tr("LocationList.dovhota")} {...col("num", "minor")} />
-      <BooleanField source="isActive" label={tr("LocationList.aktyvna")} />
-      <DateField source="createdAt" label={tr("LocationList.stvoreno")} {...dateTime(dateLocale())} {...col("fit", "minor")} />
-      <RowEditButton label={<HiddenLabel id="actions" />} />
-      <RowDeleteButton label={<HiddenLabel id="actions" />} />
-    </Datagrid>
-    )}
-  </List>
+    <List
+      pagination={<ListPagination />}
+      actions={<LocationListActions />}
+      title={tr("LocationList.lokatsii")}
+    >
+      <LocationMap />
+      {narrow ? (
+        <LocationSimpleList />
+      ) : (
+        <Datagrid rowClick="edit" bulkActionButtons={false} size="small">
+          <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
+          <TextField source="name" label={tr("LocationList.nazva")} {...col("key")} />
+          <ReferenceField
+            source="locationTypeId"
+            reference="location-types"
+            sortable={false}
+            label={tr("LocationList.typ")}
+            link={false}
+          >
+            <TextField source="title" />
+          </ReferenceField>
+          <TextField source="address" label={tr("LocationList.adresa")} emptyText="—" />
+          <NumberField source="latitude" label={tr("LocationList.shyrota")} {...col("num", "minor")} />
+          <NumberField source="longitude" label={tr("LocationList.dovhota")} {...col("num", "minor")} />
+          <BooleanField source="isActive" label={tr("LocationList.aktyvna")} />
+          <DateField
+            source="createdAt"
+            label={tr("LocationList.stvoreno")}
+            {...dateTime(dateLocale())}
+            {...col("fit", "minor")}
+          />
+          <RowEditButton label={<HiddenLabel id="actions" />} />
+          <RowDeleteButton label={<HiddenLabel id="actions" />} />
+        </Datagrid>
+      )}
+    </List>
   );
 };
