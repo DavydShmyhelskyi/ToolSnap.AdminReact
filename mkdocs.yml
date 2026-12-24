@@ -1,0 +1,126 @@
+# Сайт документації: https://davydshmyhelskyi.github.io/ToolSnap.AdminReact/
+# Локально: pip install -r docs/requirements.txt, далі mkdocs serve.
+site_name: ToolSnap · Панель
+site_url: https://davydshmyhelskyi.github.io/ToolSnap.AdminReact/
+site_description: Інструкція до панелі ToolSnap — кожен розділ за ролями, зі знімками
+repo_url: https://github.com/DavydShmyhelskyi/ToolSnap.AdminReact
+repo_name: ToolSnap.AdminReact
+edit_uri: edit/main/docs/site/
+copyright: ToolSnap, ліцензія MIT
+
+# Лише ця тека потрапляє на сайт: решта docs/ — робочі документи розробників.
+docs_dir: docs/site
+site_dir: site
+strict: true
+
+theme:
+  name: material
+  language: uk
+  font: false
+  logo: assets/img/logo.png
+  favicon: assets/img/favicon.png
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Темна тема
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Світла тема
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - content.action.edit
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search
+  - glightbox:
+      skip_classes: [no-zoom]
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      # Звичайний slugify викидає кирилицю з посилань на розділи.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.tabbed:
+      alternate_style: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+
+nav:
+  - Головна: index.md
+  - Початок:
+      - Хто що бачить: roles.md
+      - Вхід, меню, списки: basics.md
+      - Огляд: overview.md
+  - Щоденна робота:
+      - Інструмент: tools.md
+      - Перевірки фото: photo-checks.md
+      - Техніка: fleet.md
+      - Збитки й борги: damage.md
+      - Робочий час: work-time.md
+      - Фотозвіти: work-reports.md
+      - Оренда: rentals.md
+      - Люди та об'єкти: people.md
+  - Налаштування:
+      - Компанія, модулі, правила: company.md
+      - Довідники: dictionaries.md
+      - Імпорт з Excel: import.md
+      - Доступ розробника: developer-access.md
+      - Мій профіль: profile.md
+  - Розробнику застосунку: developer.md
+  - Технічне:
+      - Встановлення й запуск: install.md
+      - Часті проблеми: troubleshooting.md
+      - Що перевірено: verified.md
+  - Інші сайти:
+      - Сервер: https://davydshmyhelskyi.github.io/ToolSnap.Server/
+      - Мобільний застосунок: https://davydshmyhelskyi.github.io/ToolSnap.Flutter/
