@@ -64,6 +64,5 @@
 ## Звернення назовні
 
 Карти — плитки OpenStreetMap. Пошук адреси, клік по карті та імпорт локацій без координат питають Nominatim
-(OpenStreetMap): туди йдуть адреса або координати. Крім того, react-admin у
-зібраній панелі один раз після відкриття звертається до `react-admin-telemetry.marmelab.com` і передає лише ім'я домену (вимикає його
-властивість `disableTelemetry` у `src/admin/AdminApp.jsx`, зараз не задана). Інших звернень, крім сервера ToolSnap, немає.
+(OpenStreetMap): туди йдуть адреса або координати. Телеметрію react-admin вимкнено
+(`disableTelemetry` у `src/admin/AdminApp.jsx`). Інших звернень, крім сервера ToolSnap, немає.

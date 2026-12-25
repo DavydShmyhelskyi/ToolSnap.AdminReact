@@ -71,6 +71,5 @@ These are the rules of the whole ToolSnap team, for people and AI assistants ali
 - **Photos** need a token: use `AuthImage`, `Thumb` or `fileQueries.js`, not a plain `<img src>`.
 - **Appearance** comes from `src/theme/`. Check light and dark themes and a phone width. Icon buttons need an accessible name.
 - **Tests:** fake answers are checked against `src/test/api-schema.json`. Do not edit that file by hand.
-- **External services:** OpenStreetMap tiles, Nominatim and the built-in react-admin telemetry (it sends the site's host name in production
-  builds). Do not add others without an agreed decision.
+- **External services:** OpenStreetMap tiles and Nominatim. The react-admin telemetry is off (`disableTelemetry`). Do not add others without an agreed decision.
 - Follow the neighbouring code; do not add a state library, TypeScript or another UI kit on the way.

@@ -53,6 +53,8 @@ export const AdminApp = () => {
 
   return (
     <Admin
+      // Без цього react-admin повідомляє своїм розробникам адресу, де відкрито панель.
+      disableTelemetry
       dataProvider={dataProvider}
       queryClient={queryClient}
       authProvider={authProvider}
