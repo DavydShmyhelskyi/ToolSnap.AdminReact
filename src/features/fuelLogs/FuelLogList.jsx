@@ -39,6 +39,7 @@ import { FUEL_KIND_LABELS } from "./fuelKinds";
 import { canEditHere } from "../developer/company";
 import { hasAccess } from "../../utils/roles";
 
+import { AttentionField } from "../../components/Attention";
 import { ListPagination } from "../../components/ListPagination";
 import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
@@ -317,6 +318,7 @@ export const FuelLogList = () => {
           />
           <DateField source="fueledAt" label={tr("FuelLogList.zapravleno")} {...dateTime(dateLocale())} />
 
+          <AttentionField subjectType="fuel_log" label={tr("VehicleAssignmentList.poznachky")} />
           <FuelLogActions label={tr("FuelLogList.dii")} />
         </Datagrid>
       )}

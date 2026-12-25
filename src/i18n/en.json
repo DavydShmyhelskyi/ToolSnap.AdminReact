@@ -2319,5 +2319,14 @@
   "fieldRule.range_min": "%{field}: at least %{min}",
   "fieldRule.range_max": "%{field}: at most %{max}",
   "fieldRule.format": "%{field}: wrong format",
-  "fieldRule.invalid": "%{field}: this value is not accepted"
+  "fieldRule.invalid": "%{field}: this value is not accepted",
+  "attention.self_approved": "Decided about themselves",
+  "attention.decide": "Decision",
+  "WorkTimePage.late": "received late",
+  "WorkTimePage.late_hint": "The phone sent the shift after the editing deadline",
+  "vehicleDebts.title": "Vehicle debts: %{amount}",
+  "vehicleDebts.change": "Change amount",
+  "vehicleDebts.paid": "Paid",
+  "vehicleDebts.paid_question": "Has the employee paid %{amount}?",
+  "vehicleDebts.paid_hint": "The debt leaves this list. The report stays in “Damage”."
 }

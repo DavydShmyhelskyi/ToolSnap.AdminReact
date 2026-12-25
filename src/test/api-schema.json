@@ -1897,6 +1897,7 @@
    "locationName": "string?",
    "needsReview": "boolean",
    "note": "string?",
+   "receivedLate": "boolean",
    "source": "string?",
    "startLatitude": "number?",
    "startLongitude": "number?",

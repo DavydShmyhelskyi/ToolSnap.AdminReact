@@ -35,6 +35,7 @@ import { ActionDialog, CreateLiabilityDialog } from "./liabilityDialogs";
 import { LiabilityDetails } from "./LiabilityDetails";
 import { col, dateTime } from "../../components/tableTokens";
 import { dateLocale, tr } from "../../i18n";
+import { VehicleDebts } from "./VehicleDebts";
 import { HiddenLabel } from "../../components/ColumnLabel";
 import { NamedExpandColumn } from "../../components/NamedExpandColumn";
 import { ThumbField } from "../../components/Thumb";
@@ -218,99 +219,102 @@ const valuationFilters = [
 export const ToolValuationList = () => {
   const narrow = useNarrowScreen();
   return (
-    <List
-      pagination={<ListPagination />}
-      resource={VALUATIONS_RESOURCE}
-      actions={<ValuationActions />}
-      filters={valuationFilters}
-      sort={{ field: "createdAt", order: "DESC" }}
-      title={tr("ToolValuationList.materialna_vidpovidalnist")}
-      hasCreate={false}
-    >
-      {narrow ? (
-        <NarrowCards
-          photo={<ThumbField kind="tool" source="toolId" />}
-          title={
-            <ReferenceField source="toolId" reference="tools" link="show" emptyText="—">
-              <TextField source="serialNumber" />
-            </ReferenceField>
-          }
-          state={<LiabilityStatusField source="status" />}
-          actions={<LiabilityActions />}
-          details={<LiabilityDetails />}
-        >
-          <ReferenceField source="userId" reference="users" link={false}>
-            <TextField source="fullName" />
-          </ReferenceField>
-          {" · "}
-          <DateField source="createdAt" {...dateTime(dateLocale())} />
-          <DebtAmount />
-        </NarrowCards>
-      ) : (
-        <NamedExpandColumn>
-          <Datagrid bulkActionButtons={false} size="small" rowClick={false} expand={<LiabilityDetails />}>
-            <AttentionDot label={<HiddenLabel id="marks" />} />
-            <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
-
-            <ReferenceField
-              source="toolId"
-              reference="tools"
-              sortable={false}
-              label={tr("ToolValuationList.instrument")}
-              link="edit"
-              emptyText="—"
-              {...col("fit", "key")}
-            >
-              <TextField source="serialNumber" />
-            </ReferenceField>
-
-            <ReferenceField
-              source="userId"
-              reference="users"
-              sortable={false}
-              label={tr("ToolValuationList.vidpovidalnyi")}
-              link={false}
-            >
+    <>
+      <VehicleDebts />
+      <List
+        pagination={<ListPagination />}
+        resource={VALUATIONS_RESOURCE}
+        actions={<ValuationActions />}
+        filters={valuationFilters}
+        sort={{ field: "createdAt", order: "DESC" }}
+        title={tr("ToolValuationList.materialna_vidpovidalnist")}
+        hasCreate={false}
+      >
+        {narrow ? (
+          <NarrowCards
+            photo={<ThumbField kind="tool" source="toolId" />}
+            title={
+              <ReferenceField source="toolId" reference="tools" link="show" emptyText="—">
+                <TextField source="serialNumber" />
+              </ReferenceField>
+            }
+            state={<LiabilityStatusField source="status" />}
+            actions={<LiabilityActions />}
+            details={<LiabilityDetails />}
+          >
+            <ReferenceField source="userId" reference="users" link={false}>
               <TextField source="fullName" />
             </ReferenceField>
+            {" · "}
+            <DateField source="createdAt" {...dateTime(dateLocale())} />
+            <DebtAmount />
+          </NarrowCards>
+        ) : (
+          <NamedExpandColumn>
+            <Datagrid bulkActionButtons={false} size="small" rowClick={false} expand={<LiabilityDetails />}>
+              <AttentionDot label={<HiddenLabel id="marks" />} />
+              <RowNumberField label={<HiddenLabel id="number" />} {...col("fit", "minor")} />
 
-            <LiabilityStatusField source="status" label={tr("ToolValuationList.status")} />
+              <ReferenceField
+                source="toolId"
+                reference="tools"
+                sortable={false}
+                label={tr("ToolValuationList.instrument")}
+                link="edit"
+                emptyText="—"
+                {...col("fit", "key")}
+              >
+                <TextField source="serialNumber" />
+              </ReferenceField>
 
-            <NumberField
-              source="priceAtAssignment"
-              label={tr("ToolValuationList.tsina_pry_vydachi")}
-              options={{ maximumFractionDigits: 0 }}
-              {...col("num", "minor")}
-            />
-            <DepreciatedValueField
-              label={tr("ToolValuationList.otsinka_z_urakhuvanniam_znosu_2")}
-              {...col("fit", "minor")}
-            />
-            <NumberField
-              source="compensationAmount"
-              label={tr("ToolValuationList.do_vidshkoduvannia")}
-              emptyText="—"
-              options={{ maximumFractionDigits: 0 }}
-            />
+              <ReferenceField
+                source="userId"
+                reference="users"
+                sortable={false}
+                label={tr("ToolValuationList.vidpovidalnyi")}
+                link={false}
+              >
+                <TextField source="fullName" />
+              </ReferenceField>
 
-            <DateField
-              source="createdAt"
-              label={tr("ToolValuationList.vidkryto")}
-              {...dateTime(dateLocale())}
-              {...col("fit", "minor")}
-            />
-            <DateField
-              source="closedAt"
-              label={tr("ToolValuationList.zakryto")}
-              {...dateTime(dateLocale())}
-              emptyText="—"
-              {...col("fit", "minor")}
-            />
+              <LiabilityStatusField source="status" label={tr("ToolValuationList.status")} />
 
-            <LiabilityActions label={tr("ToolValuationList.dii")} />
-          </Datagrid>
-        </NamedExpandColumn>
-      )}
-    </List>
+              <NumberField
+                source="priceAtAssignment"
+                label={tr("ToolValuationList.tsina_pry_vydachi")}
+                options={{ maximumFractionDigits: 0 }}
+                {...col("num", "minor")}
+              />
+              <DepreciatedValueField
+                label={tr("ToolValuationList.otsinka_z_urakhuvanniam_znosu_2")}
+                {...col("fit", "minor")}
+              />
+              <NumberField
+                source="compensationAmount"
+                label={tr("ToolValuationList.do_vidshkoduvannia")}
+                emptyText="—"
+                options={{ maximumFractionDigits: 0 }}
+              />
+
+              <DateField
+                source="createdAt"
+                label={tr("ToolValuationList.vidkryto")}
+                {...dateTime(dateLocale())}
+                {...col("fit", "minor")}
+              />
+              <DateField
+                source="closedAt"
+                label={tr("ToolValuationList.zakryto")}
+                {...dateTime(dateLocale())}
+                emptyText="—"
+                {...col("fit", "minor")}
+              />
+
+              <LiabilityActions label={tr("ToolValuationList.dii")} />
+            </Datagrid>
+          </NamedExpandColumn>
+        )}
+      </List>
+    </>
   );
 };

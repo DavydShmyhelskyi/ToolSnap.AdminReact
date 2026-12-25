@@ -89,11 +89,12 @@ const FlagRow = ({ flag, onReviewed }) => {
 };
 
 // Усі позначки запису (і перевірені) з кнопкою «Перевірено».
-export const AttentionPanel = ({ subjectType, subjectId }) => {
+export const AttentionPanel = ({ subjectType, subjectId, hideEmpty = false }) => {
   const flagsQuery = useFlags();
   const { data } = flagsQuery;
   const flags = (data ?? []).filter((f) => f.subjectType === subjectType && f.subjectId === subjectId);
 
+  if (hideEmpty && flags.length === 0) return null;
   if (!data) return <QueryState query={{ ...flagsQuery, isError: Boolean(flagsQuery.error) }} />;
   if (flags.length === 0) return <Typography variant="body2">{tr("Attention.poznachok_nemaie")}</Typography>;
 

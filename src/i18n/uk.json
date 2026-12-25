@@ -2319,5 +2319,14 @@
   "fieldRule.range_min": "«%{field}» — не менше %{min}",
   "fieldRule.range_max": "«%{field}» — не більше %{max}",
   "fieldRule.format": "«%{field}» — неправильний формат",
-  "fieldRule.invalid": "«%{field}» — таке значення не приймається"
+  "fieldRule.invalid": "«%{field}» — таке значення не приймається",
+  "attention.self_approved": "Вирішив сам щодо себе",
+  "attention.decide": "Рішення",
+  "WorkTimePage.late": "надійшла пізно",
+  "WorkTimePage.late_hint": "Телефон надіслав зміну вже після строку редагування",
+  "vehicleDebts.title": "Борги за техніку: %{amount}",
+  "vehicleDebts.change": "Змінити суму",
+  "vehicleDebts.paid": "Сплачено",
+  "vehicleDebts.paid_question": "Працівник сплатив %{amount}?",
+  "vehicleDebts.paid_hint": "Борг зникне зі списку. Репорт лишиться в «Пошкодженнях»."
 }
