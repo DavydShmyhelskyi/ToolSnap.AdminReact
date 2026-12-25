@@ -22,7 +22,7 @@ jobs:
       TAG: ${{ github.ref_name }}
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # У main потрапляє лише те, що пройшло обов'язкові перевірки PR.
