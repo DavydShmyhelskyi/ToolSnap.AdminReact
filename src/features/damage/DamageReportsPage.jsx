@@ -23,6 +23,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { AttentionPanel } from "../../components/Attention";
 import { SessionPhotos } from "../../components/SessionPhotos";
 import { LoadMore } from "../../components/LoadMore";
 import { useChunked } from "../../components/useChunked";
@@ -225,6 +226,7 @@ const DecideDialog = ({ id, names, maintenance, onClose }) => {
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
+        <AttentionPanel subjectType="damage_report" subjectId={id} hideEmpty />
         {decided && report.amount != null && (
           <Alert severity="info">{tr("damage.debt", { amount: formatNumber(report.amount) })}</Alert>
         )}

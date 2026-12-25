@@ -16,6 +16,7 @@ export const ATTENTION_CODES = {
   nickname_mismatch: tr("attention.inshyi_za_klychkoiu"),
   vehicle_in_repair: tr("attention.vehicle_in_repair"),
   vehicle_in_service: tr("attention.vehicle_in_service"),
+  self_approved: tr("attention.self_approved"),
 };
 
 export const ATTENTION_SEVERITIES = {
@@ -29,6 +30,7 @@ const ACTIONS = {
   take: tr("attention.vziattia"),
   return: tr("attention.povernennia"),
   accept: tr("attention.pryiniattia_peredachi"),
+  decide: tr("attention.decide"),
 };
 
 export const attentionText = (flag) => {
@@ -47,6 +49,7 @@ export const ATTENTION_SUBJECTS = {
   "tool-transfers": "tool_transfer",
   "vehicle-assignments": "vehicle_assignment",
   "vehicle-transfers": "vehicle_transfer",
+  "fuel-logs": "fuel_log",
 };
 
 export const needsAttention = (flags, subjectType) =>

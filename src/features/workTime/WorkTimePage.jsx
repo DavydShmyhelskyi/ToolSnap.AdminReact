@@ -346,6 +346,16 @@ const Shifts = ({ shifts, onEdit }) =>
                 {shift.source === "manual" && (
                   <Chip size="small" variant="outlined" label={tr("editpolicy.manual")} sx={{ ml: 1 }} />
                 )}
+                {shift.receivedLate && (
+                  <Chip
+                    size="small"
+                    color="warning"
+                    variant="outlined"
+                    label={tr("WorkTimePage.late")}
+                    title={tr("WorkTimePage.late_hint")}
+                    sx={{ ml: 1 }}
+                  />
+                )}
                 {shift.editedAt && (
                   <Chip size="small" variant="outlined" label={tr("editpolicy.changed")} sx={{ ml: 1 }} />
                 )}
